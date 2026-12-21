@@ -1,0 +1,109 @@
+class_name CameraRig
+extends Node3D
+## The one camera of the game and the places it stands. Moves between them with a glide, or
+## with a cut when motion is reduced. A little sway keeps still pictures alive.
+
+const SECONDS: float = 1.1
+const SWAY: float = 0.006
+## Degrees kept free above a bloom and below the horizon.
+const SKY_OVER: float = 2.2
+const SHORE_UNDER: float = 3.6
+
+## name: [position, look at, field of view]. Workshop shots are relative to the workshop.
+const SHOTS: Dictionary[String, Array] = {
+	"hatch": [Vector3(0.0, 1.6, 0.75), Vector3(0.0, 1.48, -1.3), 29.0],
+	"bench": [Vector3(0.0, 1.84, 0.5), Vector3(0.0, 0.98, -0.03), 38.0],
+	"ball": [Vector3(0.0, 1.5, 0.98), Vector3(0.0, 1.16, 0.0), 40.0],
+	"shelf": [Vector3(0.9, 1.7, 0.95), Vector3(2.05, 1.72, -0.8), 48.0],
+	"book": [Vector3(-0.55, 1.7, 0.55), Vector3(-0.72, 0.95, 0.12), 38.0],
+}
+const OUTSIDE: Dictionary[String, Array] = {
+	"pier": [Vector3(0.0, 3.7, -8.5), Vector3(0.0, 27.0, -330.0), 60.0],
+	"menu": [Vector3(0.6, 3.5, -12.5), Vector3(-92.0, 62.0, -330.0), 60.0],
+	"crowd": [Vector3(0.35, 3.5, -1.6), Vector3(0.0, 88.0, -330.0), 48.0],
+	"face": [Vector3(0.85, 3.08, -9.5), Vector3(1.32, 2.78, -11.6), 36.0],
+}
+
+var camera: Camera3D
+var shot: String = ""
+
+var _time: float = 0.0
+var _tween: Tween
+
+
+func _init() -> void:
+	camera = Camera3D.new()
+	camera.near = 0.03
+	camera.far = 2500.0
+	add_child(camera)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if Juice.reduced_motion:
+		camera.rotation = Vector3.ZERO
+		return
+	camera.rotation = Vector3(sin(_time * 0.53) * SWAY, sin(_time * 0.37 + 1.0) * SWAY, 0.0) * 0.5
+
+
+## Turns up to where a shell will open, close enough that the bloom fills the picture and
+## the shore still shows at the bottom.
+func frame(mortar: Vector3, bloom: Bloom) -> void:
+	var from: Vector3 = place(shot).origin
+	var way: Vector3 = mortar + bloom.burst_point - from
+	var away: float = Vector2(way.x, way.z).length()
+	var top: float = rad_to_deg(atan((way.y + bloom.radius) / away)) + SKY_OVER
+	var goal: Transform3D = Transform3D(Basis.IDENTITY, from)
+	goal.basis = Basis(Vector3.RIGHT, deg_to_rad((top - SHORE_UNDER) * 0.5))
+	_glide(goal, clampf(top + SHORE_UNDER, 26.0, 62.0))
+
+
+static func place(shot_name: String) -> Transform3D:
+	var row: Array = _row(shot_name)
+	var from: Vector3 = row[0]
+	var to: Vector3 = row[1]
+	var base: Vector3 = Workshop.PLACE if SHOTS.has(shot_name) else Vector3.ZERO
+	return Transform3D(Basis.IDENTITY, base + from).looking_at(base + to)
+
+
+static func field_of_view(shot_name: String) -> float:
+	return _row(shot_name)[2]
+
+
+static func is_inside(shot_name: String) -> bool:
+	return SHOTS.has(shot_name)
+
+
+func cut_to(shot_name: String) -> void:
+	shot = shot_name
+	if _tween != null:
+		_tween.kill()
+	global_transform = place(shot_name)
+	camera.fov = field_of_view(shot_name)
+
+
+func glide_to(shot_name: String, seconds: float = SECONDS) -> void:
+	if shot == shot_name:
+		return
+	if Juice.reduced_motion or shot.is_empty():
+		cut_to(shot_name)
+		return
+	shot = shot_name
+	_glide(place(shot_name), field_of_view(shot_name), seconds)
+
+
+func _glide(goal: Transform3D, view: float, seconds: float = SECONDS) -> void:
+	if _tween != null:
+		_tween.kill()
+	if Juice.reduced_motion:
+		global_transform = goal
+		camera.fov = view
+		return
+	_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
+	_tween.set_ease(Tween.EASE_IN_OUT)
+	_tween.tween_property(self, "global_transform", goal, seconds)
+	_tween.tween_property(camera, "fov", view, seconds)
+
+
+static func _row(shot_name: String) -> Array:
+	return SHOTS[shot_name] if SHOTS.has(shot_name) else OUTSIDE[shot_name]

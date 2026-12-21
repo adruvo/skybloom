@@ -1,0 +1,89 @@
+class_name Workshop
+extends Node3D
+## Ilse's workshop behind the pier: the room, its lamps, and the tools that move. The hatch
+## looks over the pier to the bay, so everything outside is the real world.
+
+const MODEL: PackedScene = preload("res://assets/models/workshop.glb")
+## Where the workshop stands in the bay.
+const PLACE: Vector3 = Vector3(0.0, 1.62, 24.0)
+const BENCH_TOP: Vector3 = Vector3(0.0, 0.95, 0.0)
+## Things the bench brings out only when a step needs them.
+const TOOLS: PackedStringArray = [
+	"BowlLower",
+	"BowlUpper",
+	"Plate",
+	"Ball",
+	"Strip",
+	"Grain",
+	"Star",
+	"Tweezers",
+	"Scoop",
+	"Knife",
+	"Brush",
+	"MouldHeart",
+	"MouldStar",
+]
+const LAMP_COLOUR: Color = Color(1.0, 0.76, 0.5)
+
+var _model: Node3D
+var _lamp: SpotLight3D
+
+
+func _init() -> void:
+	position = PLACE
+	_model = MODEL.instantiate()
+	Materials.dress(_model)
+	add_child(_model)
+	for tool: String in TOOLS:
+		part(tool).visible = false
+	_add_lights()
+
+
+## A named part of the model.
+func part(part_name: String) -> MeshInstance3D:
+	var found: MeshInstance3D = _model.get_node(part_name)
+	return found
+
+
+## Another piece with the same form and surface, for things there are several of.
+func copy_of(part_name: String) -> MeshInstance3D:
+	var source: MeshInstance3D = part(part_name)
+	var piece: MeshInstance3D = MeshInstance3D.new()
+	piece.mesh = source.mesh
+	for surface: int in source.mesh.get_surface_count():
+		piece.set_surface_override_material(surface, source.get_active_material(surface))
+	return piece
+
+
+func set_shadows(on: bool) -> void:
+	_lamp.shadow_enabled = on
+
+
+func _add_lights() -> void:
+	_lamp = SpotLight3D.new()
+	_lamp.position = Vector3(0.0, 2.02, -0.1)
+	_lamp.rotation_degrees.x = -90.0
+	_lamp.spot_angle = 64.0
+	_lamp.spot_angle_attenuation = 0.7
+	_lamp.spot_range = 3.4
+	_lamp.light_energy = 1.25
+	_lamp.light_size = 0.05
+	_lamp.light_color = LAMP_COLOUR
+	_lamp.shadow_enabled = true
+	_lamp.shadow_blur = 1.6
+	add_child(_lamp)
+	# The glow of the room itself, and a lantern under the outside roof for the customers.
+	_add_glow(Vector3(0.0, 2.3, 1.0), 0.7, 4.5)
+	_add_glow(Vector3(0.62, 2.0, -0.55), 1.7, 2.6)
+	_add_glow(Vector3(-1.9, 1.9, -0.2), 0.45, 2.0)
+	_add_glow(Vector3(1.9, 1.9, -0.2), 0.45, 2.0)
+
+
+func _add_glow(at: Vector3, energy: float, reach: float) -> void:
+	var glow: OmniLight3D = OmniLight3D.new()
+	glow.position = at
+	glow.light_color = LAMP_COLOUR
+	glow.light_energy = energy
+	glow.omni_range = reach
+	glow.light_specular = 0.4
+	add_child(glow)

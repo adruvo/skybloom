@@ -1,0 +1,146 @@
+extends Node
+## Scripted visual playtest with real input events. Saves a PNG of every screen to
+## out/autoplay/. "week" walks menu -> settings -> the whole first week -> menu, "smoke"
+## stops after the first commission is on the bench.
+## Needs a real window (not --headless), screenshots come from the rendered viewport.
+##
+## Run: tools\autoplay.cmd            (or: godot --path . -- --autoplay=week)
+## Exit code 0 means every step saw the screen it expected.
+
+const OUT_DIR: String = "res://out/autoplay"
+## Seconds after which a stuck run ends itself.
+const LONGEST: float = 840.0
+const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
+const SAVE_PATH: String = "user://autoplay_save.json"
+
+## Scenario name from --autoplay=NAME: week or smoke.
+var argument: String = "week"
+
+var _hands: PlayerHands = PlayerHands.new()
+var _shot_index: int = 0
+var _failed: bool = false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	# Keeps Godot from importing the screenshots as project assets.
+	FileAccess.open("res://out/.gdignore", FileAccess.WRITE).close()
+	# Never touch the developer's real settings and save.
+	for path: String in [SETTINGS_PATH, SAVE_PATH, SAVE_PATH + ".bak"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	Settings.use_path(SETTINGS_PATH)
+	Settings.set_language("en")
+	Save.use_path(SAVE_PATH)
+	add_child(_hands)
+	get_tree().create_timer(LONGEST).timeout.connect(_give_up)
+	await _menu()
+	if argument == "smoke":
+		await _first_minutes()
+	else:
+		var player: WeekPlayer = WeekPlayer.new(_hands, _shot)
+		await player.play()
+		_failed = _failed or not player.failures.is_empty()
+		await _hands.key(KEY_ENTER)
+	if not _failed:
+		await _leave()
+	if _failed:
+		get_tree().quit(1)
+
+
+func _give_up() -> void:
+	_fail("still running after %d seconds" % int(LONGEST))
+	get_tree().quit(2)
+
+
+func _menu() -> void:
+	await _hands.wait(5.2)
+	_expect_scene("MainMenu")
+	await _shot("menu")
+	await _hands.key(KEY_DOWN)
+	await _hands.pad(JOY_BUTTON_DPAD_DOWN)
+	await _hands.pad(JOY_BUTTON_DPAD_UP)
+	await _shot("menu_gamepad_hints")
+	await _hands.key(KEY_ENTER)
+	await _hands.wait(0.5)
+	_expect_node("SettingsScreen")
+	await _shot("settings")
+	for step: int in 12:
+		await _hands.key(KEY_DOWN)
+	await _shot("settings_accessibility")
+	for step: int in 12:
+		await _hands.key(KEY_DOWN)
+	await _shot("settings_controls")
+	await _hands.key(KEY_ESCAPE)
+	await _hands.wait(0.5)
+	await _hands.key(KEY_UP)
+	await _hands.key(KEY_ENTER)
+	await _hands.wait(1.6)
+	_expect_scene("Game")
+
+
+## Page, visit, bench, pause: enough to see that a build draws and answers.
+func _first_minutes() -> void:
+	await _hands.wait(1.5)
+	await _shot("page")
+	await _hands.key(KEY_ENTER)
+	await _hands.wait(1.5)
+	await _shot("visit")
+	for step: int in 8:
+		await _hands.key(KEY_ENTER)
+	await _hands.wait(1.5)
+	_expect_node("BenchHud")
+	await _shot("bench")
+	await _hands.key(KEY_ESCAPE)
+	await _hands.wait(0.5)
+	_expect_node("PauseMenu")
+	await _shot("pause")
+	await _hands.key(KEY_DOWN)
+	await _hands.key(KEY_DOWN)
+	await _hands.key(KEY_ENTER)
+	await _hands.wait(0.5)
+	await _hands.key(KEY_RIGHT)
+	await _hands.key(KEY_ENTER)
+
+
+## Back in the menu the story can be continued; then the game closes.
+func _leave() -> void:
+	await _hands.wait(1.6)
+	_expect_scene("MainMenu")
+	await _shot("menu_continue")
+	await _hands.key(KEY_ESCAPE)
+	await _hands.wait(0.5)
+	_expect_node("ConfirmDialog")
+	if _failed:
+		return
+	print("AUTOPLAY OK: %d screenshots in %s" % [_shot_index, OUT_DIR])
+	await _hands.key(KEY_RIGHT)
+	await _hands.key(KEY_ENTER)
+
+
+func _shot(label: String) -> void:
+	await RenderingServer.frame_post_draw
+	var image: Image = get_viewport().get_texture().get_image()
+	_shot_index += 1
+	var file: String = "%s/%02d_%s.png" % [OUT_DIR, _shot_index, label]
+	var error: Error = image.save_png(ProjectSettings.globalize_path(file))
+	if error != OK:
+		_fail("cannot save %s" % file)
+
+
+func _expect_scene(scene_name: String) -> void:
+	var scene: Node = get_tree().current_scene
+	if scene == null or scene.name != scene_name:
+		_fail("expected scene %s, got %s" % [scene_name, scene.name if scene != null else "null"])
+
+
+func _expect_node(node_name: String) -> void:
+	var scene: Node = get_tree().current_scene
+	if scene == null or scene.find_child(node_name, true, false) == null:
+		_fail("expected node %s on screen" % node_name)
+
+
+func _fail(message: String) -> void:
+	_failed = true
+	printerr("AUTOPLAY FAIL: %s" % message)

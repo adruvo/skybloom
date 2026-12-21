@@ -1,0 +1,115 @@
+class_name ReactionStage
+extends Stage
+## The shell flies for the one who asked. Then they turn round and say, part by part, what
+## it was to them.
+
+enum Beat { FLIGHT, WORDS, LEAVING }
+
+const LOOK_SECONDS: float = 1.0
+const LONGEST_LOOK: float = 7.0
+
+var _beat: Beat = Beat.FLIGHT
+var _wait: float = 0.0
+var _wish: Wish
+var _verdict: Verdict
+var _speech: SpeechBox
+var _card: VBoxContainer
+var _said: int = -1
+var _skip: HintBar
+
+
+func _begin() -> void:
+	_wish = campaign.wish()
+	_verdict = campaign.verdicts[_wish.id]
+	world.welcome(_wish.person)
+	world.customer.relax()
+	world.take_to_rail()
+	world.go("pier")
+	var recipe: Recipe = campaign.recipes[-1]
+	world.rig.frame(Bay.mortar(1, 3), recipe.bloom())
+	Audio.play_sfx(&"match")
+	var burst: float = world.launch(recipe.bloom(), Bay.mortar(1, 3), LOOK_SECONDS)
+	_wait = burst + clampf(recipe.bloom().duration * 0.75, 2.5, LONGEST_LOOK)
+	_skip = HintBar.new()
+	_skip.set_hints([&"advance"], ["HINT_SKIP"])
+	Ui.place(self, _skip, Ui.END, Ui.END)
+
+
+func music() -> StringName:
+	return &"music_menu"
+
+
+func _process(delta: float) -> void:
+	if _beat != Beat.FLIGHT:
+		return
+	_wait -= delta
+	if _wait <= 0.0:
+		_speak()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _beat == Beat.FLIGHT and event.is_action_pressed(&"advance"):
+		get_viewport().set_input_as_handled()
+		_speak()
+
+
+func _speak() -> void:
+	_beat = Beat.WORDS
+	_skip.queue_free()
+	world.go("face")
+	world.turn_customer()
+	world.customer.feel(_verdict.mood())
+	_card = Ui.column(16)
+	_card.custom_minimum_size = Vector2(520.0, 0.0)
+	_card.add_child(Ui.label(_wish.text_key("SHELL"), &"InkHeaderLabel", true))
+	var paper: PanelContainer = Ui.panel(&"SlipPanel", _card)
+	Ui.place(self, paper, Ui.END, Ui.START, 44)
+	_speech = SpeechBox.new()
+	_speech.line_started.connect(_on_line_started)
+	_speech.line_ended.connect(world.customer.talk.bind(false))
+	_speech.finished.connect(_on_words_over)
+	Ui.place(self, _speech, Ui.MIDDLE, Ui.END, 44)
+	var mood: String = Verdict.Mood.keys()[_verdict.mood()]
+	var lines: PackedStringArray = [_wish.text_key(mood)]
+	for index: int in _wish.traits.size():
+		lines.append(_wish.reaction_key(index, _verdict.grades[index]))
+	lines.append(_wish.text_key("LEAVE"))
+	_speech.say(VisitStage.person_key(_wish.person), lines)
+
+
+func _on_line_started() -> void:
+	world.customer.talk(true)
+	_said += 1
+	var index: int = _said - 1
+	if index >= 0 and index < _wish.traits.size():
+		_add_mark(index)
+	elif index == _wish.traits.size():
+		_add_pay()
+
+
+func _add_mark(index: int) -> void:
+	var grade: WishTrait.Grade = _verdict.grades[index]
+	var row: HBoxContainer = Ui.row(14)
+	row.add_child(GradeMark.new(grade))
+	var note: Label = Ui.label(_wish.note_key(index), &"InkDimLabel", true)
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(note)
+	_card.add_child(row)
+	Juice.fade_in(row, 0.3)
+	Audio.play_ui(&"ui_confirm" if grade == WishTrait.Grade.HIT else &"ui_back")
+
+
+func _add_pay() -> void:
+	var text: String = tr("REACTION_PAY") % [_verdict.money, _verdict.reputation]
+	_card.add_child(Ui.plain(text, &"InkNameLabel"))
+	Audio.play_sfx(&"coins")
+	Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_BLOOM)
+
+
+func _on_words_over() -> void:
+	if _beat == Beat.LEAVING:
+		return
+	_beat = Beat.LEAVING
+	world.send_home()
+	world.bay.sky.clear()
+	campaign.go_on()

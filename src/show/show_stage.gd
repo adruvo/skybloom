@@ -1,0 +1,67 @@
+class_name ShowStage
+extends Stage
+## The night itself. Watched, the programme runs alone; at the board every shell waits for
+## the hand, and goes up by itself when the hand lets it pass.
+
+const WARM_UP: float = 1.4
+
+var run: ShowRun
+
+var _rail: FiringRail
+var _feeling: float = 0.0
+var _excitement: Excitement
+var _over: bool = false
+
+
+func _begin() -> void:
+	world.send_home()
+	world.gather_crowd(World.CROWD.size())
+	world.go("crowd")
+	world.crowd_feels(Verdict.Mood.KIND)
+	run = ShowRun.new(campaign.programme, campaign.recipes, campaign.by_hand)
+	_excitement = Excitement.of(campaign.programme, campaign.recipes)
+	_rail = FiringRail.new(run, campaign, _excitement)
+	add_child(_rail)
+	var hints: HintBar = HintBar.new()
+	if campaign.by_hand:
+		hints.set_hints([&"use"], ["HINT_FIRE"])
+	else:
+		hints.set_hints([&"advance"], ["HINT_CAMERA"])
+	Ui.place(self, hints, Ui.END, Ui.END, 26)
+
+
+func music() -> StringName:
+	return &"music_show"
+
+
+func _process(delta: float) -> void:
+	if _over:
+		return
+	for shot: ShowRun.Shot in run.step(delta):
+		_send(shot)
+	_feeling += delta
+	if _feeling > 1.0:
+		_feeling = 0.0
+		var level: float = _excitement.value_at(run.time)
+		world.crowd_feels(Verdict.Mood.MOVED if level > 0.8 else Verdict.Mood.KIND)
+	if run.is_over():
+		_over = true
+		Audio.play_sfx(&"applause")
+		campaign.finish_show(run)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if campaign.by_hand and event.is_action_pressed(&"use"):
+		get_viewport().set_input_as_handled()
+		var shot: ShowRun.Shot = run.fire()
+		if shot != null:
+			_send(shot)
+			_rail.show_hit(shot)
+	elif event.is_action_pressed(&"advance"):
+		get_viewport().set_input_as_handled()
+		world.go("pier" if world.rig.shot == "crowd" else "crowd")
+
+
+func _send(shot: ShowRun.Shot) -> void:
+	var recipe: Recipe = campaign.recipes[shot.cue.recipe]
+	world.launch(recipe.bloom(), Bay.mortar(shot.cue.mortar, campaign.programme.mortars))

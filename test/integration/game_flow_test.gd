@@ -1,0 +1,106 @@
+extends GdUnitTestSuite
+## The game scene itself: every phase has a stage that opens with a focus, and the bench
+## answers to real events.
+
+const GAME: String = "res://src/game/game.tscn"
+
+var _dir: String
+
+
+func before() -> void:
+	_dir = create_temp_dir("game_flow")
+	Settings.use_path(_dir.path_join("settings.cfg"))
+	Settings.set_reduced_motion(true)
+
+
+func after() -> void:
+	Settings.set_reduced_motion(false)
+	get_tree().paused = false
+
+
+func before_test() -> void:
+	get_tree().paused = false
+	Save.use_path(_dir.path_join("save.json"))
+	Save.data = SaveMigrations.defaults()
+
+
+func _game(runner: GdUnitSceneRunner) -> Game:
+	return runner.scene() as Game
+
+
+func test_every_phase_has_its_stage() -> void:
+	var story: Campaign = Campaign.new()
+	story.recipes = Shells.recipes(6)
+	story.programme.add(0, 10.0, 0)
+	story.verdicts["MARTA_OVEN"] = WishJudge.judge(
+		Wishes.find("MARTA_OVEN"), story.recipes[0].traits()
+	)
+	var stages: Dictionary[int, String] = {
+		Campaign.Phase.PAGE: "PageStage",
+		Campaign.Phase.VISIT: "VisitStage",
+		Campaign.Phase.BENCH: "BenchStage",
+		Campaign.Phase.REACTION: "ReactionStage",
+		Campaign.Phase.SHOP: "ShopStage",
+		Campaign.Phase.SHOW_PLAN: "PlanStage",
+		Campaign.Phase.SHOW_RESULT: "ResultStage",
+		Campaign.Phase.WEEK_END: "WeekEndStage",
+	}
+	for phase: int in stages:
+		story.phase = phase as Campaign.Phase
+		Save.data["story"] = story.to_dict()
+		var runner: GdUnitSceneRunner = scene_runner(GAME)
+		await runner.simulate_frames(3)
+		var script: Script = _game(runner).stage.get_script()
+		assert_str(script.get_global_name()).is_equal(stages[phase])
+		if phase not in [Campaign.Phase.BENCH, Campaign.Phase.REACTION]:
+			assert_object(get_viewport().gui_get_focus_owner()).is_not_null()
+
+
+func test_pause_and_notebook_stop_the_game_and_give_it_back() -> void:
+	var story: Campaign = Campaign.new()
+	story.go_on()
+	story.go_on()
+	Save.data["story"] = story.to_dict()
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	_game(runner).open_notebook()
+	assert_bool(get_tree().paused).is_true()
+	var book: Notebook = runner.find_child("NotebookOverlay")
+	book.close()
+	assert_bool(get_tree().paused).is_false()
+	_game(runner).open_pause()
+	assert_bool(get_tree().paused).is_true()
+	var menu: PauseMenu = runner.find_child("PauseMenu")
+	menu.resume()
+	assert_bool(get_tree().paused).is_false()
+
+
+func test_the_bench_is_worked_with_keys_alone() -> void:
+	var story: Campaign = Campaign.new()
+	story.go_on()
+	story.go_on()
+	Save.data["story"] = story.to_dict()
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	var bench: BenchState = _game(runner).campaign.bench
+	await _key(runner, KEY_ENTER)
+	assert_int(bench.step).is_equal(BenchState.Step.STARS)
+	await _key(runner, KEY_E)
+	await _key(runner, KEY_SPACE)
+	assert_int(bench.points().size()).is_greater(0)
+	var laid: int = bench.points().size()
+	await _key(runner, KEY_Z)
+	assert_int(bench.points().size()).is_less(laid)
+	await _key(runner, KEY_Y)
+	assert_int(bench.points().size()).is_equal(laid)
+	await _key(runner, KEY_ENTER)
+	assert_int(bench.step).is_equal(BenchState.Step.CHARGE)
+	_game(runner).store()
+	var saved: Campaign = Campaign.from_dict(Fields.table(Save.data, "story"))
+	assert_int(saved.bench.step).is_equal(BenchState.Step.CHARGE)
+
+
+func _key(runner: GdUnitSceneRunner, key: Key) -> void:
+	runner.simulate_key_pressed(key)
+	await runner.await_input_processed()
+	await runner.simulate_frames(2)

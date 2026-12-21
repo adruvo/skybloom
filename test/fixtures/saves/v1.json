@@ -1,0 +1,192 @@
+{
+	"story": {
+		"bench": {
+			"design": {
+				"casing": 0,
+				"charge": 0.4,
+				"fuse": 0.5,
+				"lower": [
+					0.5,
+					-0.7723,
+					0.0,
+					0.25,
+					-0.7723,
+					-0.433,
+					-0.25,
+					-0.7723,
+					-0.433,
+					-0.5,
+					-0.7723,
+					0.0,
+					-0.25,
+					-0.7723,
+					0.433,
+					0.25,
+					-0.7723,
+					0.433
+				],
+				"lower_kinds": [
+					130624,
+					130624,
+					130624,
+					130624,
+					130624,
+					130624
+				],
+				"mirrored": true,
+				"upper": [],
+				"upper_kinds": [],
+				"wraps": 0
+			},
+			"on_upper": false,
+			"step": 6
+		},
+		"evening": 1,
+		"money": 154,
+		"notes": [
+			"WISH_MARTA_OVEN_WARMTH_NOTE",
+			"WISH_MARTA_OVEN_SHAPE_NOTE",
+			"WISH_MARTA_OVEN_LOUDNESS_NOTE",
+			"WISH_TWINS_RACE_SHAPE_NOTE",
+			"WISH_TWINS_RACE_COLOURS_NOTE",
+			"WISH_TWINS_RACE_LOUDNESS_NOTE"
+		],
+		"phase": 0,
+		"programme": {
+			"cues": []
+		},
+		"recipes": [
+			{
+				"design": {
+					"casing": 0,
+					"charge": 0.4,
+					"fuse": 0.5,
+					"lower": [
+						0.5,
+						-0.7723,
+						0.0,
+						0.25,
+						-0.7723,
+						-0.433,
+						-0.25,
+						-0.7723,
+						-0.433,
+						-0.5,
+						-0.7723,
+						0.0,
+						-0.25,
+						-0.7723,
+						0.433,
+						0.25,
+						-0.7723,
+						0.433
+					],
+					"lower_kinds": [
+						130624,
+						130624,
+						130624,
+						130624,
+						130624,
+						130624
+					],
+					"mirrored": true,
+					"upper": [],
+					"upper_kinds": [],
+					"wraps": 0
+				},
+				"total": 1.0,
+				"wish": "MARTA_OVEN"
+			},
+			{
+				"design": {
+					"casing": 0,
+					"charge": 0.4,
+					"fuse": 0.5,
+					"lower": [
+						0.5,
+						-0.7723,
+						0.0,
+						0.25,
+						-0.7723,
+						-0.433,
+						-0.25,
+						-0.7723,
+						-0.433,
+						-0.5,
+						-0.7723,
+						0.0,
+						-0.25,
+						-0.7723,
+						0.433,
+						0.25,
+						-0.7723,
+						0.433
+					],
+					"lower_kinds": [
+						130624,
+						130624,
+						130624,
+						130624,
+						130624,
+						130624
+					],
+					"mirrored": true,
+					"upper": [],
+					"upper_kinds": [],
+					"wraps": 0
+				},
+				"total": 0.203731655997615,
+				"wish": "TWINS_RACE"
+			}
+		],
+		"reputation": 5,
+		"show_money": 0,
+		"show_score": 0,
+		"stock": {
+			"casings": [
+				0,
+				2
+			],
+			"stars": [
+				130624,
+				240,
+				130912,
+				240
+			]
+		},
+		"verdicts": {
+			"MARTA_OVEN": {
+				"grades": [
+					0,
+					0,
+					0
+				],
+				"money": 62,
+				"reputation": 4,
+				"scores": [
+					1.0,
+					1.0,
+					1.0
+				],
+				"total": 1.0
+			},
+			"TWINS_RACE": {
+				"grades": [
+					1,
+					1,
+					1
+				],
+				"money": 32,
+				"reputation": 1,
+				"scores": [
+					0.174944967031479,
+					0.0,
+					0.436250001192093
+				],
+				"total": 0.203731655997615
+			}
+		},
+		"visit": 0
+	},
+	"version": 1
+}

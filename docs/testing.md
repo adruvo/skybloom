@@ -1,0 +1,163 @@
+# Testing
+
+Four layers, from fast to slow. CI runs all of them; the visual one as a short smoke.
+
+| Layer | Command | What it proves |
+| --- | --- | --- |
+| Lint and type check | `tools\lint.cmd` | Format, style, every script compiles with unsafe code as errors |
+| Unit and integration tests | `tools\run_tests.cmd --headless` | Rules, save, settings, platform, content, UI navigation, stages |
+| Coverage report | `tools\coverage_report.cmd` | Every non-view class is named in a test |
+| Visual playtest | `tools\autoplay.cmd` | The real game is played through the first week with real input; screenshots |
+
+## Lint and type check
+
+```
+pip install "gdtoolkit==4.5.0"
+tools\lint.cmd            check
+tools\lint.cmd --fix      run gdformat in place first
+```
+
+Three steps: `gdformat --check src test tools`, `gdlint src test tools` (rules in
+`.gdlintrc`, line length 100), then `tools/check_scripts.gd` loads every script in `src/`,
+`test/` and `tools/` and fails if one does not compile.
+
+The type check is strict because `project.godot` turns these GDScript warnings into errors
+(addons are excluded through `directory_rules`): `untyped_declaration`,
+`unsafe_property_access`, `unsafe_method_access`, `unsafe_cast`, `unsafe_call_argument`.
+In practice: declare every type, and narrow a `Variant` before using it:
+
+```gdscript
+var raw: Variant = data.get("score", 0)
+if raw is int:
+	var score: int = raw
+```
+
+gdtoolkit 4.5.0 parses all syntax used in the project on Godot 4.7.2, including typed
+dictionaries. If a newer syntax ever breaks `gdformat`, do not use that syntax.
+
+## Tests (gdUnit4 6.2.3)
+
+```
+tools\run_tests.cmd --headless                              all tests, no window (CI mode)
+tools\run_tests.cmd                                         all tests in a real window
+tools\run_tests.cmd --headless res://test/unit              one folder
+tools\run_tests.cmd --headless res://test/unit/sim_rng_test.gd
+```
+
+Exit code 0 means all passed, 100 means failures. HTML and XML reports go to `reports/`.
+
+What the script runs, verified on Windows with Godot 4.7.2:
+
+```
+godot --headless --path . --import
+godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 ^
+    res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://test -c --ignoreHeadlessMode
+```
+
+Facts found while setting this up:
+
+- The stock `addons\gdUnit4\runtest.cmd -a res://test -c` (with `GODOT_BIN` set) works and
+  opens a window. It cannot run headless because it passes its arguments to the test tool,
+  not to the engine.
+- Headless without `--ignoreHeadlessMode` aborts with exit code 103 ("Headless mode is not
+  supported"). With the flag, all tests here pass headless, including the scene runner
+  tests: they send key and gamepad events through `Input.parse_input_event`, which works
+  without a display. Tests that need real mouse positions or rendering would not; put such
+  checks in the autoplay run instead.
+- `--remote-debug tcp://127.0.0.1:0` only stops Godot from opening its interactive
+  debugger on a script error. The two "remote port" error lines it prints are expected.
+- The import step must run first so new `class_name` scripts and the translations exist.
+- A failing test that leaves the tree paused can keep a windowed run from exiting. The
+  suites unpause in `after_test`; keep that when adding pause related tests.
+
+### Layout
+
+```
+test/unit/           one suite per class or small group of classes
+test/integration/    scene runner suites: menu navigation, every stage, the bench by keys
+test/fixtures/       saves/v1.json ... one file per save version, broken files, FakeSteam, Shells
+```
+
+### Rules for tests
+
+- Tests are statically typed like the rest of the code.
+- Never touch the real user files: suites that use `Settings` or `Save` call
+  `Settings.use_path(...)` / `Save.use_path(...)` with a path from `create_temp_dir`.
+- Scene runner suites set `Settings.set_reduced_motion(true)` so tweens do not add timing.
+- A scene under test must not change scenes (`SceneRouter.go_to` would replace the test
+  runner). Scene changes are covered by the autoplay run.
+- Game scenes pause when the window loses focus. Suites that load them set
+  `DevTools.force_automated = true`.
+- Save format: every version has a fixture and a test that loads it
+  (`test_every_version_has_a_fixture` fails when one is missing).
+- Platform code is tested against `NullBackend` and, for the Steam adapter, against
+  `test/fixtures/fake_steam.gd`, which mirrors the GodotSteam method and signal names.
+  Test runs set `NO_STEAM=1` and never use a real Steam account. The real client is
+  checked by hand with `tools\steam_check.cmd` (see `docs/steam-integration.md`).
+
+## Coverage report
+
+GDScript has no working line coverage tool, so the project uses a simple rule:
+
+```
+tools\coverage_report.cmd
+```
+
+lists every script in `src/` and whether any test file names its class (or autoload). The
+command fails when a class outside the view folders (listed at the top of
+`tools/coverage_report.gd`: bench, fireworks, game, show, story, world and the screens in ui)
+is not named. It must stay at 100 percent. It is
+a floor, not a proof: it shows that a test exists, not that the test is good.
+
+## Content
+
+`content_test.gd` checks the tables: every wish has a person, texts for each grade it can get,
+and parts that are for sale on its evening. `SolverBot` then packs shells on the real bench
+state until the judge is moved, within the money the player has at least by then. It proves
+that a wish can be won. It does not prove that it is fun.
+
+## Visual playtest
+
+```
+tools\autoplay.cmd                     1920x1080, the whole week
+tools\autoplay.cmd 1280x800 week       Steam Deck size
+tools\autoplay.cmd 1280x800 smoke      menu, settings, first pages, bench (what CI runs)
+tools\screenshots.cmd                  every checked size into out\screens\<size>
+```
+
+`tools/autoplay.gd` starts with the game (`-- --autoplay=week`). `WeekPlayer` packs the shells
+the solver found with real mouse, key and gamepad events, buys what it needs, reads the
+reactions, composes the show, fires it by hand and saves a picture of every screen. It has its
+own settings and save files and a watchdog. Exit code 0 and `AUTOPLAY OK` mean every step saw
+the screen it expected and every customer was moved.
+
+The pictures are for looking at: nothing clipped or overlapping at 1280x800, focus visible,
+hints match the device. `python tools/contact_sheet.py out/sheet.png 5 510 out/autoplay/*.png`
+puts them on one sheet (needs Pillow).
+
+`-- --lab=families`, `finale`, `workshop`, `people` and `sequence:FAMILY` photograph one part
+of the look, the last one as a row of moments.
+
+## Performance bench
+
+`tools\bench.cmd` plays the finale of the design document: sixty big shells within five
+seconds over the whole bay with mirror, lights and glow. It prints GPU and CPU time per frame.
+Results are kept in [plan.md](plan.md).
+
+## Flashes
+
+`tools\flash_check.cmd calm` plays the same finale frame by frame and counts flashes in a grid
+of 48 x 27 cells with the definition of WCAG 2.3.1. It fails when more than 2.8 percent of the
+picture flashes more than three times within a second.
+
+## CI
+
+`.github/workflows/ci.yml` on every push to `main` and every pull request:
+
+1. format, lint, import, type check, all tests headless, coverage report;
+2. export Windows and Linux (full and demo), start the Linux build, once more with the Steam
+   library and no Steam client;
+3. upload of reports and builds.
+
+The second job plays the smoke scenario at 1280x800 under `xvfb` with Forward+ on Mesa's
+software Vulkan driver and uploads the pictures.

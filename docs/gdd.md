@@ -1,0 +1,156 @@
+# Skybloom - game design
+
+One line: you run a small fireworks workshop in a bay town, and whatever you pack into a shell
+by hand is exactly what blooms in the sky.
+
+Steam only (Windows, Linux, Steam Deck). Single player. Target price 11.99 USD, demo first.
+
+## Why this game
+
+- The craft-shop sim with customers is the strongest small-team format of 2026 on Steam
+  (review counts read from the store on 2026-12-21): Dressmaker 24,492 reviews at 99%,
+  ReStory 8,838 at 96%, Probably Stolen 10,431 at 97%.
+- Fireworks have an audience and no craft-shop hit yet: Fireworks Mania has 2,964 reviews at 97%.
+- Known competitors, none released with an audience: Hanabi Craft (announced, a sandbox with the
+  same idea of placing stars in a shell), Firework Store Simulator (announced, retail focus),
+  Fireworks Designer (announced, editor). Our difference: people. Commissions with feelings
+  behind them, a town whose festival returns, and shows that you compose. The risk that one of
+  them ships first is real, so the craft must simply be better.
+- The three second clip: a hand lays a ring of stars in a half shell, cut, the ring opens over
+  the water.
+
+## Pillars
+
+1. What you pack is what blooms. The burst is computed from the real position and type of every
+   star. No canned effects, no "quality roll".
+2. Hands first. Every step is touched, short and satisfying. Nothing is a menu that could be a
+   gesture.
+3. Every shell is for someone. A commission is a small story, and the answer is in the sky.
+4. No fail state. A poor match gives a kind, honest reaction and less pay, never a game over.
+
+## Loop
+
+- Minute: read a wish, pack a shell (60 to 180 s), test it over the bay, adjust or deliver.
+- Evening (10 to 15 min): two or three customers, buy supplies, one new thing unlocked.
+- Week (45 to 60 min): the evenings end in a show night. Compose the programme from the shells
+  you made, then watch or fire it yourself in front of the town.
+- Season (4 of them, about 2 to 2.5 h each): new star families, bigger casings, a story chapter,
+  and a festival. The last one is the Midsummer Festival that stopped twelve years ago.
+
+Length: 8 to 10 h story, then Open Bay (free mode, all parts, share codes, weekly theme).
+
+## The shell
+
+A shell is two half spheres. The bench shows the open half from above at an angle.
+
+| Step | What the hand does | What it changes |
+| --- | --- | --- |
+| Casing | pick a size (3, 4, 6, 8, 12 inch) | star capacity, height, burst radius |
+| Stars | lay stars by hand, brush along a ring, fill a layer, use n-fold symmetry | direction, speed, colour, effect of every point of light |
+| Charge | hold to pour rice-hull charge up to a line | burst speed: tight and gentle or wide and hard |
+| Close | press the halves together | mirrors the half, or joins two different halves |
+| Wrap | turn the shell, lay paper strips | roundness: few wraps give a ragged bloom, many a perfect one |
+| Fuse | cut the fuse to length | burst before, at, or after the top of the climb |
+
+How the bench is built (decided while building milestone 1):
+
+- Stars lie in three round layers (outside, middle, heart of the shell) or on a flat paper plate.
+  Tools: tweezers (one star), ring template, cup (fills a layer), the heart mould from
+  the second evening and the star mould from the third. Every tool can repeat a stroke 1 to 12 times around the bowl.
+- Any step can be undone and redone, and a finished shell can be opened again until it is handed
+  over.
+- A test over the bay costs nothing and uses no stock. Reason: the game teaches through looking;
+  a price on looking would teach people to stop. Stock is used when the shell is handed over.
+- Amber and white peony stars and 3 inch casings are topped up every evening, so nobody can
+  run out of money and be stuck (pillar 4).
+- The store can be called from the bench. Reason: wishes name colours the shelf does not have
+  yet, and walking back an evening would be a punishment.
+
+Star position p in the unit ball gives velocity v = normalize(p) * |p| * speed(charge, size),
+plus scatter that wraps reduce. Rings stay rings, a heart stays a heart, an inner layer becomes
+the pistil. Up to three shells-in-shell (secondary breaks) late in the game.
+
+Star families (each with brightness, burn time, drag, tail, end effect): peony, chrysanthemum
+(tail), willow (long gold), glitter, crackle, strobe, comet, colour change (two or three
+stages), ghost (late ignition), falling leaves, crossette (splits), whistle, silver rain,
+ember. Colours: red, orange, amber, gold, lemon, green, teal, blue, violet, pink, silver, white.
+Blue is expensive and late, as in reality.
+
+## Wishes
+
+Customers never name a recipe. They say what they want to feel. Each wish holds 2 to 5 traits
+the analyser can measure from the finished shell:
+
+palette share, warm / cool, shape (ball, ring, double petal, heart, star, spiral, letter-like
+flat figure, free), size, duration, softness (speed, tail, end effect), loudness, density,
+symmetry, surprise (change over time), contrast.
+
+The analyser works on the simulated bloom, not on the recipe, so any road to the result counts.
+After the launch the customer reacts trait by trait in plain words. The notebook records what
+each word meant once it was discovered ("quiet" = no crackle, no whistle, low charge).
+
+Reward: money, reputation, the next page of that person's story, sometimes a keepsake for the
+workshop that also has a use.
+
+## Show night
+
+A timeline of 60 to 120 seconds with 3 to 7 mortar positions. Drag shells on it. Rules the town
+actually feels, shown live as one curve of excitement:
+
+- contrast between neighbours beats repetition,
+- silence before a big break counts,
+- a colour theme held for a passage, then broken, counts,
+- the finale must top the peak so far,
+- overlapping too much washes out (brightness budget).
+
+Two ways to run it: sit with the crowd and watch, or stand at the board and fire by hand on the
+beat for a bonus. Replay with free camera, photo mode, share code.
+
+The first show is 60 seconds long with 3 mortars and at most 24 shells. A mortar needs 1.5 s to
+reload. Firing by hand has a wide window and missing costs nothing: the fuse lights by itself.
+
+## People and story
+
+Lantern Bay: harbour town, wooden houses, a pier, a lighthouse, hills behind. You take over the
+workshop of your grandmother Ilse, who stopped making shells after the festival twelve years
+ago. 14 recurring people (fisher, schoolteacher, twins, baker, widower, ferry captain, the rival
+from the city, the mayor...), 5 to 7 visits each with their own small arc, about 80 commissions,
+4 shows for the story plus 8 optional ones. Tone: warm, funny, sometimes sad, never cruel.
+Ilse's burnt notebook is rebuilt page by page; its pages are star recipes and the reason she
+stopped.
+
+## Progress
+
+Money buys casings, star families, tools (ring template, tweezers, mould, symmetry disc, better
+mortar), workshop comfort and decoration. Reputation opens people and places to launch from
+(beach, pier, boat, hill, lighthouse, castle ruin). Everything has a place in the workshop: no
+abstract upgrade list.
+
+## Look and sound
+
+- Dusk and night. Deep blue-green bay, warm lamplight in the workshop. Hand-made, slightly
+  stylised 3D: real proportions, soft bevels, painted textures, no low-poly look, no grey boxes.
+- Fireworks are the hero: HDR stars, tails, smoke lit by the burst, light falling on houses,
+  water and faces, reflection in the water, sound arriving after the light by real distance.
+- Workshop sounds: paper, grain, wood, twine. Music: sparse piano and strings that answers the
+  show. Everything generated by our own tools, listed for the Steam AI disclosure.
+
+## Accessibility
+
+Photosensitivity mode (caps flash brightness and frequency, no strobe), reduced motion, colour
+names and patterns on all stars for colour-blind play, UI scale, full rebinding, hold or toggle,
+no timed input required anywhere, full controller play on the bench, dyslexia-friendly text option.
+
+## Performance budget
+
+1080p60 on Steam Deck class hardware at medium, 1440p144 on a mid-range PC. A finale of 60
+overlapping shells with 60,000 visible stars, each with a tail, under 6 ms GPU on an RTX 3070 Ti
+and under 1 ms CPU.
+
+## Demo
+
+Week one: evening 1 Marta (baker) and the twins, evening 2 Edvin (fisher) and Ada (teacher),
+evening 3 Anselm (widower) and Ines (ferry captain), evening 4 the show.
+
+First week complete (6 commissions, first show), about 60 minutes, free mode with 3 star
+families. Progress carries over to the full game.

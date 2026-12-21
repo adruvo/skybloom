@@ -1,0 +1,124 @@
+# Architecture
+
+Godot 4.7.2 (standard build), GDScript only, statically typed everywhere. The reasons behind
+the main choices are in [architecture-decisions.md](architecture-decisions.md).
+
+## Layers
+
+```
+src/sim/        Pure rules. RefCounted only. No Node, no singletons, no engine time.
+src/data/       Tables (star families, casings, wishes, week), save store, settings data, ids.
+src/core/       Engine helpers without game rules: motion presets, pointer, input glyphs, dev tools.
+src/platform/   PlatformBackend, NullBackend (local), SteamBackend (GodotSteam adapter).
+src/store/      Entitlements: full game, demo, DLC.
+src/autoload/   Thin singletons that connect the layers to the engine.
+src/fireworks/  Draws blooms: star, smoke and halo shaders, light on the surroundings, sound delay.
+src/world/      Lantern Bay: town, water, workshop, people, the one camera.
+src/bench/      The craft bench: one class per step, the hand, the panels.
+src/story/      Page, visit, reaction, shop, notebook, end of the week.
+src/show/       Planning, running and judging the show night on screen.
+src/ui/         Theme, menu, settings, dialogs, widgets.
+src/game/       Game: shows one Stage per phase of the campaign and saves.
+```
+
+Direction of dependencies: `sim` uses only `sim` and the tables in `data`. `fireworks` and
+`world` read `sim` and never change it. `bench`, `story` and `show` are stages: they turn input
+into calls of `Campaign` and draw the answer. Nothing outside `src/platform/steam_backend.gd`
+calls Steam (`tools/steam_check.gd` checks that adapter).
+
+## From the hand to the sky
+
+```
+BenchState  --design-->  ShellDesign  --BloomBuilder-->  Bloom  --BloomBuffer-->  star.gdshader
+ (steps, undo,            (what is in                  (every star:      \
+  stock limit)             the shell)                   velocity, birth,  `-BloomAnalyser--> BloomTraits
+                                                        burn, light)                              |
+                                                                              Wish --WishJudge----+--> Verdict
+```
+
+- `Ballistics` holds the flight formula once, as text and as functions. `ShaderSource` writes
+  the text into `ballistics.gdshaderinc`. A test evaluates the text, compares it with the
+  functions, and fails when the saved include is out of date.
+- `BloomBuilder` is deterministic: the scatter is seeded by the design's fingerprint, and
+  stars lie on a grid of 0.0001 so a shell read from a save file blooms like the original.
+- Coordinates in the bowl: x to the right, z toward the player, y up out of the bowl. The
+  packed half is y <= 0. `BloomBuilder.to_sky` turns it so the player sees it from below.
+- `BloomAnalyser` samples the bloom (positions, light, sounds). It never sees which tool or
+  button made it. `SolverBot` in `tools/` proves each wish solvable on its evening.
+
+## The sky
+
+`FireworkSky.set_time(t)` is the only input. A `Flight` uploads one `MultiMesh` buffer when a
+shell is launched; the vertex shader evaluates every star and tail segment for the current
+time. Jumping to any moment costs the same as playing. `BurstLights` lights the town, water and
+people with the brightest bursts. `FireworkSound` queues every bang by distance / 343 m/s.
+Photosensitivity mode sets the global `flash_limit` to 0 (no strobe, soft break) and
+`FireworkSky.calm` (what the sky lights swells, it never flashes);
+`tools/flash_check.gd` counts flashes by WCAG 2.3.1.
+
+## The story
+
+`Campaign` is the whole state of a playthrough and its only rule book for progress. It has a
+`Phase` (page, visit, bench, reaction, shop, show plan, show run, show result, week end).
+`Game` builds the `Stage` of the current phase; a stage calls a campaign method and emits
+`moved`; `Game` saves and shows the next one. The world stays loaded between stages, so moving
+from the hatch to the bench is a camera move, not a loading screen.
+
+Saving happens after every move, 1.2 s after a change on the bench and on exit. A running show
+is saved as its plan: closing the game mid-show brings back the planning board.
+
+## Autoloads
+
+Order in `project.godot` matters (later ones use earlier ones).
+
+| Name | Job |
+| --- | --- |
+| `Events` | Signal bus only. No state. |
+| `Settings` | Loads `user://settings.cfg` into `SettingsData`, applies it at boot and on change. |
+| `Platform` | Owns `backend` and `entitlements`. Pumps Steam callbacks. |
+| `Save` | Holds the loaded save dictionary; files are handled by `SaveStore`. |
+| `Audio` | Plays `assets/audio/<name>.ogg` by name: effects, loops, music, button sounds. |
+| `InputHints` | Tracks the last used device for the key hints. |
+| `SceneRouter` | Scene changes with a fade, toasts, dev tools. |
+
+None of them contains game rules.
+
+## Platform
+
+`PlatformFactory.create()` returns `SteamBackend` only when the extension is loaded, Steam was
+not switched off (`--no-steam`, `NO_STEAM=1`) and the client answers; otherwise `NullBackend`,
+which keeps achievements and stats in a local file. Skybloom is a premium game: buying it is the
+unlock. The demo is a separate export with the feature tag `demo`; DLC is asked from the
+platform. Cloud saves are Steam Auto-Cloud, no code. Details: [steam-integration.md](steam-integration.md).
+
+## Save file
+
+`SaveStore` (JSON):
+
+- every file has an integer `version`; `SaveMigrations.migrate()` upgrades step by step;
+- atomic write: `save.json.tmp`, parse it back, old file to `save.json.bak`, rename;
+- recovery: a broken file is moved to `save.json.corrupt` and the backup is used; a file from a
+  newer build is kept as `save.json.newer`;
+- `Campaign.from_dict` accepts anything: damaged parts fall back, stars are clamped to the
+  casing, and a phase that no longer fits goes back to the evening's page.
+
+To change the format: bump `CURRENT_VERSION`, add one migration step, a fixture
+`test/fixtures/saves/vN.json` and a test. Old steps are never edited.
+
+## Interface
+
+- Base size 1920x1080, `canvas_items`, aspect `expand`. Layout by containers (`Ui.place`).
+- Smallest font 24 px, which is 16 px on a 1280x800 screen. A test enforces it.
+- `ThemeBuilder` builds the theme from `Palette`; `tools\build_theme.cmd` saves it.
+- Fraunces for titles, Alegreya Sans for text, Caveat for handwriting, Atkinson Hyperlegible
+  Next for the easy-to-read option.
+- Every screen works with keyboard, gamepad and mouse. On the bench a stick moves the hand
+  (`Pointer`). Holding can be switched to pressing once. Nothing needs timing.
+- `UiOverlay` locks the screen below a modal and gives the focus back on close.
+- Motion goes through `Juice` and respects reduced motion.
+
+## Dev tools
+
+`DevTools` reads arguments after `--` and attaches a node from `tools/`: `--autoplay`,
+`--bench`, `--flashes`, `--lab`. The folders `tools/`, `test/`, `docs/`, `art/`, `ci/` and
+gdUnit4 are not in exports.

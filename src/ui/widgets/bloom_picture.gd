@@ -1,0 +1,48 @@
+class_name BloomPicture
+extends Control
+## A small drawing of a bloom at its best moment, made from the real stars.
+
+const MOST_STARS: int = 260
+const LOOK_AT: float = 1.1
+
+var _bloom: Bloom
+
+
+func _init(bloom: Bloom, side: float) -> void:
+	_bloom = bloom
+	custom_minimum_size = Vector2(side, side)
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func show_bloom(bloom: Bloom) -> void:
+	_bloom = bloom
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_picture(self, _bloom, Rect2(Vector2.ZERO, size))
+
+
+## Draws a bloom into any rectangle of a canvas.
+static func draw_picture(canvas: CanvasItem, bloom: Bloom, area: Rect2) -> void:
+	var middle: Vector2 = area.get_center()
+	var half: float = minf(area.size.x, area.size.y) * 0.5
+	canvas.draw_circle(middle, half, Color(Palette.NIGHT_DEEP, 0.92))
+	if bloom == null or bloom.size() == 0:
+		return
+	var time: float = bloom.burst_at + LOOK_AT
+	var zoom: float = half * 0.84 / maxf(bloom.radius, 1.0)
+	var step: int = maxi(ceili(float(bloom.size()) / float(MOST_STARS)), 1)
+	for index: int in range(0, bloom.size(), step):
+		var bright: float = bloom.brightness(index, time)
+		if bright <= 0.03:
+			continue
+		var place: Vector3 = (bloom.position(index, time) - bloom.burst_point) * zoom
+		var spot: Vector2 = Vector2(place.x, -place.y)
+		if spot.length() > half * 0.98:
+			continue
+		var colour: Color = StarColours.PAINT[bloom.colour(index, time)].lightened(0.25)
+		canvas.draw_circle(
+			middle + spot, maxf(half * 0.024, 0.9), Color(colour, clampf(bright, 0.35, 1.0))
+		)

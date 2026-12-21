@@ -1,0 +1,265 @@
+keys,en,sk
+GAME_TITLE,Skybloom,Skybloom
+GAME_TAGLINE,Pack it by hand. Watch it bloom.,"Naplň ju rukami. Pozri, ako rozkvitne."
+MENU_PLAY,Play,Hrať
+MENU_SETTINGS,Settings,Nastavenia
+MENU_QUIT,Quit,Ukončiť
+MENU_DEMO_BADGE,Demo,Demo
+COMMON_BACK,Back,Späť
+COMMON_CANCEL,Cancel,Zrušiť
+QUIT_TITLE,Quit the game?,Ukončiť hru?
+QUIT_TEXT,Your progress is saved.,Tvoj postup je uložený.
+QUIT_CONFIRM,Quit,Ukončiť
+HINT_SELECT,Select,Vybrať
+HINT_BACK,Back,Späť
+HINT_QUIT,Quit,Ukončiť
+HINT_CHANGE,Change,Zmeniť
+HINT_RESUME,Resume,Pokračovať
+SETTINGS_TITLE,Settings,Nastavenia
+SETTINGS_AUDIO,Audio,Zvuk
+SETTINGS_MASTER,Master volume,Celková hlasitosť
+SETTINGS_MUSIC,Music,Hudba
+SETTINGS_SFX,Sound effects,Zvukové efekty
+SETTINGS_DISPLAY,Display,Obraz
+SETTINGS_WINDOW_MODE,Window mode,Režim okna
+SETTINGS_WINDOW_WINDOWED,Windowed,V okne
+SETTINGS_WINDOW_BORDERLESS,Borderless,Bez okrajov
+SETTINGS_WINDOW_FULLSCREEN,Fullscreen,Celá obrazovka
+SETTINGS_VSYNC,Vertical sync,Vertikálna synchronizácia
+SETTINGS_UI_SCALE,Interface size,Veľkosť rozhrania
+SETTINGS_ACCESSIBILITY,Game and accessibility,Hra a prístupnosť
+SETTINGS_LANGUAGE,Language,Jazyk
+SETTINGS_LANGUAGE_SYSTEM,System,Podľa systému
+SETTINGS_REDUCED_MOTION,Reduced motion,Obmedziť pohyb
+SETTINGS_CONTROLS,Controls,Ovládanie
+SETTINGS_PRESS_KEY,Press a key...,Stlač kláves...
+SETTINGS_RESET_CONTROLS,Reset controls,Obnoviť ovládanie
+SETTINGS_RESET,Reset all,Obnoviť všetko
+SETTINGS_RESET_TITLE,Reset all settings?,Obnoviť všetky nastavenia?
+SETTINGS_RESET_TEXT,"Volume, display, language and controls return to their defaults.","Hlasitosť, obraz, jazyk aj ovládanie sa vrátia na pôvodné hodnoty."
+SETTINGS_RESET_CONFIRM,Reset,Obnoviť
+ACTION_PAUSE,Pause,Pauza
+PAUSE_TITLE,Paused,Pauza
+PAUSE_RESUME,Resume,Pokračovať
+PAUSE_TO_MENU,Main menu,Hlavné menu
+PAUSE_TO_MENU_TITLE,Return to the main menu?,Vrátiť sa do hlavného menu?
+PAUSE_TO_MENU_TEXT,The story is saved. You can go on from this very moment.,Príbeh je uložený. Pokračovať môžeš presne odtiaľto.
+PAUSE_TO_MENU_CONFIRM,Main menu,Hlavné menu
+TOAST_SAVE_RECOVERED,Save restored from backup.,Uložená hra obnovená zo zálohy.
+TOAST_SAVE_RESET,The save file was damaged. Starting fresh.,Uložená hra bola poškodená. Začíname odznova.
+TOAST_SAVE_FAILED,Saving failed.,Ukladanie zlyhalo.
+TOAST_SETTINGS_RESET,Settings reset.,Nastavenia obnovené.
+TOAST_CONTROLS_RESET,Controls reset.,Ovládanie obnovené.
+MENU_CONTINUE,Continue,Pokračovať
+MENU_NEW,New story,Nový príbeh
+MENU_NEW_TITLE,Start a new story?,Začať nový príbeh?
+MENU_NEW_TEXT,The story you have now will be replaced.,Rozohraný príbeh sa nahradí novým.
+MENU_NEW_CONFIRM,Start again,Začať odznova
+COMMON_NEXT,Next,Ďalej
+SETTINGS_QUALITY,Picture quality,Kvalita obrazu
+SETTINGS_QUALITY_LOW,Low,Nízka
+SETTINGS_QUALITY_MEDIUM,Medium,Stredná
+SETTINGS_QUALITY_HIGH,High,Vysoká
+SETTINGS_PHOTOSENSITIVE,Photosensitive mode (no flashes),Pre citlivých na svetlo (bez zábleskov)
+SETTINGS_STAR_MARKS,Patterns on stars,Vzory na hviezdach
+SETTINGS_EASY_FONT,Easy to read letters,Ľahko čitateľné písmo
+SETTINGS_TOGGLE_HOLDS,Press once instead of holding,Stlačiť raz namiesto držania
+ACTION_CURSOR_UP,Hand up,Ruka hore
+ACTION_CURSOR_DOWN,Hand down,Ruka dole
+ACTION_CURSOR_LEFT,Hand left,Ruka vľavo
+ACTION_CURSOR_RIGHT,Hand right,Ruka vpravo
+ACTION_USE,Use the hand,Použiť ruku
+ACTION_ERASE,Take away,Odobrať
+ACTION_LAYER_NEXT,Next layer,Ďalšia vrstva
+ACTION_LAYER_PREV,Previous layer,Predošlá vrstva
+ACTION_STAR_NEXT,Next star,Ďalšia hviezda
+ACTION_STAR_PREV,Previous star,Predošlá hviezda
+ACTION_SYMMETRY_NEXT,More repeats,Viac opakovaní
+ACTION_SYMMETRY_PREV,Fewer repeats,Menej opakovaní
+ACTION_TOOL_NEXT,Next tool,Ďalší nástroj
+ACTION_UNDO,Undo,Späť o krok
+ACTION_REDO,Redo,Znova
+ACTION_ADVANCE,Next step,Ďalší krok
+ACTION_NOTEBOOK,Notebook,Zápisník
+STATUS_EVENING,Evening %d,Večer %d
+STATUS_MONEY,%d crowns   good name %d,%d korún   dobré meno %d
+PAGE_EVENING,Evening %d,Večer %d
+PAGE_CLOSE,Close the notebook,Zavrieť zápisník
+HINT_SKIP,Skip,Preskočiť
+HINT_LAY,Lay,Uložiť
+HINT_ERASE,Take away,Odobrať
+HINT_STAR,Star,Hviezda
+HINT_LAYER,Layer,Vrstva
+HINT_FOLDS,Repeats,Opakovania
+HINT_TOOL,Tool,Nástroj
+HINT_BOOK,Notebook,Zápisník
+HINT_PLACE,Place or pick up,Položiť alebo zdvihnúť
+HINT_SHELL,Shell,Guľa
+HINT_PREVIEW,Try from here,Skúsiť odtiaľto
+HINT_FIRE,Fire,Odpáliť
+HINT_CAMERA,Change place,Zmeniť miesto
+HINT_STEP_CASING,Choose,Vybrať
+HINT_STEP_STARS,Lay,Uložiť
+HINT_STEP_CHARGE,Hold to pour,Drž a sypeš
+HINT_STEP_CLOSE,Hold to press,Drž a tlačíš
+HINT_STEP_WRAP,Hold to turn,Drž a otáčaš
+HINT_STEP_FUSE,Hold to cut,Drž a strihaš
+HINT_STEP_READY,Select,Vybrať
+STEP_CASING,Casing,Obal
+STEP_STARS,Stars,Hviezdy
+STEP_CHARGE,Charge,Náplň
+STEP_CLOSE,Close,Zavrieť
+STEP_WRAP,Wrap,Obaliť
+STEP_FUSE,Fuse,Zápalnica
+STEP_READY,Ready,Hotovo
+HELP_CASING,Pick a size. Bigger flies higher and holds more. Press the lifted one again to start.,Vyber veľkosť. Väčšia letí vyššie a viac sa do nej zmestí. Stlač zdvihnutú ešte raz a začni.
+HELP_STARS_HAND,"One star at a time, or a line if you keep moving.","Po jednej hviezde, alebo v línii, keď ruku neposunieš preč."
+HELP_STARS_RING,Hold and go round. The ring keeps the width you started with.,"Drž a obíď dokola. Kruh si drží šírku, s ktorou začneš."
+HELP_STARS_POUR,Hold and sweep to fill the whole layer.,"Drž a prechádzaj miskou, vyplníš celú vrstvu."
+HELP_STARS_HEART,The heart mould lies on paper. Hold and follow its edge.,Srdcová forma leží na papieri. Drž a choď po jej okraji.
+HELP_STARS_STAR,The star mould lies on paper. Hold and follow its edge.,Hviezdna forma leží na papieri. Drž a choď po jej okraji.
+HELP_CHARGE,"Little charge: slow and close together. A full bowl: wide, hard and loud.","Málo náplne: pomaly a blízko seba. Plná miska: široko, tvrdo a nahlas."
+HELP_CLOSE,Press the halves together. The other half will be a mirror of this one.,Pritlač polovice k sebe. Druhá bude zrkadlom tejto.
+HELP_WRAP,Turn the shell. Every strip of paper makes the bloom rounder.,Otáčaj guľu. Každý pásik papiera spraví kvet guľatejším.
+HELP_FUSE,Short: it opens on the way up. Long: on the way down. The cut snaps at the very top.,Krátka: otvorí sa cestou hore. Dlhá: cestou dole. Rez zacvakne presne na vrchole.
+HELP_READY,It looks like nothing. That is the best part.,Vyzerá ako nič. To je na tom to najlepšie.
+BENCH_STARS,Stars,Hviezdy
+BENCH_TOOL,Tool,Nástroj
+BENCH_LAYER,Layer,Vrstva
+BENCH_FOLDS,Repeat around,Opakovať dokola
+BENCH_ROOM,Room for %d more,Miesto ešte na %d
+BENCH_CLEAR,Empty the bowl,Vysypať misku
+BENCH_UNDO,Undo,Späť o krok
+BENCH_REDO,Redo,Znova
+BENCH_BACK,Step back,Predošlý krok
+BENCH_NEXT,Next step,Ďalší krok
+BENCH_OTHER_HALF,Pack the other half differently,Druhú polovicu naplniť inak
+BENCH_USE_MIRROR,Mirror this half after all,Predsa len zrkadliť túto
+BENCH_NOT_ENOUGH,Not enough stars or casings left for this one.,Na túto už nie je dosť hviezd alebo obalov.
+READY_TITLE,Ready to fly,Môže letieť
+READY_TEXT,A test costs nothing. Ilse always made two of everything and called one of them practice.,Skúška nestojí nič. Ilse robila všetko dvakrát a tomu prvému hovorila cvičenie.
+READY_SEEN,The sky showed:,Obloha ukázala:
+READY_TEST,Test it over the bay,Vyskúšať nad zálivom
+READY_DELIVER,Hand it over,Odovzdať
+READY_CHANGE,Change something,Niečo zmeniť
+REACTION_PAY,+%d crowns   +%d good name,+%d korún   +%d dobré meno
+SHOP_TITLE,The harbour store,Prístavný obchod
+SHOP_TEXT,"The boy with the crate waits while you count. Amber, white and small casings are topped up for free.","Chlapec s debnou počká, kým spočítaš. Jantárové, biele a malé obaly dopĺňa zadarmo."
+SHOP_LEAVE,Lock up for tonight,Na dnes zamknúť
+SHOP_HAVE,you have %d,máš %d
+SHOP_BUY,%d crowns,%d korún
+SHOP_CASING_HOLDS,holds %d stars,zmestí sa %d hviezd
+BOOK_WISH,The wish,Prianie
+BOOK_SHELLS,Your shells,Tvoje gule
+BOOK_WORDS,What they meant,Čo tým mysleli
+BOOK_PAGES,Ilse's pages,Ilsine strany
+BOOK_HINT,In the margin:,Na okraji:
+BOOK_USE,Put on the bench,Dať na stôl
+BOOK_EMPTY,Nothing here yet. Give it an evening.,Zatiaľ nič. Daj tomu večer.
+PLAN_TITLE,Tonight's programme,Dnešný program
+PLAN_SCORE,the town: %d of 100,mesto: %d zo 100
+PLAN_PREVIEW,Try from here,Skúsiť odtiaľto
+PLAN_STOP,Stop,Zastaviť
+PLAN_CLEAR,Empty,Vyprázdniť
+PLAN_WATCH,Sit with the crowd,Sadnúť si medzi ľudí
+PLAN_FIRE,Fire by hand,Odpaľovať rukou
+RULE_CONTRAST,contrast,kontrast
+RULE_REPETITION,the same again,zase to isté
+RULE_SILENCE,silence before,ticho predtým
+RULE_THEME,colour theme,farebná téma
+RULE_WASHED_OUT,too much at once,priveľa naraz
+RULE_FINALE,a real finale,poriadne finále
+RULE_WEAK_END,a tired end,unavený koniec
+RULE_CONTRAST_TEXT,"Neighbours that differed, and each looked better for it.","Susedia, ktorí sa líšili, a každý preto vyzeral lepšie."
+RULE_REPETITION_TEXT,The same shell twice in a row. People started talking.,Tá istá guľa dvakrát po sebe. Ľudia sa začali rozprávať.
+RULE_SILENCE_TEXT,"A pause long enough to hear the water, then the break.","Pauza, v ktorej bolo počuť vodu, a potom rana."
+RULE_THEME_TEXT,A colour that stayed until everybody had noticed.,"Farba, ktorá zostala, kým si ju nevšimli všetci."
+RULE_WASHED_OUT_TEXT,So much light that nobody saw any of it.,"Toľko svetla, že z neho nikto nič nevidel."
+RULE_FINALE_TEXT,The end was bigger than everything before it.,Koniec bol väčší než všetko pred ním.
+RULE_WEAK_END_TEXT,The best was over before the end.,"To najlepšie bolo preč skôr, než prišiel koniec."
+RESULT_TITLE,The smoke drifts off,Dym odpláva
+RESULT_TOWN_0,They clapped because they are polite. Marta says the first loaf is always for the birds.,"Tlieskali, lebo sú slušní. Marta vraví, že prvý bochník je vždy pre vtáky."
+RESULT_TOWN_1,"They clapped, and a few stayed on the pier, looking up, in case there was more.","Tlieskali a pár ľudí zostalo na móle a pozeralo hore, či nepríde ešte niečo."
+RESULT_TOWN_2,They were loud for a long time. The twins have already asked about next week.,Dlho boli hluční. Dvojčatá sa už pýtali na budúci týždeň.
+RESULT_TOWN_3,Nobody clapped. Not for a good while. Then everybody did at once.,Nikto netlieskal. Dobrú chvíľu. A potom všetci naraz.
+RESULT_SCORE,%d of 100,%d zo 100
+RESULT_PAY,The town paid %d crowns.,Mesto zaplatilo %d korún.
+RESULT_AGAIN,Compose it again,Zložiť ho znova
+RESULT_NEXT,Walk home,Ísť domov
+LAYER_OUTER,Outside,Vonkajšia
+LAYER_MIDDLE,Middle,Stredná
+LAYER_CORE,Heart of the shell,Jadro
+LAYER_PLATE,Paper plate,Papierový tanier
+TOOL_HAND,Tweezers,Pinzeta
+TOOL_RING,Ring template,Kruhová šablóna
+TOOL_POUR,Cup,Pohárik
+TOOL_HEART,Heart mould,Srdcová forma
+TOOL_STAR,Star mould,Hviezdna forma
+CASING_3,3 inch casing,3-palcový obal
+CASING_4,4 inch casing,4-palcový obal
+CASING_6,6 inch casing,6-palcový obal
+CASING_8,8 inch casing,8-palcový obal
+CASING_12,12 inch casing,12-palcový obal
+COLOUR_RED,red,červená
+COLOUR_ORANGE,orange,oranžová
+COLOUR_AMBER,amber,jantárová
+COLOUR_GOLD,gold,zlatá
+COLOUR_LEMON,lemon,citrónová
+COLOUR_GREEN,green,zelená
+COLOUR_TEAL,teal,tyrkysová
+COLOUR_BLUE,blue,modrá
+COLOUR_VIOLET,violet,fialová
+COLOUR_PINK,pink,ružová
+COLOUR_SILVER,silver,strieborná
+COLOUR_WHITE,white,biela
+SHAPE_FREE,no shape at all,žiadny tvar
+SHAPE_BALL,a ball,guľa
+SHAPE_RING,a ring,kruh
+SHAPE_DOUBLE,a ball in a ball,guľa v guli
+SHAPE_HEART,a heart,srdce
+SHAPE_STAR,a star,hviezda
+SHAPE_SPIRAL,a spiral,špirála
+SHAPE_FLAT,a flat picture,plochý obrázok
+WORD_SIZE_0,small,malá
+WORD_SIZE_1,wide,široká
+WORD_SIZE_2,huge,obrovská
+WORD_DURATION_0,gone quickly,rýchlo preč
+WORD_DURATION_1,stays a while,chvíľu zostane
+WORD_DURATION_2,stays long,zostane dlho
+WORD_SOFTNESS_0,sharp,ostrá
+WORD_SOFTNESS_1,even,vyrovnaná
+WORD_SOFTNESS_2,soft,mäkká
+WORD_LOUDNESS_0,quiet,tichá
+WORD_LOUDNESS_1,a good bang,poriadna rana
+WORD_LOUDNESS_2,loud,hlučná
+FAMILY_PEONY,Peony,Pivonka
+FAMILY_PEONY_TEXT,"clean points, no tail",čisté body bez chvosta
+FAMILY_CHRYSANTHEMUM,Chrysanthemum,Chryzantéma
+FAMILY_CHRYSANTHEMUM_TEXT,every point draws a line,každý bod za sebou ťahá čiaru
+FAMILY_WILLOW,Willow,Vŕba
+FAMILY_WILLOW_TEXT,"falls slowly, for a long time",padá pomaly a dlho
+FAMILY_GLITTER,Glitter,Trblietka
+FAMILY_GLITTER_TEXT,tail full of small sparks,chvost plný drobných iskier
+FAMILY_CRACKLE,Crackle,Praskavka
+FAMILY_CRACKLE_TEXT,ends in a handful of snaps,skončí hrsťou prasknutí
+FAMILY_STROBE,Strobe,Blikavka
+FAMILY_STROBE_TEXT,hangs and blinks,visí a bliká
+FAMILY_COMET,Comet,Kométa
+FAMILY_COMET_TEXT,"few, thick and bright","málo, hrubé a jasné"
+FAMILY_CHANGING,Turncoat,Premenlivka
+FAMILY_CHANGING_TEXT,"starts as one colour, ends as another","začne jednou farbou, skončí inou"
+FAMILY_GHOST,Ghost,Duch
+FAMILY_GHOST_TEXT,lights up late,rozsvieti sa neskoro
+FAMILY_LEAVES,Falling leaves,Padajúce listy
+FAMILY_LEAVES_TEXT,"drifts down, tumbling",znáša sa dole a prevracia
+FAMILY_CROSSETTE,Crossette,Krížovka
+FAMILY_CROSSETTE_TEXT,every point splits in four,každý bod sa rozdelí na štyri
+FAMILY_WHISTLE,Whistle,Pískavka
+FAMILY_WHISTLE_TEXT,you hear it before you see it,skôr ju počuť než vidieť
+FAMILY_RAIN,Rain,Dážď
+FAMILY_RAIN_TEXT,"thin and silvery, falls straight","tenká a strieborná, padá rovno"
+FAMILY_EMBER,Ember,Uhlík
+FAMILY_EMBER_TEXT,barely glows,sotva žeravie
+BENCH_STORE,Call the store,Zavolať obchod
+SHOP_BACK,Back to the bench,Späť k stolu
+ACTION_STORE,Call the store,Zavolať obchod

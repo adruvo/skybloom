@@ -1,0 +1,202 @@
+class_name BenchView
+extends Node3D
+## The bench in three dimensions: shows a BenchState and lets the current step act on it.
+## Every step is its own small class in steps/; this node owns the shared pieces.
+
+signal step_changed(step: BenchState.Step)
+
+## Radius of the open half on the bench, by casing. Not to scale: small shells would be
+## hard to work in.
+const BOWL: PackedFloat32Array = [0.15, 0.168, 0.185, 0.2, 0.215]
+const STAND: float = 0.052
+
+var state: BenchState
+var workshop: Workshop
+var pointer: Pointer = Pointer.new()
+## What the hand holds: chosen in the HUD, used by the star step.
+var tool: Catalogue.Tool = Catalogue.Tool.HAND
+var layer: BenchGeometry.Layer = BenchGeometry.Layer.OUTER
+var folds: int = 1
+var kind: int = 0
+
+var stars: BenchStars
+var ghosts: BenchStars
+
+var _steps: Dictionary[BenchState.Step, BenchStep] = {}
+var _current: BenchStep
+var _shown: int = -1
+var _holding: bool = false
+
+
+func _init(bench: BenchState, room: Workshop) -> void:
+	state = bench
+	workshop = room
+	position = Workshop.BENCH_TOP
+	stars = BenchStars.new(room.part("Star").mesh, false)
+	ghosts = BenchStars.new(room.part("Star").mesh, true)
+	_steps = {
+		BenchState.Step.CASING: CasingStep.new(self),
+		BenchState.Step.STARS: StarsStep.new(self),
+		BenchState.Step.CHARGE: ChargeStep.new(self),
+		BenchState.Step.CLOSE: CloseStep.new(self),
+		BenchState.Step.WRAP: WrapStep.new(self),
+		BenchState.Step.FUSE: FuseStep.new(self),
+		BenchState.Step.READY: ReadyStep.new(self),
+	}
+
+
+func _ready() -> void:
+	add_child(stars)
+	add_child(ghosts)
+	pointer.place(get_viewport().get_visible_rect().size * Vector2(0.5, 0.5))
+	state.changed.connect(refresh)
+	refresh()
+
+
+func _exit_tree() -> void:
+	if _current != null:
+		_current.leave()
+	for tool_name: String in Workshop.TOOLS:
+		workshop.part(tool_name).visible = false
+
+
+## Current step, for the HUD.
+func current() -> BenchStep:
+	return _current
+
+
+func refresh() -> void:
+	stars.position = centre()
+	ghosts.position = centre()
+	if state.step != _shown:
+		if _current != null:
+			_current.leave()
+		_shown = state.step
+		_holding = false
+		_current = _steps[state.step]
+		_current.enter()
+		step_changed.emit(state.step)
+	_current.refresh()
+
+
+## The shelf changed: the step looks at it again.
+func restart_step() -> void:
+	_current.leave()
+	_current.enter()
+	_current.refresh()
+
+
+func bowl() -> float:
+	return BOWL[state.design.casing]
+
+
+## Middle of the shell above the bench.
+func centre() -> Vector3:
+	return Vector3(0.0, bowl() + STAND, 0.0)
+
+
+## A model part placed on the bench.
+func put(part_name: String, at: Vector3, size: float = 1.0) -> MeshInstance3D:
+	var part: MeshInstance3D = workshop.part(part_name)
+	part.visible = true
+	part.transform = Transform3D(Basis.from_scale(Vector3.ONE * size), Workshop.BENCH_TOP + at)
+	return part
+
+
+func hide_part(part_name: String) -> void:
+	workshop.part(part_name).visible = false
+
+
+## Shows the stars of the open half.
+func draw_stars() -> void:
+	var points: PackedVector3Array = state.points()
+	stars.show_stars(points, state.kinds(), sizes_of(points), bowl())
+	stars.visible = true
+
+
+## Star size follows the spacing of the place it lies in.
+func sizes_of(points: PackedVector3Array) -> PackedFloat32Array:
+	var result: PackedFloat32Array = PackedFloat32Array()
+	for point: Vector3 in points:
+		result.append(BenchGeometry.spacing(state.design.casing, layer_of(point)) * 0.46)
+	return result
+
+
+static func layer_of(point: Vector3) -> BenchGeometry.Layer:
+	if absf(point.y) < 0.001:
+		return BenchGeometry.Layer.PLATE
+	var away: float = point.length()
+	if away > 0.76:
+		return BenchGeometry.Layer.OUTER
+	return BenchGeometry.Layer.MIDDLE if away > 0.45 else BenchGeometry.Layer.CORE
+
+
+## Where the hand points on a level plane, in bench space.
+func on_plane(height: float) -> Vector3:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var from: Vector3 = to_local(camera.project_ray_origin(pointer.position))
+	var way: Vector3 = (
+		to_local(
+			(
+				camera.project_ray_origin(pointer.position)
+				+ camera.project_ray_normal(pointer.position)
+			)
+		)
+		- from
+	)
+	if absf(way.y) < 0.0001:
+		return from
+	return from + way * ((height - from.y) / way.y)
+
+
+## Where the hand points in the opening, for the layer that is being packed.
+func on_layer(target: BenchGeometry.Layer) -> Vector2:
+	var middle: Vector3 = centre()
+	var rim: Vector3 = on_plane(middle.y) - middle
+	if target != BenchGeometry.Layer.PLATE:
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		var from: Vector3 = to_local(camera.project_ray_origin(pointer.position)) - middle
+		var way: Vector3 = (rim - from).normalized()
+		var radius: float = BenchGeometry.RADIUS[target] * bowl()
+		var along: float = -from.dot(way)
+		var off: float = radius * radius - (from + way * along).length_squared()
+		if off > 0.0:
+			var hit: Vector3 = from + way * (along + sqrt(off))
+			return Vector2(hit.x, hit.z) / bowl()
+	return Vector2(rim.x, rim.z) / bowl()
+
+
+func _process(delta: float) -> void:
+	if _current == null:
+		return
+	var direction: Vector2 = Input.get_vector(
+		&"cursor_left", &"cursor_right", &"cursor_up", &"cursor_down"
+	)
+	pointer.push(direction, delta, get_viewport().get_visible_rect().size)
+	_current.hover(delta)
+	if _holding:
+		_current.hold(delta)
+
+
+## Feeds one event. True when the bench used it.
+func handle(event: InputEvent) -> bool:
+	if event is InputEventMouse:
+		var mouse: InputEventMouse = event
+		pointer.place(mouse.position)
+	if event.is_action_pressed(&"use"):
+		if Settings.data.toggle_holds and _holding and _current.is_held():
+			_release()
+			return true
+		_holding = true
+		_current.press()
+		return true
+	if event.is_action_released(&"use") and _holding:
+		if not (Settings.data.toggle_holds and _current.is_held()):
+			_release()
+		return true
+	return _current.handle(event)
+
+
+func _release() -> void:
+	_holding = false
+	_current.release()

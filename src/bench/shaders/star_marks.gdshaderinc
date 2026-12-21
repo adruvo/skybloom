@@ -1,0 +1,38 @@
+// The twelve patterns that tell star colours apart without hue. p runs from -1 to 1.
+// Same order as StarColours.Mark. Returns 1 on the mark.
+
+float mark_edge(float d) {
+	float w = max(fwidth(d), 0.02);
+	return 1.0 - smoothstep(-w, w, d);
+}
+
+float mark_box(vec2 p, vec2 b) {
+	vec2 q = abs(p) - b;
+	return max(q.x, q.y);
+}
+
+float star_mark(int id, vec2 p) {
+	float r = length(p);
+	float a = atan(p.x, -p.y);
+	switch (id) {
+		case 0: return mark_edge(r - 0.3);
+		case 1: return mark_edge(mark_box(p, vec2(0.6, 0.16)));
+		case 2: return mark_edge(min(mark_box(p, vec2(0.55, 0.13)), mark_box(p, vec2(0.13, 0.55))));
+		case 3: return mark_edge(abs(r - 0.42) - 0.12);
+		case 4: {
+			float k = abs(fract(a / 6.2831853 * 5.0 + 0.5) - 0.5) * 2.0;
+			return mark_edge(r - mix(0.62, 0.25, k));
+		}
+		case 5: return mark_edge(max(abs(p.x) * 0.866 - p.y * 0.5, p.y) - 0.3);
+		case 6: return mark_edge(abs(p.y - sin(p.x * 6.5) * 0.17) - 0.11 + max(abs(p.x) - 0.6, 0.0));
+		case 7: return mark_edge(abs(mark_box(p, vec2(0.36))) - 0.1);
+		case 8: return mark_edge(abs(p.x) + abs(p.y) - 0.5);
+		case 9: {
+			vec2 q = vec2(abs(p.x), -p.y + 0.1) * 1.55;
+			float d = q.x * q.x + pow(q.y - sqrt(q.x + 0.001) * 0.62, 2.0) - 0.36;
+			return mark_edge(d * 0.6);
+		}
+		case 10: return mark_edge(max(r - 0.5, p.x));
+	}
+	return 0.0;
+}

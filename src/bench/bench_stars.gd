@@ -1,0 +1,50 @@
+class_name BenchStars
+extends MultiMeshInstance3D
+## Draws the stars that lie in the open half, or the ghosts of those about to be laid.
+
+const SHADER: Shader = preload("res://src/bench/shaders/bench_star.gdshader")
+const MOST: int = 700
+## Inner radius of the bowl.
+const WALL: float = 0.95
+
+var _material: ShaderMaterial
+var _ghosts: bool
+
+
+func _init(mesh: Mesh, ghosts: bool) -> void:
+	_ghosts = ghosts
+	_material = ShaderMaterial.new()
+	_material.shader = SHADER
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.use_custom_data = true
+	multimesh.mesh = mesh
+	multimesh.instance_count = MOST
+	multimesh.visible_instance_count = 0
+	material_override = _material
+	if ghosts:
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## points in the unit ball, bowl is the radius of the bowl in metres.
+func show_stars(
+	points: PackedVector3Array, kinds: PackedInt32Array, sizes: PackedFloat32Array, bowl: float
+) -> void:
+	_material.set_shader_parameter(&"show_marks", 1.0 if Settings.data.star_marks else 0.0)
+	var count: int = mini(points.size(), MOST)
+	multimesh.visible_instance_count = count
+	for index: int in count:
+		var kind: int = kinds[index]
+		var colour: int = StarKind.colour(kind)
+		var form: Basis = Basis.from_scale(Vector3.ONE * sizes[index] * bowl)
+		# Stars lie against the wall, they do not poke through it.
+		var inside: float = (WALL - sizes[index]) / BenchGeometry.RADIUS[BenchGeometry.Layer.OUTER]
+		multimesh.set_instance_transform(index, Transform3D(form, points[index] * bowl * inside))
+		multimesh.set_instance_color(index, StarColours.PAINT[colour].srgb_to_linear())
+		var mark: float = float(StarColours.mark(colour)) + 1.0
+		var second: Color = Color(0.0, 0.0, 0.0)
+		if StarKind.second(kind) != colour:
+			second = StarColours.PAINT[StarKind.second(kind)].srgb_to_linear()
+		second.a = -mark if _ghosts else mark
+		multimesh.set_instance_custom_data(index, second)

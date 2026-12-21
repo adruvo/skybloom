@@ -1,0 +1,15 @@
+Copyright (c) 2026 Adruvo. All rights reserved.
+
+Skybloom is a commercial game. Its source is public to read, not to reuse.
+No permission is granted to use, copy, modify or distribute this software
+without prior written permission of the copyright holder.
+
+Third party components keep their own licenses:
+- addons/gdUnit4: MIT, see addons/gdUnit4/LICENSE
+- addons/godotsteam: MIT, see addons/godotsteam/license.md
+- assets/fonts, SIL Open Font License 1.1, one license file per family:
+  Fraunces (Fraunces-OFL.txt), Alegreya Sans (AlegreyaSans-OFL.txt),
+  Caveat (Caveat-OFL.txt), Atkinson Hyperlegible Next (AtkinsonNext-OFL.txt)
+
+Models, textures, sounds and music are made by the scripts in art/ and belong to
+the copyright holder.

@@ -1,0 +1,178 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Skybloom"
+config/version="0.1.0"
+run/main_scene="res://src/ui/main_menu/main_menu.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Skybloom"
+config/features=PackedStringArray("4.7", "Forward Plus")
+boot_splash/bg_color=Color(0.016, 0.043, 0.067, 1)
+boot_splash/show_image=true
+boot_splash/image="res://assets/icon/splash.png"
+boot_splash/stretch_mode=0
+config/icon="res://assets/icon/icon.png"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
+[autoload]
+
+Events="*res://src/autoload/events.gd"
+Settings="*res://src/autoload/settings.gd"
+Platform="*res://src/autoload/platform.gd"
+Save="*res://src/autoload/save.gd"
+Audio="*res://src/autoload/audio.gd"
+InputHints="*res://src/autoload/input_hints.gd"
+SceneRouter="*res://src/autoload/scene_router.gd"
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/unsafe_property_access=2
+gdscript/warnings/unsafe_method_access=2
+gdscript/warnings/unsafe_cast=2
+gdscript/warnings/unsafe_call_argument=2
+gdscript/warnings/directory_rules={
+"res://addons": 0
+}
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom="res://src/ui/theme/main_theme.tres"
+
+[input]
+
+ui_accept={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194309), Object(InputEventKey,"keycode":4194310), Object(InputEventKey,"keycode":32), Object(InputEventJoypadButton,"button_index":0)]
+}
+ui_cancel={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194305), Object(InputEventJoypadButton,"button_index":1)]
+}
+cursor_left={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventKey,"physical_keycode":4194319), Object(InputEventJoypadMotion,"axis":0,"axis_value":-1.0)]
+}
+cursor_right={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"physical_keycode":4194321), Object(InputEventJoypadMotion,"axis":0,"axis_value":1.0)]
+}
+cursor_up={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":87), Object(InputEventKey,"physical_keycode":4194320), Object(InputEventJoypadMotion,"axis":1,"axis_value":-1.0)]
+}
+cursor_down={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":83), Object(InputEventKey,"physical_keycode":4194322), Object(InputEventJoypadMotion,"axis":1,"axis_value":1.0)]
+}
+use={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":32), Object(InputEventMouseButton,"button_index":1), Object(InputEventJoypadButton,"button_index":0)]
+}
+erase={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":88), Object(InputEventMouseButton,"button_index":2), Object(InputEventJoypadButton,"button_index":2)]
+}
+layer_next={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":82), Object(InputEventMouseButton,"button_index":4), Object(InputEventJoypadButton,"button_index":10)]
+}
+layer_prev={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":70), Object(InputEventMouseButton,"button_index":5), Object(InputEventJoypadButton,"button_index":9)]
+}
+star_next={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":67), Object(InputEventJoypadButton,"button_index":14)]
+}
+star_prev={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":86), Object(InputEventJoypadButton,"button_index":13)]
+}
+symmetry_next={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":69), Object(InputEventJoypadButton,"button_index":11)]
+}
+symmetry_prev={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":81), Object(InputEventJoypadButton,"button_index":12)]
+}
+tool_next={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":84), Object(InputEventJoypadButton,"button_index":3)]
+}
+undo={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":90), Object(InputEventJoypadButton,"button_index":7)]
+}
+redo={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":89), Object(InputEventJoypadButton,"button_index":8)]
+}
+advance={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":4194309), Object(InputEventJoypadMotion,"axis":5,"axis_value":1.0)]
+}
+store={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":66,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":4,"axis_value":1.0,"script":null)
+]
+}
+notebook={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":78), Object(InputEventJoypadButton,"button_index":4)]
+}
+pause={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":4194305), Object(InputEventJoypadButton,"button_index":6)]
+}
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/strings.en.translation", "res://locale/strings.sk.translation", "res://locale/story.en.translation", "res://locale/story.sk.translation")
+locale/fallback="en"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+rendering_device/driver.windows="vulkan"
+rendering_device/driver.linuxbsd="vulkan"
+environment/defaults/default_clear_color=Color(0.016, 0.043, 0.067, 1)
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
+anti_aliasing/quality/use_debanding=true
+textures/default_filters/anisotropic_filtering_level=3
+
+[shader_globals]
+
+sky_time={
+"type": "float",
+"value": 0.0
+}
+flash_limit={
+"type": "float",
+"value": 1.0
+}

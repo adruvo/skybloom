@@ -1,0 +1,104 @@
+class_name ShowRun
+extends RefCounted
+## A show while it runs. The board fires by itself, or the player does: every shell sent up
+## near its cue earns a bonus. A missed cue is fired by the crew, so nothing is ever lost.
+
+## Seconds around the cue in which a press belongs to it, and the part that counts as exact.
+const WINDOW: float = 0.7
+const EXACT: float = 0.12
+const TAIL: float = 5.0
+const LEAD_IN: float = 6.0
+const MOST_BONUS: float = 0.25
+
+
+## A shell of the running show.
+class Shot:
+	extends RefCounted
+	var cue: ShowProgramme.Cue
+	## When it leaves the mortar.
+	var due: float
+	var fired_at: float = INF
+	var accuracy: float = 0.0
+
+	func _init(source: ShowProgramme.Cue, launch: float) -> void:
+		cue = source
+		due = launch
+
+
+var by_hand: bool = false
+var time: float = -LEAD_IN
+var shots: Array[Shot] = []
+var _length: float
+
+
+func _init(programme: ShowProgramme, recipes: Array[Recipe], hand: bool) -> void:
+	by_hand = hand
+	_length = programme.seconds
+	for cue: ShowProgramme.Cue in programme.cues:
+		shots.append(Shot.new(cue, cue.at - recipes[cue.recipe].bloom().burst_at))
+	shots.sort_custom(_sooner)
+
+
+## Begins in the middle, for a rehearsal. Shells that would have left before stay down.
+func start_at(moment: float) -> void:
+	time = moment
+	for shot: Shot in shots:
+		if shot.due < moment:
+			shot.fired_at = -INF
+
+
+## Moves time on and returns the shells that leave now.
+func step(delta: float) -> Array[Shot]:
+	time += delta
+	var result: Array[Shot] = []
+	for shot: Shot in shots:
+		if shot.fired_at != INF:
+			continue
+		var limit: float = shot.due + WINDOW if by_hand else shot.due
+		if time >= limit:
+			shot.fired_at = time
+			shot.accuracy = 0.0
+			result.append(shot)
+	return result
+
+
+## The player presses the button. The nearest waiting cue goes up; null when none is near.
+func fire() -> Shot:
+	if not by_hand:
+		return null
+	var best: Shot = null
+	for shot: Shot in shots:
+		if shot.fired_at == INF and absf(shot.due - time) <= WINDOW:
+			if best == null or absf(shot.due - time) < absf(best.due - time):
+				best = shot
+	if best != null:
+		best.fired_at = time
+		var off: float = absf(best.due - time)
+		best.accuracy = clampf(1.0 - maxf(off - EXACT, 0.0) / (WINDOW - EXACT), 0.0, 1.0)
+	return best
+
+
+## The next shell that waits, or null.
+func next() -> Shot:
+	for shot: Shot in shots:
+		if shot.fired_at == INF:
+			return shot
+	return null
+
+
+func is_over() -> bool:
+	return time > _length + TAIL and next() == null
+
+
+## 0 to MOST_BONUS on top of the pay.
+func bonus() -> float:
+	if not by_hand or shots.is_empty():
+		return 0.0
+	var total: float = 0.0
+	for shot: Shot in shots:
+		total += shot.accuracy
+	return MOST_BONUS * total / float(shots.size())
+
+
+func _sooner(a: Shot, b: Shot) -> bool:
+	return a.due < b.due

@@ -8,7 +8,6 @@ extends Node
 ## Exit code 0 means every step saw the screen it expected.
 
 const OUT_DIR: String = "res://out/autoplay"
-## Seconds after which a stuck run ends itself.
 ## Seconds until the bot gives up: with a graphics card, and without one.
 const LONGEST: float = 1500.0
 const LONGEST_ON_PROCESSOR: float = 20000.0
@@ -104,11 +103,13 @@ func _first_minutes() -> void:
 	await _shot("page")
 	await _hands.key(KEY_ENTER)
 	await _hands.wait(1.5)
+	await _expect_rest()
 	await _shot("visit")
 	for step: int in 8:
 		await _hands.key(KEY_ENTER)
 	await _hands.wait(1.5)
 	await _expect_node("BenchHud")
+	await _expect_rest()
 	await _shot("bench")
 	await _hands.key(KEY_ESCAPE)
 	await _hands.wait(0.5)
@@ -162,6 +163,15 @@ func _expect_node(node_name: String) -> void:
 		return scene != null and scene.find_child(node_name, true, false) != null
 	if not await _hands.until(there, PATIENCE):
 		_fail("expected node %s on screen" % node_name)
+
+
+## A picture taken on the way from one place to the next shows neither of them.
+func _expect_rest() -> void:
+	var still: Callable = func() -> bool:
+		var game: Game = get_tree().current_scene as Game
+		return game != null and not game.world.rig.is_gliding()
+	if not await _hands.until(still, PATIENCE):
+		_fail("the camera never came to rest")
 
 
 func _fail(message: String) -> void:

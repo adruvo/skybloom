@@ -99,6 +99,10 @@ func glide_to(shot_name: String, seconds: float = SECONDS) -> void:
 	_glide(place(shot_name), field_of_view(shot_name), seconds)
 
 
+func is_gliding() -> bool:
+	return _tween != null and _tween.is_running()
+
+
 func _glide(goal: Transform3D, view: float, seconds: float = SECONDS) -> void:
 	if _tween != null:
 		_tween.kill()

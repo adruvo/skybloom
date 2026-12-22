@@ -122,7 +122,7 @@ WISH_ADA_SCHOOL_L1,Good evening. I have twenty-two signatures here and one paw p
 WISH_ADA_SCHOOL_L2,Mr. Holm has been our caretaker for thirty-one years. He has found nine hundred mittens. On Friday he retires.,Pán Holm je naším školníkom tridsaťjeden rokov. Našiel deväťsto rukavíc. V piatok odchádza do dôchodku.
 WISH_ADA_SCHOOL_L3,The children drew what they want to give him. All of them drew the same thing.,"Deti nakreslili, čo mu chcú dať. Všetky nakreslili to isté."
 WISH_ADA_SCHOOL_ASK,"A heart. Pink. And even on both sides, please, because Mr. Holm straightens pictures. He would never say so, but he would lie awake.","Srdce. Ružové. A z oboch strán rovnaké, prosím, lebo pán Holm narovnáva obrazy. Nikdy by to nepovedal, ale nespal by."
-WISH_ADA_SCHOOL_HINT,"They have drawn it with a ruler, look. There should be a mould for that somewhere, and those flat paper plates. Just the outline. The third class was very firm about the outline.","Kreslili to podľa pravítka, pozrite. Niekde by tu mala byť forma a tie ploché papierové taniere. Len obrys. Na obryse tretia trieda trvala."
+WISH_ADA_SCHOOL_HINT,"They have drawn it with a ruler, look. There should be a mould for that somewhere, and those flat paper plates. Just the outline. The third class was very firm about the outline.","Kreslili to podľa pravítka, pozri. Niekde by tu mala byť forma a tie ploché papierové taniere. Len obrys. Na obryse tretia trieda trvala."
 WISH_ADA_SCHOOL_MOVED,"Oh, he is taking off his cap. He never takes off his cap.","Och, dáva si dolu čiapku. On si čiapku nikdy nedáva dolu."
 WISH_ADA_SCHOOL_HAPPY,Twenty-two children are screaming with joy. I shall allow it.,Dvadsaťdva detí kričí od radosti. Dovolím to.
 WISH_ADA_SCHOOL_KIND,A for effort. And I do not give that lightly.,Za snahu jednotka. A tú nedávam len tak.
@@ -272,7 +272,7 @@ WISH_BIRGIT_AGENDA_L2,Item two: somebody has written an anonymous letter in favo
 WISH_BIRGIT_AGENDA_L3,Item three: the council meets on the balcony tonight. Eleven people. It holds nine.,Bod tri: zastupiteľstvo dnes zasadá na balkóne. Jedenásť ľudí. Unesie deväť.
 WISH_BIRGIT_AGENDA_ASK,"Item four: blue and white, as on the flag, in fair shares. Large, because the treasurer left his glasses at home. And brief. They vote with their feet when a thing goes on.","Bod štyri: modrá a biela, ako na vlajke, spravodlivým dielom. Veľké, lebo pokladník si nechal okuliare doma. A krátke. Keď sa niečo vlečie, hlasujú nohami."
 WISH_BIRGIT_AGENDA_HINT,"A motion from the floor: no willows. Nothing that lingers. Plain clean stars, a four inch casing, and generous with the charge.","Návrh z pléna: žiadne vŕby. Nič, čo sa vlečie. Obyčajné čisté hviezdy, štvorpalcový obal a náplňou nešetriť."
-WISH_BIRGIT_AGENDA_MOVED,"Eleven in favour. I have never had eleven in favour. Would you excuse me, I have to put that in the minutes before they think again.","Jedenásť za. Jedenásť za som ešte nikdy nemala. Ospravedlňte ma, musím to zapísať, kým si to rozmyslia."
+WISH_BIRGIT_AGENDA_MOVED,"Eleven in favour. I have never had eleven in favour. Would you excuse me, I have to put that in the minutes before they think again.","Jedenásť za. Jedenásť za som ešte nikdy nemala. Ospravedlň ma, musím to zapísať, kým si to rozmyslia."
 WISH_BIRGIT_AGENDA_HAPPY,"Carried, with one abstention. He was looking for his glasses.","Schválené, jeden sa zdržal. Hľadal si okuliare."
 WISH_BIRGIT_AGENDA_KIND,Referred to a committee. That is not a no.,Postúpené komisii. To nie je nie.
 WISH_BIRGIT_AGENDA_PUZZLED,"I shall minute it as ""weather"".","Do zápisnice to dám ako ""počasie""."
@@ -371,7 +371,7 @@ WISH_TWINS_TWO_L1,Pim: We have two boats now! Tove: Mine is faster. Pim: Mine is
 WISH_TWINS_TWO_L2,Tove: Yesterday I won eleven times. It was boring from the fourth. Pim: I could have told her. I said it when I was behind.,"Tove: Včera som vyhrala jedenásťkrát. Od štvrtého to bola nuda. Pim: To som jej mohol povedať. Povedal som to, keď som bol vzadu."
 WISH_TWINS_TWO_L3,Pim: So now one goes round the outside and one goes inside. Tove: And they have to arrive together. It is much harder.,Pim: Tak teraz jedna ide vonku a jedna vnútri. Tove: A musia doraziť naraz. Je to oveľa ťažšie.
 WISH_TWINS_TWO_ASK,"Tove: A small one inside a big one. With air in between, or they bump. Pim: One is green and one is orange. We drew lots. Tove: I am green. Pim: It was a fair draw. Tove: I drew it.","Tove: Malá vo veľkej. A medzi nimi vzduch, inak do seba vrazia. Pim: Jedna je zelená a jedna oranžová. Losovali sme. Tove: Ja som zelená. Pim: Bol to férový los. Tove: Losovala som ja."
-WISH_TWINS_TWO_HINT,"Pim: There is that thing on the bench with the half circles, it says how deep you are. Fill the outside, then go to the very middle. Tove: And leave out what is between. Leaving out is the hard part.","Pim: Na stole je taká vec s polkruhmi, ukazuje, ako hlboko si. Vyplň vonkajšok a potom choď úplne do stredu. Tove: A to medzi tým vynechaj. Vynechať je to ťažké."
+WISH_TWINS_TWO_HINT,"Pim: There is that thing on the bench with the half circles, it says how deep you are. Start in the very middle and do the outside last, or the little one has no room. Tove: And leave out what is between. Leaving out is the hard part.","Pim: Na stole je taká vec s polkruhmi, ukazuje, ako hlboko si. Začni úplne v strede a vonkajšok nechaj nakoniec, inak sa tá malá nezmestí. Tove: A to medzi tým vynechaj. Vynechať je to ťažké."
 WISH_TWINS_TWO_MOVED,Pim: They arrived together! Tove: At exactly the same time! I would have said if not!,Pim: Dorazili naraz! Tove: Presne v tú istú chvíľu! Inak by som to povedala!
 WISH_TWINS_TWO_HAPPY,Tove: One was a tiny bit ahead. Pim: Mine. Tove: That is why I am not saying anything.,Tove: Jedna bola o kúštik vpredu. Pim: Moja. Tove: Preto nič nehovorím.
 WISH_TWINS_TWO_KIND,Pim: I saw one and a half boats. Tove: That happens with yours.,Pim: Videl som jeden a pol lode. Tove: S tou tvojou sa to stáva.
@@ -379,7 +379,7 @@ WISH_TWINS_TWO_PUZZLED,Tove: They crashed. Pim: It was a beautiful crash.,Tove: 
 WISH_TWINS_TWO_LEAVE,Pim: Do you want to know what mine is called? Tove: He says it is a secret. It is called Tove.,"Pim: Chceš vedieť, ako sa volá tá moja? Tove: Vraví, že je to tajomstvo. Volá sa Tove."
 WISH_TWINS_TWO_SHAPE_HIT,"Tove: One in the other, with air all round. That is what I drew.",Tove: Jedna v druhej a dookola vzduch. Presne tak som to kreslila.
 WISH_TWINS_TWO_SHAPE_LESS,Pim: I could not see where one stopped. Tove: There was no air.,"Pim: Nevidel som, kde jedna končí. Tove: Chýbal vzduch."
-WISH_TWINS_TWO_SHAPE_NOTE,"""A small one inside a big one"": stars in the outer layer and in the core, nothing in the middle layer.","""Malá vo veľkej"": hviezdy vo vonkajšej vrstve a v jadre, v strednej vrstve nič."
+WISH_TWINS_TWO_SHAPE_NOTE,"""A small one inside a big one"": stars in the core first, then in the outer layer, nothing in the middle layer.","""Malá vo veľkej"": hviezdy najprv v jadre, potom vo vonkajšej vrstve, v strednej nič."
 WISH_TWINS_TWO_COLOURS_HIT,Pim: Orange! Tove: Green! You could cheer for the right one!,Pim: Oranžová! Tove: Zelená! Dalo sa fandiť tej správnej!
 WISH_TWINS_TWO_COLOURS_LESS,"Tove: One colour was missing, or nearly. How would you know who won?","Tove: Jedna farba chýbala, alebo skoro. Podľa čoho by sa spoznalo, kto vyhral?"
 WISH_TWINS_TWO_COLOURS_NOTE,"""One is green and one is orange"": a quarter of the light for each. The core is small, so give it bright stars.","""Jedna je zelená a jedna oranžová"": každej štvrtina svetla. Jadro je malé, preto doň patria jasné hviezdy."
@@ -643,7 +643,7 @@ WISH_CASIMIR_HAND_L1,You have not answered. Good. I shall have the other half of
 WISH_CASIMIR_HAND_L2,"She will not have told you. I swept this floor for three years. That burn on the bench, on the left, that is me. I was nineteen and in a hurry.","Tá vám to asi nepovedala. Tri roky som zametal túto podlahu. Tá spálenina na stole vľavo, to som ja. Mal som devätnásť a ponáhľal som sa."
 WISH_CASIMIR_HAND_L3,I have not made a shell for six years. People suppose I have become too grand. I let them. Would you hold the saucer a moment. Thank you. There. Now you have seen it.,"Šesť rokov som nevyrobil ani jednu guľu. Ľudia si myslia, že som na to pripyšný. Nechávam ich. Podržali by ste mi na chvíľu tanierik. Ďakujem. Tak. Už ste to videli."
 WISH_CASIMIR_HAND_ASK,"I want my apprentice piece again. A ball in a ball. The outer one laid so evenly that you could set a glass on it. And the inner one in a colour that quarrels with it, she insisted, she said otherwise it is only thrift. You have the hands for it. I have the coat.","Chcem zase svoj učňovský kus. Guľu v guli. Vonkajšiu uloženú tak rovnomerne, že by sa na ňu dal postaviť pohár. A vnútornú vo farbe, ktorá sa s ňou háda, na tom trvala, inak je to vraj len šetrnosť. Vy na to máte ruky. Ja mám kabát."
-WISH_CASIMIR_HAND_HINT,"Outer layer first, and to the last place. Then straight to the core. She used to say, the empty part is the one they pay for. I put that in our catalogue. Without her name, I am afraid.","Najprv vonkajšiu vrstvu, do posledného miesta. Potom rovno jadro. Vravievala, že platia za to prázdne. Dal som si to do katalógu. Bohužiaľ, bez jej mena."
+WISH_CASIMIR_HAND_HINT,"The core first, while there is room. Then the outside, to the last place. Nothing in the middle. She used to say, the empty part is the one they pay for. I put that in our catalogue. Without her name, I am afraid.","Najprv jadro, kým je miesto. Potom vonkajšok, do posledného miesta. Do stredu nič. Vravievala, že platia za to prázdne. Dal som si to do katalógu. Bohužiaľ, bez jej mena."
 WISH_CASIMIR_HAND_MOVED,"She let me sign mine. On the paper, inside, where nobody sees it. I burnt it for a girl called Anne, and I never told her what was written in it.","Mne dovolila tú moju podpísať. Na papier, dovnútra, kde to nikto nevidí. Odpálil som ju pre dievča menom Anne a nikdy som jej nepovedal, čo v nej bolo napísané."
 WISH_CASIMIR_HAND_HAPPY,"She would have passed you. With a face, but she would have passed you.","Prešli by ste u nej. S kyslou tvárou, ale prešli."
 WISH_CASIMIR_HAND_KIND,"My first one looked like that. She said, ""Casimir, the sky is patient.""","Moja prvá vyzerala takto. Povedala: ""Casimir, obloha je trpezlivá."""
@@ -651,7 +651,7 @@ WISH_CASIMIR_HAND_PUZZLED,"No. But do you know, it is a long time since anybody 
 WISH_CASIMIR_HAND_LEAVE,"This was her best brush. She gave it to me when I left, and I have told people for forty years that I stole it. Two sheets at a stroke. It ought to be used.","Toto bol jej najlepší štetec. Dala mi ho, keď som odchádzal, a ja štyridsať rokov rozprávam, že som ho ukradol. Dva pásy papiera na jeden ťah. Mal by sa používať."
 WISH_CASIMIR_HAND_SHAPE_HIT,"A ball in a ball, with the pause between them.",Guľa v guli a medzi nimi pomlka.
 WISH_CASIMIR_HAND_SHAPE_LESS,They have grown together. It happens to firms as well.,Zrástli. Stáva sa to aj firmám.
-WISH_CASIMIR_HAND_SHAPE_NOTE,"""A ball in a ball"": outer layer full, middle layer empty, core full.","""Guľu v guli"": vonkajšia vrstva plná, stredná prázdna, jadro plné."
+WISH_CASIMIR_HAND_SHAPE_NOTE,"""A ball in a ball"": the core first, then the outer layer to the brim, nothing in the middle layer.","""Guľu v guli"": najprv jadro, potom vonkajšia vrstva doplna, v strednej nič."
 WISH_CASIMIR_HAND_SYMMETRY_HIT,You could set a glass on it. A full one.,Dal by sa na ňu postaviť pohár. Plný.
 WISH_CASIMIR_HAND_SYMMETRY_LESS,I would not set a glass on it.,Pohár by som na ňu nepostavil.
 WISH_CASIMIR_HAND_SYMMETRY_NOTE,"""You could set a glass on it"": leave no gaps, wrap ten times.","""Dal by sa na ňu postaviť pohár"": nenechať medzery, obaliť desaťkrát."
@@ -783,7 +783,7 @@ WISH_CASIMIR_LAST_SHELL,For Two Hands and Two More,Pre dve ruky a ďalšie dve
 WISH_CASIMIR_LAST_L1,I shall be brief. I have made a shell. It took me nine days. In that time my factory made nineteen thousand.,Budem stručný. Vyrobil som guľu. Trvalo mi to deväť dní. Fabrika ich za ten čas vyrobila devätnásťtisíc.
 WISH_CASIMIR_LAST_L2,"It is plain white, and the fuse came out too long. I cut it, and my hand did what it does. So it will go up, turn over, and open late, on its way down. I might say that was intended. I very nearly did.","Je celkom biela a zápalnica vyšla dlhá. Strihal som ju a ruka si urobila po svojom. Takže vyletí, prevráti sa a otvorí sa neskoro, cestou dolu. Mohol by som povedať, že to bol zámer. Skoro som to aj povedal."
 WISH_CASIMIR_LAST_L3,"I do not want to send it up alone. That is not vanity. That is... no, that is the coat talking. It is that nobody would know when to look.","Nechcem ju tam poslať samu. To nie je márnivosť. To je... nie, to hovorí kabát. Ide o to, že nikto by nevedel, kedy sa pozrieť."
-WISH_CASIMIR_LAST_ASK,"Meet it. They leave together, yours and mine, from side by side. Be there when mine opens, at the same height, at the same moment. Bring two colours, mine has none. And do not shout over it, it is not a strong voice.","Stretni sa s ňou. Vyletia spolu, tá vaša a tá moja, vedľa seba. Buďte tam, keď sa moja otvorí, v tej istej výške, v tej istej chvíli. Prineste dve farby, moja nemá žiadnu. A neprekričte ju, nemá silný hlas."
+WISH_CASIMIR_LAST_ASK,"Meet it. They leave together, yours and mine, from side by side. Be there when mine opens, at the same height, at the same moment. Bring two colours, mine has none. And do not shout over it, it is not a strong voice.","Stretnite sa s ňou. Vyletia spolu, tá vaša a tá moja, vedľa seba. Buďte tam, keď sa moja otvorí, v tej istej výške, v tej istej chvíli. Prineste dve farby, moja nemá žiadnu. A neprekričte ju, nemá silný hlas."
 WISH_CASIMIR_LAST_HINT,"Mine is a six inch. If you take the same casing and cut your fuse as badly as I did mine, nearly at the long end, they will find each other. Try it out. Test flights are free, she always said so. She made me pay for them.","Moja je šesťpalcová. Ak vezmete rovnaký obal a zápalnicu odstrihnete rovnako zle ako ja, skoro na dlhom konci, nájdu sa. Vyskúšajte to. Skúšobný let je zadarmo, vždy to tvrdila. Mne ho účtovala."
 WISH_CASIMIR_LAST_MOVED,"There. That one. The left one was mine. You can see it, can't you, that it was made by hand?","Tam. Tá. Tá ľavá bola moja. Vidno to, však, že je robená rukou?"
 WISH_CASIMIR_LAST_HAPPY,"They nodded to each other. At our age, one is content with that.",Kývli na seba. V našom veku sa s tým človek uspokojí.
@@ -823,7 +823,7 @@ WISH_SIGNE_LEAD_SHELL,On a Long Lead,Na dlhom vodítku
 WISH_SIGNE_LEAD_L1,"Signe: Tonight they are staying outside. Six dogs, on leads. I have two hands, so I brought Mr. Holm. Holm: I have made a hook.","Signe: Dnes zostávajú vonku. Šesť psov na vodítkach. Mám dve ruky, tak som priviedla pána Holma. Holm: Vyrobil som hák."
 WISH_SIGNE_LEAD_L2,Holm: It is rated for forty kilos per dog. Signe: That one weighs four. Holm: One never knows how they develop.,"Holm: Unesie štyridsať kíl na psa. Signe: Tamten má štyri. Holm: Človek nikdy nevie, ako sa vyvinú."
 WISH_SIGNE_LEAD_L3,Signe: They were under the bed in October. Now they sit at the door at nine. I have a list on the wall and they cannot even read.,"Signe: V októbri boli pod posteľou. Teraz o deviatej sedia pri dverách. Na stene mám zoznam, a to ani nevedia čítať."
-WISH_SIGNE_LEAD_ASK,"Signe: Quiet, you know how quiet. Soft. But a proper one, not a sample, they have earned a big one. Holm: Eighty metres across would be visible from the wall as well. I only mention it. My wife is standing there.","Signe: Ticho, vieš, aké ticho. Jemne. Ale poriadnu, nie vzorku, veľkú si zaslúžili. Holm: Osemdesiat metrov od stredu by bolo vidno aj od múru. Len to spomínam. Stojí tam moja žena."
+WISH_SIGNE_LEAD_ASK,"Signe: Quiet, you know how quiet. Soft. But a proper one, not a sample, they have earned a big one. Holm: Eighty metres from the middle to the edge would be visible from the wall as well. I only mention it. My wife is standing there.","Signe: Ticho, vieš, aké ticho. Jemne. Ale poriadnu, nie vzorku, veľkú si zaslúžili. Holm: Osemdesiat metrov od stredu by bolo vidno aj od múru. Len to spomínam. Stojí tam moja žena."
 WISH_SIGNE_LEAD_HINT,"Signe: Big and quiet is a contradiction, I know. So is a dog that is afraid of a leaf. Holm: Six inches, I would say, and the powder at about a third. The casing gives the width. The powder only gives the temper.","Signe: Veľké a tiché si odporuje, viem. Aj pes, čo sa bojí listu. Holm: Šesť palcov, povedal by som, a prachu asi tretinu. Šírku dá obal. Prach dá len povahu."
 WISH_SIGNE_LEAD_MOVED,Signe: Not one lead went tight. Not one. Holm: The hook was not needed. I am very glad that the hook was not needed.,"Signe: Ani jedno vodítko sa nenaplo. Ani jedno. Holm: Hák nebol potrebný. Som veľmi rád, že hák nebol potrebný."
 WISH_SIGNE_LEAD_HAPPY,Signe: One barked. At Holm. Holm: I had it coming. I straightened its collar.,Signe: Jeden zabrechal. Na Holma. Holm: Zaslúžil som si to. Narovnal som mu obojok.
@@ -879,13 +879,13 @@ S debnou prišli bledé farby: nebeská, ružová. V tácke vyzerajú ako nič. 
 PAGE_6_TITLE,The back of a parking fine,Zadná strana pokuty za parkovanie
 PAGE_6_TEXT,"On two who cannot stand each other.
 
-Soft and loud go into one shell. People think they do not, and buy two. Fill it with what hangs, and put nine crackles in the core. Nine. You will hear them and see the rest.
+Soft and loud go into one shell. People think they do not, and buy two. Put nine crackles in the core. Nine. Fill the rest with what hangs. You will hear the one and see the other.
 
 The same with red and green. If one of them lies in front of the other, it wins. Side by side, or one in the other, and with dark in between.
 
 The fine was for the lorry. I was unloading. I paid it in amber stars and he took them.","O dvoch, čo sa nevedia vystáť.
 
-Jemné aj hlučné sa zmestí do jednej gule. Ľudia si myslia, že nie, a kúpia si dve. Naplň ju tým, čo visí, a do jadra daj deväť praskavých. Deväť. Tie budeš počuť a zvyšok vidieť.
+Jemné aj hlučné sa zmestí do jednej gule. Ľudia si myslia, že nie, a kúpia si dve. Do jadra daj deväť praskavých. Deväť. Zvyšok naplň tým, čo visí. Prvé budeš počuť a druhé vidieť.
 
 To isté červená a zelená. Keď leží jedna pred druhou, vyhrá. Vedľa seba alebo jedna v druhej, a medzi nimi tma.
 
@@ -931,13 +931,13 @@ Padajúce listy sú drahé, lebo každý je skladaný. Mnou."
 PAGE_10_TITLE,"From Ada Linde, corrected in red","Od Ady Lindeovej, opravené červenou"
 PAGE_10_TEXT,"On what is not there.
 
-A ball in a ball is mostly a gap. Fill the outer layer, leave the middle one alone, fill the core. People pay for the gap. They will not know it.
+A ball in a ball is mostly a gap. Lay the core first, leave the middle alone, then fill the outside. The other way round nothing will fit in. People pay for the gap. They will not know it.
 
 Crimson has come. It is the red of old theatre curtains. It does not shout, so give it room, and never put it next to plain red, they are related and it shows.
 
 If somebody wants what is on a photograph, ask who took it. The picture shows what he saw. He will tell you the rest without noticing.","O tom, čo tam nie je.
 
-Guľa v guli je hlavne medzera. Vyplň vonkajšiu vrstvu, strednú nechaj tak, vyplň jadro. Ľudia platia za tú medzeru. Nevedia o tom.
+Guľa v guli je hlavne medzera. Najprv ulož jadro, strednú vrstvu nechaj tak a zvyškom vyplň vonkajšok. Opačne sa ti doň už nič nezmestí. Ľudia platia za tú medzeru. Nevedia o tom.
 
 Prišla karmínová. Je to červená starých divadelných opôn. Nekričí, tak jej daj miesto a nikdy ju neklaď vedľa obyčajnej červenej, sú príbuzné a je to vidno.
 

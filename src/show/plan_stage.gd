@@ -6,8 +6,11 @@ extends Stage
 const CARDS_WIDE: float = 470.0
 ## The board hangs below this share of the screen, over it is the sky.
 const BOARD_TOP: float = 0.38
-## Height above the board that holds the letter and the hints.
-const LETTER_ROOM: float = 260.0
+## Beside the letter hangs the status, also when the biggest interface leaves little width.
+const LETTER_WIDE: float = 540.0
+const LETTER_TEXT: int = 30
+## Height above the board for the title of the letter, its edges and the hints below it.
+const LETTER_ROOM: float = 170.0
 
 var board: PlanBoard
 var cards: PlanCards
@@ -67,7 +70,11 @@ func _begin() -> void:
 func _share_the_sky(cork: Control) -> void:
 	_sky.anchor_bottom = 0.0
 	_sky.offset_bottom = cork.position.y
-	_letter_text.visible = _sky.offset_bottom > LETTER_ROOM
+	var font: Font = _letter_text.get_theme_font("font")
+	var lines: Vector2 = font.get_multiline_string_size(
+		tr(_letter_text.text), HORIZONTAL_ALIGNMENT_LEFT, LETTER_WIDE, LETTER_TEXT
+	)
+	_letter_text.visible = _sky.offset_bottom > LETTER_ROOM + lines.y
 
 
 ## What this night is and from where it is fired.
@@ -76,8 +83,8 @@ func _add_letter() -> void:
 	var show: String = campaign.show_id()
 	words.add_child(Ui.label(Shows.text_key(show, "TITLE"), &"InkNameLabel"))
 	_letter_text = Ui.label(Shows.text_key(show, "TEXT"), &"InkHandLabel", true)
-	_letter_text.add_theme_font_size_override("font_size", 30)
-	_letter_text.custom_minimum_size = Vector2(760.0, 0.0)
+	_letter_text.add_theme_font_size_override("font_size", LETTER_TEXT)
+	_letter_text.custom_minimum_size = Vector2(LETTER_WIDE, 0.0)
 	words.add_child(_letter_text)
 	Ui.place(_sky, Ui.panel(&"SlipPanel", words), Ui.START, Ui.START, 24)
 

@@ -219,7 +219,8 @@ static func _lay_circle(bench: BenchState, kind: int, count: int) -> void:
 	bench.end_stroke()
 
 
-## Moves the hand over the whole opening with the button held, or over every other slice.
+## Moves the hand over the whole opening with the button held, or over every other slice. From
+## the rim inwards like BenchPlayer, because the order decides where the room runs out.
 static func sweep(
 	bench: BenchState,
 	tool: Catalogue.Tool,
@@ -228,7 +229,7 @@ static func sweep(
 	slice: int = NOTHING
 ) -> void:
 	bench.begin_stroke()
-	for circle: int in CIRCLES:
+	for circle: int in range(CIRCLES - 1, -1, -1):
 		for step: int in STEPS:
 			if slice != NOTHING and slice_of(float(step) / float(STEPS)) != slice:
 				continue

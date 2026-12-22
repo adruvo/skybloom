@@ -10,6 +10,8 @@ extends Node
 ##   boards     the programme board and the launch place of the three story shows
 ##   families   every star family at its best moment      sequence:FAMILY  12 frames of one
 
+## Behind the name of a room: the same pictures with Slovak words.
+const SLOVAK: String = ":sk"
 ## Share of the burn at which each family looks most like itself.
 const BEST_MOMENT: PackedFloat32Array = [
 	0.42, 0.5, 0.6, 0.6, 1.12, 0.4, 0.5, 0.6, 0.55, 0.5, 1.6, 0.5, 0.6, 0.4
@@ -18,6 +20,7 @@ const OUT: String = "res://out/lab"
 
 var argument: String = "families"
 
+var _language: String = "en"
 var _bay: Bay
 var _rig: CameraRig = CameraRig.new()
 
@@ -33,6 +36,9 @@ func _ready() -> void:
 	_rig.camera.make_current()
 	for frame: int in 30:
 		await get_tree().process_frame
+	if argument.ends_with(SLOVAK):
+		_language = "sk"
+		argument = argument.trim_suffix(SLOVAK)
 	if argument.begins_with("sequence:"):
 		await _sequence(argument.get_slice(":", 1))
 	elif argument == "bay":
@@ -273,7 +279,7 @@ func _game_at(evening: int, phase: Campaign.Phase) -> Game:
 	if phase == Campaign.Phase.WEEK_END:
 		story.shows[story.show_id()] = 87
 	Save.use_path("user://look_lab_save.json")
-	Settings.set_language("en")
+	Settings.set_language(_language)
 	Save.data["story"] = story.to_dict()
 	var game: PackedScene = load("res://src/game/game.tscn")
 	var room: Game = game.instantiate()

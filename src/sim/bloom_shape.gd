@@ -61,6 +61,8 @@ const FEWEST: int = 8
 ## So many stars inside another bloom, or one in so many, are seen as a bloom of their own.
 const FEWEST_INSIDE: int = 6
 const SHARE_INSIDE: int = 24
+## Slices of the picture around the middle in which the outer bloom is looked for.
+const SLICES: int = 16
 
 
 ## How well the points match each shape, 0 to 1.
@@ -269,8 +271,19 @@ static func _double(points: PackedVector3Array) -> float:
 			edge = (away[index + 1] + away[index]) * 0.5
 	if gap < 0.06 or edge < 0.2:
 		return 0.0
-	var outer: float = _coverage(points, edge, 2.0)
-	return clampf(gap / 0.12, 0.0, 1.0) * clampf((outer - 0.3) / 0.45, 0.0, 1.0)
+	return clampf(gap / 0.12, 0.0, 1.0) * clampf((_surrounded(points, edge) - 0.5) / 0.35, 0.0, 1.0)
+
+
+## Share of the slices around the middle that hold a star farther out than edge. The bottom of
+## the bowl points away from the shore: nobody misses a star there.
+static func _surrounded(points: PackedVector3Array, edge: float) -> float:
+	var held: PackedByteArray = PackedByteArray()
+	held.resize(SLICES)
+	for point: Vector3 in points:
+		if point.length() > edge:
+			var turn: float = fposmod(Vector2(point.x, point.z).angle(), TAU) / TAU
+			held[mini(int(turn * float(SLICES)), SLICES - 1)] = 1
+	return float(held.count(1)) / float(SLICES)
 
 
 static func _flatness(points: PackedVector3Array) -> float:

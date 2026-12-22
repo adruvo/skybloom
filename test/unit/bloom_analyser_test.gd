@@ -51,6 +51,35 @@ func test_a_ball_in_a_ball_reads_as_one_whatever_was_laid_first() -> void:
 					assert_float(WishTrait.in_shape(BloomShape.Id.BALL).score(traits)).is_equal(1.0)
 
 
+## Whoever starts at the rim runs out of room before the bottom of the bowl. From the shore the
+## inner bloom shines exactly there.
+func test_an_outer_bowl_that_is_open_at_the_bottom_still_surrounds_the_inner_one() -> void:
+	for casing: int in Casings.Id.EIGHT + 1:
+		var design: ShellDesign = _poured(casing, [BenchGeometry.Layer.MIDDLE])
+		var outside: PackedVector3Array = BenchGeometry.slots(
+			Catalogue.Tool.POUR, casing, BenchGeometry.Layer.OUTER, 0.0
+		)
+		for slot: Vector3 in outside:
+			if slot.y > -0.5 and design.lower.size() < design.half_capacity():
+				design.lower.append(slot)
+				design.lower_kinds.append(Shells.kind(StarFamilies.Id.PEONY))
+		var traits: BloomTraits = BloomAnalyser.measure(BloomBuilder.build(design))
+		assert_int(traits.shape).is_equal(BloomShape.Id.DOUBLE)
+
+
+func test_half_a_bowl_outside_does_not_surround_anything() -> void:
+	var design: ShellDesign = _poured(Casings.Id.FOUR, [BenchGeometry.Layer.CORE])
+	var outside: PackedVector3Array = BenchGeometry.slots(
+		Catalogue.Tool.POUR, Casings.Id.FOUR, BenchGeometry.Layer.OUTER, 0.0
+	)
+	for slot: Vector3 in outside:
+		if slot.x > 0.3:
+			design.lower.append(slot)
+			design.lower_kinds.append(Shells.kind(StarFamilies.Id.PEONY))
+	var traits: BloomTraits = BloomAnalyser.measure(BloomBuilder.build(design))
+	assert_int(traits.shape).is_not_equal(BloomShape.Id.DOUBLE)
+
+
 func test_one_bowl_is_only_a_ball() -> void:
 	for casing: int in Casings.Id.EIGHT + 1:
 		var design: ShellDesign = _poured(casing, [BenchGeometry.Layer.OUTER])

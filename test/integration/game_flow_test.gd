@@ -104,6 +104,26 @@ func test_the_bench_is_worked_with_keys_alone() -> void:
 	assert_int(saved.bench.step).is_equal(BenchState.Step.CHARGE)
 
 
+## One key is enough to reach every casing, wherever the choice stands.
+func test_the_same_key_goes_round_all_casings() -> void:
+	var story: Campaign = Campaign.new()
+	story.go_on()
+	story.go_on()
+	story.stock.add_casings(Casings.Id.SIX, 1)
+	Save.data["story"] = story.to_dict()
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	var bench: BenchState = _game(runner).campaign.bench
+	var first: int = bench.design.casing
+	await _key(runner, KEY_C)
+	assert_int(bench.design.casing).is_not_equal(first)
+	for turn: int in Casings.COUNT:
+		if bench.design.casing == first:
+			break
+		await _key(runner, KEY_C)
+	assert_int(bench.design.casing).is_equal(first)
+
+
 func _key(runner: GdUnitSceneRunner, key: Key) -> void:
 	runner.simulate_key_pressed(key)
 	await runner.await_input_processed()

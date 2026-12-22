@@ -69,7 +69,7 @@ func handle(event: InputEvent) -> bool:
 		var action: StringName = pair[0]
 		var way: int = pair[1]
 		if event.is_action_pressed(action) and not _row.is_empty():
-			var index: int = clampi(_row.find(view.state.design.casing) + way, 0, _row.size() - 1)
+			var index: int = posmod(_row.find(view.state.design.casing) + way, _row.size())
 			if view.state.choose_casing(_row[index]):
 				Audio.play_sfx(&"wood_tap", 0.06)
 			return true

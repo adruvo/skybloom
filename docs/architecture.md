@@ -92,6 +92,11 @@ up in the workshop what the campaign says is there: jars, casings, moulds, keeps
 the `Comforts` that were bought. The same models stand on the low board of the store. The three
 launch places are parts of the town model that are hidden until `World.travel` calls for them.
 
+`Season` turns the story into weather, two numbers from 0 to 1. `Bay.set_season` hands them to the
+material of the town (snow lies on what looks up, people keep the middle of the pier clear), to the
+water (plates of ice in the shader) and to `Snowfall`, flakes in a box around the camera that run
+on the clock of the sky like everything else.
+
 `Person` acts: breath, eyes, mouth, mood. How somebody is moved is their own `Gesture`: a place for
 the wrist near the face, a lean of the elbow, a nod. The arm finds the bend by itself, so one table
 row is enough for a new person of any build.

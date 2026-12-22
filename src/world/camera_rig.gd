@@ -25,6 +25,9 @@ const OUTSIDE: Dictionary[String, Array] = {
 	"menu": [Vector3(0.6, 3.5, -12.5), Vector3(-92.0, 62.0, -330.0), 60.0],
 	"crowd": [Vector3(11.5, 2.6, 3.0), Vector3(-20.0, 58.0, -330.0), 42.0],
 	"face": [Vector3(0.85, 3.08, -9.5), Vector3(1.32, 2.78, -11.6), 36.0],
+	# The same distance and height as "face", walked round the customer.
+	"face_town": [Vector3(2.61, 3.08, -10.31), Vector3(1.16, 2.78, -11.9), 36.0],
+	"face_light": [Vector3(-0.72, 3.08, -10.33), Vector3(1.19, 2.78, -11.32), 36.0],
 	"pier_beach": [Vector3(0.0, 3.7, -8.5), Vector3(-52.0, 27.0, -236.0), 72.0],
 	"crowd_beach": [Vector3(11.5, 2.6, 3.0), Vector3(-68.0, 49.0, -236.0), 53.0],
 	"pier_boat": [Vector3(0.0, 3.7, -8.5), Vector3(0.0, 27.0, -285.0), 64.0],

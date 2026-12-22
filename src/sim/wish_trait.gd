@@ -127,7 +127,8 @@ func score(traits: BloomTraits) -> float:
 		Kind.SHAPE:
 			var fit: float = traits.shape_fits[shape]
 			var reads: float = fit / 0.62
-			return clampf(reads, 0.0, 1.0) if traits.shape == shape else minf(reads, 0.6)
+			var is_named: bool = BloomShape.counts_as(traits.shape, shape)
+			return clampf(reads, 0.0, 1.0) if is_named else minf(reads, 0.6)
 		Kind.BEHIND:
 			var behind: float = traits.behind_fits.get(shape, 0.0)
 			return clampf(behind / 0.62, 0.0, 1.0)

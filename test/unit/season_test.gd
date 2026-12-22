@@ -1,0 +1,38 @@
+extends GdUnitTestSuite
+## The weather follows the story.
+
+
+func _verdict(total: float) -> Verdict:
+	var result: Verdict = Verdict.new()
+	result.total = total
+	return result
+
+
+func test_autumn_has_neither_snow_nor_ice() -> void:
+	var story: Campaign = Campaign.new()
+	for evening: int in Season.SNOW_LIES:
+		story.evening = evening
+		assert_float(Season.snow(story)).is_equal(0.0)
+		assert_float(Season.ice(story)).is_equal(0.0)
+
+
+func test_it_begins_to_snow_when_the_twins_have_seen_their_shell() -> void:
+	var story: Campaign = Campaign.new()
+	assert_array(Calendar.visits(Season.SNOW_LIES - 1)).contains([Season.ASKED_FOR_SNOW])
+	story.evening = Season.SNOW_LIES - 1
+	story.verdicts[Season.ASKED_FOR_SNOW] = _verdict(0.3)
+	assert_float(Season.snow(story)).is_equal(0.0)
+	story.verdicts[Season.ASKED_FOR_SNOW] = _verdict(1.0)
+	assert_float(Season.snow(story)).is_equal(Season.FIRST_FLAKES)
+
+
+func test_snow_lies_from_the_winter_fair_on_and_ice_from_the_week_the_ferry_stops() -> void:
+	var story: Campaign = Campaign.new()
+	story.evening = Season.SNOW_LIES
+	assert_str(Calendar.show_of(story.evening)).is_equal("WINTER_FAIR")
+	assert_float(Season.snow(story)).is_equal(Season.FRESH_SNOW)
+	assert_float(Season.ice(story)).is_equal(0.0)
+	story.evening = Season.ICE_LIES
+	assert_array(Calendar.visits(story.evening)).contains(["INES_ICE"])
+	assert_float(Season.snow(story)).is_equal(1.0)
+	assert_float(Season.ice(story)).is_equal(1.0)

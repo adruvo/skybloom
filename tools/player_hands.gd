@@ -35,14 +35,15 @@ func key(keycode: Key) -> void:
 
 ## Holds a key until check() is true, as a player does who watches the lid close.
 func hold_key(keycode: Key, check: Callable, longest: float) -> void:
-	for pressed: bool in [true, false]:
-		var event: InputEventKey = InputEventKey.new()
-		event.keycode = keycode
-		event.physical_keycode = keycode
-		event.pressed = pressed
-		Input.parse_input_event(event)
-		if pressed:
-			await until(check, longest)
+	var event: InputEventKey = InputEventKey.new()
+	event.keycode = keycode
+	event.physical_keycode = keycode
+	event.pressed = true
+	Input.parse_input_event(event)
+	await until(func() -> bool: return check.call() or _press_again(event), longest)
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
 	await wait(TICK)
 
 
@@ -69,18 +70,34 @@ func move_to(at: Vector2, held: bool = false) -> void:
 	event.position = at
 	event.global_position = at
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0 as MouseButtonMask
+	if held:
+		_press_again(_click_event(at, true, MOUSE_BUTTON_LEFT))
 	Input.parse_input_event(event)
 	await wait(TICK)
 
 
 func mouse(at: Vector2, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	Input.parse_input_event(_click_event(at, pressed, button))
+	await wait(TICK * 1.5)
+
+
+func _click_event(at: Vector2, pressed: bool, button: MouseButton) -> InputEventMouseButton:
 	var event: InputEventMouseButton = InputEventMouseButton.new()
 	event.button_index = button
 	event.position = at
 	event.global_position = at
 	event.pressed = pressed
-	Input.parse_input_event(event)
-	await wait(TICK * 1.5)
+	return event
+
+
+## The system takes every held button away when another window comes to the front. A person
+## sees that and presses again. Always false, so it can stand in a check.
+func _press_again(event: InputEvent) -> bool:
+	Input.flush_buffered_events()
+	if not Input.is_action_pressed(&"use"):
+		print("HANDS were let go by the system, press again")
+		Input.parse_input_event(event)
+	return false
 
 
 func click(at: Vector2) -> void:

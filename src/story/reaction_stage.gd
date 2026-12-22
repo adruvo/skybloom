@@ -55,8 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _speak() -> void:
 	_beat = Beat.WORDS
 	_skip.queue_free()
-	world.go("face")
-	world.turn_customer()
+	world.turn_customer(campaign.recipes.size())
 	world.customers_feel(_verdict.mood())
 	_card = Ui.column(16)
 	_card.custom_minimum_size = Vector2(520.0, 0.0)

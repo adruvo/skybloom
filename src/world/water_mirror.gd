@@ -48,6 +48,10 @@ func set_quality(level: int) -> void:
 	_scale = SCALES[level]
 
 
+func set_ice(share: float) -> void:
+	_material.set_shader_parameter(&"ice", share)
+
+
 ## The mirror needs the same sky and tone as the bay but without screen effects.
 func set_environment(environment: Environment) -> void:
 	_camera.environment = environment

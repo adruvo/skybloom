@@ -101,6 +101,9 @@ Some wishes ask for something else than traits of one bloom: an exact number of 
 figure that reads from behind, likeness to a shell on a photograph, two shells that meet in the
 sky. They are measured from the bloom in the same way.
 
+A ball inside a ball counts as one from about one star in twenty-four inside the outer one, whoever
+was laid first. It is still round, so it also answers a wish for a ball.
+
 The analyser works on the simulated bloom, not on the recipe, so any road to the result counts.
 After the launch the customer reacts trait by trait in plain words. The notebook records what
 each word meant once it was discovered ("quiet" = no crackle, no whistle, low charge).
@@ -191,6 +194,10 @@ the show night.
 
 - Dusk and night. Deep blue-green bay, warm lamplight in the workshop. Hand-made, slightly
   stylised 3D: real proportions, soft bevels, painted textures, no low-poly look, no grey boxes.
+- The weather follows the story. It begins to snow when the twins have seen their shell; snow lies
+  from the winter fair on; from the week in which the ferry stops there is ice on both sides of the
+  channel, broken towards the middle, where the water still shows the fireworks.
+- Whoever has had a shell turns round before one of three views: the bay, the town, the lighthouse.
 - Fireworks are the hero: HDR stars, tails, smoke lit by the burst, light falling on houses,
   water and faces, reflection in the water, sound arriving after the light by real distance.
 - Workshop sounds: paper, grain, wood, twine. Music: sparse piano and strings that answers the

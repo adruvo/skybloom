@@ -168,9 +168,10 @@ static func pack(plan: Plan, wish: Wish = Wish.new("", "", [], 0)) -> BenchState
 		sweep(bench, plan.tool, plan.layer, plan.kind, 0)
 		sweep(bench, plan.tool, plan.layer, plan.inner, 1)
 	else:
+		# A full outer bowl leaves no room, so what lies inside goes in first.
+		if plan.inner != NOTHING:
+			sweep(bench, Catalogue.Tool.POUR, plan.inner_layer, plan.inner)
 		sweep(bench, plan.tool, plan.layer, plan.kind)
-	if plan.inner != NOTHING and not plan.mixed:
-		sweep(bench, Catalogue.Tool.POUR, plan.inner_layer, plan.inner)
 	bench.advance()
 	bench.pour_charge(plan.charge)
 	bench.advance()
@@ -281,7 +282,8 @@ static func _starts(wish: Wish, evening: int) -> Array[Plan]:
 			var ring: Plan = plain.with(&"tool", Catalogue.Tool.RING)
 			result.append(ring.with(&"layer", BenchGeometry.Layer.PLATE))
 		if shape == BloomShape.Id.DOUBLE:
-			result.append(plain.with(&"inner", plain.kind))
+			var double: Plan = plain.with(&"inner", plain.kind)
+			result.append(double.with(&"inner_layer", BenchGeometry.Layer.MIDDLE))
 	result.append(plain)
 	return _in_pairs(result, wish, evening) + result
 
@@ -300,6 +302,9 @@ static func _in_pairs(plans: Array[Plan], wish: Wish, evening: int) -> Array[Pla
 	if pair.size() == 2 and not pair.has(NOTHING):
 		for plan: Plan in plans:
 			for mixed: bool in [true, false]:
+				if mixed and plan.inner != NOTHING:
+					# Slices of one bowl are no bloom inside another.
+					continue
 				var both: Plan = plan.with(&"kind", pair[0]).with(&"inner", pair[1])
 				result.append(both.with(&"mixed", mixed))
 	return result

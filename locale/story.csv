@@ -501,7 +501,7 @@ WISH_RASMUS_DRAWING_SHELL,A Friend's Star,Kamarátova hviezda
 WISH_RASMUS_DRAWING_L1,"Delivery. Twelve metres of twine, one brush, glue. And this. This is not on the list.","Doručenie. Dvanásť metrov motúza, jeden štetec, lepidlo. A toto. Toto na zozname nie je."
 WISH_RASMUS_DRAWING_L2,It is a drawing. A friend made it. You do not know him. He is about my height.,Je to kresba. Kreslil ju kamarát. Toho nepoznáš. Je asi taký vysoký ako ja.
 WISH_RASMUS_DRAWING_L3,He would like to know whether it can be built. Only for information. He is not going to do it for a living or anything. He carries crates.,"Chcel by vedieť, či sa to dá postaviť. Len pre informáciu. Nechce sa tým živiť ani nič také. Nosí debny."
-WISH_RASMUS_DRAWING_ASK,"A star. Five points, all sharp. But at the end it is not the star from the beginning, that is the thing about it, it says so here with an arrow. Big enough that the arrow can be seen. He said.","Hviezda. Päť cípov, všetky ostré. Ale na konci to nie je tá istá hviezda ako na začiatku, o to práve ide, je to tu aj so šípkou. Dosť veľká, aby bolo tú šípku vidno. Vraj."
+WISH_RASMUS_DRAWING_ASK,"A star. Five points, all sharp. But at the end it is not the star from the beginning, it says so here with an arrow. Big enough that the arrow can be seen. He said.","Hviezda. Päť cípov, všetky ostré. Ale na konci to nie je tá istá hviezda ako na začiatku, o to práve ide, je to tu aj so šípkou. Dosť veľká, aby bolo tú šípku vidno. Vraj."
 WISH_RASMUS_DRAWING_HINT,"Stock number 48, changing stars. Seventy crowns the ones with three colours, I would not take those for a first try. He would not, I mean.","Skladové číslo 48, hviezdy, čo menia farbu. Tie s tromi farbami za sedemdesiat by som na prvý pokus nebral. On by nebral, myslím."
 WISH_RASMUS_DRAWING_MOVED,That is how it looks. In my... in his head. That is exactly how it looks.,Takto to vyzerá. V mojej... v jeho hlave. Presne takto to vyzerá.
 WISH_RASMUS_DRAWING_HAPPY,I will tell him. He will want to change two things.,Poviem mu to. Bude chcieť dve veci zmeniť.
@@ -608,7 +608,7 @@ WISH_INES_ICE_HAPPY,The gulls have got up to look for the gap. There is none. I 
 WISH_INES_ICE_KIND,It cracked. A cup cracks as well.,Puklo to. Aj šálka pukne.
 WISH_INES_ICE_PUZZLED,Eleven centimetres. I shall measure again tomorrow.,Jedenásť centimetrov. Zajtra premeriam znova.
 WISH_INES_ICE_LEAVE,"The Grete is still in the yard, frozen in. They cannot scrap her till it thaws. Nobody can say I arranged the weather.","Grete je stále v lodenici, primrznutá. Kým sa neoteplí, nemôžu ju zošrotovať. Nikto nemôže povedať, že som to počasie zariadila ja."
-WISH_INES_ICE_LOUDNESS_HIT,"That was ice. I have goose skin, and I was wearing two jumpers.","To bol ľad. Mám husiu kožu, a to cez dva svetre."
+WISH_INES_ICE_LOUDNESS_HIT,"That was ice. I have goosebumps, and I am wearing two jumpers.","To bol ľad. Mám husiu kožu, a to cez dva svetre."
 WISH_INES_ICE_LOUDNESS_LESS,Too well behaved. Ice is rude.,Príliš slušné. Ľad je hrubý.
 WISH_INES_ICE_LOUDNESS_NOTE,"""I want to hear it break"": crackle stars and strong charge.","""Chcem počuť, ako praskne"": praskavé hviezdy a silná náplň."
 WISH_INES_ICE_WARMTH_HIT,Cold right through. I did up my collar.,Studené skrz-naskrz. Zapla som si golier.

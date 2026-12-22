@@ -58,6 +58,9 @@ const MOST_SAMPLES: int = 160
 ## Mean distance, in units of the figure's own size, at which a likeness is lost.
 const TOLERANCE: float = 0.26
 const FEWEST: int = 8
+## So many stars inside another bloom, or one in so many, are seen as a bloom of their own.
+const FEWEST_INSIDE: int = 6
+const SHARE_INSIDE: int = 24
 
 
 ## How well the points match each shape, 0 to 1.
@@ -95,13 +98,21 @@ static func fit_from_behind(points: PackedVector3Array, shape: Id) -> float:
 	return likeness(normalised(picture), outline(shape))
 
 
-## The shape the crowd would name.
+## The shape the crowd would name. A ball in a ball is round outside as well, but nobody
+## calls it only a ball.
 static func best(all_fits: PackedFloat32Array) -> Id:
 	var winner: int = Id.FREE
 	for shape: int in range(1, all_fits.size()):
 		if all_fits[shape] >= RECOGNISED and all_fits[shape] > all_fits[winner]:
 			winner = shape
+	if winner == Id.BALL and all_fits[Id.DOUBLE] >= RECOGNISED:
+		return Id.DOUBLE
 	return winner as Id
+
+
+## Whether something people call named is also a wanted one: a double bloom is still round.
+static func counts_as(named: Id, wanted: Id) -> bool:
+	return named == wanted or (named == Id.DOUBLE and wanted == Id.BALL)
 
 
 ## Points along a figure, z down as on the bench, centred and scaled like normalised().
@@ -248,10 +259,10 @@ static func _double(points: PackedVector3Array) -> float:
 	for point: Vector3 in points:
 		away.append(point.length())
 	away.sort()
-	var first: int = maxi(points.size() / 10, 3)
+	var fewest: int = maxi(points.size() / SHARE_INSIDE, FEWEST_INSIDE)
 	var gap: float = 0.0
 	var edge: float = 0.0
-	for index: int in range(first, away.size() - first):
+	for index: int in range(fewest - 1, away.size() - fewest):
 		var step: float = away[index + 1] - away[index]
 		if step > gap:
 			gap = step

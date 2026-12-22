@@ -35,6 +35,28 @@ func test_every_wish_is_solvable_and_affordable() -> void:
 			story.money += roundi(float(wish.pay) * Verdict.LEAST_PAY)
 
 
+## A hand lets go a little early or late. That may cost a nuance, never the wish.
+func test_no_wish_hangs_on_a_hair_of_charge() -> void:
+	var story: Campaign = Campaign.new()
+	story.money = 1000
+	for evening: int in Calendar.size():
+		story.evening = evening
+		story.stock.refill()
+		for id: String in Calendar.visits(evening):
+			var wish: Wish = Wishes.find(id)
+			var plan: SolverBot.Plan = SolverBot.best_plan(wish, story)
+			for slip: float in [-0.04, -0.02, 0.02, 0.04]:
+				var charge: float = clampf(plan.charge + slip, 0.0, 1.0)
+				var design: ShellDesign = SolverBot.pack(plan.with(&"charge", charge), wish).design
+				var verdict: Verdict = WishJudge.judge(
+					wish, BloomAnalyser.measure(BloomBuilder.build(design))
+				)
+				var says: String = "%s: %.2f with %.2f of charge" % [id, verdict.total, charge]
+				assert_int(verdict.mood()).override_failure_message(says).is_equal(
+					Verdict.Mood.MOVED
+				)
+
+
 func _use(design: ShellDesign, wish: Wish, story: Campaign) -> void:
 	if wish.tin != null or wish.old_shell != null:
 		return

@@ -100,10 +100,12 @@ func _hold(moment: int, gpu: float, cpu: float) -> void:
 
 
 ## Switches parts off by name (--bench=mirror,smoke,stars,halo,msaa) to see what each costs;
-## "empty" is the bay without a single shell.
+## "empty" is the bay without a single shell, "winter" the finale over snow and ice.
 func _leave_out() -> void:
 	for part: StringName in [&"stars", &"smoke", &"halo"]:
 		_bay.sky.set_part(part, not argument.contains(part))
+	if argument.contains("winter"):
+		_bay.set_season(1.0, 1.0)
 	if argument.contains("msaa"):
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	if argument.contains("mirror"):

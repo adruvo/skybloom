@@ -39,6 +39,10 @@ var _next: int = 0
 func _ready() -> void:
 	add_child(_world)
 	_world.go("menu", true)
+	var saved: Dictionary = Fields.table(Save.data, "story")
+	if not saved.is_empty():
+		var story: Campaign = Campaign.from_dict(saved)
+		_world.bay.set_season(Season.snow(story), Season.ice(story))
 	for row: Array in SHELLS:
 		_blooms.append(BloomBuilder.build(_design(row)))
 	set_process(false)

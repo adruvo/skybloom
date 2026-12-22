@@ -47,6 +47,8 @@ func _ready() -> void:
 	_bay = Bay.new()
 	add_child(_bay)
 	_bay.sky.calm = _calm
+	if argument.contains("winter"):
+		_bay.set_season(1.0, 1.0)
 	var rig: CameraRig = CameraRig.new()
 	add_child(rig)
 	var is_show: bool = argument.ends_with("show")
@@ -85,6 +87,11 @@ func _run() -> void:
 	for count: int in _most:
 		places[count] += 1
 	print("FLASHES places by their most flashes in a second, from 0: %s" % str(places))
+	@warning_ignore("integer_division")
+	var where: Vector2i = Vector2i(
+		_most.find(_worst_count) % COLUMNS, _most.find(_worst_count) / COLUMNS
+	)
+	print("FLASHES the first of the worst places, of %d x %d: %s" % [COLUMNS, ROWS, where])
 	get_tree().quit(1 if over else 0)
 
 

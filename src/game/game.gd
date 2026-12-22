@@ -122,6 +122,7 @@ func _show_stage() -> void:
 		stage.queue_free()
 		_root.remove_child(stage)
 	world.workshop.furnishing.show_story(campaign)
+	world.bay.set_season(Season.snow(campaign), Season.ice(campaign))
 	stage = _stages[campaign.phase].new(world, campaign)
 	stage.set_meta(&"phase", campaign.phase)
 	stage.overlay_wanted.connect(open_overlay)

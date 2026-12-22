@@ -114,7 +114,8 @@ a floor, not a proof: it shows that a test exists, not that the test is good.
 `content_test.gd` checks the tables: every wish has a person, texts for each grade it can get,
 and parts that are for sale on its evening. `SolverBot` then packs shells on the real bench
 state until the judge is moved, within the money the player has at least by then. It proves
-that a wish can be won. It does not prove that it is fun.
+that a wish can be won, also by a hand that lets go of the charge 0.04 too early or too late. It
+does not prove that it is fun.
 
 ## Visual playtest
 
@@ -138,7 +139,7 @@ hints match the device. `python tools/contact_sheet.py out/sheet.png 5 510 out/a
 puts them on one sheet (needs Pillow).
 
 `-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`, `rooms`,
-`boards`, `scales`, `people` and `sequence:FAMILY` photograph one part of the look, the last one as a row of moments.
+`boards`, `seasons`, `scales`, `people` and `sequence:FAMILY` photograph one part of the look, the last one as a row of moments.
 
 ## Performance bench
 
@@ -154,7 +155,8 @@ Results are kept in [plan.md](plan.md).
 end of the first show as the crowd sees it, and counts flashes in a grid of 48 x 27 cells with the
 definition of WCAG 2.3.1. `calm` fails when any place flashes more than three times within a
 second, `normal` when more than 2.8 percent of the picture does. The camera stands still, so two
-runs see the same pictures and give the same numbers.
+runs see the same pictures and give the same numbers. `normal:winter` and `normal:winter:show` do
+it over snow, which throws more light back; `tools\bench.cmd finale-winter` measures its cost.
 
 ## CI
 

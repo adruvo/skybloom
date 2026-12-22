@@ -36,6 +36,8 @@ points of light at once, whole bay with its mirror.
 | GPU, average | 6 ms | 6.2 to 6.4 ms | 5.0 to 5.2 ms |
 | GPU, fullest moment held still | 6 ms | 7.6 ms | 5.6 to 5.9 ms |
 
+- Over snow and ice (`finale-winter`) the average is 5.2 ms and the fullest moment 5.8 ms: least
+  of four runs per moment.
 - Two of three runs. Another program used the card and the processor in between; in the third run
   it did so all the time, and that one says 5.6 and 6.5 ms and 1.4 ms on the CPU. On a card that
   has to share, the fullest second of the biggest finale can be over the budget.
@@ -48,12 +50,13 @@ points of light at once, whole bay with its mirror.
 `tools\flash_check.cmd`, limits: 2.8 percent of the picture with more than 3 flashes a second, and
 in photosensitivity mode no place at all with more than 3.
 
-| | Finale of the bench | End of the first show |
-|---|---|---|
-| Photosensitivity mode | nowhere more than 2 | nowhere more than 2 |
-| Normal light | 1.9 percent, up to 6 | 1.9 percent, up to 7 |
+| | Finale of the bench | End of the first show | Finale over snow | Show over snow |
+|---|---|---|---|---|
+| Photosensitivity mode | nowhere more than 2 | nowhere more than 2 | nowhere more than 3 | nowhere more than 3 |
+| Normal light | 1.9 percent, up to 6 | 1.9 percent, up to 7 | 1.9 percent, up to 6 | 2.6 percent, up to 6 |
 
 In a crowded sky strobes glimmer instead of blinking and breaks rise in a third of a second. The
+Snow throws every burst back; in photosensitivity mode it does so about half as much. The
 check is our own measurement, not a certified test (for example Harding), which is open for 1.0.
 
 ### Release (needs the owner)

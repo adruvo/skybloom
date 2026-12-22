@@ -40,6 +40,7 @@ var _water: WaterMirror
 var _world: WorldEnvironment
 var _moon: DirectionalLight3D
 var _sites: Array[Node3D] = []
+var _snowfall: Snowfall
 
 
 func _init() -> void:
@@ -48,6 +49,7 @@ func _init() -> void:
 	_water = WaterMirror.new()
 	_world = WorldEnvironment.new()
 	_moon = DirectionalLight3D.new()
+	_snowfall = Snowfall.new()
 
 
 func _ready() -> void:
@@ -56,6 +58,7 @@ func _ready() -> void:
 	add_child(_water)
 	add_child(sky)
 	add_child(_lights)
+	add_child(_snowfall)
 	_add_town()
 	_moon.light_color = Color(0.66, 0.78, 0.9)
 	_moon.light_energy = 0.16
@@ -65,6 +68,7 @@ func _ready() -> void:
 	_moon.look_at_from_position(Vector3(42.0, 31.0, -85.0), Vector3.ZERO)
 	add_child(_moon)
 	set_quality(Settings.data.quality)
+	set_season(0.0, 0.0)
 
 
 func _add_town() -> void:
@@ -107,6 +111,13 @@ func set_place(next: Shows.Place) -> void:
 	place = next
 	for index: int in _sites.size():
 		_sites[index].visible = index == next
+
+
+## snow and ice from 0 to 1, see Season.
+func set_season(snow: float, ice: float) -> void:
+	_snowfall.set_amount(snow)
+	OneSurface.material().set_shader_parameter(&"snow", snow)
+	_water.set_ice(ice)
 
 
 ## Mortar place by index around the middle one.

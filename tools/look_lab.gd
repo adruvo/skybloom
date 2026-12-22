@@ -5,6 +5,7 @@ extends Node
 ##   calm       the finale in photosensitivity mode
 ##   single     small shells as the game frames them
 ##   bay        the bay from every place outside     rooms    workshop and store, first and last
+##   seasons    the bay in autumn, snow and ice, and the three views of a reaction
 ##   scales     the screens with the most text, interface at 100 and 150 percent
 ##   boards     the programme board and the launch place of the three story shows
 ##   families   every star family at its best moment      sequence:FAMILY  12 frames of one
@@ -48,6 +49,8 @@ func _ready() -> void:
 		await _bench()
 	elif argument == "rooms":
 		await _rooms()
+	elif argument == "seasons":
+		await _seasons()
 	elif argument == "scales":
 		await _scales()
 	elif argument == "boards":
@@ -91,6 +94,29 @@ func _outside() -> void:
 	for shot: String in CameraRig.OUTSIDE:
 		_rig.cut_to(shot)
 		await _shot(3.0, "bay_%s" % shot)
+
+
+## Autumn, the first snow and the ice, from the places the player sees most, and people in front
+## of all three views of the bay.
+func _seasons() -> void:
+	var world: World = World.new()
+	add_child(world)
+	var weather: Dictionary[String, Vector2] = {
+		"autumn": Vector2(0.0, 0.0), "snow": Vector2(0.7, 0.0), "ice": Vector2(1.0, 1.0)
+	}
+	for label: String in weather:
+		world.bay.set_season(weather[label].x, weather[label].y)
+		for shot: String in ["pier", "crowd", "menu", "room", "hatch"]:
+			world.go(shot, true)
+			await _screen("season_%s_%s" % [label, shot])
+		for number: int in World.FACES.size():
+			world.welcome("edvin" if number == 1 else "marta", "ines" if number == 1 else "")
+			world.take_to_rail()
+			world.turn_customer(number)
+			await get_tree().create_timer(1.2).timeout
+			await _screen("season_%s_face_%d" % [label, number])
+			world.send_home()
+	world.free()
 
 
 ## The room from the places the camera stands in the game.

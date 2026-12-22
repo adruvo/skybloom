@@ -1,6 +1,9 @@
 extends GdUnitTestSuite
 ## The analyser judges the sky: other stars, other words.
 
+## Share of a half that the first bowl leaves to the one inside it.
+const ROOM_INSIDE: float = 0.1
+
 
 func test_it_recognises_the_figures_of_the_moulds() -> void:
 	var star: int = Shells.kind(StarFamilies.Id.PEONY)
@@ -20,6 +23,60 @@ func test_it_recognises_the_figures_of_the_moulds() -> void:
 func test_a_handful_of_stars_is_no_shape() -> void:
 	var points: PackedVector3Array = [Vector3.UP, Vector3.LEFT]
 	assert_int(BloomShape.best(BloomShape.fits(points))).is_equal(BloomShape.Id.FREE)
+
+
+## Whoever pours the outer bowl first has room for only a few stars inside, and they count.
+func test_a_ball_in_a_ball_reads_as_one_whatever_was_laid_first() -> void:
+	var inside: Array[BenchGeometry.Layer] = [BenchGeometry.Layer.MIDDLE, BenchGeometry.Layer.CORE]
+	for casing: int in Casings.Id.EIGHT + 1:
+		for small: BenchGeometry.Layer in inside:
+			for order: Array in [
+				[BenchGeometry.Layer.OUTER, small], [small, BenchGeometry.Layer.OUTER]
+			]:
+				for charge: float in [0.3, 0.45, 0.6, 0.8]:
+					var design: ShellDesign = _poured(casing, order)
+					design.charge = charge
+					var traits: BloomTraits = BloomAnalyser.measure(BloomBuilder.build(design))
+					var label: String = (
+						"casing %d, layers %s, charge %.2f" % [casing, order, charge]
+					)
+					assert_int(traits.shape).override_failure_message(label).is_equal(
+						BloomShape.Id.DOUBLE
+					)
+					(
+						assert_float(WishTrait.in_shape(BloomShape.Id.DOUBLE).score(traits))
+						. override_failure_message(label)
+						. is_equal(1.0)
+					)
+					assert_float(WishTrait.in_shape(BloomShape.Id.BALL).score(traits)).is_equal(1.0)
+
+
+func test_one_bowl_is_only_a_ball() -> void:
+	for casing: int in Casings.Id.EIGHT + 1:
+		var design: ShellDesign = _poured(casing, [BenchGeometry.Layer.OUTER])
+		var traits: BloomTraits = BloomAnalyser.measure(BloomBuilder.build(design))
+		assert_int(traits.shape).is_equal(BloomShape.Id.BALL)
+		assert_float(WishTrait.in_shape(BloomShape.Id.DOUBLE).score(traits)).is_less(0.6)
+
+
+## Layers poured one after the other, as at the bench. The first leaves room for the second.
+func _poured(casing: int, layers: Array) -> ShellDesign:
+	var design: ShellDesign = ShellDesign.new()
+	design.casing = casing
+	design.charge = 0.45
+	design.wraps = ShellDesign.MAX_WRAPS
+	var kept: int = ceili(float(design.half_capacity()) * ROOM_INSIDE)
+	for index: int in layers.size():
+		var room: int = design.half_capacity() - kept * (layers.size() - 1 - index)
+		var layer: BenchGeometry.Layer = layers[index]
+		var places: PackedVector3Array = BenchGeometry.slots(
+			Catalogue.Tool.POUR, casing, layer, 0.0
+		)
+		for slot: Vector3 in places:
+			if design.lower.size() < room:
+				design.lower.append(slot)
+				design.lower_kinds.append(Shells.kind(StarFamilies.Id.PEONY))
+	return design
 
 
 func test_crackle_is_louder_and_willow_softer_and_longer_than_peony() -> void:

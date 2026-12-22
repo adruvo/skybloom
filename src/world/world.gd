@@ -3,11 +3,15 @@ extends Node3D
 ## Lantern Bay as one place: the bay with its sky, the workshop behind the pier, whoever is
 ## visiting, the crowd, and the camera. Knows how things look, nothing about the rules.
 
-## Where a customer stands to watch their shell: at the rail, in front of the camera.
 ## Places in the workshop from which the water can be seen through the hatch.
 const SEES_WATER: PackedStringArray = ["hatch", "room"]
+## Where a customer stands to watch their shell: at the rail, in front of the camera.
 const AT_RAIL: Vector3 = Vector3(0.95, 1.55, -11.6)
 const CRATE_AT_RAIL: float = 0.35
+## Where people stand when they turn round: the open bay, the town or the lighthouse behind
+## them. [camera, turn in degrees]
+const FACES: Array[Array] = [["face", 0.0], ["face_town", 55.0], ["face_light", -50.0]]
+const FACE_LIGHT: Vector3 = Vector3(-0.75, 1.75, 1.35)
 ## Half the distance between two people who came together.
 const PAIR_GAP: float = 0.24
 ## A partner's shell opens close enough to touch.
@@ -198,7 +202,6 @@ func launch_wish(wish: Wish, bloom: Bloom, later: float) -> float:
 ## The lantern the customer holds up so you can see each other.
 func _add_rail_light() -> void:
 	_rail_light = OmniLight3D.new()
-	_rail_light.position = AT_RAIL + Vector3(-0.75, 1.75, 1.35)
 	_rail_light.omni_range = 4.0
 	_rail_light.light_energy = 1.7
 	_rail_light.light_color = Bay.LAMP_COLOUR.lightened(0.35)
@@ -206,17 +209,27 @@ func _add_rail_light() -> void:
 	add_child(_rail_light)
 
 
-## Turns round to the one who made it.
-func turn_customer() -> void:
+## The customer turns round to the one who made it. number counts the shells of the story, so
+## two people after each other do not stand before the same view.
+func turn_customer(number: int) -> void:
 	if customer == null:
 		return
+	var face: Array = FACES[posmod(number, FACES.size())]
+	var shot: String = face[0]
+	var degrees: float = face[1]
+	var turn: float = deg_to_rad(degrees)
+	go(shot)
+	_rail_light.position = AT_RAIL + FACE_LIGHT.rotated(Vector3.UP, turn)
 	_rail_light.visible = true
 	var seconds: float = 0.01 if Juice.reduced_motion else 0.9
 	var tween: Tween = create_tween().set_trans(Tween.TRANS_SINE)
 	tween.set_parallel(true)
 	for person: Person in _visitors():
 		person.look_up(false)
-		tween.tween_property(person, "rotation:y", -0.12, seconds)
+		tween.tween_property(person, "rotation:y", turn - 0.12, seconds)
+		# Two who came together stay side by side for whoever looks at them.
+		var beside: Vector3 = (person.position - AT_RAIL).rotated(Vector3.UP, turn)
+		tween.tween_property(person, "position", AT_RAIL + beside, seconds)
 
 
 func send_home() -> void:

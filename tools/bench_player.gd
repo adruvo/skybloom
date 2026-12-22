@@ -126,17 +126,18 @@ func _fill(plan: SolverBot.Plan) -> void:
 			var place: Vector2 = SolverBot.circle_place(index, plan.count)
 			await _hands.click(_eyes.in_bowl(BenchGeometry.Layer.PLATE, place))
 	else:
+		if plan.inner != SolverBot.NOTHING and not plan.mixed:
+			await _choose(Catalogue.Tool.POUR, plan.inner_layer, plan.inner)
+			await _sweep(Catalogue.Tool.POUR, plan.inner_layer, SolverBot.NOTHING)
 		await _choose(plan.tool, plan.layer, plan.kind)
 		var on: BenchGeometry.Layer = BenchState.tool_layer(plan.tool, plan.layer)
 		await _hands.move_to(_eyes.in_bowl(on, Vector2(0.8, 0.0)))
 		await _hands.wait(0.2)
 		await _shoot("ghosts")
 		await _sweep(plan.tool, plan.layer, 0 if plan.mixed else SolverBot.NOTHING)
-	if plan.inner != SolverBot.NOTHING:
-		var tool: Catalogue.Tool = plan.tool if plan.mixed else Catalogue.Tool.POUR
-		var layer: BenchGeometry.Layer = plan.layer if plan.mixed else plan.inner_layer
-		await _choose(tool, layer, plan.inner)
-		await _sweep(tool, layer, 1 if plan.mixed else SolverBot.NOTHING)
+	if plan.inner != SolverBot.NOTHING and plan.mixed:
+		await _choose(plan.tool, plan.layer, plan.inner)
+		await _sweep(plan.tool, plan.layer, 1)
 	await _hands.wait(0.2)
 	await _shoot("stars")
 

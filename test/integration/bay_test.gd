@@ -89,3 +89,15 @@ func test_somebody_alone_is_seen_from_nearer_than_two() -> void:
 	_world.take_to_rail()
 	_world.turn_customer(0)
 	assert_str(_world.rig.shot).is_equal("face")
+
+
+## Without the smaller copies of a picture, cloth further off shows waves that are not there.
+func test_every_surface_has_its_small_pictures() -> void:
+	var seen: int = 0
+	for file: String in ResourceLoader.list_directory("res://assets/textures"):
+		var texture: Texture2D = load("res://assets/textures".path_join(file)) as Texture2D
+		if texture == null:
+			continue
+		seen += 1
+		assert_bool(texture.get_image().has_mipmaps()).override_failure_message(file).is_true()
+	assert_int(seen).is_greater(20)

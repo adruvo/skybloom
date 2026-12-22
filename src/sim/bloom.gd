@@ -45,6 +45,8 @@ var noises: Array[ShellSound] = []
 ## not normalised: a full six inch shell is around 1.
 var light: PackedColorArray = PackedColorArray()
 
+var _soft: PackedColorArray = PackedColorArray()
+
 
 func size() -> int:
 	return origins.size()
@@ -102,17 +104,29 @@ func colour(index: int, time: float) -> int:
 
 ## Light of the whole shell at a time since launch.
 func light_at(time: float) -> Color:
-	var place: float = time / LIGHT_STEP
-	var index: int = int(floorf(place))
-	if index < 0 or index >= light.size() - 1:
-		return Color(0.0, 0.0, 0.0)
-	return light[index].lerp(light[index + 1], place - floorf(place))
+	return _read(light, time)
 
 
-## The same light without its flash: the mean of the seconds around a moment.
+## The same light without its flash: the mean of the seconds around a moment. Worked out once.
 func soft_light_at(time: float) -> Color:
+	if _soft.is_empty():
+		var around: float = SOFT_SECONDS * 0.5
+		for step: int in ceili((duration + around) / LIGHT_STEP) + 2:
+			_soft.append(_mean_light(float(step) * LIGHT_STEP))
+	return _read(_soft, time)
+
+
+func _mean_light(time: float) -> Color:
 	var sum: Color = Color(0.0, 0.0, 0.0)
 	for sample: int in SOFT_SAMPLES:
 		var share: float = float(sample) / float(SOFT_SAMPLES - 1) - 0.5
 		sum += light_at(time + share * SOFT_SECONDS)
 	return sum / float(SOFT_SAMPLES)
+
+
+static func _read(steps: PackedColorArray, time: float) -> Color:
+	var place: float = time / LIGHT_STEP
+	var index: int = int(floorf(place))
+	if index < 0 or index >= steps.size() - 1:
+		return Color(0.0, 0.0, 0.0)
+	return steps[index].lerp(steps[index + 1], place - floorf(place))

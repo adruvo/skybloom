@@ -108,7 +108,8 @@ func stock_up(plan: StorePlan, others: Array[StoreGood], prices: PackedInt32Arra
 		else:
 			_add_ticket(StorePlan.low_at(index - plan.kinds.size()), price, is_new)
 	for family: int in plan.families:
-		_paint_sign(StorePlan.sign_at(plan.families[family]), StarFamilies.name_key(family))
+		var place: Vector3 = StorePlan.sign_at(plan.families[family])
+		_paint_sign(place, StarFamilies.name_key(family), plan.sign_room(family))
 	_fill_up(plan, others.size())
 
 
@@ -211,11 +212,12 @@ func _add_ticket(place: Vector3, price: Label3D, is_new: bool) -> void:
 
 
 ## Lettering on the beam, in the paint that was left over from the boat.
-func _paint_sign(place: Vector3, key: String) -> void:
+func _paint_sign(place: Vector3, key: String, room: float) -> void:
 	var words: Label3D = _lettering(tr(key), SIGN_HIGH, SIGN_PAINT)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	words.shaded = true
 	words.position = place
+	words.scale = Vector3.ONE * minf(1.0, room / words.get_aabb().size.x)
 	add_child(words)
 	_extras.append(words)
 

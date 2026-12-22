@@ -21,12 +21,20 @@ static func recipes() -> Array[Recipe]:
 
 ## Sends the whole programme into a sky. Second 0 of the show is second 0 of the sky.
 static func launch(sky: FireworkSky) -> void:
-	var shells: Array[Recipe] = recipes()
-	var programme: ShowProgramme = Shows.programme("FIRST_LIGHT")
+	launch_programme(sky, Shows.programme("FIRST_LIGHT"), recipes())
+
+
+## Composes an empty programme from these shells and sends it up. Returns the number of stars.
+static func launch_programme(
+	sky: FireworkSky, programme: ShowProgramme, shells: Array[Recipe]
+) -> int:
 	ShowComposer.compose(programme, shells)
 	sky.keep_flights = true
+	var stars: int = 0
 	for cue: ShowProgramme.Cue in programme.cues:
 		var bloom: Bloom = shells[cue.recipe].bloom()
 		for index: int in cue.volley:
 			var at: float = cue.at - bloom.burst_at + Bay.volley_delay(index)
 			sky.launch(bloom, Bay.volley_place(cue.mortar, programme.mortars, index), at)
+			stars += shells[cue.recipe].design.star_count()
+	return stars

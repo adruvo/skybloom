@@ -6,8 +6,9 @@ extends Node
 ##
 ## Calm is held to more than that: nowhere in the picture more than three in a second.
 ##
-## Run: tools\flash_check.cmd calm   (or normal, calm:show, normal:show). Plays the finale of
-## the bench, or the first show of the story as the crowd sees it. Exit code 1 over the limit.
+## Run: tools\flash_check.cmd calm   (or normal, calm:show, normal:show, calm:midsummer). Plays
+## the finale of the bench, or the first or the last show of the story as the crowd sees it.
+## Exit code 1 over the limit.
 
 const COLUMNS: int = 48
 const ROWS: int = 27
@@ -49,11 +50,15 @@ func _ready() -> void:
 		_bay.set_season(1.0, 1.0)
 	var rig: CameraRig = CameraRig.new()
 	add_child(rig)
-	var is_show: bool = argument.ends_with("show")
+	var is_last: bool = argument.contains("midsummer")
+	var is_show: bool = argument.ends_with("show") or is_last
 	rig.cut_to("crowd" if is_show else "pier")
 	rig.camera.make_current()
 	_span = SHOW if is_show else FINALE
-	if is_show:
+	if is_last:
+		_span = LastShow.FINALE
+		LastShow.launch(_bay.sky)
+	elif is_show:
 		FirstShow.launch(_bay.sky)
 	else:
 		Finale.launch(_bay.sky, 60)

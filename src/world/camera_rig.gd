@@ -54,14 +54,19 @@ const OUTSIDE: Dictionary[String, Array] = {
 	"crowd_castle": [Vector3(11.5, 2.6, 3.0), Vector3(-98.0, 80.0, -415.0), 40.0],
 	"pier_hill": [Vector3(0.0, 3.7, -8.5), Vector3(-205.0, 96.0, -330.0), 58.0],
 	"crowd_hill": [Vector3(11.5, 2.6, 3.0), Vector3(-215.0, 108.0, -330.0), 46.0],
+	"tip_beach": [Vector3(-1.6, 3.35, -20.6), Vector3(-52.0, 27.0, -236.0), 72.0],
+	"tip_boat": [Vector3(-1.6, 3.35, -20.6), Vector3(0.0, 27.0, -285.0), 64.0],
+	"tip_mole": [Vector3(-1.6, 3.35, -20.6), Vector3(66.0, 27.0, -240.0), 72.0],
+	"tip_castle": [Vector3(-1.6, 3.35, -20.6), Vector3(-84.0, 62.0, -415.0), 54.0],
+	"tip_hill": [Vector3(-1.6, 3.35, -20.6), Vector3(-205.0, 96.0, -330.0), 58.0],
 }
 
 ## The store stands somewhere else.
 const STORE: Array = [Vector3(0.0, 1.92, 1.55), Vector3(0.16, 1.5, -1.0), 47.0]
 const ALONG_SECONDS: float = 0.4
-## How the crowd looks at the other launch places: a name with the place behind it.
 ## Workshop shots keep the width of the bench in the picture on narrower screens.
 const DRAWN_FOR: float = 16.0 / 9.0
+## How a view looks at the other launch places: its name with the place behind it.
 const SITES: PackedStringArray = ["", "_beach", "_boat", "_mole", "_castle", "_hill"]
 
 

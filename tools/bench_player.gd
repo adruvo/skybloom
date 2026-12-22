@@ -276,16 +276,30 @@ func _pour_charge(plan: ShellPlan) -> void:
 	await _hands.wait(0.4)
 	var middle: Vector2 = _eyes.window_middle()
 	await _hands.move_to(middle)
-	if plan.charge > 0.0:
+	var is_enough: Callable = func() -> bool:
+		return _view().state.design.charge >= plan.charge - 0.01
+	# The brass scale stops the scoop at every mark, then it takes another press.
+	for press: int in ChargeStep.MARKS.size() + 1:
+		if is_enough.call():
+			break
 		await _hands.mouse(middle, true)
-		var poured: Callable = func() -> bool:
-			return _view().state.design.charge >= plan.charge - 0.01
-		if not await _hands.until(poured, PlayerEyes.PATIENCE):
-			_eyes.fail("%s: the charge does not pour" % _name)
-		await _shoot("charge")
+		var from: float = _view().state.design.charge
+		var stopped: Callable = func() -> bool: return is_enough.call() or _stands_on_mark(from)
+		if not await _hands.until(stopped, PlayerEyes.PATIENCE):
+			break
+		if is_enough.call():
+			await _shoot("charge")
 		await _hands.mouse(middle, false)
+	if not is_enough.call():
+		_eyes.fail("%s: the charge does not pour" % _name)
 	await _hands.key(KEY_ENTER)
 	await _step(BenchState.Step.CLOSE)
+
+
+## from: what was in the bowl when the scoop began.
+func _stands_on_mark(from: float) -> bool:
+	var charge: float = _view().state.design.charge
+	return _view().has_scale() and ChargeStep.mark_between(from, charge + 0.001) > 0.0
 
 
 func _close(plan: ShellPlan) -> void:

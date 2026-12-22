@@ -17,6 +17,7 @@ const BAY: float = 0.8067
 const FIRST_POST: float = -0.12
 const JARS: PackedFloat32Array = [0.153, 0.403, 0.653]
 const LOW: PackedFloat32Array = [0.22, 0.585]
+const SIGN_GAP: float = 0.05
 const BEAM: Vector2 = Vector2(2.355, -0.632)
 
 ## Kinds in the order in which they stand.
@@ -50,6 +51,16 @@ static func low_at(place: int) -> Vector3:
 
 static func sign_at(column: int) -> Vector3:
 	return Vector3(_along(column, JARS) - 0.09, BEAM.x, BEAM.y)
+
+
+## How long the name of a family may be before it runs into the next one.
+func sign_room(family: int) -> float:
+	var from: int = families[family]
+	var next: int = from + JARS.size()
+	for column: int in families.values():
+		if column > from:
+			next = mini(next, column)
+	return _along(next, JARS) - _along(from, JARS) - SIGN_GAP
 
 
 static func _along(column: int, places: PackedFloat32Array) -> float:

@@ -33,6 +33,15 @@ func test_the_camera_says_when_it_has_arrived() -> void:
 	)
 
 
+func test_every_view_over_the_bay_turns_to_the_launch_place() -> void:
+	var rig: CameraRig = auto_free(CameraRig.new())
+	add_child(rig)
+	for view: String in ["pier", "crowd", "tip"]:
+		for site: int in range(1, Shows.Place.size()):
+			rig.site = site as Shows.Place
+			assert_str(rig.at_site(view)).is_equal(view + CameraRig.SITES[site])
+
+
 func test_after_a_glide_the_picture_stands_still_even_when_a_shell_bursts() -> void:
 	var world: World = auto_free(World.new())
 	add_child(world)

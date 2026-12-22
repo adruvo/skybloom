@@ -10,10 +10,12 @@ extends Node
 ## rounds lie seconds apart, so a program that is busy for a while spoils only one of them.
 ## On an idle card both say the same.
 ##
-## Run: tools\bench.cmd [parts to leave out]          (or: godot --path . -- --bench)
+## Run: tools\bench.cmd [words] [window]          (or: godot --path . -- --bench=words)
+## Words: "midsummer" flies the end of the last show of the story, "low" and "medium" set the
+## quality, and see _leave_out().
 
-const FROM: float = 7.0
-const UNTIL: float = 17.0
+## From and until: the finale of the design document, and the end of the last show of the story.
+const FINALE: Vector2 = Vector2(7.0, 17.0)
 const STEP: float = 1.0 / 60.0
 const WARMUP: int = 40
 const MOMENTS: int = 21
@@ -26,7 +28,8 @@ const FASTEST: float = 0.1
 var argument: String = ""
 
 var _bay: Bay
-var _time: float = FROM
+var _span: Vector2 = FINALE
+var _time: float = FINALE.x
 var _frame: int = 0
 var _stars: int = 0
 var _gpu: PackedFloat32Array = PackedFloat32Array()
@@ -40,6 +43,8 @@ var _viewports: Array[RID] = []
 
 func _ready() -> void:
 	get_tree().current_scene.queue_free()
+	Settings.use_path("user://bench.cfg")
+	Settings.set_quality(0 if argument.contains("low") else 1 if argument.contains("medium") else 2)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	_bay = Bay.new()
@@ -49,7 +54,12 @@ func _ready() -> void:
 	rig.cut_to("pier")
 	rig.camera.make_current()
 	rig.camera.fov = 74.0
-	_stars = Finale.launch(_bay.sky, 0 if argument == "empty" else 60)
+	if argument.contains("midsummer"):
+		_span = LastShow.FINALE
+		_time = _span.x
+		_stars = LastShow.launch(_bay.sky)
+	else:
+		_stars = Finale.launch(_bay.sky, 0 if argument.contains("empty") else 60)
 	_leave_out()
 	_viewports.append(get_viewport().get_viewport_rid())
 	for mirror: Node in _bay.find_children("*", "SubViewport", true, false):
@@ -61,7 +71,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_frame += 1
-	var is_held: bool = _time > UNTIL
+	var is_held: bool = _time > _span.y
 	@warning_ignore("integer_division")
 	var moment: int = _held_cpu.size() / HOLD % MOMENTS
 	var begin: int = Time.get_ticks_usec()
@@ -84,8 +94,8 @@ func _process(_delta: float) -> void:
 	_cpu.append(cpu)
 
 
-static func moment_time(moment: int) -> float:
-	return lerpf(FROM, UNTIL, float(moment) / float(MOMENTS - 1))
+func moment_time(moment: int) -> float:
+	return lerpf(_span.x, _span.y, float(moment) / float(MOMENTS - 1))
 
 
 func _hold(moment: int, gpu: float, cpu: float) -> void:
@@ -126,7 +136,7 @@ func _alive() -> int:
 
 func _report() -> void:
 	var size: Vector2 = get_viewport().get_visible_rect().size
-	print("BENCH finale at %s window %s" % [size, DisplayServer.window_get_size()])
+	print("BENCH %s at %s window %s" % [argument, size, DisplayServer.window_get_size()])
 	print("BENCH stars laid %d, most points of light at once %d" % [_stars, _most_alive])
 	print("BENCH draws %d" % _draws())
 	_line("CPU, render setup", _cpu)

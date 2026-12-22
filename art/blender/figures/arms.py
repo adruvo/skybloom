@@ -71,7 +71,7 @@ def make_hand(name, parent, wrist, ahead, palm, thumb, curl=0.4, skin="skin_fair
         long = (0.92, 1.05, 1.0, 0.78)[index if thumb < 0 else 3 - index]
         here = spot(0.078, side)
         angle = 0.12
-        for part, (reach, thick) in enumerate(((0.034, 0.0118), (0.026, 0.0108), (0.02, 0.0098))):
+        for part, (reach, thick) in enumerate(((0.038, 0.0116), (0.029, 0.0105), (0.024, 0.0094))):
             angle += curl * (1.25, 1.35, 0.95)[part]
             way = d * math.cos(angle) + n * math.sin(angle) + across * side * 2.2 * spread * (1 - curl)
             after = here + way.normalized() * reach * long * size

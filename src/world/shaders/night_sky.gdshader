@@ -38,7 +38,7 @@ vec3 stars(vec3 way) {
 	return sum;
 }
 
-// A gibbous moon with its dark plains. The angle comes from the cross product: near the middle
+// A moon two days before full with its dark plains. The angle comes from the cross product: near the middle
 // the cosine is too coarse for a round edge.
 vec3 moon_disc(vec3 way) {
 	vec3 to = normalize(moon_direction);
@@ -51,7 +51,7 @@ vec3 moon_disc(vec3 way) {
 	float away = length(at);
 	float disc = smoothstep(1.0, 0.94, away);
 	vec3 face = vec3(at, sqrt(max(1.0 - away * away, 0.0)));
-	float lit = smoothstep(-0.10, 0.45, dot(face, normalize(vec3(-0.72, 0.30, 0.62))));
+	float lit = smoothstep(-0.10, 0.45, dot(face, normalize(vec3(-0.40, 0.18, 0.90))));
 	float plains = texture(clouds, at * 0.085 + vec2(0.31, 0.62)).r;
 	float shade = mix(0.52, 1.0, smoothstep(0.38, 0.62, plains));
 	return vec3(0.95, 0.93, 0.84) * disc * (lit * shade * 0.78 + 0.012);

@@ -19,8 +19,9 @@ func has(lab: String) -> bool:
 func run(lab: String) -> void:
 	Settings.set_language(language)
 	Save.use_path("user://look_lab_save.json")
-	Save.data["story"] = _whole_story()
-	Save.data["bay"] = OpenBay.opened_by(Campaign.from_dict(Fields.table(Save.data, "story")), {})
+	var story: Campaign = LastShow.story()
+	Save.data["story"] = story.to_dict()
+	Save.data["bay"] = OpenBay.opened_by(story, {})
 	SceneRouter.to_bay = true
 	PhotoAlbum.root = ProjectSettings.globalize_path(StageLab.OUT)
 	match lab:
@@ -31,19 +32,6 @@ func run(lab: String) -> void:
 		"demo":
 			await _demo()
 	SceneRouter.to_bay = false
-
-
-## Every commission of the story met, as the known plans meet it.
-func _whole_story() -> Dictionary:
-	var story: Campaign = Campaign.new()
-	for id: String in Wishes.ids():
-		var wish: Wish = Wishes.find(id)
-		var plan: ShellPlan = KnownPlans.of(id)
-		story.recipes.append(Recipe.new(id, PlanPacker.pack(plan, wish).design, 1.0))
-		story.verdicts[id] = Verdict.new()
-	story.evening = Calendar.size() - 1
-	story.phase = Campaign.Phase.CREDITS
-	return story.to_dict()
 
 
 func _bay() -> void:

@@ -227,5 +227,8 @@ def sleeve(name, points, radii, material, parent, seed=0.0, bunch=0.006, cuff=No
         turn = [math.degrees(v) for v in ahead.to_track_quat("Z", "Y").to_euler()]
         for along, name_of, high in cuff:
             r = radii[-1] + 0.004
-            part.lathe([(r * 0.8, high), (r + 0.002, high), (r + 0.005, high * 0.5), (r + 0.002, 0), (r * 0.8, 0)][::-1], end - ahead * along, name_of, 24, turn)
+            edge = r * 0.9
+            # The mouth of the cuff turns in deep and close to the wrist.
+            mouth = [(r * 0.5, high - 0.016), (r * 0.66, high - 0.005), (edge * 0.86, high), (edge, high - 0.002)]
+            part.lathe((mouth + [(r + 0.004, high * 0.45), (r + 0.002, 0), (r * 0.8, 0)])[::-1], end - ahead * along, name_of, 24, turn)
     return attach(name, part.mesh_data(), origin, parent)

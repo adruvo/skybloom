@@ -40,8 +40,8 @@ func burns_with(other: Flight) -> bool:
 	return burst_time() < other.stars_end_at() and other.burst_time() < stars_end_at()
 
 
-func is_seen_at(time: float) -> bool:
-	return time >= launched and time <= ends_at()
+func is_alight_at(time: float) -> bool:
+	return time >= launched and time <= stars_end_at()
 
 
 ## calm is the photosensitivity mode: the light swells instead of flashing.

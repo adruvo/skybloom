@@ -99,13 +99,13 @@ def boat(hand, at, turn):
 
 
 def flag(hand, at, turn):
-    """A green starting flag on a stick, held at its lower end."""
+    """A green starting flag on a stick, held at its lower end. The wind blows it away from the face."""
     part = kit.Part("Flag")
     part.tube([(0, 0, -0.09), (0, 0, 0.36)], 0.0065, "oak", 8, 0.8)
     rows = []
     for c in range(15):
         t = c / 14
-        rows.append([(0.005 + 0.2 * t, 0.018 * math.sin(t * 7 + r * 0.25) * t, 0.345 - 0.135 * r / 8 - 0.018 * t * t + 0.004 * math.sin(t * 9)) for r in range(9)])
+        rows.append([(-0.005 - 0.2 * t, 0.018 * math.sin(t * 7 + r * 0.25) * t, 0.345 - 0.135 * r / 8 - 0.018 * t * t + 0.004 * math.sin(t * 9)) for r in range(9)])
     part.sheet(rows, "cloth_green")
     part.sheet([[(x, y + 0.0016, z) for x, y, z in row[::-1]] for row in rows], "cloth_green")
     return give(part, hand, at, turn)

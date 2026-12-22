@@ -231,7 +231,7 @@ func _measure() -> void:
 	_steady = 0.0
 	_bright.clear()
 	for flight: Flight in _flights:
-		if not flight.is_seen_at(time):
+		if not flight.is_alight_at(time):
 			continue
 		flight.measure(time, calm)
 		_total += flight.brightness

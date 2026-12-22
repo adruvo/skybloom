@@ -33,7 +33,7 @@ Colours are as authored in the files (sRGB hex unless marked linear). Shader uni
 | Sky middle band | `#06121B` | same, `middle` |
 | Sky horizon | `#132A30` (dark teal) | same, `horizon` |
 | Afterglow low on one side | `#C75C38` at strength 0.30 | same, `afterglow`, `glow_strength` |
-| Moon, gibbous, with dark plains | linear (0.95, 0.93, 0.84) | same, `sky()` |
+| Moon, two days before full, with dark plains | linear (0.95, 0.93, 0.84) | same, `sky()` |
 | Sky stars | tint between linear (0.75, 0.86, 1.0) and (1.0, 0.88, 0.7) | same, `stars()` |
 | Clear colour | linear (0.016, 0.043, 0.067) | `project.godot` `default_clear_color` |
 | Fog | `#1A3038` energy 0.55, density 0.0005 | `src/world/night.gd` |

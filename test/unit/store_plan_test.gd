@@ -35,3 +35,16 @@ func test_keys_reach_every_jar() -> void:
 						reached[next] = true
 						open.append(next)
 		assert_int(reached.size()).is_equal(plan.kinds.size())
+
+
+## Two names on the beam never run into each other, on any evening.
+func test_every_sign_has_room_until_the_next_one() -> void:
+	for evening: int in Calendar.size():
+		var plan: StorePlan = StorePlan.new(Catalogue.kinds(evening))
+		for family: int in plan.families:
+			var from: float = StorePlan.sign_at(plan.families[family]).x
+			assert_float(plan.sign_room(family)).is_greater(0.15)
+			for other: int in plan.families:
+				var there: float = StorePlan.sign_at(plan.families[other]).x
+				if there > from:
+					assert_float(from + plan.sign_room(family)).is_less(there)

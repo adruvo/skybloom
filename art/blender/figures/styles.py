@@ -116,14 +116,14 @@ def curls(head, surface):
     """A cloud: corkscrews in every direction."""
     hair = Hair(head, "Hair", surface)
     hair.cap(lambda t: 42 - abs(t) * 0.2 if abs(t) < 100 else -22, 0.03)
-    count = 230
+    count = 380
     for index in range(count):
         up = math.degrees(math.asin(1 - 1.34 * (index + 0.5) / count))
         turn = (index * 137.508) % 360 - 180
         if abs(turn) < 72 and up < 45 - abs(turn) * 0.2 or abs(turn) < 100 and up < 12:
             continue
         long = 0.05 + sway(index, 0.007) + 0.012 * max(up, 0) / 90
-        hair.curl((turn, up, -0.002), (turn + sway(index, 9), up - 9 + sway(index + 5, 6), long), 0.0062, 0.0165, 1.6, index * 1.7)
+        hair.curl((turn, up, -0.002), (turn + sway(index, 9), up - 9 + sway(index + 5, 6), long), 0.0078, 0.0098, 2.5, index * 1.7)
     hair.done()
 
 

@@ -108,14 +108,14 @@ class Hair:
         way = end - start
         side = way.orthogonal().normalized()
         other = way.normalized().cross(side)
-        steps = int(turns * 7)
+        steps = int(turns * 8)
         points = []
         for index in range(steps + 1):
             t = index / steps
             a = seed + t * turns * 2 * math.pi
             wide = around * (0.55 + 0.45 * math.sin(math.pi * min(t * 1.15, 1)))
             points.append(start + way * t + (side * math.cos(a) + other * math.sin(a)) * wide)
-        self.part.tube(points, thick, self.surface, 5, 0.45)
+        self.part.tube(points, thick, self.surface, 7, 0.4)
 
     def done(self):
         return self.head.part(self.part)

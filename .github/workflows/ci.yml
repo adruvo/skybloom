@@ -5,9 +5,15 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      scenario:
+        description: How much of the game the visual playtest plays
+        type: choice
+        options: [smoke, week]
+        default: smoke
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ inputs.scenario || 'smoke' }}
   cancel-in-progress: true
 
 permissions:
@@ -113,9 +119,9 @@ jobs:
           retention-days: 14
 
   visual:
-    name: Visual smoke playtest (screenshots)
+    name: Visual playtest, ${{ inputs.scenario || 'smoke' }} (screenshots)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.scenario == 'week' && 350 || 20 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -137,11 +143,11 @@ jobs:
           godot --headless --path . --import || true
           godot --headless --path . --import
 
-      - name: Autoplay smoke at Steam Deck size (Forward+ on the software Vulkan driver)
+      - name: Autoplay at Steam Deck size (Forward+ on the software Vulkan driver)
         run: >
           xvfb-run -a -s "-screen 0 1280x800x24"
           godot --path . --rendering-driver vulkan --audio-driver Dummy
-          --resolution 1280x800 -- --autoplay=smoke
+          --resolution 1280x800 -- --autoplay=${{ inputs.scenario || 'smoke' }}
 
       - name: Upload screenshots
         if: always()

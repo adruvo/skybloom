@@ -148,6 +148,9 @@ float strobe_level(float hz) {
 	return mix(0.28, hard, flash_limit);
 }
 
+const float CALM_SWELL = 0.7;
+const float CALM_LIGHT = 0.5;
+
 // Burning is never even: two slow waves, a quick one, and a star about to die sputters.
 float flicker(float t) {
 	float wave = 0.80 + 0.12 * sin(t * (17.0 + 9.0 * seed) + seed * 90.0);
@@ -201,8 +204,15 @@ vec3 tail() {
 	return light * lit * head_level * life.w;
 }
 
+// Photosensitivity mode: a hundred stars leaving one point are a flash even when each is
+// steady, so there they swell slowly and stay dimmer.
+float calm_level() {
+	float swell = smoothstep(0.0, CALM_SWELL, life.z - life.x);
+	return mix(CALM_LIGHT * swell, 1.0, flash_limit);
+}
+
 void fragment() {
 	vec3 light = trail.z < 0.0 ? head() : tail();
 	float hz = FAMILY_2[family].z;
-	ALBEDO = light * (hz > 0.0 ? strobe_level(hz) : 1.0);
+	ALBEDO = light * (hz > 0.0 ? strobe_level(hz) : 1.0) * calm_level();
 }

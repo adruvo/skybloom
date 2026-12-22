@@ -9,7 +9,7 @@ extends Node
 
 const OUT_DIR: String = "res://out/autoplay"
 ## Seconds after which a stuck run ends itself.
-const LONGEST: float = 840.0
+const LONGEST: float = 1500.0
 ## Longest wait for a screen; software rendering draws about one picture a second.
 const PATIENCE: float = 30.0
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"

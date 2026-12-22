@@ -34,14 +34,14 @@ static func sample(
 	return design
 
 
-## Launches count twelve inch and smaller shells so all burn together, a thousand stars each
-## on average. Returns the number of stars.
+## Launches count twelve inch and smaller shells so all burn together, together the sixty
+## thousand points of light the budget speaks of. Returns the number of laid stars.
 static func launch(sky: FireworkSky, count: int) -> int:
 	var total: int = 0
 	sky.keep_flights = true
 	for index: int in count:
 		var casing: int = Casings.Id.TWELVE if index % 3 == 0 else Casings.Id.EIGHT
-		var stars: int = 700 if index % 3 == 0 else 420
+		var stars: int = 360 if index % 3 == 0 else 215
 		var family: int = MIX[index % MIX.size()]
 		var design: ShellDesign = sample(family, casing, PALETTE[index % PALETTE.size()], stars)
 		design.charge = 0.15 + 0.6 * fmod(float(index) * 0.618, 1.0)

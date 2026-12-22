@@ -41,6 +41,14 @@ static func pack(bloom: Bloom, share: float = 1.0) -> PackedFloat32Array:
 	return data
 
 
+## Points of light of a bloom that is drawn in full.
+static func count(bloom: Bloom) -> int:
+	var total: float = 0.0
+	for kind: int in bloom.kinds:
+		total += StarFamilies.number(StarKind.family(kind), "points")
+	return roundi(total)
+
+
 static func _write(
 	data: PackedFloat32Array,
 	bloom: Bloom,

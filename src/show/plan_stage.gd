@@ -12,6 +12,7 @@ var _choices: Array[Button] = []
 var _score: Label = Ui.plain("", &"AccentLabel")
 var _notes: HFlowContainer = HFlowContainer.new()
 var _start_buttons: Array[Button] = []
+var _titles: Array[Label] = []
 var _preview: ShowRun
 var _preview_until: float = 0.0
 var _preview_button: Button
@@ -87,12 +88,13 @@ func _make_list() -> Control:
 		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
 		row.add_child(BloomPicture.new(recipe.bloom(), 52.0))
 		var title: Label = Ui.label(recipe.name_key(), &"DimLabel")
-		title.clip_text = true
+		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(title)
 		button.add_child(row)
 		_list.add_child(button)
 		_choices.append(button)
+		_titles.append(title)
 	var list: ScrollContainer = Ui.scroll(_list)
 	list.custom_minimum_size = Vector2(350.0, 0.0)
 	return list
@@ -132,7 +134,12 @@ func _choose(index: int) -> void:
 
 func _show_chosen() -> void:
 	for index: int in _choices.size():
-		_choices[index].set_pressed_no_signal(index == board.chosen)
+		var is_chosen: bool = index == board.chosen
+		_choices[index].set_pressed_no_signal(is_chosen)
+		var ink: Color = Palette.ACCENT_TEXT if is_chosen else Palette.TEXT
+		_titles[index].add_theme_color_override("font_color", ink)
+		var shade: float = 0.0 if is_chosen else 0.55
+		_titles[index].add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, shade))
 
 
 func _on_changed() -> void:

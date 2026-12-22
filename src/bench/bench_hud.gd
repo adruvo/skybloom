@@ -43,6 +43,7 @@ func _ready() -> void:
 	Ui.place(self, _ready_card, Ui.END, Ui.MIDDLE, 60)
 	_add_bottom()
 	_campaign.bench.changed.connect(refresh)
+	_view.hand_changed.connect(_show_help)
 	refresh()
 
 
@@ -78,7 +79,7 @@ func refresh() -> void:
 	_next.visible = not is_ready and bench.step != BenchState.Step.CLOSE
 	_other.visible = bench.step == BenchState.Step.CLOSE
 	_other.text = "BENCH_OTHER_HALF" if bench.design.mirrored else "BENCH_USE_MIRROR"
-	_help.text = _view.current().help_key()
+	_show_help()
 	_show_steps(bench.step)
 	_show_hints(bench.step)
 
@@ -144,6 +145,11 @@ func _quiet_button(
 	var button: Button = Ui.button(text, action, variation)
 	button.focus_mode = Control.FOCUS_NONE
 	return button
+
+
+## Every tool has its own line.
+func _show_help() -> void:
+	_help.text = _view.current().help_key()
 
 
 func _show_steps(current: BenchState.Step) -> void:

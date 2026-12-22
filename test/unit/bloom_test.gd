@@ -30,10 +30,7 @@ func test_points_of_a_star_stay_around_the_path_that_is_judged() -> void:
 	var points: int = roundi(StarFamilies.number(StarFamilies.Id.PEONY, "points"))
 	assert_int(points).is_greater(1)
 	var data: PackedFloat32Array = BloomBuffer.pack(bloom)
-	var all_points: int = 0
-	for kind: int in bloom.kinds:
-		all_points += roundi(StarFamilies.number(StarKind.family(kind), "points"))
-	assert_int(data.size()).is_equal(all_points * BloomBuffer.STRIDE)
+	assert_int(data.size()).is_equal(BloomBuffer.count(bloom) * BloomBuffer.STRIDE)
 	assert_int(BloomBuffer.pack(bloom, 0.0).size()).is_equal(bloom.size() * BloomBuffer.STRIDE)
 	for index: int in bloom.packed_count:
 		var path: Vector3 = bloom.velocities[index]
@@ -167,3 +164,22 @@ func _steepest(bloom: Bloom, light: Callable) -> float:
 		most = maxf(most, absf(colour.get_luminance() - before))
 		before = colour.get_luminance()
 	return most
+
+
+func test_a_crowded_sky_adds_no_more_points_than_the_card_can_draw() -> void:
+	var sky: FireworkSky = auto_free(FireworkSky.new())
+	add_child(sky)
+	sky.keep_flights = true
+	var star: int = Shells.kind(StarFamilies.Id.PEONY)
+	var bloom: Bloom = BloomBuilder.build(Shells.design(Shells.plan(star)))
+	var first: Flight = sky.launch(bloom, Vector3.ZERO, 0.0)
+	assert_int(first.lights).is_equal(BloomBuffer.count(bloom))
+	var last: Flight = first
+	var together: int = first.lights
+	while together < FireworkSky.MOST_LIGHTS[FireworkSky.Quality.HIGH] - bloom.size() * 2:
+		last = sky.launch(bloom, Vector3.ZERO, 0.0)
+		together += last.lights
+		assert_int(last.lights).is_greater_equal(bloom.size())
+		assert_int(sky.flights().size()).is_less(2000)
+	assert_int(sky.launch(bloom, Vector3.ZERO, 0.0).lights).is_less(first.lights)
+	assert_int(sky.launch(bloom, Vector3.ZERO, 500.0).lights).is_equal(first.lights)

@@ -16,9 +16,13 @@ const HALO_SHADER: Shader = preload("res://src/fireworks/shaders/halo.gdshader")
 const TIME_UNIFORM: StringName = &"sky_time"
 const LIGHTS: int = 8
 const SEGMENTS: Array[int] = [7, 11, 16]
+const CROWD_SEGMENTS: Array[int] = [5, 6, 7]
 ## From this many shells on, tails are drawn with fewer pieces: nobody can tell any more.
-const CROWD: int = 24
+const CROWD: int = 16
 const POINTS: Array[float] = [0.35, 0.7, 1.0]
+## Points of light that may burn at once. Laid stars are always drawn, only what BloomBuffer
+## adds to them gives way.
+const MOST_LIGHTS: Array[int] = [20000, 40000, 60000]
 const PUFFS: Array[int] = [5, 9, 14]
 ## Render layers. The water mirror leaves the smoke out.
 const SKY_LAYER: int = 1 << 1
@@ -57,7 +61,7 @@ func _init() -> void:
 func set_quality(quality: Quality) -> void:
 	_quality = quality
 	_star_mesh = BloomBuffer.star_mesh(SEGMENTS[quality])
-	_crowd_mesh = BloomBuffer.star_mesh(SEGMENTS[maxi(quality - 1, 0)])
+	_crowd_mesh = BloomBuffer.star_mesh(CROWD_SEGMENTS[quality])
 
 
 func flights() -> Array[Flight]:
@@ -67,7 +71,9 @@ func flights() -> Array[Flight]:
 func launch(bloom: Bloom, mortar: Vector3, at: float) -> Flight:
 	var flight: Flight = Flight.new(bloom, mortar, at)
 	var mesh: ArrayMesh = _star_mesh if _flights.size() < CROWD else _crowd_mesh
-	_add_layer(flight, mesh, _star_material, BloomBuffer.pack(bloom, _points()), true)
+	var stars: PackedFloat32Array = BloomBuffer.pack(bloom, _points(flight))
+	flight.lights = roundi(float(stars.size()) / float(BloomBuffer.STRIDE))
+	_add_layer(flight, mesh, _star_material, stars, true)
 	var smoke: PackedFloat32Array = SmokePuffs.pack(bloom, _puffs())
 	_add_layer(flight, _quad, _smoke_material, smoke, false)
 	_add_halo(flight)
@@ -76,9 +82,19 @@ func launch(bloom: Bloom, mortar: Vector3, at: float) -> Flight:
 	return flight
 
 
-## A crowded sky is full with fewer points from each shell.
-func _points() -> float:
-	return POINTS[_quality] / (1.0 + float(_flights.size()) / 20.0)
+## Share of the added points. A crowded sky is full with fewer from each shell.
+func _points(flight: Flight) -> float:
+	var burning: int = 0
+	var shells: int = 0
+	for other: Flight in _flights:
+		if other.burns_with(flight):
+			burning += other.lights
+			shells += 1
+	var laid: int = flight.bloom.size()
+	var room: float = float(MOST_LIGHTS[_quality] - burning - laid)
+	var wanted: float = float(BloomBuffer.count(flight.bloom) - laid)
+	var share: float = POINTS[_quality] / (1.0 + float(shells) / 16.0)
+	return clampf(room / maxf(wanted, 1.0), 0.0, share)
 
 
 ## A crowded sky needs less smoke from each shell.

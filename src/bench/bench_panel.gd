@@ -3,7 +3,7 @@ extends PanelContainer
 ## What the hand holds, in four short lines with arrows. Everything here also lies on the
 ## bench itself (BenchShelf); this is the quick way and the one that needs no aiming.
 
-const WIDE: float = 330.0
+const WIDE: float = 372.0
 
 var _view: BenchView
 var _icon: StarIcon
@@ -72,7 +72,7 @@ func _add_line(column: VBoxContainer, change: Callable, icon: Control = null) ->
 	var value: Label = Ui.plain("")
 	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	value.clip_text = true
+	value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(value)
 	_values.append(value)
 	row.add_child(_quiet(">", change.bind(1)))

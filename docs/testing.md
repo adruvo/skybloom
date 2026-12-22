@@ -135,20 +135,22 @@ The pictures are for looking at: nothing clipped or overlapping at 1280x800, foc
 hints match the device. `python tools/contact_sheet.py out/sheet.png 5 510 out/autoplay/*.png`
 puts them on one sheet (needs Pillow).
 
-`-- --lab=families`, `finale`, `workshop`, `people` and `sequence:FAMILY` photograph one part
-of the look, the last one as a row of moments.
+`-- --lab=families`, `finale`, `show`, `single`, `workshop`, `bench`, `people` and
+`sequence:FAMILY` photograph one part of the look, the last one as a row of moments.
 
 ## Performance bench
 
 `tools\bench.cmd` plays the finale of the design document: sixty big shells within five
-seconds over the whole bay with mirror, lights and glow. It prints GPU and CPU time per frame.
+seconds over the whole bay with mirror, lights and glow. It prints GPU and CPU time per frame,
+then holds the fullest moment still: its fastest frames say what the picture costs when
+another program uses the card too.
 Results are kept in [plan.md](plan.md).
 
 ## Flashes
 
-`tools\flash_check.cmd calm` plays the same finale frame by frame and counts flashes in a grid
-of 48 x 27 cells with the definition of WCAG 2.3.1. It fails when more than 2.8 percent of the
-picture flashes more than three times within a second.
+`tools\flash_check.cmd calm` (or `normal`) plays the same finale frame by frame and
+counts flashes in a grid of 48 x 27 cells with the definition of WCAG 2.3.1. `calm` fails when
+more than 2.8 percent of the picture flashes more than three times within a second.
 
 ## CI
 

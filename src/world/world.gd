@@ -109,7 +109,7 @@ func _add_rail_light() -> void:
 	_rail_light = OmniLight3D.new()
 	_rail_light.position = AT_RAIL + Vector3(-0.75, 1.75, 1.35)
 	_rail_light.omni_range = 4.0
-	_rail_light.light_energy = 0.9
+	_rail_light.light_energy = 1.7
 	_rail_light.light_color = Bay.LAMP_COLOUR.lightened(0.35)
 	_rail_light.visible = false
 	add_child(_rail_light)

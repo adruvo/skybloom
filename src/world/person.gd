@@ -48,6 +48,9 @@ class Face:
 	var brow_rest: Array[float] = []
 	var arm: Node3D
 	var fore: Node3D
+	## The free hand when it holds something that has to stay upright, like a flag.
+	var carrying: Node3D
+	var carry_rest: Vector3
 	var arm_rest: Vector3
 	var fore_rest: Vector3
 	## Clothes and arms, lifted a little by every breath.
@@ -199,6 +202,8 @@ func _move_arm(face: Face, time: float, still: float) -> void:
 	face.fore.rotation = (
 		face.fore_rest + Vector3(-talk * 0.3 - _wave * 0.6, talk * 0.18, beat + shake - _wave * 0.1)
 	)
+	if face.carrying != null:
+		face.carrying.rotation = face.carry_rest + Vector3(_wave * 1.2, 0.0, shake)
 
 
 func _open_mouth(face: Face, time: float) -> void:
@@ -230,6 +235,10 @@ func _add_face(root: Node, offset: float) -> void:
 	face.fore = _part(face.arm, "Fore")
 	face.arm_rest = face.arm.rotation
 	face.fore_rest = face.fore.rotation
+	var hand: Node3D = _part(face.fore, "ArmFreeHand")
+	if hand.get_child_count() > 0:
+		face.carrying = hand
+		face.carry_rest = hand.rotation
 	face.mouth = _part(face.head, "Mouth")
 	for side: String in ["R", "L"]:
 		var lid: Node3D = _part(face.head, "Lid" + side)

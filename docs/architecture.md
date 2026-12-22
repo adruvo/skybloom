@@ -52,9 +52,12 @@ BenchState  --design-->  ShellDesign  --BloomBuilder-->  Bloom  --BloomBuffer-->
 
 `FireworkSky.set_time(t)` is the only input. A `Flight` uploads one `MultiMesh` buffer when a
 shell is launched; the vertex shader evaluates every star and tail segment for the current
-time. Jumping to any moment costs the same as playing. `BurstLights` lights the town, water and
+time. Every laid star is always drawn; the points added around it give way when more than
+`MOST_LIGHTS` would burn at once. Jumping to any moment costs the same as playing.
+`BurstLights` lights the town, water and
 people with the brightest bursts. `FireworkSound` queues every bang by distance / 343 m/s.
-Photosensitivity mode sets the global `flash_limit` to 0 (no strobe, soft break) and
+Photosensitivity mode sets the global `flash_limit` to 0 (no strobe, soft break,
+dimmer stars that swell after the burst) and
 `FireworkSky.calm` (what the sky lights swells, it never flashes);
 `tools/flash_check.gd` counts flashes by WCAG 2.3.1.
 

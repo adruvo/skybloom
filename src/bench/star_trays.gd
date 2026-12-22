@@ -40,7 +40,7 @@ func _ready() -> void:
 		count.font_size = 44
 		count.outline_size = 0
 		count.modulate = Palette.INK
-		count.position = Vector3(0.006, 0.0135, 0.0385)
+		count.position = Vector3(0.006, 0.0148, 0.0345)
 		count.rotation.x = -PI * 0.3
 		tray.add_child(count)
 		_counts.append(count)
@@ -79,9 +79,11 @@ func _title(kind: int) -> String:
 	return Ui.star_name(kind)
 
 
-static func _place(index: int) -> Vector3:
-	var column: int = index % COLUMNS
+## Rows end beside the bowl, a short last one too, so no tray leaves a narrow screen.
+func _place(index: int) -> Vector3:
 	var row: int = floori(float(index) / float(COLUMNS))
+	var in_row: int = mini(_view.kinds.size() - row * COLUMNS, COLUMNS)
+	var column: int = index % COLUMNS + COLUMNS - in_row
 	return FIRST + Vector3(-float(COLUMNS - 1 - column) * PITCH.x, 0.0, float(row) * PITCH.y)
 
 

@@ -2,6 +2,8 @@ extends Node
 ## Performance bench of the finale in the design document: sixty big shells with sixty
 ## thousand stars at once, over the whole bay with its mirror, lights and glow.
 ## Prints GPU and CPU time per frame. Budget on an RTX 3070 Ti: GPU under 6 ms, CPU under 1.
+## A bloom is a function of time, so after the run the fullest moment is held still for a while.
+## Its fastest frames say what the picture costs when other programs leave the card alone.
 ##
 ## Run: tools\bench.cmd [WxH]          (or: godot --path . -- --bench)
 
@@ -9,6 +11,7 @@ const FROM: float = 7.0
 const UNTIL: float = 17.0
 const STEP: float = 1.0 / 60.0
 const WARMUP: int = 40
+const HOLD: int = 400
 
 var argument: String = ""
 
@@ -19,7 +22,9 @@ var _stars: int = 0
 var _gpu: PackedFloat32Array = PackedFloat32Array()
 var _cpu: PackedFloat32Array = PackedFloat32Array()
 var _script: PackedFloat32Array = PackedFloat32Array()
+var _held: PackedFloat32Array = PackedFloat32Array()
 var _most_alive: int = 0
+var _fullest: float = FROM
 
 
 func _ready() -> void:
@@ -44,13 +49,14 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	_frame += 1
 	var begin: int = Time.get_ticks_usec()
-	_bay.set_time(_time)
+	_bay.set_time(_fullest if _time > UNTIL else _time)
 	var spent: float = float(Time.get_ticks_usec() - begin) / 1000.0
 	if _frame <= WARMUP:
 		return
-	_time += STEP
-	_script.append(spent)
-	_most_alive = maxi(_most_alive, _alive())
+	var holding: bool = _time > UNTIL
+	if not holding and _alive() > _most_alive:
+		_most_alive = _alive()
+		_fullest = _time
 	var gpu: float = 0.0
 	var cpu: float = 0.0
 	var viewports: Array[RID] = [get_viewport().get_viewport_rid()]
@@ -60,11 +66,16 @@ func _process(_delta: float) -> void:
 	for viewport: RID in viewports:
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(viewport)
+	if holding:
+		_held.append(gpu)
+		if _held.size() >= HOLD:
+			_report()
+			get_tree().quit()
+		return
+	_time += STEP
+	_script.append(spent)
 	_gpu.append(gpu)
 	_cpu.append(cpu)
-	if _time > UNTIL:
-		_report()
-		get_tree().quit()
 
 
 ## Switches parts off by name (--bench=mirror,smoke,stars,msaa) to see what each costs.
@@ -82,22 +93,31 @@ func _leave_out() -> void:
 			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
+## Points of light in the sky, each with its tail.
 func _alive() -> int:
 	var count: int = 0
 	for flight: Flight in _bay.sky.flights():
 		var since: float = _time - flight.launched
 		if since > flight.bloom.burst_at and since < flight.bloom.duration:
-			count += flight.bloom.size()
+			var stars: MultiMeshInstance3D = flight.nodes[0]
+			count += stars.multimesh.instance_count
 	return count
 
 
 func _report() -> void:
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	print("BENCH finale at %s window %s" % [size, DisplayServer.window_get_size()])
-	print("BENCH stars uploaded %d, most in the sky at once %d" % [_stars, _most_alive])
+	print("BENCH stars laid %d, most points of light at once %d" % [_stars, _most_alive])
 	_line("GPU, bay and mirror", _gpu)
 	_line("CPU, render setup", _cpu)
 	_line("CPU, script", _script)
+	_held.sort()
+	print(
+		(
+			"BENCH fullest moment held: fastest tenth %.2f ms, middle %.2f ms"
+			% [_held[int(float(HOLD) * 0.1)], _held[int(float(HOLD) * 0.5)]]
+		)
+	)
 
 
 func _line(label: String, samples: PackedFloat32Array) -> void:

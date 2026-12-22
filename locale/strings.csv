@@ -60,7 +60,7 @@ SETTINGS_QUALITY,Picture quality,Kvalita obrazu
 SETTINGS_QUALITY_LOW,Low,Nízka
 SETTINGS_QUALITY_MEDIUM,Medium,Stredná
 SETTINGS_QUALITY_HIGH,High,Vysoká
-SETTINGS_PHOTOSENSITIVE,Photosensitive mode (no flashes),Pre citlivých na svetlo (bez zábleskov)
+SETTINGS_PHOTOSENSITIVE,"Photosensitive mode (softer light, fewer flashes)","Pre citlivých na svetlo (mäkšie svetlo, menej zábleskov)"
 SETTINGS_STAR_MARKS,Patterns on stars,Vzory na hviezdach
 SETTINGS_EASY_FONT,Easy to read letters,Ľahko čitateľné písmo
 SETTINGS_TOGGLE_HOLDS,Press once instead of holding,Stlačiť raz namiesto držania

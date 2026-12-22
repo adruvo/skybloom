@@ -15,11 +15,13 @@ func before() -> void:
 
 func after() -> void:
 	Settings.set_reduced_motion(false)
+	Settings.set_toggle_holds(false)
 	get_tree().paused = false
 
 
 func before_test() -> void:
 	get_tree().paused = false
+	Settings.set_toggle_holds(false)
 	Save.use_path(_dir.path_join("save.json"))
 	Save.data = SaveMigrations.defaults()
 
@@ -134,3 +136,58 @@ func test_stars_and_tools_are_taken_from_the_bench_itself() -> void:
 	assert_int(view.folds).is_equal(BenchState.FOLDS[1])
 	view.step_folds(-1)
 	assert_int(view.folds).is_equal(BenchState.FOLDS[0])
+
+
+## Starts a game on the first evening whose bench stands at the stars.
+func _at_the_stars() -> GdUnitSceneRunner:
+	var story: Campaign = Campaign.new()
+	story.go_on()
+	story.go_on()
+	Save.data["story"] = story.to_dict()
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	_game(runner).campaign.bench.advance()
+	await runner.simulate_frames(2)
+	return runner
+
+
+func _pad(runner: GdUnitSceneRunner, button: JoyButton) -> void:
+	for down: bool in [true, false]:
+		var event: InputEventJoypadButton = InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = down
+		Input.parse_input_event(event)
+		await runner.await_input_processed()
+		await runner.simulate_frames(2)
+
+
+func test_the_bench_is_worked_with_a_gamepad() -> void:
+	var runner: GdUnitSceneRunner = await _at_the_stars()
+	var bench: BenchState = _game(runner).campaign.bench
+	await _pad(runner, JOY_BUTTON_A)
+	assert_int(bench.points().size()).is_greater(0)
+	for pull: float in [1.0, 0.0]:
+		var trigger: InputEventJoypadMotion = InputEventJoypadMotion.new()
+		trigger.axis = JOY_AXIS_TRIGGER_RIGHT
+		trigger.axis_value = pull
+		Input.parse_input_event(trigger)
+		await runner.await_input_processed()
+		await runner.simulate_frames(2)
+	assert_int(bench.step).is_equal(BenchState.Step.CHARGE)
+
+
+func test_pouring_can_be_switched_on_and_off_instead_of_held() -> void:
+	Settings.set_toggle_holds(true)
+	var runner: GdUnitSceneRunner = await _at_the_stars()
+	var bench: BenchState = _game(runner).campaign.bench
+	await _key(runner, KEY_SPACE)
+	bench.advance()
+	await runner.simulate_frames(2)
+	await _key(runner, KEY_SPACE)
+	var begun: float = bench.design.charge
+	await runner.simulate_frames(20)
+	assert_float(bench.design.charge).is_greater(begun)
+	await _key(runner, KEY_SPACE)
+	var poured: float = bench.design.charge
+	await runner.simulate_frames(20)
+	assert_float(bench.design.charge).is_equal(poured)

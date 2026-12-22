@@ -9,6 +9,8 @@ var mortar: Vector3
 var launched: float
 var nodes: Array[GeometryInstance3D] = []
 var halo: MeshInstance3D
+## Points of light uploaded for it.
+var lights: int = 0
 ## Light it gives at the time the sky shows, and how bright that looks. Set by FireworkSky.
 var light: Color = Color(0.0, 0.0, 0.0)
 var brightness: float = 0.0
@@ -32,6 +34,11 @@ func ends_at() -> float:
 	return launched + maxf(bloom.duration + 1.5, bloom.burst_at + SMOKE_SECONDS)
 
 
+## True when stars of both shells burn at the same time.
+func burns_with(other: Flight) -> bool:
+	return burst_time() < other._burnt_at() and other.burst_time() < _burnt_at()
+
+
 func is_seen_at(time: float) -> bool:
 	return time >= launched and time <= ends_at()
 
@@ -41,6 +48,10 @@ func measure(time: float, calm: bool) -> void:
 	var since: float = time - launched
 	light = bloom.soft_light_at(since) if calm else bloom.light_at(since)
 	brightness = light.get_luminance()
+
+
+func _burnt_at() -> float:
+	return launched + bloom.duration
 
 
 func free_nodes() -> void:

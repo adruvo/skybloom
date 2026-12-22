@@ -19,6 +19,7 @@ var _redo: Button
 var _back: Button
 var _next: Button
 var _other: Button
+var _turn: Button
 var _ready_card: ReadyCard
 
 
@@ -55,6 +56,8 @@ func handle(event: InputEvent) -> bool:
 		_on_redo()
 	elif event.is_action_pressed(&"store"):
 		store_requested.emit()
+	elif event.is_action_pressed(&"tool_next") and _campaign.bench.step == BenchState.Step.CLOSE:
+		_on_turn()
 	elif event.is_action_pressed(&"advance"):
 		_on_next()
 	elif event.is_action_pressed(&"ui_cancel") and not event is InputEventKey:
@@ -74,10 +77,12 @@ func refresh() -> void:
 	_ready_card.set_open(is_ready)
 	_undo.disabled = not bench.can_undo()
 	_redo.disabled = not bench.can_redo()
-	_back.disabled = bench.step == BenchState.Step.CASING
+	var is_first: bool = bench.old_stars > 0 and bench.step == BenchState.Step.STARS
+	_back.disabled = bench.step == BenchState.Step.CASING or is_first
 	_next.disabled = not bench.can_advance()
 	_next.visible = not is_ready and bench.step != BenchState.Step.CLOSE
 	_other.visible = bench.step == BenchState.Step.CLOSE
+	_turn.visible = _other.visible and bench.has_plate() and bench.old_stars == 0
 	_other.text = "BENCH_OTHER_HALF" if bench.design.mirrored else "BENCH_USE_MIRROR"
 	_show_help()
 	_show_steps(bench.step)
@@ -97,6 +102,8 @@ func _make_wish() -> Control:
 	ask.add_theme_font_size_override("font_size", 32)
 	ask.custom_minimum_size = Vector2(390.0, 0.0)
 	column.add_child(ask)
+	if wish.photo != null:
+		column.add_child(PhotoCard.new(wish.photo, 210.0))
 	return Ui.panel(&"SlipPanel", column)
 
 
@@ -116,6 +123,7 @@ func _add_bottom() -> void:
 	_redo = _quiet_button("BENCH_REDO", _on_redo)
 	_back = _quiet_button("BENCH_BACK", _on_back)
 	_other = _quiet_button("BENCH_OTHER_HALF", _on_other)
+	_turn = _quiet_button("BENCH_TURN_PLATE", _on_turn)
 	_next = _quiet_button("BENCH_NEXT", _on_next, &"PrimaryButton")
 	var row: HBoxContainer = Ui.row(12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,7 +133,7 @@ func _add_bottom() -> void:
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(space)
-	for button: Button in [_back, _other, _next]:
+	for button: Button in [_back, _turn, _other, _next]:
 		row.add_child(button)
 	var column: VBoxContainer = Ui.column(14)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -173,6 +181,9 @@ func _show_hints(step: BenchState.Step) -> void:
 		actions = [&"ui_accept", &"notebook"]
 		labels = ["HINT_SELECT", "HINT_BOOK"]
 	else:
+		if step == BenchState.Step.CLOSE and _campaign.bench.has_plate():
+			actions.append(&"tool_next")
+			labels.append("BENCH_TURN_PLATE")
 		actions.append(&"notebook")
 		labels.append("HINT_BOOK")
 	if step not in [BenchState.Step.READY, BenchState.Step.CLOSE]:
@@ -210,3 +221,8 @@ func _on_other() -> void:
 		_campaign.bench.open_other_half()
 	else:
 		_campaign.bench.use_mirror()
+
+
+func _on_turn() -> void:
+	if _campaign.bench.turn_plate():
+		Audio.play_sfx(&"page", 0.1)

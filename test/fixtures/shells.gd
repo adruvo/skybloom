@@ -46,5 +46,5 @@ static func recipes(count: int) -> Array[Recipe]:
 	var result: Array[Recipe] = []
 	for index: int in count:
 		var star: int = kind(families[index % families.size()], index % StarColours.COUNT)
-		result.append(Recipe.new(Wishes.IDS[index % 6], design(plan(star)), 0.9))
+		result.append(Recipe.new(Wishes.ids()[index % 6], design(plan(star)), 0.9))
 	return result

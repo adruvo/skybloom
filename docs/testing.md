@@ -122,6 +122,7 @@ that a wish can be won. It does not prove that it is fun.
 tools\autoplay.cmd                     1920x1080, the whole week
 tools\autoplay.cmd 1280x800 week       Steam Deck size
 tools\autoplay.cmd 1280x800 smoke      menu, settings, first pages, bench (what CI runs)
+tools\autoplay.cmd 1920x1080 story      both seasons, more than an hour
 tools\screenshots.cmd                  every checked size into out\screens\<size>
 ```
 
@@ -135,7 +136,7 @@ The pictures are for looking at: nothing clipped or overlapping at 1280x800, foc
 hints match the device. `python tools/contact_sheet.py out/sheet.png 5 510 out/autoplay/*.png`
 puts them on one sheet (needs Pillow).
 
-`-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`,
+`-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`, `rooms`, `boards`,
 `people` and `sequence:FAMILY` photograph one part of the look, the last one as a row of moments.
 
 ## Performance bench
@@ -159,8 +160,9 @@ runs see the same pictures and give the same numbers.
 `.github/workflows/ci.yml` on every push to `main` and every pull request:
 
 1. format, lint, import, type check, all tests headless, coverage report;
-2. export Windows and Linux (full and demo), start the Linux build, once more with the Steam
-   library and no Steam client;
+2. export Windows and Linux (full and demo), take icon, name and version out of both Windows builds
+   and compare them with ours (`tools/check_exe.py`), start the Linux build, once more with the
+   Steam library and no Steam client;
 3. upload of reports and builds.
 
 The second job plays the smoke scenario at 1280x800 under `xvfb` with Forward+ on Mesa's

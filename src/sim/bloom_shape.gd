@@ -3,7 +3,7 @@ extends RefCounted
 ## Recognises what a cloud of points looks like to somebody on the shore. Works on plain
 ## points in bench axes: x right, z down the picture, y depth.
 
-enum Id { FREE, BALL, RING, DOUBLE, HEART, STAR, SPIRAL, FLAT }
+enum Id { FREE, BALL, RING, DOUBLE, HEART, STAR, SPIRAL, FLAT, LETTER_G, LETTER_R }
 
 const KEYS: PackedStringArray = [
 	"SHAPE_FREE",
@@ -14,7 +14,43 @@ const KEYS: PackedStringArray = [
 	"SHAPE_STAR",
 	"SHAPE_SPIRAL",
 	"SHAPE_FLAT",
+	"SHAPE_LETTER_G",
+	"SHAPE_LETTER_R",
 ]
+## Strokes of the letters in the unit circle, z down. A pen lifts between two strokes.
+const LETTERS: Dictionary[int, Array] = {
+	Id.LETTER_G:
+	[
+		[
+			Vector2(0.62, -0.58),
+			Vector2(0.3, -0.82),
+			Vector2(-0.12, -0.84),
+			Vector2(-0.5, -0.6),
+			Vector2(-0.68, -0.2),
+			Vector2(-0.68, 0.24),
+			Vector2(-0.48, 0.62),
+			Vector2(-0.1, 0.84),
+			Vector2(0.32, 0.8),
+			Vector2(0.64, 0.52),
+			Vector2(0.66, 0.08),
+			Vector2(0.18, 0.08),
+		],
+	],
+	Id.LETTER_R:
+	[
+		[
+			Vector2(-0.54, 0.84),
+			Vector2(-0.54, -0.84),
+			Vector2(0.16, -0.84),
+			Vector2(0.5, -0.64),
+			Vector2(0.54, -0.36),
+			Vector2(0.36, -0.08),
+			Vector2(0.0, 0.0),
+			Vector2(-0.4, 0.0),
+		],
+		[Vector2(0.12, 0.12), Vector2(0.56, 0.84)],
+	],
+}
 ## Below this the crowd sees no figure at all.
 const RECOGNISED: float = 0.5
 const OUTLINE_POINTS: int = 60
@@ -42,9 +78,21 @@ static func fits(points: PackedVector3Array) -> PackedFloat32Array:
 	result[Id.HEART] = likeness(picture, outline(Id.HEART))
 	result[Id.STAR] = _best_turned(picture, outline(Id.STAR), 6, TAU / 5.0)
 	result[Id.SPIRAL] = _spiral(picture)
+	for letter: int in LETTERS:
+		result[letter] = likeness(picture, outline(letter as Id))
 	# Any figure on a plate is flat; a figure people can name wins.
 	result[Id.FLAT] = flat * 0.62
 	return result
+
+
+## How well a figure reads for somebody behind it, as the ferry sees it.
+static func fit_from_behind(points: PackedVector3Array, shape: Id) -> float:
+	if points.size() < FEWEST:
+		return 0.0
+	var picture: PackedVector2Array = PackedVector2Array()
+	for point: Vector3 in _thinned(points):
+		picture.append(Vector2(-point.x, point.z))
+	return likeness(normalised(picture), outline(shape))
 
 
 ## The shape the crowd would name.
@@ -66,6 +114,8 @@ static func outline(shape: Id) -> PackedVector2Array:
 
 ## A place on a figure that fits the unit circle. along runs from 0 to 1.
 static func figure_point(shape: Id, along: float) -> Vector2:
+	if LETTERS.has(shape):
+		return _on_strokes(LETTERS[shape], along)
 	var turn: float = along * TAU
 	match shape:
 		Id.HEART:
@@ -122,6 +172,24 @@ static func symmetry(points: PackedVector3Array) -> float:
 		turned.append(-point)
 	var off: float = minf(_mean_nearest(mirrored, picture), _mean_nearest(turned, picture))
 	return clampf(1.0 - off / 0.42, 0.0, 1.0)
+
+
+## A place on the strokes of a letter by the share of ink used so far.
+static func _on_strokes(strokes: Array, along: float) -> Vector2:
+	var lines: Array[PackedVector2Array] = []
+	var ink: float = 0.0
+	for corners: Array in strokes:
+		for index: int in range(1, corners.size()):
+			var line: PackedVector2Array = PackedVector2Array([corners[index - 1], corners[index]])
+			ink += line[0].distance_to(line[1])
+			lines.append(line)
+	var left: float = along * ink
+	for line: PackedVector2Array in lines:
+		var length: float = line[0].distance_to(line[1])
+		if left <= length:
+			return line[0].lerp(line[1], left / length)
+		left -= length
+	return lines[-1][1]
 
 
 static func _star_corner(index: int) -> Vector2:

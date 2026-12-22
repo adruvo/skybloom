@@ -5,7 +5,18 @@ extends BenchStep
 const STRIDE: float = 0.06
 const MOST_STEPS: int = 24
 ## What the hand carries for each tool; moulds are filled with the tweezers.
-const HANDS: PackedStringArray = ["Tweezers", "Template", "Scoop", "Tweezers", "Tweezers"]
+const HANDS: Dictionary[int, String] = {
+	Catalogue.Tool.RING: "Template",
+	Catalogue.Tool.POUR: "Scoop",
+}
+const TWEEZERS: String = "Tweezers"
+const MOULDS: Dictionary[int, String] = {
+	Catalogue.Tool.HEART: "MouldHeart",
+	Catalogue.Tool.STAR: "MouldStar",
+	Catalogue.Tool.SPIRAL: "MouldSpiral",
+	Catalogue.Tool.LETTER_G: "MouldLetterG",
+	Catalogue.Tool.LETTER_R: "MouldLetterR",
+}
 
 var _ring: float = 0.8
 var _erasing: bool = false
@@ -14,7 +25,7 @@ var _hand: MeshInstance3D
 
 
 func help_key() -> String:
-	return "HELP_STARS_%s" % Catalogue.TOOL_KEYS[view.tool].trim_prefix("TOOL_")
+	return "HELP_STARS_%s" % Catalogue.TOOL_KEYS[view.tool].trim_prefix("TOOL_").get_slice("_", 0)
 
 
 func is_held() -> bool:
@@ -29,7 +40,7 @@ func enter() -> void:
 
 func leave() -> void:
 	view.ghosts.visible = false
-	for part: String in ["Tweezers", "Template", "Scoop", "Plate", "MouldHeart", "MouldStar"]:
+	for part: String in [TWEEZERS, "Plate"] + HANDS.values() + MOULDS.values():
 		view.hide_part(part)
 
 
@@ -149,21 +160,21 @@ func _show_plate() -> void:
 		view.put("Plate", view.centre() - Vector3(0.0, 0.004, 0.0), view.bowl())
 	else:
 		view.hide_part("Plate")
-	for pair: Array in [["MouldHeart", Catalogue.Tool.HEART], ["MouldStar", Catalogue.Tool.STAR]]:
-		var part: String = pair[0]
-		if view.tool == pair[1]:
+	for tool: int in MOULDS:
+		if view.tool == tool:
 			var scale: float = view.bowl() * BenchGeometry.RADIUS[BenchGeometry.Layer.PLATE]
-			var mould: MeshInstance3D = view.put(part, view.centre(), scale)
+			var mould: MeshInstance3D = view.put(MOULDS[tool], view.centre(), scale)
 			mould.scale.y = scale * 0.5
 		else:
-			view.hide_part(part)
+			view.hide_part(MOULDS[tool])
 
 
 func _take_tool() -> void:
 	var from: Vector3 = _hand.position if _hand != null else Workshop.BENCH_TOP
-	for part: String in HANDS:
+	for part: String in [TWEEZERS] + HANDS.values():
 		view.hide_part(part)
-	_hand = view.put(HANDS[view.tool], Vector3.ZERO)
+	var held: String = HANDS.get(view.tool, TWEEZERS)
+	_hand = view.put(held, Vector3.ZERO)
 	_hand.position = from
 
 

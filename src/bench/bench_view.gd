@@ -28,17 +28,19 @@ var stars: BenchStars
 var ghosts: BenchStars
 var shelf: BenchShelf
 
+var _campaign: Campaign
 var _steps: Dictionary[BenchState.Step, BenchStep] = {}
 var _current: BenchStep
 var _shown: int = -1
 var _holding: bool = false
 
 
-func _init(bench: BenchState, room: Workshop, evening: int) -> void:
-	state = bench
+func _init(campaign: Campaign, room: Workshop) -> void:
+	_campaign = campaign
+	state = campaign.bench
 	workshop = room
-	kinds = Catalogue.kinds(evening)
-	tools = Catalogue.tools(evening)
+	kinds = campaign.bench_kinds()
+	tools = Catalogue.tools(campaign.evening)
 	kind = kinds[0]
 	position = Workshop.BENCH_TOP
 	stars = BenchStars.new(room.part("Star").mesh, false)
@@ -92,8 +94,12 @@ func refresh() -> void:
 	hand_changed.emit()
 
 
-## The shelf changed: the step looks at it again.
-func restart_step() -> void:
+## Something was bought: new trays, and the step looks at the shelf again.
+func restock() -> void:
+	kinds = _campaign.bench_kinds()
+	hand_changed.emit()
+	if state.step != BenchState.Step.CASING:
+		return
 	_current.leave()
 	_current.enter()
 	_current.refresh()

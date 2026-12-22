@@ -23,9 +23,15 @@ const TOOLS: PackedStringArray = [
 	"Brush",
 	"MouldHeart",
 	"MouldStar",
+	"MouldSpiral",
+	"MouldLetterG",
+	"MouldLetterR",
 	"Template",
 	"CutterHeart",
 	"CutterStar",
+	"CutterSpiral",
+	"CutterLetterG",
+	"CutterLetterR",
 	"Tray",
 	"ToolRoll",
 	"Gauge",
@@ -35,7 +41,11 @@ const TOOLS: PackedStringArray = [
 	"GaugePlate",
 	"Wheel",
 ]
+## Patterns the game copies, and what people leave when they do: hidden until then.
+const PUT_AWAY: PackedStringArray = ["JarGlass", "JarFill1", "JarFill2", "JarFill3"]
 const LAMP_COLOUR: Color = Color(1.0, 0.76, 0.5)
+
+var furnishing: Furnishing
 
 var _model: Node3D
 var _lamp: SpotLight3D
@@ -46,8 +56,13 @@ func _init() -> void:
 	_model = MODEL.instantiate()
 	Materials.dress(_model)
 	add_child(_model)
-	for tool: String in TOOLS:
-		part(tool).visible = false
+	for piece: String in TOOLS + PUT_AWAY:
+		part(piece).visible = false
+	for row: Array in Keepsakes.TABLE:
+		var id: String = row[0]
+		part("Keep_" + id).visible = false
+	furnishing = Furnishing.new(self)
+	add_child(furnishing)
 	_add_lights()
 
 

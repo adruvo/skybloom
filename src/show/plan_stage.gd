@@ -3,45 +3,40 @@ extends Stage
 ## Compose the programme: shells on a line of time under the real sky, with the town's
 ## excitement drawn above it. Any passage can be tried out at once.
 
-var board: PlanBoard
+const CARDS_WIDE: float = 470.0
+## The board hangs below this share of the screen, over it is the sky.
+const BOARD_TOP: float = 0.38
 
-var _list: VBoxContainer = Ui.column(6)
-var _scroll: ScrollContainer
-var _choices: Array[Button] = []
-var _score: Label = Ui.plain("", &"AccentLabel")
+var board: PlanBoard
+var cards: PlanCards
+
+var _sky: Control = Control.new()
+var _score: Label = Ui.plain("", &"InkNameLabel")
 var _notes: HFlowContainer = HFlowContainer.new()
 var _start_buttons: Array[Button] = []
-var _titles: Array[Label] = []
+var _name: Label = Ui.plain("", &"InkDimLabel")
 var _preview: ShowRun
 var _preview_until: float = 0.0
 var _preview_button: Button
 var _volley_button: Button
-var _stock: Label = Ui.plain("", &"DimLabel")
+var _stock: Label = Ui.plain("", &"InkDimLabel")
 
 
 func _begin() -> void:
 	world.send_home()
+	world.travel(Shows.place(campaign.show_id()))
 	world.gather_crowd(4)
 	world.go("pier")
 	add_status()
-	var column: VBoxContainer = Ui.column(10)
-	var top: HBoxContainer = Ui.row(24)
-	top.add_child(Ui.label("PLAN_TITLE", &"HeaderLabel"))
-	_score.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top.add_child(_score)
-	_notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_notes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_notes.add_theme_constant_override("h_separation", 18)
-	top.add_child(_notes)
-	_volley_button = Ui.button("", _on_volley, &"SmallButton")
-	_volley_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top.add_child(_volley_button)
-	_stock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top.add_child(_stock)
-	column.add_child(top)
+	add_child(_sky)
+	_sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add_letter()
+	var column: VBoxContainer = Ui.column(14)
+	column.add_child(_make_top())
 	var middle: HBoxContainer = Ui.row(20)
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	middle.add_child(_make_list())
+	middle.add_child(_make_cards())
 	board = PlanBoard.new(campaign)
 	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board.changed.connect(_on_changed)
@@ -49,16 +44,54 @@ func _begin() -> void:
 	middle.add_child(board)
 	column.add_child(middle)
 	column.add_child(_make_buttons())
-	var panel: PanelContainer = Ui.panel(&"PanelContainer", column)
-	add_child(panel)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.anchor_top = 0.42
-	panel.offset_left = 30.0
-	panel.offset_right = -30.0
-	panel.offset_bottom = -26.0
+	var cork: CorkBoard = CorkBoard.new(column)
+	add_child(cork)
+	cork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cork.anchor_top = BOARD_TOP
+	_sky.anchor_bottom = BOARD_TOP
+	cork.offset_left = 24.0
+	cork.offset_right = -24.0
+	cork.offset_bottom = -20.0
 	_on_changed()
 	_show_chosen()
 	UiOverlay.focus(board)
+
+
+## What this night is and from where it is fired.
+func _add_letter() -> void:
+	var words: VBoxContainer = Ui.column(4)
+	var show: String = campaign.show_id()
+	words.add_child(Ui.label(Shows.text_key(show, "TITLE"), &"InkNameLabel"))
+	var text: Label = Ui.label(Shows.text_key(show, "TEXT"), &"InkHandLabel", true)
+	text.add_theme_font_size_override("font_size", 30)
+	text.custom_minimum_size = Vector2(760.0, 0.0)
+	words.add_child(text)
+	Ui.place(_sky, Ui.panel(&"SlipPanel", words), Ui.START, Ui.START, 24)
+
+
+func _make_top() -> Control:
+	var top: HBoxContainer = Ui.row(20)
+	top.add_child(Ui.label("PLAN_TITLE", &"InkNameLabel"))
+	top.add_child(_score)
+	_notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_notes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_notes.add_theme_constant_override("h_separation", 18)
+	top.add_child(_notes)
+	top.add_child(_stock)
+	return Ui.panel(&"SlipPanel", top)
+
+
+func _make_cards() -> Control:
+	var column: VBoxContainer = Ui.column(8)
+	column.custom_minimum_size = Vector2(CARDS_WIDE, 0.0)
+	cards = PlanCards.new(campaign.show_recipes())
+	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cards.picked.connect(_choose)
+	column.add_child(cards)
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	column.add_child(Ui.panel(&"SlipPanel", _name))
+	return column
 
 
 func music() -> StringName:
@@ -83,44 +116,24 @@ func _process(delta: float) -> void:
 		_stop_preview()
 
 
-func _make_list() -> Control:
-	var recipes: Array[Recipe] = campaign.show_recipes()
-	for index: int in recipes.size():
-		var recipe: Recipe = recipes[index]
-		var button: Button = Ui.button("", _choose.bind(index), &"SmallButton")
-		button.toggle_mode = true
-		button.custom_minimum_size = Vector2(330.0, 62.0)
-		var row: HBoxContainer = Ui.row(12)
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
-		row.add_child(BloomPicture.new(recipe.bloom(), 52.0))
-		var title: Label = Ui.label(recipe.name_key(), &"DimLabel")
-		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(title)
-		button.add_child(row)
-		_list.add_child(button)
-		_choices.append(button)
-		_titles.append(title)
-	_scroll = Ui.scroll(_list)
-	_scroll.custom_minimum_size = Vector2(350.0, 0.0)
-	return _scroll
-
-
 func _make_buttons() -> Control:
 	var row: HBoxContainer = Ui.row(14)
+	row.alignment = BoxContainer.ALIGNMENT_END
 	var hints: HintBar = HintBar.new()
 	hints.set_hints(
 		[&"use", &"erase", &"star_next", &"symmetry_next"],
 		["HINT_PLACE", "HINT_ERASE", "HINT_SHELL", "HINT_VOLLEY"]
 	)
-	hints.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(hints)
-	_preview_button = Ui.button("PLAN_PREVIEW", _toggle_preview, &"SmallButton")
+	Ui.place(_sky, hints, Ui.START, Ui.END, 24)
+	_volley_button = Ui.button("", _on_volley, &"PaperButton")
+	row.add_child(_volley_button)
+	_preview_button = Ui.button("PLAN_PREVIEW", _toggle_preview, &"PaperButton")
 	row.add_child(_preview_button)
-	row.add_child(Ui.button("PLAN_CLEAR", board.clear, &"SmallButton"))
+	row.add_child(Ui.button("PLAN_CLEAR", board.clear, &"PaperButton"))
+	if Shows.is_optional(campaign.show_id()):
+		row.add_child(Ui.button("PLAN_SKIP", _skip, &"PaperButton"))
 	_start_buttons = [
-		Ui.button("PLAN_WATCH", _start.bind(false), &"SmallButton"),
+		Ui.button("PLAN_WATCH", _start.bind(false), &"PaperButton"),
 		Ui.button("PLAN_FIRE", _start.bind(true), &"PrimaryButton"),
 	]
 	for button: Button in _start_buttons:
@@ -136,7 +149,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _choose(index: int) -> void:
 	board.choose(index)
-	UiOverlay.focus(board)
+
+
+func _skip() -> void:
+	_stop_preview()
+	campaign.skip_show()
 
 
 func _on_volley() -> void:
@@ -146,14 +163,8 @@ func _on_volley() -> void:
 
 func _show_chosen() -> void:
 	_volley_button.text = tr("PLAN_VOLLEY") % board.volley
-	_scroll.ensure_control_visible(_choices[board.chosen])
-	for index: int in _choices.size():
-		var is_chosen: bool = index == board.chosen
-		_choices[index].set_pressed_no_signal(is_chosen)
-		var ink: Color = Palette.ACCENT_TEXT if is_chosen else Palette.TEXT
-		_titles[index].add_theme_color_override("font_color", ink)
-		var shade: float = 0.0 if is_chosen else 0.55
-		_titles[index].add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, shade))
+	cards.chosen = board.chosen
+	_name.text = tr(campaign.show_recipes()[board.chosen].name_key())
 
 
 func _on_changed() -> void:
@@ -172,8 +183,9 @@ func _on_changed() -> void:
 		var count: int = excitement.count(rule)
 		if count > 0:
 			var text: String = "%s x%d" % [tr(Excitement.RULE_KEYS[rule]), count]
-			var label: Label = Ui.plain(text, &"DimLabel")
-			label.add_theme_color_override("font_color", PlanBoard.rule_colour(rule))
+			var label: Label = Ui.plain(text, &"InkDimLabel")
+			var ink: Color = Palette.INK_RED if PlanBoard.is_bad(rule) else Palette.TEAL_INK
+			label.add_theme_color_override("font_color", ink)
 			_notes.add_child(label)
 
 

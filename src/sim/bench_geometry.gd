@@ -14,6 +14,9 @@ const GOLDEN: float = 2.399963
 const TIP_ROOM: float = 1.65
 const HALF_STEPS: int = 2000
 
+## Places by tool, casing and layer.
+static var _known: Dictionary[Vector3i, PackedVector3Array] = {}
+
 
 ## The place on a layer under a point of the opening (x right, z toward the player).
 static func on_layer(layer: Layer, point: Vector2) -> Vector3:
@@ -31,18 +34,28 @@ static func spacing(casing: int, layer: Layer) -> float:
 
 
 ## Fixed places a tool snaps to. The free hand has none. radius: of the ring being laid.
+## The hand asks for the same places many times a second, so they are worked out once.
 static func slots(
 	tool: Catalogue.Tool, casing: int, layer: Layer, radius: float
 ) -> PackedVector3Array:
+	if tool == Catalogue.Tool.RING:
+		return _ring(casing, layer, radius)
+	var asked: Vector3i = Vector3i(tool, casing, layer)
+	if not _known.has(asked):
+		_known[asked] = _places(tool, casing, layer)
+	return _known[asked]
+
+
+static func _places(tool: Catalogue.Tool, casing: int, layer: Layer) -> PackedVector3Array:
 	match tool:
-		Catalogue.Tool.RING:
-			return _ring(casing, layer, radius)
 		Catalogue.Tool.POUR:
 			return _filled(casing, layer)
 		Catalogue.Tool.HEART:
 			return _heart(casing)
 		Catalogue.Tool.STAR:
 			return _star(casing)
+		Catalogue.Tool.SPIRAL, Catalogue.Tool.LETTER_G, Catalogue.Tool.LETTER_R:
+			return _line(casing, Catalogue.MOULDS[tool] as BloomShape.Id)
 	return PackedVector3Array()
 
 
@@ -120,6 +133,22 @@ static func _star(casing: int) -> PackedVector3Array:
 			var share: float = lerpf(first, 1.0, float(step) / float(between))
 			result.append(tip.lerp(inner, share))
 			result.append(next.lerp(inner, share))
+	return result
+
+
+## Stars at even steps along a drawn line. Where lines meet, the later star gives way.
+static func _line(casing: int, shape: BloomShape.Id) -> PackedVector3Array:
+	var gap: float = spacing(casing, Layer.PLATE) * 1.05
+	var result: PackedVector3Array = PackedVector3Array()
+	for step: int in HALF_STEPS + 1:
+		var place: Vector3 = _on_figure(shape, float(step) / HALF_STEPS)
+		var is_clear: bool = true
+		for other: Vector3 in result:
+			if other.distance_to(place) < gap:
+				is_clear = false
+				break
+		if is_clear:
+			result.append(place)
 	return result
 
 

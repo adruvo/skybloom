@@ -13,9 +13,9 @@ var _flight_bar: HintBar
 
 
 func _begin() -> void:
-	world.welcome(campaign.wish().person)
+	world.welcome(campaign.wish().person, campaign.wish().guest)
 	world.customer.relax()
-	view = BenchView.new(campaign.bench, world.workshop, campaign.evening)
+	view = BenchView.new(campaign, world.workshop)
 	view.step_changed.connect(_on_step_changed)
 	world.workshop.add_child(view)
 	hud = BenchHud.new(campaign, view)
@@ -45,8 +45,7 @@ func test_flight() -> void:
 	var bloom: Bloom = BloomBuilder.build(campaign.bench.design)
 	Audio.play_sfx(&"match")
 	world.go("crowd")
-	world.rig.frame(Bay.mortar(1, 3), bloom)
-	_flying = world.launch(bloom, Bay.mortar(1, 3), FLIGHT_LOOK)
+	_flying = world.launch_wish(campaign.wish(), bloom, FLIGHT_LOOK)
 	_flying += clampf(bloom.duration, 2.5, LONGEST_LOOK)
 	hud.visible = false
 	view.visible = false
@@ -93,15 +92,21 @@ func _on_step_changed(_step: BenchState.Step) -> void:
 
 
 func _on_store() -> void:
-	var store: ShopOverlay = ShopOverlay.new(campaign)
+	if campaign.wish().tin != null:
+		Audio.play_ui(&"ui_error")
+		Events.toast_requested.emit("BENCH_ONLY_TIN")
+		return
+	hud.visible = false
+	var store: ShopOverlay = ShopOverlay.new(world, campaign)
 	store.closed.connect(_on_store_left)
 	overlay_wanted.emit(store)
 
 
 func _on_store_left() -> void:
+	hud.visible = true
+	world.go(view.current().shot(), true)
+	view.restock()
 	campaign.bench.changed.emit()
-	if campaign.bench.step == BenchState.Step.CASING:
-		view.restart_step()
 
 
 func _on_deliver() -> void:

@@ -52,7 +52,9 @@ func test_the_current_fixture_loads_without_a_change() -> void:
 	var data: Dictionary = store.load_data()
 	assert_int(store.last_status).is_equal(SaveStore.Status.OK)
 	var campaign: Campaign = Campaign.from_dict(Fields.table(data, "story"))
-	assert_int(campaign.programme.cues.size()).is_equal(3)
+	assert_int(campaign.evening).is_equal(6)
+	assert_str(campaign.wish().id).is_equal("MARTA_SHOP")
+	assert_int(campaign.programme.cues.size()).is_equal(1)
 
 
 func test_every_version_has_a_fixture() -> void:

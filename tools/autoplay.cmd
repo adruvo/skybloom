@@ -3,6 +3,7 @@ rem Scripted visual playtest with screenshots in out\autoplay\. Opens a real win
 rem   tools\autoplay.cmd               1920x1080
 rem   tools\autoplay.cmd 1280x800      Steam Deck size (any WxH works)
 rem   tools\autoplay.cmd 1280x800 smoke   only the first minutes
+rem   tools\autoplay.cmd 1920x1080 story  both seasons, about an hour
 setlocal
 cd /d "%~dp0.."
 call "%~dp0_godot.cmd" || exit /b 1

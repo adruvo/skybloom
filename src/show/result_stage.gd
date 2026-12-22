@@ -4,6 +4,7 @@ extends Stage
 
 
 func _begin() -> void:
+	world.travel(Shows.place(campaign.show_id()))
 	world.gather_crowd(World.CROWD.size())
 	world.crowd_feels(Verdict.Mood.HAPPY)
 	world.go("crowd")
@@ -39,7 +40,7 @@ func music() -> StringName:
 
 func _rule_row(rule: int, count: int) -> Control:
 	var row: HBoxContainer = Ui.row(14)
-	var good: bool = PlanBoard.rule_colour(rule) == Palette.GOOD
+	var good: bool = not PlanBoard.is_bad(rule)
 	row.add_child(GradeMark.new(WishTrait.Grade.HIT if good else WishTrait.Grade.TOO_MUCH, 30.0))
 	var text: Label = Ui.label(Excitement.RULE_KEYS[rule] + "_TEXT", &"InkLabel", true)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL

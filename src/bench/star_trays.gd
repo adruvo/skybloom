@@ -4,6 +4,8 @@ extends Node3D
 ## what is left; the number on the front says it exactly.
 
 const COLUMNS: int = 4
+## Trays that fit on the bench. More kinds than that lie on further pages.
+const PAGE: int = 20
 const PITCH: Vector2 = Vector2(0.076, 0.088)
 const FIRST: Vector3 = Vector3(-0.302, 0.0, -0.17)
 const STAR: float = 0.0088
@@ -14,8 +16,12 @@ const SAMPLE_AT: Vector3 = Vector3(-0.022, 0.014, 0.034)
 ## Stars in the bowl per star in the heap, so that a full tray means plenty.
 const SHARE: float = 8.0
 
-var items: Array[ShelfItem] = []
+## Trays with something in them.
+var items: Array[ShelfItem]:
+	get:
+		return _items.slice(0, _shown().size())
 
+var _items: Array[ShelfItem] = []
 var _view: BenchView
 var _heaps: BenchStars
 var _counts: Array[Label3D] = []
@@ -29,10 +35,8 @@ func _init(view: BenchView) -> void:
 
 func _ready() -> void:
 	add_child(_heaps)
-	for index: int in _view.kinds.size():
-		var kind: int = _view.kinds[index]
+	for index: int in PAGE:
 		var tray: MeshInstance3D = _view.workshop.copy_of("Tray")
-		tray.position = _place(index)
 		add_child(tray)
 		_trays.append(tray)
 		var count: Label3D = Label3D.new()
@@ -44,10 +48,8 @@ func _ready() -> void:
 		count.rotation.x = -PI * 0.3
 		tray.add_child(count)
 		_counts.append(count)
-		items.append(
-			ShelfItem.new(
-				tray.position, 0.044, tray, _title.bind(kind), _view.choose_kind.bind(kind)
-			)
+		_items.append(
+			ShelfItem.new(Vector3.ZERO, 0.044, tray, _title.bind(index), _take.bind(index))
 		)
 
 
@@ -55,34 +57,52 @@ func refresh() -> void:
 	var points: PackedVector3Array = PackedVector3Array()
 	var kinds: PackedInt32Array = PackedInt32Array()
 	var radii: PackedFloat32Array = PackedFloat32Array()
-	for index: int in _view.kinds.size():
-		var kind: int = _view.kinds[index]
+	var shown: Array[int] = _shown()
+	for index: int in PAGE:
+		_trays[index].visible = index < shown.size()
+		if index >= shown.size():
+			continue
+		var kind: int = shown[index]
+		var place: Vector3 = _place(index, shown.size())
+		_items[index].at = place
+		_trays[index].position = Vector3(place.x, _trays[index].position.y, place.z)
 		var left: int = _view.state.left_of(kind)
 		_counts[index].text = str(left)
 		var chosen: bool = kind == _view.kind
 		_trays[index].material_overlay = Materials.named("chosen") if chosen else null
 		for star: int in mini(ceili(float(left) / SHARE), HEAP):
-			points.append(_place(index) + _in_heap(star))
+			points.append(place + _in_heap(star))
 			kinds.append(kind)
 			radii.append(STAR)
-		points.append(_place(index) + SAMPLE_AT)
+		points.append(place + SAMPLE_AT)
 		kinds.append(kind)
 		radii.append(SAMPLE)
 	_heaps.show_loose(points, kinds, radii)
 
 
 func place_of(kind: int) -> Vector3:
-	return _place(_view.kinds.find(kind))
+	var shown: Array[int] = _shown()
+	return _place(shown.find(kind), shown.size())
 
 
-func _title(kind: int) -> String:
-	return Ui.star_name(kind)
+## The page that holds the kind in the hand.
+func _shown() -> Array[int]:
+	var page: int = floori(float(maxi(_view.kinds.find(_view.kind), 0)) / float(PAGE))
+	return _view.kinds.slice(page * PAGE, (page + 1) * PAGE)
+
+
+func _title(index: int) -> String:
+	return Ui.star_name(_shown()[index])
+
+
+func _take(index: int) -> void:
+	_view.choose_kind(_shown()[index])
 
 
 ## Rows end beside the bowl, a short last one too, so no tray leaves a narrow screen.
-func _place(index: int) -> Vector3:
+static func _place(index: int, count: int) -> Vector3:
 	var row: int = floori(float(index) / float(COLUMNS))
-	var in_row: int = mini(_view.kinds.size() - row * COLUMNS, COLUMNS)
+	var in_row: int = mini(count - row * COLUMNS, COLUMNS)
 	var column: int = index % COLUMNS + COLUMNS - in_row
 	return FIRST + Vector3(-float(COLUMNS - 1 - column) * PITCH.x, 0.0, float(row) * PITCH.y)
 

@@ -8,6 +8,13 @@ var palette: PackedFloat32Array = PackedFloat32Array()
 var warmth: float = 0.0
 var shape: BloomShape.Id = BloomShape.Id.FREE
 var shape_fits: PackedFloat32Array = PackedFloat32Array()
+## How well a letter reads from the ferry, by shape id. Only for flat blooms.
+var behind_fits: Dictionary[int, float] = {}
+## Stars that were packed.
+var lights: int = 0
+## Metres above the water and seconds after the launch at which it opens.
+var height: float = 0.0
+var moment: float = 0.0
 ## Metres from the middle to the edge when it is widest.
 var size: float = 0.0
 ## Seconds it can be seen after the burst.

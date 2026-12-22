@@ -26,11 +26,16 @@ func _draw() -> void:
 
 ## Draws a bloom into any rectangle of a canvas.
 static func draw_picture(canvas: CanvasItem, bloom: Bloom, area: Rect2) -> void:
+	var half: float = minf(area.size.x, area.size.y) * 0.5
+	canvas.draw_circle(area.get_center(), half, Color(Palette.NIGHT_DEEP, 0.92))
+	if bloom != null and bloom.size() > 0:
+		draw_stars(canvas, bloom, area, _paint)
+
+
+## Only the stars. paint gives the colour for a colour id.
+static func draw_stars(canvas: CanvasItem, bloom: Bloom, area: Rect2, paint: Callable) -> void:
 	var middle: Vector2 = area.get_center()
 	var half: float = minf(area.size.x, area.size.y) * 0.5
-	canvas.draw_circle(middle, half, Color(Palette.NIGHT_DEEP, 0.92))
-	if bloom == null or bloom.size() == 0:
-		return
 	var time: float = bloom.burst_at + LOOK_AT
 	var zoom: float = half * 0.84 / maxf(bloom.radius, 1.0)
 	var step: int = maxi(ceili(float(bloom.size()) / float(MOST_STARS)), 1)
@@ -42,7 +47,11 @@ static func draw_picture(canvas: CanvasItem, bloom: Bloom, area: Rect2) -> void:
 		var spot: Vector2 = Vector2(place.x, -place.y)
 		if spot.length() > half * 0.98:
 			continue
-		var colour: Color = StarColours.PAINT[bloom.colour(index, time)].lightened(0.25)
+		var colour: Color = paint.call(bloom.colour(index, time))
 		canvas.draw_circle(
-			middle + spot, maxf(half * 0.024, 0.9), Color(colour, clampf(bright, 0.35, 1.0))
+			middle + spot, maxf(half * 0.03, 1.35), Color(colour, clampf(bright, 0.35, 1.0))
 		)
+
+
+static func _paint(colour: int) -> Color:
+	return StarColours.PAINT[colour].lightened(0.25)

@@ -1,7 +1,7 @@
 extends Node
 ## Scripted visual playtest with real input events. Saves a PNG of every screen to
-## out/autoplay/. "week" walks menu -> settings -> the whole first week -> menu, "smoke"
-## stops after the first commission is on the bench.
+## out/autoplay/. "week" walks menu -> settings -> the whole first week -> menu, "story" the
+## same with all evenings there are, "smoke" stops after the first commission is on the bench.
 ## Needs a real window (not --headless), screenshots come from the rendered viewport.
 ##
 ## Run: tools\autoplay.cmd            (or: godot --path . -- --autoplay=week)
@@ -11,12 +11,13 @@ const OUT_DIR: String = "res://out/autoplay"
 ## Seconds until the bot gives up: with a graphics card, and without one.
 const LONGEST: float = 1500.0
 const LONGEST_ON_PROCESSOR: float = 20000.0
+const LONGEST_STORY: float = 14000.0
 ## Longest wait for a screen; software rendering draws about one picture a second.
 const PATIENCE: float = 30.0
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
 
-## Scenario name from --autoplay=NAME: week or smoke.
+## Scenario name from --autoplay=NAME: week, story or smoke.
 var argument: String = "week"
 
 var _hands: PlayerHands = PlayerHands.new()
@@ -36,7 +37,7 @@ func _ready() -> void:
 	Settings.use_path(SETTINGS_PATH)
 	Settings.set_language("en")
 	# Build servers draw on the processor, where a frame at high quality takes seconds.
-	var longest: float = LONGEST
+	var longest: float = LONGEST_STORY if argument == "story" else LONGEST
 	if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_CPU:
 		Settings.set_quality(FireworkSky.Quality.LOW)
 		longest = LONGEST_ON_PROCESSOR
@@ -53,9 +54,12 @@ func _ready() -> void:
 		await _first_minutes()
 	else:
 		var player: WeekPlayer = WeekPlayer.new(_hands, _shot)
+		if argument == "story":
+			player.evenings = Calendar.size()
 		await player.play()
-		_failed = _failed or not player.failures.is_empty()
-		await _hands.key(KEY_ENTER)
+		_failed = _failed or not player.eyes.is_fine()
+		if not _failed:
+			await _hands.click_button(get_tree().current_scene, "PAUSE_TO_MENU")
 	if not _failed:
 		await _leave()
 	if _failed:

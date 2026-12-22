@@ -4,6 +4,7 @@ extends RefCounted
 ## each one the real material. A row is [texture, tint, metres per tile, metal, glow].
 
 const FOLDER: String = "res://assets/textures/"
+const EYE: Shader = preload("res://src/world/shaders/eye.gdshader")
 const NO_TEXTURE: String = ""
 const WHITE: Color = Color(1.0, 1.0, 1.0)
 
@@ -35,6 +36,9 @@ const TABLE: Dictionary[String, Array] = {
 	"paint_red": ["boards", Color(0.6, 0.16, 0.12), 1.7, 0.0, 0.0],
 	"paint_blue": ["boards", Color(0.16, 0.36, 0.5), 1.7, 0.0, 0.0],
 	"paint_green": ["boards", Color(0.16, 0.38, 0.32), 1.7, 0.0, 0.0],
+	"paint_teal": ["boards", Color(0.12, 0.27, 0.31), 1.7, 0.0, 0.0],
+	"sand": ["ground", Color(1.5, 1.2, 0.86), 2.6, 0.0, 0.0],
+	"ice": ["whitewash", Color(0.5, 0.66, 0.76), 5.0, 0.0, 0.0],
 	"cork": ["kraft", Color(0.8, 0.62, 0.42), 0.2, 0.0, 0.0],
 	"leather": ["kraft", Color(0.36, 0.17, 0.1), 0.25, 0.0, 0.0],
 	"hull": ["kraft", Color(0.62, 0.45, 0.25), 1.0, 0.0, 0.0],
@@ -63,16 +67,25 @@ const TABLE: Dictionary[String, Array] = {
 	"cloth_wool": ["cloth", Color("d8c7a2"), 0.2, 0.0, 0.0],
 	"cloth_green": ["cloth", Color("2f8a4c"), 0.12, 0.0, 0.0],
 	"cloth_captain": ["cloth", Color("2b4a6b"), 0.1, 0.0, 0.0],
+	"cloth_moss": ["cloth", Color("55663c"), 0.12, 0.0, 0.0],
+	"cloth_ochre": ["cloth", Color("a8752e"), 0.16, 0.0, 0.0],
+	"cloth_coal": ["cloth", Color("25242a"), 0.1, 0.0, 0.0],
+	"cloth_wine": ["cloth", Color("5c1f2e"), 0.1, 0.0, 0.0],
+	"cloth_dust": ["cloth", Color("7c8894"), 0.12, 0.0, 0.0],
+	"fur": ["hair", Color("4a3a30"), 0.08, 0.0, 0.0],
+	"cat": ["cloth", Color("c98246"), 0.05, 0.0, 0.0],
 	"tweed": ["cloth", Color("7d6a4c"), 0.16, 0.0, 0.0],
 	"oilskin": [NO_TEXTURE, Color("d29a22"), 1.0, 0.0, 0.0],
 	"book_blue": ["kraft", Color("33597a"), 0.3, 0.0, 0.0],
 	"book_red": ["kraft", Color("8a3226"), 0.3, 0.0, 0.0],
 	"crust": ["kraft", Color(1.25, 1.12, 0.92), 0.18, 0.0, 0.0],
-	"hair_grey": ["cloth", Color("8d8680"), 0.06, 0.0, 0.0],
-	"hair_white": ["cloth", Color("dcd7cc"), 0.06, 0.0, 0.0],
-	"hair_copper": ["cloth", Color("a9502a"), 0.06, 0.0, 0.0],
-	"hair_black": ["cloth", Color("2a211f"), 0.06, 0.0, 0.0],
-	"hair_silver": ["cloth", Color("a9a9a8"), 0.06, 0.0, 0.0],
+	"hair_grey": ["hair", Color("968d86"), 0.12, 0.0, 0.0],
+	"hair_white": ["hair", Color("e4ddd0"), 0.12, 0.0, 0.0],
+	"hair_copper": ["hair", Color("b8562c"), 0.12, 0.0, 0.0],
+	"hair_black": ["hair", Color("352722"), 0.12, 0.0, 0.0],
+	"hair_silver": ["hair", Color("b4b3b0"), 0.12, 0.0, 0.0],
+	"hair_sand": ["hair", Color("b08a56"), 0.12, 0.0, 0.0],
+	"hair_brown": ["hair", Color("5c3a26"), 0.12, 0.0, 0.0],
 	"skin_rosy": [NO_TEXTURE, Color("e3a083"), 1.0, 0.0, 0.0],
 	"skin_fair": [NO_TEXTURE, Color("efb797"), 1.0, 0.0, 0.0],
 	"skin_tan": [NO_TEXTURE, Color("c98a63"), 1.0, 0.0, 0.0],
@@ -84,14 +97,15 @@ const TABLE: Dictionary[String, Array] = {
 	"lip_plum": [NO_TEXTURE, Color("6b2f34"), 1.0, 0.0, 0.0],
 	"iris_brown": [NO_TEXTURE, Color("5a3218"), 1.0, 0.0, 0.0],
 	"iris_green": [NO_TEXTURE, Color("4d7a45"), 1.0, 0.0, 0.0],
+	"iris_grey": [NO_TEXTURE, Color("7f8c94"), 1.0, 0.0, 0.0],
 	"iris_blue": [NO_TEXTURE, Color("4a7f9e"), 1.0, 0.0, 0.0],
-	"eye_white": [NO_TEXTURE, Color("f2ece0"), 1.0, 0.0, 0.0],
 	"lash": [NO_TEXTURE, Color("20120d"), 1.0, 0.0, 0.0],
 	"teeth": [NO_TEXTURE, Color("efe6d4"), 1.0, 0.0, 0.0],
+	"enamel": [NO_TEXTURE, Color("f2ece0"), 1.0, 0.0, 0.0],
+	"ink": [NO_TEXTURE, Color("0b0806"), 1.0, 0.0, 0.0],
+	"tongue": [NO_TEXTURE, Color("a04a48"), 1.0, 0.0, 0.0],
 	"mouth_dark": [NO_TEXTURE, Color("3a0f10"), 1.0, 0.0, 0.0],
-	"eye_pupil": [NO_TEXTURE, Color("0b0806"), 1.0, 0.0, 0.0],
 	"boot": ["kraft", Color("2d211a"), 0.3, 0.0, 0.0],
-	"eye_spark": [NO_TEXTURE, Color(1.0, 0.95, 0.85), 1.0, 0.0, 0.8],
 	"window_lit": [NO_TEXTURE, Color(1.0, 0.66, 0.3), 1.0, 0.0, 1.9],
 	"window_dark": [NO_TEXTURE, Color(0.05, 0.08, 0.1), 1.0, 0.0, 0.0],
 	"lamp": [NO_TEXTURE, Color(1.0, 0.68, 0.32), 1.0, 0.0, 7.0],
@@ -101,12 +115,12 @@ const TABLE: Dictionary[String, Array] = {
 	"beacon": [NO_TEXTURE, Color(1.0, 0.9, 0.7), 1.0, 0.0, 12.0],
 }
 
-static var _made: Dictionary[String, StandardMaterial3D] = {}
+static var _made: Dictionary[String, Material] = {}
 
 
-static func named(surface: String) -> StandardMaterial3D:
+static func named(surface: String) -> Material:
 	if not _made.has(surface):
-		_made[surface] = _make(surface)
+		_made[surface] = _eye(surface) if surface.begins_with("iris_") else _make(surface)
 	return _made[surface]
 
 
@@ -140,8 +154,11 @@ static func _make(surface: String) -> StandardMaterial3D:
 		result.normal_enabled = true
 		result.normal_texture = _load(texture + "_normal.png")
 		result.roughness_texture = _load(texture + "_rough.jpg")
+	if surface.begins_with("hair_"):
+		result.anisotropy_enabled = true
+		result.anisotropy = 0.65
 	if surface.begins_with("skin_"):
-		result.roughness = 0.62
+		result.roughness = 0.64
 		result.subsurf_scatter_enabled = true
 		result.subsurf_scatter_strength = 0.35
 		result.subsurf_scatter_skin_mode = true
@@ -153,6 +170,14 @@ static func _make(surface: String) -> StandardMaterial3D:
 		result.emission_enabled = true
 		result.emission = tint
 		result.emission_energy_multiplier = glow
+	return result
+
+
+static func _eye(surface: String) -> ShaderMaterial:
+	var result: ShaderMaterial = ShaderMaterial.new()
+	result.resource_name = surface
+	result.shader = EYE
+	result.set_shader_parameter(&"iris", TABLE[surface][1])
 	return result
 
 

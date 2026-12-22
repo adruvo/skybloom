@@ -33,6 +33,10 @@ func leave() -> void:
 	view.stars.visible = false
 
 
+func refresh() -> void:
+	view.draw_stars()
+
+
 func hover(delta: float) -> void:
 	if not Input.is_action_pressed(&"use") and not Settings.data.toggle_holds:
 		_pressed = maxf(_pressed - delta * 1.6, 0.0)

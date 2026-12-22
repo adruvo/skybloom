@@ -9,6 +9,9 @@ var _view: BenchView
 var _icon: StarIcon
 var _values: Array[Label] = []
 var _room: Label = Ui.plain("", &"DimLabel")
+var _strip: PaletteStrip = PaletteStrip.new()
+var _contrast: Label = Ui.label("", &"DimLabel")
+var _lights: Label = Ui.plain("", &"DimLabel")
 
 
 func _init(view: BenchView) -> void:
@@ -25,6 +28,12 @@ func _ready() -> void:
 	_add_line(column, _view.step_tool)
 	_add_line(column, _view.step_layer)
 	_add_line(column, _view.step_folds)
+	column.add_child(_strip)
+	var said: HBoxContainer = Ui.row(8)
+	_contrast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	said.add_child(_contrast)
+	said.add_child(_lights)
+	column.add_child(said)
 	var last: HBoxContainer = Ui.row(8)
 	_room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	last.add_child(_room)
@@ -61,6 +70,9 @@ func refresh() -> void:
 	_values[1].text = tr(Catalogue.TOOL_KEYS[_view.tool])
 	_values[2].text = tr(BenchGeometry.LAYER_KEYS[layer])
 	_values[3].text = "%s  %dx" % [tr("BENCH_FOLDS"), _view.folds]
+	var design: ShellDesign = _view.state.design
+	_contrast.text = _strip.show_design(design)
+	_lights.text = tr("BENCH_COUNT") % design.positions().size()
 	_room.text = tr("BENCH_ROOM") % _view.state.room_left()
 
 

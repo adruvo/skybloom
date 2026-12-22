@@ -4,8 +4,14 @@ extends Node3D
 ## visiting, the crowd, and the camera. Knows how things look, nothing about the rules.
 
 ## Where a customer stands to watch their shell: at the rail, in front of the camera.
+## Places in the workshop from which the water can be seen through the hatch.
+const SEES_WATER: PackedStringArray = ["hatch", "room"]
 const AT_RAIL: Vector3 = Vector3(0.95, 1.55, -11.6)
 const CRATE_AT_RAIL: float = 0.35
+## Half the distance between two people who came together.
+const PAIR_GAP: float = 0.24
+## A partner's shell opens close enough to touch.
+const BESIDE: Vector3 = Vector3(-24.0, 0.0, 0.0)
 ## Crowd places on the pier: [x, z, person, turn in degrees, other clothes or 0]. They stand
 ## in small groups along the rail that the show camera looks past.
 const CROWD: Array[Array] = [
@@ -25,8 +31,11 @@ const CROWD: Array[Array] = [
 
 var bay: Bay
 var workshop: Workshop
+var store: Store
 var rig: CameraRig
 var customer: Person
+## The second one when two people share a wish.
+var guest: Person
 var sound: FireworkSound
 
 var _time: float = 0.0
@@ -37,6 +46,7 @@ var _rail_light: OmniLight3D
 func _init() -> void:
 	bay = Bay.new()
 	workshop = Workshop.new()
+	store = Store.new(workshop)
 	rig = CameraRig.new()
 	sound = FireworkSound.new()
 
@@ -44,6 +54,9 @@ func _init() -> void:
 func _ready() -> void:
 	add_child(bay)
 	add_child(workshop)
+	store.process_mode = Node.PROCESS_MODE_DISABLED
+	store.visible = false
+	add_child(store)
 	add_child(rig)
 	add_child(sound)
 	bay.sky.heard.connect(_on_heard)
@@ -69,12 +82,38 @@ func set_quality(level: int) -> void:
 
 
 ## Moves the camera to a named place, see CameraRig.
-func go(shot: String, cut: bool = false) -> void:
-	bay.set_mirror(not CameraRig.is_inside(shot) or shot == "hatch")
+func go(wanted: String, cut: bool = false) -> void:
+	var shot: String = rig.at_site(wanted)
+	bay.set_mirror(not CameraRig.is_inside(shot) or shot in SEES_WATER)
 	if cut or CameraRig.is_inside(shot) != CameraRig.is_inside(rig.shot):
 		rig.cut_to(shot)
 	else:
 		rig.glide_to(shot)
+
+
+## Which place the show is fired from tonight.
+func travel(place: Shows.Place) -> void:
+	bay.set_place(place)
+	rig.site = place
+
+
+## The store is open while somebody looks around in it, also while the bench waits.
+func enter_store() -> void:
+	store.visible = true
+	store.process_mode = Node.PROCESS_MODE_ALWAYS
+	rig.process_mode = Node.PROCESS_MODE_ALWAYS
+	bay.set_mirror(false)
+
+
+func look_along_shelf(along: float, cut: bool) -> void:
+	store.follow(along)
+	rig.go_along("store", along, cut)
+
+
+func leave_store() -> void:
+	store.visible = false
+	store.process_mode = Node.PROCESS_MODE_DISABLED
+	rig.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 ## Sends a shell up from a mortar, now or a little later. Returns when it bursts.
@@ -86,28 +125,74 @@ func launch(bloom: Bloom, mortar: Vector3, later: float = 0.0) -> float:
 ## The same shell several times, side by side.
 func launch_volley(bloom: Bloom, mortar: int, mortars: int, count: int) -> void:
 	for index: int in count:
-		launch(bloom, Bay.volley_place(mortar, mortars, index), Bay.volley_delay(index))
+		var from: Vector3 = Bay.volley_place(mortar, mortars, index, bay.place)
+		launch(bloom, from, Bay.volley_delay(index))
 
 
-func welcome(id: String) -> void:
-	if customer != null and customer.id == id:
-		customer.stand_at_hatch()
-		return
-	send_home()
-	customer = Person.new(id)
-	add_child(customer)
+func welcome(id: String, other: String = "") -> void:
+	var is_here: bool = customer != null and customer.id == id
+	if not is_here:
+		send_home()
+		customer = Person.new(id)
+		add_child(customer)
+		if not other.is_empty():
+			guest = Person.new(other)
+			add_child(guest)
 	customer.stand_at_hatch()
+	customer.relax()
+	if guest != null:
+		guest.stand_at_hatch()
+		guest.relax()
+		customer.position.x -= PAIR_GAP
+		guest.position.x += PAIR_GAP
 
 
-## The customer walks out to the rail and looks at the sky.
+## The customers walk out to the rail and look at the sky.
 func take_to_rail() -> void:
-	if customer == null:
-		return
-	customer.position = AT_RAIL
-	if customer.id == "twins":
-		customer.position.y += CRATE_AT_RAIL
-	customer.rotation.y = PI
-	customer.look_up(true)
+	for person: Person in _visitors():
+		var side: float = 0.0
+		if guest != null:
+			side = PAIR_GAP * (1.4 if person == guest else -1.0)
+		person.position = AT_RAIL + Vector3(side, 0.0, 0.0)
+		if person.id == "twins":
+			person.position.y += CRATE_AT_RAIL
+		person.rotation.y = PI
+		person.look_up(true)
+
+
+func customers_feel(mood: Verdict.Mood) -> void:
+	for person: Person in _visitors():
+		person.feel(mood)
+
+
+## Whose name a line begins with is the one who says it; without a name it is the first.
+func let_talk(line: String) -> void:
+	var by_guest: bool = guest != null and guest.says(line)
+	for person: Person in _visitors():
+		person.talk((person == guest) == by_guest)
+
+
+func hush() -> void:
+	for person: Person in _visitors():
+		person.talk(false)
+
+
+func _visitors() -> Array[Person]:
+	var result: Array[Person] = []
+	if customer != null:
+		result.append(customer)
+	if guest != null:
+		result.append(guest)
+	return result
+
+
+## Flies a commission the way the customer sees it, with the other shell when there is one.
+## Returns when it bursts.
+func launch_wish(wish: Wish, bloom: Bloom, later: float) -> float:
+	rig.frame(Bay.mortar(1, 3), bloom)
+	if wish.partner != null:
+		launch(BloomBuilder.build(wish.partner), Bay.mortar(0, 3) + BESIDE, later)
+	return launch(bloom, Bay.mortar(1, 3), later)
 
 
 ## The lantern the customer holds up so you can see each other.
@@ -125,11 +210,13 @@ func _add_rail_light() -> void:
 func turn_customer() -> void:
 	if customer == null:
 		return
-	customer.look_up(false)
 	_rail_light.visible = true
 	var seconds: float = 0.01 if Juice.reduced_motion else 0.9
 	var tween: Tween = create_tween().set_trans(Tween.TRANS_SINE)
-	tween.tween_property(customer, "rotation:y", -0.12, seconds)
+	tween.set_parallel(true)
+	for person: Person in _visitors():
+		person.look_up(false)
+		tween.tween_property(person, "rotation:y", -0.12, seconds)
 
 
 func send_home() -> void:
@@ -137,6 +224,9 @@ func send_home() -> void:
 	if customer != null:
 		customer.queue_free()
 		customer = null
+	if guest != null:
+		guest.queue_free()
+		guest = null
 
 
 func gather_crowd(count: int) -> void:

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The first week from the first page to the last, and a save after every move.
+## Both seasons from the first page to the last, and a save after every move.
 
 
 ## Reads the story back from text, as after closing the game.
@@ -9,9 +9,14 @@ func _reloaded(story: Campaign) -> Campaign:
 
 
 func _pack(story: Campaign) -> void:
-	var star: int = Catalogue.FREE_KINDS[0]
 	var bench: BenchState = story.bench
-	bench.advance()
+	var star: int = Catalogue.FREE_KINDS[0]
+	if story.wish().tin != null:
+		star = bench.stock.stars.keys()[0]
+		var casing: int = bench.stock.casings.keys()[0]
+		bench.choose_casing(casing)
+	if bench.step == BenchState.Step.CASING:
+		bench.advance()
 	for fold: int in 6:
 		var at: Vector2 = Vector2(0.15 * float(fold), 0.0)
 		bench.lay(Catalogue.Tool.HAND, BenchGeometry.Layer.OUTER, at, star, 12)
@@ -23,21 +28,23 @@ func _pack(story: Campaign) -> void:
 	bench.advance()
 
 
-func test_the_week_runs_to_its_end_and_survives_every_reload() -> void:
+func test_the_story_runs_to_its_end_and_survives_every_reload() -> void:
 	var story: Campaign = Campaign.new()
 	var seen: Array[int] = []
-	for step: int in 60:
+	for step: int in 400:
 		var before: Dictionary = story.to_dict()
 		story = _reloaded(story)
 		assert_str(JSON.stringify(story.to_dict())).is_equal(JSON.stringify(before))
 		if not seen.has(story.phase):
 			seen.append(story.phase)
-		if story.phase == Campaign.Phase.WEEK_END:
+		if story.phase == Campaign.Phase.WEEK_END and Calendar.is_last(story.evening):
 			break
 		_play(story)
 	assert_int(story.phase).is_equal(Campaign.Phase.WEEK_END)
-	assert_int(story.recipes.size()).is_equal(6)
-	assert_int(story.verdicts.size()).is_equal(6)
+	assert_int(story.recipes.size()).is_equal(40)
+	assert_int(story.verdicts.size()).is_equal(40)
+	assert_int(story.shows.size()).is_equal(Shows.TABLE.size())
+	assert_int(story.keepsakes().size()).is_equal(Keepsakes.TABLE.size())
 	assert_array(seen).contains_exactly_in_any_order(range(9).filter(_is_saved))
 
 
@@ -80,7 +87,7 @@ func test_delivering_uses_stock_pays_and_teaches() -> void:
 	_pack(story)
 	var stars: int = story.stock.star_count(Catalogue.FREE_KINDS[0])
 	var verdict: Verdict = story.deliver()
-	assert_int(story.money).is_equal(Week.START_MONEY + verdict.money)
+	assert_int(story.money).is_equal(Campaign.START_MONEY + verdict.money)
 	assert_int(story.stock.star_count(Catalogue.FREE_KINDS[0])).is_less(stars)
 	assert_int(story.notes.size()).is_equal(story.wish().traits.size())
 
@@ -122,7 +129,7 @@ func test_a_damaged_story_still_opens() -> void:
 			"bench": {"step": 90}
 		}
 	)
-	assert_int(story.evening).is_between(0, Week.EVENINGS.size() - 1)
+	assert_int(story.evening).is_between(0, Calendar.size() - 1)
 	assert_int(story.phase).is_equal(Campaign.Phase.PAGE)
 
 
@@ -136,7 +143,106 @@ func test_recipes_measure_themselves() -> void:
 
 
 func test_the_catalogue_grows_by_the_evening() -> void:
-	for evening: int in range(1, Week.EVENINGS.size()):
+	for evening: int in range(1, Calendar.size()):
 		assert_int(Catalogue.kinds(evening).size()).is_greater(Catalogue.kinds(evening - 1).size())
 	assert_array(Catalogue.tools(0)).not_contains([Catalogue.Tool.HEART])
 	assert_array(Catalogue.tools(1)).contains([Catalogue.Tool.HEART])
+
+
+## Plays until the story stands before a wanted commission.
+func _story_at(wish_id: String) -> Campaign:
+	var story: Campaign = Campaign.new()
+	for step: int in 400:
+		if story.phase == Campaign.Phase.VISIT and story.wish().id == wish_id:
+			break
+		_play(story)
+	return story
+
+
+func test_an_old_shell_keeps_its_stars_and_costs_only_the_new_ones() -> void:
+	var story: Campaign = _story_at("MARTA_SHOP")
+	var shell: ShellDesign = story.wish().old_shell
+	var amber: int = shell.lower_kinds[0]
+	var before: int = story.stock.star_count(amber)
+	story.go_on()
+	var bench: BenchState = story.bench
+	assert_int(bench.old_stars).is_equal(shell.lower.size())
+	assert_int(bench.left_of(amber)).is_equal(before)
+	bench.clear_half()
+	bench.pick_up(BenchGeometry.Layer.OUTER, Vector2(0.5, 0.0), 12)
+	assert_int(bench.points().size()).is_equal(shell.lower.size())
+	assert_bool(bench.back()).is_false()
+	bench.load_design(ShellDesign.new())
+	assert_int(bench.points().size()).is_equal(shell.lower.size())
+	story = _reloaded(story)
+	assert_int(story.bench.old_stars).is_equal(shell.lower.size())
+	_pack(story)
+	var laid: int = story.bench.design.kinds().size() - shell.kinds().size()
+	assert_object(story.deliver()).is_not_null()
+	assert_int(story.stock.star_count(amber)).is_equal(before - laid)
+
+
+func test_a_tin_holds_all_there_is() -> void:
+	var story: Campaign = _story_at("RASMUS_CRATE")
+	var shelf: String = JSON.stringify(story.stock.to_dict())
+	story.go_on()
+	assert_int(story.bench.stock.star_count(Catalogue.FREE_KINDS[0])).is_equal(0)
+	assert_int(_reloaded(story).bench.stock.star_count(Catalogue.FREE_KINDS[0])).is_equal(0)
+	_pack(story)
+	assert_object(story.deliver()).is_not_null()
+	assert_str(JSON.stringify(story.stock.to_dict())).is_equal(shelf)
+	assert_object(story.bench.stock).is_same(story.stock)
+
+
+func test_only_optional_shows_can_be_left_out() -> void:
+	var story: Campaign = Campaign.new()
+	for step: int in 400:
+		if story.phase == Campaign.Phase.SHOW_PLAN:
+			if Shows.is_optional(story.show_id()):
+				break
+			assert_bool(story.skip_show()).is_false()
+		_play(story)
+	var money: int = story.money
+	assert_bool(story.skip_show()).is_true()
+	assert_int(story.phase).is_equal(Campaign.Phase.WEEK_END)
+	assert_int(story.money).is_equal(money)
+	assert_bool(story.shows.has(story.show_id())).is_false()
+	story.go_on()
+	assert_int(story.phase).is_equal(Campaign.Phase.PAGE)
+
+
+func test_keepsakes_help_once_they_are_there() -> void:
+	var story: Campaign = Campaign.new()
+	var red: int = Shells.kind(StarFamilies.Id.PEONY, StarColours.Id.RED)
+	var full: int = story.price_of_stars(red)
+	assert_int(story.bench.sheets).is_equal(1)
+	story.verdicts["RASMUS_CRATE"] = Verdict.new()
+	story.verdicts["CASIMIR_HAND"] = Verdict.new()
+	assert_int(story.price_of_stars(red)).is_less(full)
+	assert_int(_reloaded(story).bench.sheets).is_equal(2)
+	assert_array(Array(story.keepsakes())).contains_exactly(["PRICE_BOOK", "ILSES_BRUSH"])
+	assert_str(Keepsakes.left_by("HOLM_WALL")).is_equal("WALL_STONE")
+	assert_str(Keepsakes.left_by("MARTA_OVEN")).is_empty()
+
+
+func test_a_quiet_night_keeps_loud_shells_in_the_box() -> void:
+	var story: Campaign = Campaign.new()
+	for step: int in 400:
+		if story.phase == Campaign.Phase.SHOW_PLAN and story.show_id() == "QUIETER":
+			break
+		_play(story)
+	assert_int(story.show_recipes().size()).is_greater(3)
+	for recipe: Recipe in story.show_recipes():
+		assert_float(recipe.traits().loudness).is_less_equal(Shows.loudest("QUIETER"))
+
+
+func test_the_strip_says_how_colours_get_on() -> void:
+	var yellow: int = Shells.kind(StarFamilies.Id.PEONY, StarColours.Id.LEMON)
+	var violet: int = Shells.kind(StarFamilies.Id.PEONY, StarColours.Id.VIOLET)
+	var design: ShellDesign = ShellDesign.ball(Casings.Id.THREE, yellow, 40)
+	var strip: PaletteStrip = auto_free(PaletteStrip.new())
+	assert_str(strip.show_design(design)).is_equal(PaletteStrip.WORDS[0])
+	for index: int in 20:
+		design.lower_kinds[index * 2] = violet
+	assert_str(strip.show_design(design)).is_equal(PaletteStrip.WORDS[2])
+	assert_float(PaletteStrip.palette_of(design)[StarColours.Id.VIOLET]).is_equal_approx(0.5, 0.01)

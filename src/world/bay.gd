@@ -8,8 +8,21 @@ const LAMP_COLOUR: Color = Color(1.0, 0.66, 0.34)
 ## Pier lamps that really light the crowd; the many small ones only glow.
 const PIER_LAMPS: Array[Vector3] = [Vector3(4.9, 4.6, -4.0), Vector3(4.9, 4.6, -19.0)]
 
-const MORTARS: Vector3 = Vector3(0.0, 1.6, -330.0)
-const MORTAR_GAP: float = 62.0
+## Where the mortars stand, by Shows.Place: the raft off the pier, the beach, the ferry.
+const MORTARS: PackedVector3Array = [
+	Vector3(0.0, 1.6, -330.0), Vector3(-52.0, 3.0, -236.0), Vector3(0.0, 3.6, -285.0)
+]
+const MORTAR_GAPS: PackedFloat32Array = [62.0, 44.0, 46.0]
+## The part of the town model that is there only on such a night.
+const SITE_PARTS: PackedStringArray = ["Barge", "PlaceBeach", "PlaceBoat"]
+## The fires on the beach as in art/blender/town.py; they light the sand and who stands there.
+const BEACH_FIRES: PackedVector3Array = [
+	Vector3(-128.0, 4.5, -217.0),
+	Vector3(-88.0, 4.5, -224.0),
+	Vector3(-30.0, 4.5, -231.0),
+	Vector3(8.0, 4.5, -237.0)
+]
+const FIRE_REACH: float = 42.0
 ## From one shell of a volley to the next. A little nearer too, so they do not hide each other.
 const IN_A_ROW: Vector3 = Vector3(39.0, 0.0, 14.0)
 ## The moon only draws the pier and the people on it; one shadow picture is enough for that.
@@ -20,11 +33,13 @@ const ADAPT: float = 0.3
 const LOW_SCALE: float = 0.7
 
 var sky: FireworkSky
+var place: Shows.Place = Shows.Place.PIER
 
 var _lights: BurstLights
 var _water: WaterMirror
 var _world: WorldEnvironment
 var _moon: DirectionalLight3D
+var _sites: Array[Node3D] = []
 
 
 func _init() -> void:
@@ -59,13 +74,22 @@ func _add_town() -> void:
 		var part: GeometryInstance3D = node
 		part.material_override = OneSurface.material()
 	add_child(town)
-	for place: Vector3 in PIER_LAMPS:
-		var lamp: OmniLight3D = OmniLight3D.new()
-		lamp.light_color = LAMP_COLOUR
-		lamp.light_energy = 2.2
-		lamp.omni_range = 11.0
-		lamp.position = place
-		add_child(lamp)
+	for part_name: String in SITE_PARTS:
+		_sites.append(town.get_node(part_name))
+	set_place(place)
+	for spot: Vector3 in PIER_LAMPS:
+		_add_lamp(self, spot, 11.0, 2.2)
+	for fire: Vector3 in BEACH_FIRES:
+		_add_lamp(_sites[Shows.Place.BEACH], fire, FIRE_REACH, 9.0)
+
+
+func _add_lamp(parent: Node3D, at: Vector3, reach: float, energy: float) -> void:
+	var lamp: OmniLight3D = OmniLight3D.new()
+	lamp.light_color = LAMP_COLOUR
+	lamp.light_energy = energy
+	lamp.omni_range = reach
+	lamp.position = at
+	parent.add_child(lamp)
 
 
 func set_quality(level: int) -> void:
@@ -79,14 +103,24 @@ func set_quality(level: int) -> void:
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 
 
+func set_place(next: Shows.Place) -> void:
+	place = next
+	for index: int in _sites.size():
+		_sites[index].visible = index == next
+
+
 ## Mortar place by index around the middle one.
-static func mortar(index: int, count: int) -> Vector3:
-	return MORTARS + Vector3((float(index) - float(count - 1) * 0.5) * MORTAR_GAP, 0.0, 0.0)
+static func mortar(index: int, count: int, at: Shows.Place = Shows.Place.PIER) -> Vector3:
+	var away: float = (float(index) - float(count - 1) * 0.5) * MORTAR_GAPS[at]
+	return MORTARS[at] + Vector3(away, 0.0, 0.0)
 
 
 ## Place of one shell of a volley: the first in the middle, the others by turns to both sides.
-static func volley_place(battery: int, count: int, index: int) -> Vector3:
-	return mortar(battery, count) + IN_A_ROW * float(_side(index))
+static func volley_place(
+	battery: int, count: int, index: int, at: Shows.Place = Shows.Place.PIER
+) -> Vector3:
+	var closer: float = MORTAR_GAPS[at] / MORTAR_GAPS[Shows.Place.PIER]
+	return mortar(battery, count, at) + IN_A_ROW * closer * float(_side(index))
 
 
 ## The middle one leads, the others follow in a quick ripple.

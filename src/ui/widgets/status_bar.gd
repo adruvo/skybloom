@@ -16,5 +16,5 @@ func _init() -> void:
 
 
 func show_campaign(campaign: Campaign) -> void:
-	_evening.text = tr("STATUS_EVENING") % (campaign.evening + 1)
+	_evening.text = Calendar.title("STATUS_EVENING", campaign.evening)
 	_text.text = tr("STATUS_MONEY") % [campaign.money, campaign.reputation]

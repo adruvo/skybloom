@@ -7,16 +7,16 @@ the main choices are in [architecture-decisions.md](architecture-decisions.md).
 
 ```
 src/sim/        Pure rules. RefCounted only. No Node, no singletons, no engine time.
-src/data/       Tables (star families, casings, wishes, week), save store, settings data, ids.
+src/data/       Tables (star families, casings, wishes, calendar, shows, keepsakes), save store, settings data, ids.
 src/core/       Engine helpers without game rules: motion presets, pointer, input glyphs, dev tools.
 src/platform/   PlatformBackend, NullBackend (local), SteamBackend (GodotSteam adapter).
 src/store/      Entitlements: full game, demo, DLC.
 src/autoload/   Thin singletons that connect the layers to the engine.
 src/fireworks/  Draws blooms: star, smoke and halo shaders, light on the surroundings, sound delay.
-src/world/      Lantern Bay: town, water, workshop, people, the one camera.
+src/world/      Lantern Bay: town, water, workshop, store, people, the one camera.
 src/bench/      The craft bench: one class per step, the hand, what lies about to
-                be taken (`BenchShelf`), the short panel (`BenchPanel`).
-src/story/      Page, visit, reaction, shop, notebook, end of the week.
+                be taken (`BenchShelf`), the short panel (`BenchPanel`) with the `PaletteStrip`.
+src/story/      Page, visit, reaction, looking around in the store, notebook, end of the week.
 src/show/       Planning, running and judging the show night on screen.
 src/ui/         Theme, menu, settings, dialogs, widgets.
 src/game/       Game: shows one Stage per phase of the campaign and saves.
@@ -80,6 +80,19 @@ from the hatch to the bench is a camera move, not a loading screen.
 Saving happens after every move, 1.2 s after a change on the bench and on exit. A running show
 is saved as its plan: closing the game mid-show brings back the planning board.
 
+`Calendar` says what happens on which evening, `Wishes` finds a commission in `WishesAutumn` or
+`WishesWinter`, `Shows` holds the nights with place, length and limits. `Keepsakes` are never
+stored: whoever has been answered has left theirs, and `Campaign.helped_by` sums their use.
+
+The store and the workshop are places, not lists. `Store` stands far below the bay, knows where
+goods stand and nothing about prices; `StoreView` lays an invisible button over every jar, so
+mouse, keys and stick use the same focus, and `StoreGood` calls the campaign. `Furnishing` puts
+up in the workshop what the campaign says is there: jars, casings, moulds, keepsakes. The three
+launch places are parts of the town model that are hidden until `World.travel` calls for them.
+
+The programme hangs on a `CorkBoard`: `PlanBoard` takes the input, `PlanSheet` draws the paper,
+the strings and the curve, `PlanCards` shows every shell of the night at once.
+
 ## Autoloads
 
 Order in `project.godot` matters (later ones use earlier ones).
@@ -133,5 +146,7 @@ To change the format: bump `CURRENT_VERSION`, add one migration step, a fixture
 ## Dev tools
 
 `DevTools` reads arguments after `--` and attaches a node from `tools/`: `--autoplay`,
-`--bench`, `--flashes`, `--lab`. The folders `tools/`, `test/`, `docs/`, `art/`, `ci/` and
+`--bench`, `--flashes`, `--lab`. `WeekPlayer` plays with real input: `BenchPlayer` packs what
+`SolverBot` found, `ShowPlayer` puts the programme of `ShowComposer` on the board, `PlayerEyes`
+knows where things are on the screen. The folders `tools/`, `test/`, `docs/`, `art/`, `ci/` and
 gdUnit4 are not in exports.

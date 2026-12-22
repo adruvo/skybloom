@@ -49,6 +49,8 @@ func test_every_phase_has_its_stage() -> void:
 	}
 	for phase: int in stages:
 		story.phase = phase as Campaign.Phase
+		var is_show: bool = phase >= Campaign.Phase.SHOW_PLAN
+		story.evening = Calendar.WEEK - 1 if is_show else 0
 		Save.data["story"] = story.to_dict()
 		var runner: GdUnitSceneRunner = scene_runner(GAME)
 		await runner.simulate_frames(3)
@@ -196,6 +198,7 @@ func test_pouring_can_be_switched_on_and_off_instead_of_held() -> void:
 func test_volleys_are_composed_with_keys_and_fly_together() -> void:
 	var story: Campaign = Campaign.new()
 	story.recipes = Shells.recipes(6)
+	story.evening = Calendar.WEEK - 1
 	story.phase = Campaign.Phase.SHOW_PLAN
 	Save.data["story"] = story.to_dict()
 	var runner: GdUnitSceneRunner = scene_runner(GAME)
@@ -237,3 +240,83 @@ func test_the_camera_says_when_it_has_arrived() -> void:
 	assert_vector(rig.global_position).is_equal_approx(
 		CameraRig.place("crowd").origin, Vector3.ONE * 0.01
 	)
+
+
+func test_the_store_sells_what_stands_on_its_shelves() -> void:
+	var story: Campaign = Campaign.new()
+	story.evening = Calendar.size() - 2
+	story.money = 5000
+	story.phase = Campaign.Phase.SHOP
+	Save.data["story"] = story.to_dict()
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	var game: Game = _game(runner)
+	var kinds: Array[int] = Catalogue.kinds(story.evening)
+	var view: StoreView = game.stage.get_child(0)
+	assert_bool(game.world.store.visible).is_true()
+	assert_float(Store.place_of(kinds.size() - 1, false).x).is_less(Store.WIDE)
+	for kind: int in kinds:
+		assert_object(view.good_of(kind, false)).is_not_null()
+	var good: StoreGood = view.good_of(kinds[-1], false)
+	var money: int = game.campaign.money
+	var before: int = good.owned()
+	good.grab_focus()
+	await _key(runner, KEY_ENTER)
+	assert_int(game.campaign.money).is_equal(money - good.price())
+	assert_int(good.owned()).is_equal(before + Catalogue.BAG)
+	for step: int in Store.ROWS + 2:
+		await _key(runner, KEY_DOWN)
+	assert_object(game.get_viewport().gui_get_focus_owner()).is_instanceof(Button)
+	assert_bool(game.get_viewport().gui_get_focus_owner() is StoreGood).is_false()
+	await _key(runner, KEY_ENTER)
+	assert_int(game.campaign.phase).is_not_equal(Campaign.Phase.SHOP)
+	assert_bool(game.world.store.visible).is_false()
+
+
+func test_the_workshop_fills_up_with_the_story() -> void:
+	var room: Workshop = auto_free(Workshop.new())
+	add_child(room)
+	var story: Campaign = Campaign.new()
+	room.furnishing.show_story(story)
+	var empty: int = room.furnishing.get_child_count()
+	for row: Array in Keepsakes.TABLE:
+		var keepsake: String = row[0]
+		var asked: String = row[1]
+		assert_bool(room.part("Keep_" + keepsake).visible).is_false()
+		story.verdicts[asked] = Verdict.new()
+	story.evening = Calendar.size() - 1
+	for kind: int in Catalogue.kinds(story.evening):
+		story.stock.add_stars(kind, Catalogue.BAG)
+	room.furnishing.show_story(story)
+	assert_int(room.furnishing.get_child_count()).is_greater(empty + 30)
+	for row: Array in Keepsakes.TABLE:
+		var keepsake: String = row[0]
+		assert_bool(room.part("Keep_" + keepsake).visible).is_true()
+
+
+func test_all_shells_of_a_long_story_fit_on_the_board_at_once() -> void:
+	for count: int in [1, 9, 24, 56]:
+		var area: Vector2 = Vector2(470.0, 400.0)
+		var grid: Vector2 = PlanCards.fit(count, area)
+		var down: float = ceilf(float(count) / grid.x)
+		assert_float(grid.x * (grid.y + PlanCards.GAP)).is_less_equal(area.x + 0.01)
+		assert_float(down * (grid.y + PlanCards.GAP)).is_less_equal(area.y + 0.01)
+		assert_float(grid.y).is_greater(44.0)
+
+
+func test_an_optional_show_can_be_left_out() -> void:
+	var story: Campaign = Campaign.new()
+	story.recipes = Shells.recipes(1)
+	story.evening = Calendar.WEEK * 2 - 1
+	story.phase = Campaign.Phase.SHOW_PLAN
+	Save.data["story"] = story.to_dict()
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	var skip: Button = null
+	for node: Node in _game(runner).stage.find_children("*", "Button", true, false):
+		var button: Button = node
+		if button.text == "PLAN_SKIP":
+			skip = button
+	assert_object(skip).is_not_null()
+	skip.pressed.emit()
+	assert_int(_game(runner).campaign.phase).is_equal(Campaign.Phase.WEEK_END)

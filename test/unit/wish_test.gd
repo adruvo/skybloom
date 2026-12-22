@@ -59,7 +59,7 @@ func test_a_verdict_survives_the_save_file() -> void:
 
 
 func test_every_customer_is_a_person_in_the_model() -> void:
-	for id: String in Wishes.IDS:
+	for id: String in Wishes.ids():
 		var wish: Wish = Wishes.find(id)
 		assert_str(wish.id).is_equal(id)
 		assert_array(Array(Person.IDS)).contains([wish.person])

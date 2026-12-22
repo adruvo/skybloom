@@ -7,8 +7,10 @@ extends RefCounted
 ##
 ## v1: {version, story: Campaign.to_dict(), empty before the first evening}
 ## v2: every row of story.programme.cues got a fourth number, the size of the volley
+## v3: star kinds are packed with five bits a field instead of four; story.shows holds the
+##     score of every show by id
 
-const CURRENT_VERSION: int = 2
+const CURRENT_VERSION: int = 3
 
 
 static func defaults() -> Dictionary:
@@ -41,6 +43,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 	var result: Dictionary = data.duplicate(true)
 	if version_of(result) < 2:
 		_v1_to_v2(result)
+	if version_of(result) < 3:
+		_v2_to_v3(result)
 	return _fill_missing(result, defaults())
 
 
@@ -51,6 +55,38 @@ static func _v1_to_v2(data: Dictionary) -> void:
 			var numbers: Array = row
 			numbers.append(1)
 	data["version"] = 2
+
+
+static func _v2_to_v3(data: Dictionary) -> void:
+	var story: Dictionary = Fields.table(data, "story")
+	_widen_design(Fields.table(Fields.table(story, "bench"), "design"))
+	for row: Variant in Fields.list(story, "recipes"):
+		if row is Dictionary:
+			var recipe: Dictionary = row
+			_widen_design(Fields.table(recipe, "design"))
+	var stars: Array = Fields.list(Fields.table(story, "stock"), "stars")
+	for index: int in range(0, stars.size() - 1, 2):
+		stars[index] = _widened(Fields.to_int(stars[index]))
+	var score: int = Fields.whole(story, "show_score")
+	if score > 0:
+		story["shows"] = {"FIRST_LIGHT": score}
+	data["version"] = 3
+
+
+static func _widen_design(design: Dictionary) -> void:
+	for key: String in ["lower_kinds", "upper_kinds"]:
+		var kinds: Array = Fields.list(design, key)
+		for index: int in kinds.size():
+			kinds[index] = _widened(Fields.to_int(kinds[index]))
+
+
+## Family 5 bits, then three colours that grew from 4 to 5 bits; all ones means "the same".
+static func _widened(kind: int) -> int:
+	var result: int = kind & 31
+	for stage: int in 3:
+		var colour: int = (kind >> (5 + stage * 4)) & 15
+		result |= (31 if colour == 15 else colour) << (5 + stage * 5)
+	return result
 
 
 ## Adds keys that exist in the template but not in the data. Keeps everything else.

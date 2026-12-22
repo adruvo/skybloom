@@ -65,7 +65,7 @@ func _draw_shells() -> void:
 		BloomPicture.draw_picture(self, _recipes[shot.cue.recipe].bloom(), area)
 		draw_arc(area.get_center(), side * 0.5, 0.0, TAU, 40, Palette.OUTLINE_BRIGHT, 2.0, true)
 		if shot.cue.volley > 1:
-			PlanBoard.draw_volley(self, area.end - Vector2(12.0, 12.0), shot.cue.volley)
+			PlanSheet.draw_volley(self, area.end - Vector2(12.0, 12.0), shot.cue.volley)
 	if _hit > 0.0:
 		var share: float = 1.0 - _hit / HIT_SECONDS
 		var colour: Color = Palette.MISS.lerp(Palette.GOOD, _hit_accuracy)

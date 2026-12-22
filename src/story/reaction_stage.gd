@@ -21,14 +21,13 @@ var _skip: HintBar
 func _begin() -> void:
 	_wish = campaign.wish()
 	_verdict = campaign.verdicts[_wish.id]
-	world.welcome(_wish.person)
+	world.welcome(_wish.person, _wish.guest)
 	world.customer.relax()
 	world.take_to_rail()
 	world.go("crowd")
 	var recipe: Recipe = campaign.recipes[-1]
-	world.rig.frame(Bay.mortar(1, 3), recipe.bloom())
 	Audio.play_sfx(&"match")
-	var burst: float = world.launch(recipe.bloom(), Bay.mortar(1, 3), LOOK_SECONDS)
+	var burst: float = world.launch_wish(_wish, recipe.bloom(), LOOK_SECONDS)
 	_wait = burst + clampf(recipe.bloom().duration * 0.75, 2.5, LONGEST_LOOK)
 	_skip = HintBar.new()
 	_skip.set_hints([&"advance"], ["HINT_SKIP"])
@@ -58,7 +57,7 @@ func _speak() -> void:
 	_skip.queue_free()
 	world.go("face")
 	world.turn_customer()
-	world.customer.feel(_verdict.mood())
+	world.customers_feel(_verdict.mood())
 	_card = Ui.column(16)
 	_card.custom_minimum_size = Vector2(520.0, 0.0)
 	_card.add_child(Ui.label(_wish.text_key("SHELL"), &"InkHeaderLabel", true))
@@ -66,7 +65,7 @@ func _speak() -> void:
 	Ui.place(self, paper, Ui.END, Ui.START, 44)
 	_speech = SpeechBox.new()
 	_speech.line_started.connect(_on_line_started)
-	_speech.line_ended.connect(world.customer.talk.bind(false))
+	_speech.line_ended.connect(world.hush)
 	_speech.finished.connect(_on_words_over)
 	Ui.place(self, _speech, Ui.MIDDLE, Ui.END, 44)
 	var mood: String = Verdict.Mood.keys()[_verdict.mood()]
@@ -78,7 +77,7 @@ func _speak() -> void:
 
 
 func _on_line_started() -> void:
-	world.customer.talk(true)
+	world.let_talk(tr(_speech.current_line()))
 	_said += 1
 	var index: int = _said - 1
 	if index >= 0 and index < _wish.traits.size():
@@ -102,6 +101,11 @@ func _add_mark(index: int) -> void:
 func _add_pay() -> void:
 	var text: String = tr("REACTION_PAY") % [_verdict.money, _verdict.reputation]
 	_card.add_child(Ui.plain(text, &"InkNameLabel"))
+	var left: String = Keepsakes.left_by(_wish.id)
+	if not left.is_empty():
+		_card.add_child(Ui.label("KEEPSAKE_LEFT", &"InkDimLabel"))
+		_card.add_child(Ui.label("KEEPSAKE_" + left, &"InkNameLabel", true))
+		_card.add_child(Ui.label("KEEPSAKE_%s_TEXT" % left, &"InkDimLabel", true))
 	Audio.play_sfx(&"coins")
 	Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_BLOOM)
 

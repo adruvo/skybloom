@@ -3,7 +3,7 @@ extends RefCounted
 ## A show while it runs. The board fires by itself, or the player does: every shell sent up
 ## near its cue earns a bonus. A missed cue is fired by the crew, so nothing is ever lost.
 
-## Seconds around the cue in which a press belongs to it, and the part that counts as exact.
+## Usual window around a cue, and the part of it that counts as exact.
 const WINDOW: float = 0.7
 const EXACT: float = 0.12
 const TAIL: float = 5.0
@@ -26,6 +26,8 @@ class Shot:
 
 
 var by_hand: bool = false
+## Seconds around the cue in which a press belongs to it.
+var window: float = WINDOW
 var time: float = -LEAD_IN
 var shots: Array[Shot] = []
 var _length: float
@@ -57,7 +59,7 @@ func step(delta: float) -> Array[Shot]:
 	for shot: Shot in shots:
 		if shot.fired_at != INF:
 			continue
-		var limit: float = shot.due + WINDOW if by_hand else shot.due
+		var limit: float = shot.due + window if by_hand else shot.due
 		if time >= limit:
 			shot.fired_at = time
 			shot.accuracy = 0.0
@@ -71,13 +73,13 @@ func fire() -> Shot:
 		return null
 	var best: Shot = null
 	for shot: Shot in shots:
-		if shot.fired_at == INF and absf(shot.due - time) <= WINDOW:
+		if shot.fired_at == INF and absf(shot.due - time) <= window:
 			if best == null or absf(shot.due - time) < absf(best.due - time):
 				best = shot
 	if best != null:
 		best.fired_at = time
 		var off: float = absf(best.due - time)
-		best.accuracy = clampf(1.0 - maxf(off - EXACT, 0.0) / (WINDOW - EXACT), 0.0, 1.0)
+		best.accuracy = clampf(1.0 - maxf(off - EXACT, 0.0) / (window - EXACT), 0.0, 1.0)
 	return best
 
 
@@ -95,12 +97,17 @@ func is_over() -> bool:
 
 ## 0 to MOST_BONUS on top of the pay.
 func bonus() -> float:
+	return MOST_BONUS * exactness()
+
+
+## How well the presses met their cues, 0 to 1. 0 when the board fired by itself.
+func exactness() -> float:
 	if not by_hand or shots.is_empty():
 		return 0.0
 	var total: float = 0.0
 	for shot: Shot in shots:
 		total += shot.accuracy
-	return MOST_BONUS * total / float(shots.size())
+	return total / float(shots.size())
 
 
 func _sooner(a: Shot, b: Shot) -> bool:

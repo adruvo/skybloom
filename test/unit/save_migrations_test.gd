@@ -48,3 +48,22 @@ func test_v2_keeps_its_volleys() -> void:
 	var story: Campaign = Campaign.from_dict(Fields.table(SaveMigrations.migrate(stored), "story"))
 	assert_int(story.programme.cues.size()).is_equal(3)
 	assert_int(story.programme.shells()).is_equal(9)
+
+
+func test_v2_stars_keep_their_colours() -> void:
+	var text: String = FileAccess.get_file_as_string("res://test/fixtures/saves/v2.json")
+	var stored: Dictionary = JSON.parse_string(text)
+	var story: Campaign = Campaign.from_dict(Fields.table(SaveMigrations.migrate(stored), "story"))
+	var kind: int = story.recipes[0].design.lower_kinds[0]
+	assert_int(kind).is_equal(StarKind.pack(StarFamilies.Id.PEONY, StarColours.Id.AMBER))
+	assert_int(story.stock.star_count(kind)).is_greater(0)
+
+
+func test_v3_opens_as_it_was_saved() -> void:
+	var text: String = FileAccess.get_file_as_string("res://test/fixtures/saves/v3.json")
+	var stored: Dictionary = JSON.parse_string(text)
+	var story: Campaign = Campaign.from_dict(Fields.table(SaveMigrations.migrate(stored), "story"))
+	assert_int(story.phase).is_equal(Campaign.Phase.BENCH)
+	assert_str(story.wish().id).is_equal("MARTA_SHOP")
+	assert_int(story.bench.old_stars).is_greater(0)
+	assert_int(story.shows["FIRST_LIGHT"]).is_greater(0)

@@ -1,26 +1,26 @@
 class_name ShopOverlay
 extends Control
-## The store in the middle of the work: a call across the pier, and the boy brings a bag.
+## The store in the middle of the work: across the pier, one bag, and back to the bench.
 
 signal closed
 
-var panel: ShopPanel
+var view: StoreView
+
+var _world: World
 
 
-func _init(campaign: Campaign) -> void:
+func _init(world: World, campaign: Campaign) -> void:
 	name = "ShopOverlay"
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	panel = ShopPanel.new(campaign, "SHOP_BACK")
-	panel.left.connect(close)
+	_world = world
+	view = StoreView.new(world, campaign, "SHOP_BACK")
+	view.left.connect(close)
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(Palette.NIGHT_DEEP, 0.55)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
-	add_child(panel)
+	_world.enter_store()
+	add_child(view)
 	Juice.fade_in(self, 0.14)
 
 
@@ -33,5 +33,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func close() -> void:
 	if is_queued_for_deletion():
 		return
+	_world.leave_store()
 	UiOverlay.close(self)
 	closed.emit()

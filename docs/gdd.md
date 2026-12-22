@@ -55,8 +55,8 @@ A shell is two half spheres. The bench shows the open half from above at an angl
 How the bench is built (decided while building milestone 1):
 
 - Stars lie in three round layers (outside, middle, heart of the shell) or on a flat paper plate.
-  Tools: tweezers (one star), ring template, cup (fills a layer), the heart mould from
-  the second evening and the star mould from the third. Every tool can repeat a stroke 1 to 12 times around the bowl.
+  Tools: tweezers (one star), ring template, cup (fills a layer), moulds for a heart, a star,
+  a spiral and two letters as the weeks go on. Every tool can repeat a stroke 1 to 12 times around the bowl.
 - Any step can be undone and redone, and a finished shell can be opened again until it is handed
   over.
 - A test over the bay costs nothing and uses no stock. Reason: the game teaches through looking;
@@ -70,6 +70,13 @@ How the bench is built (decided while building milestone 1):
 - The store can be called from the bench. Reason: wishes name colours the shelf does not have
   yet, and walking back an evening would be a punishment.
 
+- A strip on the bench shows the shares of the colours in the shell and says in words how well they
+  get on. Reason: contrast is a tool the player should learn, and a result after the launch is too
+  late to learn it from.
+- A figure on the plate can be turned over before closing, so it reads from the ferry.
+- Some customers bring an old shell with a gap: its stars stay, the gap is the work. Some bring a
+  tin: only what is in it may be used. Nothing is charged for either.
+
 Star position p in the unit ball gives velocity v = normalize(p) * |p| * speed(charge, size),
 plus scatter that wraps reduce. Rings stay rings, a heart stays a heart, an inner layer becomes
 the pistil. Up to three shells-in-shell (secondary breaks) late in the game.
@@ -77,8 +84,8 @@ the pistil. Up to three shells-in-shell (secondary breaks) late in the game.
 Star families (each with brightness, burn time, drag, tail, end effect): peony, chrysanthemum
 (tail), willow (long gold), glitter, crackle, strobe, comet, colour change (two or three
 stages), ghost (late ignition), falling leaves, crossette (splits), whistle, silver rain,
-ember. Colours: red, orange, amber, gold, lemon, green, teal, blue, violet, pink, silver, white.
-Blue is expensive and late, as in reality.
+ember. Colours: red, orange, amber, gold, lemon, green, teal, blue, violet, pink, silver, white,
+five pastels and two deep ones. Good blue is expensive and late, as in reality.
 
 ## Wishes
 
@@ -89,12 +96,16 @@ palette share, warm / cool, shape (ball, ring, double petal, heart, star, spiral
 flat figure, free), size, duration, softness (speed, tail, end effect), loudness, density,
 symmetry, surprise (change over time), contrast.
 
+Some wishes ask for something else than traits of one bloom: an exact number of lights, a height, a
+figure that reads from behind, likeness to a shell on a photograph, two shells that meet in the
+sky. They are measured from the bloom in the same way.
+
 The analyser works on the simulated bloom, not on the recipe, so any road to the result counts.
 After the launch the customer reacts trait by trait in plain words. The notebook records what
 each word meant once it was discovered ("quiet" = no crackle, no whistle, low charge).
 
 Reward: money, reputation, the next page of that person's story, sometimes a keepsake for the
-workshop that also has a use.
+workshop that also has a use (nine of them, see `src/data/keepsakes.gd`).
 
 ## Show night
 
@@ -110,12 +121,13 @@ actually feels, shown live as one curve of excitement:
 - a full sky counts: at least 36 shells bursting in the last ten seconds.
 
 Two ways to run it: sit with the crowd and watch, or stand at the board and fire by hand on the
-beat for a bonus. Replay with free camera, photo mode, share code.
+beat for a bonus. An optional show can be left out; the week goes on. Replay with free camera, photo
+mode and share code are open.
 
 The first show is 60 seconds long with 3 mortar batteries. An entry on the line of time is one
 shell or a volley of 3 or 5 of the same design side by side. Up to 44 entries and 120 shells fit
 in one night. Besides the shells of the week the town lends three small plain ones (red, silver,
-gold). A battery needs 1.5 s to reload. Reason for volleys and town stock: with 24 single shells
+gold) and two in colours nobody else has (teal, violet). A battery needs 1.5 s to reload. Reason for volleys and town stock: with 24 single shells
 at most three burned at once and the first show was no high point. Everything is still placed by
 the player; one press fires a whole volley. Firing by hand has a wide window and missing costs
 nothing: the fuse lights by itself.
@@ -133,9 +145,14 @@ stopped.
 ## Progress
 
 Money buys casings, star families, tools (ring template, tweezers, mould, symmetry disc, better
-mortar), workshop comfort and decoration. Reputation opens people and places to launch from
-(beach, pier, boat, hill, lighthouse, castle ruin). Everything has a place in the workshop: no
-abstract upgrade list.
+mortar), workshop comfort and decoration. People and places to launch from (beach, pier, boat, hill,
+lighthouse, castle ruin) come with the story. Everything has a place in the workshop: every kind of
+star that was bought gets a jar on the wall, casings lie on the low boards, moulds hang on the left
+wall, and what people leave stands on the side table or hangs by the hatch. There is no abstract
+upgrade list.
+
+The store is a wall of shelves. You walk along it, look at a jar, take it, and it lands in the crate
+that Rasmus carries along. Reason: a list with buttons sold the same goods and told nothing.
 
 ## Look and sound
 

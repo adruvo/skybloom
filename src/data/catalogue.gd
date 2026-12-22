@@ -3,43 +3,110 @@ extends RefCounted
 ## What the workshop can use and from which evening on. Stars come in bags; amber and white
 ## are always there, so no evening can start with an empty bench.
 
-enum Tool { HAND, RING, POUR, HEART, STAR }
+enum Tool { HAND, RING, POUR, HEART, STAR, SPIRAL, LETTER_G, LETTER_R }
 
 const BAG: int = 120
 ## Stars of the basic kinds the harbour store tops up for free every evening.
 const FREE_STARS: int = 240
-const FREE_CASINGS: int = 2
+const FREE_CASINGS: int = 3
 
 const TOOL_KEYS: PackedStringArray = [
-	"TOOL_HAND", "TOOL_RING", "TOOL_POUR", "TOOL_HEART", "TOOL_STAR"
+	"TOOL_HAND",
+	"TOOL_RING",
+	"TOOL_POUR",
+	"TOOL_HEART",
+	"TOOL_STAR",
+	"TOOL_SPIRAL",
+	"TOOL_LETTER_G",
+	"TOOL_LETTER_R"
 ]
-## Evening of the first week each tool turns up. A tool beyond the week is not in the build.
-const TOOL_EVENING: PackedInt32Array = [0, 0, 0, 1, 2]
-const CASING_EVENING: PackedInt32Array = [0, 1, 3, 99, 99]
+## The figure a mould makes. Other tools make none.
+const MOULDS: Dictionary[int, int] = {
+	Tool.HEART: BloomShape.Id.HEART,
+	Tool.STAR: BloomShape.Id.STAR,
+	Tool.SPIRAL: BloomShape.Id.SPIRAL,
+	Tool.LETTER_G: BloomShape.Id.LETTER_G,
+	Tool.LETTER_R: BloomShape.Id.LETTER_R,
+}
+## Evening of the story on which each tool turns up. Beyond the calendar: not in the build.
+const TOOL_EVENING: PackedInt32Array = [0, 0, 0, 1, 2, 12, 8, 17]
+const CASING_EVENING: PackedInt32Array = [0, 1, 3, 18, 99]
 
 const FREE_KINDS: Array[int] = [
-	StarFamilies.Id.PEONY | (StarColours.Id.AMBER << 5) | (15 << 9) | (15 << 13),
-	StarFamilies.Id.PEONY | (StarColours.Id.WHITE << 5) | (15 << 9) | (15 << 13),
+	StarFamilies.Id.PEONY | (StarColours.Id.AMBER << 5) | (31 << 10) | (31 << 15),
+	StarFamilies.Id.PEONY | (StarColours.Id.WHITE << 5) | (31 << 10) | (31 << 15),
 ]
 
-## [family, colour, second colour, price of a bag, evening]
+## [family, colour, second colour, third colour, price of a bag, evening]
 const STARS: Array[Array] = [
-	[StarFamilies.Id.PEONY, StarColours.Id.AMBER, StarKind.SAME, 16, 0],
-	[StarFamilies.Id.PEONY, StarColours.Id.WHITE, StarKind.SAME, 16, 0],
-	[StarFamilies.Id.PEONY, StarColours.Id.RED, StarKind.SAME, 20, 0],
-	[StarFamilies.Id.PEONY, StarColours.Id.GREEN, StarKind.SAME, 24, 0],
-	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.ORANGE, StarKind.SAME, 28, 0],
-	[StarFamilies.Id.CRACKLE, StarColours.Id.LEMON, StarKind.SAME, 32, 0],
-	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.WHITE, StarKind.SAME, 28, 1],
-	[StarFamilies.Id.RAIN, StarColours.Id.SILVER, StarKind.SAME, 36, 1],
-	[StarFamilies.Id.PEONY, StarColours.Id.PINK, StarKind.SAME, 28, 1],
-	[StarFamilies.Id.STROBE, StarColours.Id.WHITE, StarKind.SAME, 40, 1],
-	[StarFamilies.Id.WILLOW, StarColours.Id.GOLD, StarKind.SAME, 44, 2],
-	[StarFamilies.Id.GLITTER, StarColours.Id.GOLD, StarKind.SAME, 40, 2],
-	[StarFamilies.Id.CHANGING, StarColours.Id.VIOLET, StarColours.Id.LEMON, 48, 2],
-	[StarFamilies.Id.COMET, StarColours.Id.AMBER, StarKind.SAME, 52, 3],
-	[StarFamilies.Id.CROSSETTE, StarColours.Id.SILVER, StarKind.SAME, 52, 3],
-	[StarFamilies.Id.PEONY, StarColours.Id.BLUE, StarKind.SAME, 88, 3],
+	[StarFamilies.Id.PEONY, StarColours.Id.AMBER, StarKind.SAME, StarKind.SAME, 16, 0],
+	[StarFamilies.Id.PEONY, StarColours.Id.WHITE, StarKind.SAME, StarKind.SAME, 16, 0],
+	[StarFamilies.Id.PEONY, StarColours.Id.RED, StarKind.SAME, StarKind.SAME, 20, 0],
+	[StarFamilies.Id.PEONY, StarColours.Id.GREEN, StarKind.SAME, StarKind.SAME, 24, 0],
+	[StarFamilies.Id.PEONY, StarColours.Id.TEAL, StarKind.SAME, StarKind.SAME, 26, 0],
+	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.ORANGE, StarKind.SAME, StarKind.SAME, 28, 0],
+	[StarFamilies.Id.CRACKLE, StarColours.Id.LEMON, StarKind.SAME, StarKind.SAME, 32, 0],
+	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.VIOLET, StarKind.SAME, StarKind.SAME, 34, 1],
+	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.WHITE, StarKind.SAME, StarKind.SAME, 28, 1],
+	[StarFamilies.Id.RAIN, StarColours.Id.SILVER, StarKind.SAME, StarKind.SAME, 36, 1],
+	[StarFamilies.Id.PEONY, StarColours.Id.PINK, StarKind.SAME, StarKind.SAME, 28, 1],
+	[StarFamilies.Id.STROBE, StarColours.Id.WHITE, StarKind.SAME, StarKind.SAME, 40, 1],
+	[StarFamilies.Id.WILLOW, StarColours.Id.GOLD, StarKind.SAME, StarKind.SAME, 44, 2],
+	[StarFamilies.Id.GLITTER, StarColours.Id.GOLD, StarKind.SAME, StarKind.SAME, 40, 2],
+	[StarFamilies.Id.CHANGING, StarColours.Id.VIOLET, StarColours.Id.LEMON, StarKind.SAME, 48, 2],
+	[StarFamilies.Id.CHANGING, StarColours.Id.TEAL, StarColours.Id.RED, StarKind.SAME, 48, 2],
+	[StarFamilies.Id.COMET, StarColours.Id.AMBER, StarKind.SAME, StarKind.SAME, 52, 3],
+	[StarFamilies.Id.CROSSETTE, StarColours.Id.SILVER, StarKind.SAME, StarKind.SAME, 52, 3],
+	[StarFamilies.Id.PEONY, StarColours.Id.BLUE, StarKind.SAME, StarKind.SAME, 60, 3],
+	[StarFamilies.Id.EMBER, StarColours.Id.ORANGE, StarKind.SAME, StarKind.SAME, 30, 4],
+	[StarFamilies.Id.EMBER, StarColours.Id.ROSE, StarKind.SAME, StarKind.SAME, 32, 4],
+	[StarFamilies.Id.PEONY, StarColours.Id.SKY, StarKind.SAME, StarKind.SAME, 40, 4],
+	[StarFamilies.Id.PEONY, StarColours.Id.ROSE, StarKind.SAME, StarKind.SAME, 28, 5],
+	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.BLUE, StarKind.SAME, StarKind.SAME, 58, 5],
+	[StarFamilies.Id.PEONY, StarColours.Id.INDIGO, StarKind.SAME, StarKind.SAME, 56, 6],
+	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.GOLD, StarKind.SAME, StarKind.SAME, 36, 6],
+	[StarFamilies.Id.CROSSETTE, StarColours.Id.RED, StarKind.SAME, StarKind.SAME, 50, 7],
+	[StarFamilies.Id.LEAVES, StarColours.Id.ORANGE, StarKind.SAME, StarKind.SAME, 56, 8],
+	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.MINT, StarKind.SAME, StarKind.SAME, 36, 8],
+	[StarFamilies.Id.PEONY, StarColours.Id.CRIMSON, StarKind.SAME, StarKind.SAME, 34, 9],
+	[StarFamilies.Id.LEAVES, StarColours.Id.LEMON, StarKind.SAME, StarKind.SAME, 56, 9],
+	[StarFamilies.Id.EMBER, StarColours.Id.TEAL, StarKind.SAME, StarKind.SAME, 36, 10],
+	[
+		StarFamilies.Id.CHANGING,
+		StarColours.Id.RED,
+		StarColours.Id.WHITE,
+		StarColours.Id.BLUE,
+		70,
+		10
+	],
+	[StarFamilies.Id.COMET, StarColours.Id.WHITE, StarKind.SAME, StarKind.SAME, 54, 11],
+	[StarFamilies.Id.GHOST, StarColours.Id.SKY, StarKind.SAME, StarKind.SAME, 62, 12],
+	[StarFamilies.Id.GHOST, StarColours.Id.WHITE, StarKind.SAME, StarKind.SAME, 58, 12],
+	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.LILAC, StarKind.SAME, StarKind.SAME, 38, 12],
+	[StarFamilies.Id.WHISTLE, StarColours.Id.SILVER, StarKind.SAME, StarKind.SAME, 58, 13],
+	[StarFamilies.Id.COMET, StarColours.Id.GREEN, StarKind.SAME, StarKind.SAME, 56, 13],
+	[StarFamilies.Id.GLITTER, StarColours.Id.SILVER, StarKind.SAME, StarKind.SAME, 44, 14],
+	[StarFamilies.Id.GHOST, StarColours.Id.PINK, StarKind.SAME, StarKind.SAME, 60, 14],
+	[StarFamilies.Id.STROBE, StarColours.Id.GREEN, StarKind.SAME, StarKind.SAME, 44, 15],
+	[StarFamilies.Id.CRACKLE, StarColours.Id.TEAL, StarKind.SAME, StarKind.SAME, 42, 16],
+	[StarFamilies.Id.CHANGING, StarColours.Id.SKY, StarColours.Id.ROSE, StarKind.SAME, 54, 16],
+	[StarFamilies.Id.PEONY, StarColours.Id.PEACH, StarKind.SAME, StarKind.SAME, 30, 17],
+	[StarFamilies.Id.RAIN, StarColours.Id.BLUE, StarKind.SAME, StarKind.SAME, 50, 17],
+	[StarFamilies.Id.COMET, StarColours.Id.VIOLET, StarKind.SAME, StarKind.SAME, 58, 18],
+	[StarFamilies.Id.GLITTER, StarColours.Id.ROSE, StarKind.SAME, StarKind.SAME, 46, 19],
+	[StarFamilies.Id.LEAVES, StarColours.Id.SILVER, StarKind.SAME, StarKind.SAME, 60, 20],
+	[StarFamilies.Id.CHANGING, StarColours.Id.INDIGO, StarColours.Id.GOLD, StarKind.SAME, 66, 20],
+	[StarFamilies.Id.WHISTLE, StarColours.Id.LEMON, StarKind.SAME, StarKind.SAME, 58, 21],
+	[StarFamilies.Id.WILLOW, StarColours.Id.SILVER, StarKind.SAME, StarKind.SAME, 56, 22],
+	[
+		StarFamilies.Id.CHANGING,
+		StarColours.Id.GOLD,
+		StarColours.Id.CRIMSON,
+		StarColours.Id.INDIGO,
+		80,
+		22
+	],
+	[StarFamilies.Id.COMET, StarColours.Id.GOLD, StarKind.SAME, StarKind.SAME, 58, 23],
 ]
 
 
@@ -47,14 +114,15 @@ static func kind_of(row: Array) -> int:
 	var family: int = row[0]
 	var colour: int = row[1]
 	var second: int = row[2]
-	return StarKind.pack(family, colour, second)
+	var third: int = row[3]
+	return StarKind.pack(family, colour, second, third)
 
 
 ## Kinds that can be bought on an evening, in shop order.
 static func kinds(evening: int) -> Array[int]:
 	var result: Array[int] = []
 	for row: Array in STARS:
-		var from: int = row[4]
+		var from: int = row[5]
 		if from <= evening:
 			result.append(kind_of(row))
 	return result
@@ -63,7 +131,7 @@ static func kinds(evening: int) -> Array[int]:
 static func bag_price(kind: int) -> int:
 	for row: Array in STARS:
 		if kind_of(row) == kind:
-			return row[3]
+			return row[4]
 	return 0
 
 

@@ -17,7 +17,7 @@ const SHOTS: Dictionary[String, Array] = {
 	"hatch": [Vector3(0.0, 1.6, 0.75), Vector3(0.0, 1.5, -1.2), 27.0],
 	"bench": [Vector3(0.0, 1.84, 0.5), Vector3(0.0, 0.98, -0.03), 41.0],
 	"ball": [Vector3(0.0, 1.5, 0.98), Vector3(0.0, 1.16, 0.0), 40.0],
-	"shelf": [Vector3(0.9, 1.7, 0.95), Vector3(2.05, 1.72, -0.8), 48.0],
+	"room": [Vector3(0.75, 1.82, 3.3), Vector3(0.05, 1.3, -0.8), 62.0],
 	"book": [Vector3(-0.55, 1.7, 0.55), Vector3(-0.72, 0.95, 0.12), 38.0],
 }
 const OUTSIDE: Dictionary[String, Array] = {
@@ -25,9 +25,21 @@ const OUTSIDE: Dictionary[String, Array] = {
 	"menu": [Vector3(0.6, 3.5, -12.5), Vector3(-92.0, 62.0, -330.0), 60.0],
 	"crowd": [Vector3(11.5, 2.6, 3.0), Vector3(-20.0, 58.0, -330.0), 42.0],
 	"face": [Vector3(0.85, 3.08, -9.5), Vector3(1.32, 2.78, -11.6), 36.0],
+	"pier_beach": [Vector3(0.0, 3.7, -8.5), Vector3(-52.0, 27.0, -236.0), 72.0],
+	"crowd_beach": [Vector3(11.5, 2.6, 3.0), Vector3(-68.0, 49.0, -236.0), 53.0],
+	"pier_boat": [Vector3(0.0, 3.7, -8.5), Vector3(0.0, 27.0, -285.0), 64.0],
+	"crowd_boat": [Vector3(11.5, 2.6, 3.0), Vector3(-18.0, 54.0, -285.0), 46.0],
 }
 
+## The store stands somewhere else.
+const STORE: Array = [Vector3(0.0, 1.92, 1.55), Vector3(0.16, 1.5, -1.0), 47.0]
+const ALONG_SECONDS: float = 0.4
+## How the crowd looks at the other launch places: a name with the place behind it.
+const SITES: PackedStringArray = ["", "_beach", "_boat"]
+
 var camera: Camera3D
+## Launch place of tonight. The views over the bay turn to it.
+var site: Shows.Place = Shows.Place.PIER
 var shot: String = ""
 
 var _time: float = 0.0
@@ -70,6 +82,8 @@ static func place(shot_name: String) -> Transform3D:
 	var from: Vector3 = row[0]
 	var to: Vector3 = row[1]
 	var base: Vector3 = Workshop.PLACE if SHOTS.has(shot_name) else Vector3.ZERO
+	if shot_name == "store":
+		base = Store.PLACE
 	return Transform3D(Basis.IDENTITY, base + from).looking_at(base + to)
 
 
@@ -78,7 +92,13 @@ static func field_of_view(shot_name: String) -> float:
 
 
 static func is_inside(shot_name: String) -> bool:
-	return SHOTS.has(shot_name)
+	return SHOTS.has(shot_name) or shot_name == "store"
+
+
+## The view of tonight's launch place when there is one of its own.
+func at_site(shot_name: String) -> String:
+	var here: String = shot_name + SITES[site]
+	return here if OUTSIDE.has(here) else shot_name
 
 
 func cut_to(shot_name: String) -> void:
@@ -99,6 +119,17 @@ func glide_to(shot_name: String, seconds: float = SECONDS) -> void:
 	_glide(place(shot_name), field_of_view(shot_name), seconds)
 
 
+## Walks sideways past the shelves of the store.
+func go_along(shot_name: String, along: float, cut: bool) -> void:
+	var goal: Transform3D = place(shot_name).translated(Vector3(along, 0.0, 0.0))
+	shot = shot_name
+	if cut:
+		cut_to(shot_name)
+		global_transform = goal
+	else:
+		_glide(goal, field_of_view(shot_name), ALONG_SECONDS)
+
+
 func is_gliding() -> bool:
 	return _tween != null and _tween.is_running()
 
@@ -117,4 +148,6 @@ func _glide(goal: Transform3D, view: float, seconds: float = SECONDS) -> void:
 
 
 static func _row(shot_name: String) -> Array:
+	if shot_name == "store":
+		return STORE
 	return SHOTS[shot_name] if SHOTS.has(shot_name) else OUTSIDE[shot_name]

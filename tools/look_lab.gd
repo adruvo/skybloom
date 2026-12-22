@@ -4,7 +4,8 @@ extends Node
 ##   finale     sixty shells                          show    the first show, most of all its end
 ##   calm       the finale in photosensitivity mode
 ##   single     small shells as the game frames them
-##   bay        the bay from every place outside
+##   bay        the bay from every place outside     rooms    workshop and store, first and last
+##   boards     the programme board and the launch place of the three story shows
 ##   families   every star family at its best moment      sequence:FAMILY  12 frames of one
 
 ## Share of the burn at which each family looks most like itself.
@@ -44,6 +45,10 @@ func _ready() -> void:
 		await _single()
 	elif argument == "bench":
 		await _bench()
+	elif argument == "rooms":
+		await _rooms()
+	elif argument == "boards":
+		await _boards()
 	elif argument == "finale":
 		await _finale("finale")
 	elif argument == "calm":
@@ -144,19 +149,85 @@ func _single() -> void:
 
 ## The bench with everything the last evening before the show brings.
 func _bench() -> void:
+	var room: Game = await _game_at(2, Campaign.Phase.BENCH)
+	room.campaign.bench.advance()
+	await get_tree().create_timer(1.6).timeout
+	await _screen("bench_stars")
+
+
+## The rooms that grow: first and last evening of the workshop, the store, the programme.
+func _rooms() -> void:
+	for evening: int in [0, Calendar.size() - 2]:
+		for phase: Campaign.Phase in [Campaign.Phase.PAGE, Campaign.Phase.SHOP]:
+			var room: Game = await _game_at(evening, phase)
+			var label: String = "store" if phase == Campaign.Phase.SHOP else "workshop"
+			await _screen("rooms_%s_%d" % [label, evening])
+			room.free()
+
+
+## The programme board and the bay of every launch place, with a composed show.
+func _boards() -> void:
+	for evening: int in Calendar.size():
+		if Calendar.show_of(evening) not in ["FIRST_LIGHT", "BOATS_COME_IN", "LONGEST_NIGHT"]:
+			continue
+		var room: Game = await _game_at(evening, Campaign.Phase.SHOW_PLAN)
+		var label: String = Calendar.show_of(evening).to_lower()
+		await _screen("board_%s_empty" % label)
+		ShowComposer.compose(room.campaign.programme, room.campaign.show_recipes())
+		var stage: PlanStage = room.stage
+		stage.board.changed.emit()
+		await _screen("board_%s" % label)
+		stage.visible = false
+		for shot: String in ["pier", "crowd"]:
+			room.world.go(shot, true)
+			await _screen("place_%s_%s" % [label, shot])
+		room.free()
+
+
+## The running game on an evening, with everything bought and everybody answered until then.
+func _game_at(evening: int, phase: Campaign.Phase) -> Game:
+	if is_instance_valid(_bay):
+		_bay.queue_free()
 	var story: Campaign = Campaign.new()
-	story.evening = 2
-	story.phase = Campaign.Phase.BENCH
+	story.money = 240
+	for before: int in evening:
+		for id: String in Calendar.visits(before):
+			var number: int = story.recipes.size()
+			story.verdicts[id] = Verdict.new()
+			story.recipes.append(Recipe.new(id, _any_shell(number, before), 1.0))
+	for kind: int in Catalogue.kinds(evening - 1):
+		story.stock.add_stars(kind, Catalogue.BAG * (1 + kind % 3))
+	for casing: int in Catalogue.casings(evening - 1):
+		story.stock.add_casings(casing, 1)
+	story.evening = evening
+	story.phase = phase
 	Save.use_path("user://look_lab_save.json")
 	Settings.set_language("en")
 	Save.data["story"] = story.to_dict()
 	var game: PackedScene = load("res://src/game/game.tscn")
 	var room: Game = game.instantiate()
 	add_child(room)
-	await get_tree().create_timer(1.0).timeout
-	room.campaign.bench.advance()
-	await get_tree().create_timer(1.6).timeout
-	await _shot(1.0, "bench_stars")
+	await get_tree().create_timer(2.6).timeout
+	return room
+
+
+## Not what the commission asked for: one of every kind that is sold, for looking at.
+func _any_shell(number: int, evening: int) -> ShellDesign:
+	var kinds: Array[int] = Catalogue.kinds(evening)
+	var tools: Array[int] = Catalogue.tools(evening)
+	tools.erase(Catalogue.Tool.HAND)
+	var plan: SolverBot.Plan = SolverBot.Plan.new()
+	plan.kind = kinds[(number * 7) % kinds.size()]
+	plan.tool = tools[number % tools.size()] as Catalogue.Tool
+	return SolverBot.pack(plan).design
+
+
+## The screen as it is, without turning the clock of the sky.
+func _screen(label: String) -> void:
+	await get_tree().create_timer(0.7).timeout
+	await RenderingServer.frame_post_draw
+	var image: Image = get_viewport().get_texture().get_image()
+	image.save_png(ProjectSettings.globalize_path("%s/%s.png" % [OUT, label]))
 
 
 ## The end of a first week show as the crowd sees it: small casings, as many stars as fit.

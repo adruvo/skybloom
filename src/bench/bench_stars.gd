@@ -6,6 +6,8 @@ const SHADER: Shader = preload("res://src/bench/shaders/bench_star.gdshader")
 const MOST: int = 700
 ## Inner radius of the bowl.
 const WALL: float = 0.95
+## The alpha of a star carries the number of its third colour over this.
+const STAGES: float = 32.0
 
 var _material: ShaderMaterial
 var _ghosts: bool
@@ -15,6 +17,11 @@ func _init(mesh: Mesh, ghosts: bool) -> void:
 	_ghosts = ghosts
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
+	var paints: PackedVector3Array = PackedVector3Array()
+	for paint: Color in StarColours.PAINT:
+		var linear: Color = paint.srgb_to_linear()
+		paints.append(Vector3(linear.r, linear.g, linear.b))
+	_material.set_shader_parameter(&"paints", paints)
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
@@ -53,7 +60,11 @@ func show_loose(
 		var colour: int = StarKind.colour(kind)
 		var form: Basis = Basis.from_scale(Vector3.ONE * widths[index])
 		multimesh.set_instance_transform(index, Transform3D(form, places[index]))
-		multimesh.set_instance_color(index, StarColours.PAINT[colour].srgb_to_linear())
+		var first: Color = StarColours.PAINT[colour].srgb_to_linear()
+		first.a = 0.0
+		if StarKind.third(kind) != StarKind.second(kind):
+			first.a = float(StarKind.third(kind) + 1) / STAGES
+		multimesh.set_instance_color(index, first)
 		var mark: float = float(StarColours.mark(colour)) + 1.0
 		var second: Color = Color(0.0, 0.0, 0.0)
 		if StarKind.second(kind) != colour:

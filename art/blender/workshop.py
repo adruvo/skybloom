@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
+from furniture import barrel, build_jar, coil, crate, rack  # noqa: E402
 
 TOP = 0.95  # bench top
 WALL = 0.78  # distance to the hatch wall
@@ -55,22 +56,6 @@ def build_ground():
     part.done()
 
 
-def crate(part, at, size):
-    x, y, z = at
-    part.box((size, size, size), (x, y, z + size / 2), "deck", 0.01)
-    for dz in (0.06, size - 0.06):
-        part.box((size + 0.04, size + 0.04, 0.07), (x, y, z + dz), "deck", 0.01)
-    for sx in (-1, 1):
-        part.box((0.06, size + 0.05, size), (x + sx * size / 2, y, z + size / 2), "deck", 0.01)
-
-
-def barrel(part, at, high):
-    r = high * 0.32
-    part.lathe([(0, 0), (r * 0.8, 0), (r, high * 0.5), (r * 0.8, high), (r * 0.72, high), (r * 0.72, high - 0.04), (0, high - 0.04)], at, "oak", 20)
-    for h, k in ((0.16, 0.89), (0.84, 0.89)):
-        part.lathe([(r * k + 0.004, high * h - 0.025), (r * k + 0.012, high * h), (r * k + 0.004, high * h + 0.025)], at, "iron", 20)
-
-
 def build_bench():
     part = kit.Part("Bench")
     for index in range(4):
@@ -88,40 +73,118 @@ def build_bench():
     table.done((0, 0, TOP))
 
 
-def jar(part, at, high, wide, fill):
-    x, y, z = at
-    part.lathe([(0, 0.004), (wide * 0.9, 0.004), (wide * 0.94, high * 0.62), (0, high * 0.66)], at, fill, 20)
-    part.lathe([(wide * 0.9, 0), (wide, 0.012), (wide, high * 0.78), (wide * 0.8, high * 0.9), (wide * 0.82, high)], at, "glass", 24)
-    part.lathe([(wide * 0.9, high * 0.97), (wide * 0.92, high * 1.1), (wide * 0.4, high * 1.13), (0, high * 1.13)], at, "cork", 16)
-    part.box((wide * 1.25, 0.004, high * 0.32), (x, y - wide * 1.0, z + high * 0.36), "paper", 0.001, segments=1)
-
-
 def build_shelves(rng):
+    """Boards for the jars of the player: three on each side of the hatch, and one for
+    casings. They start nearly empty; the game puts up what has been bought."""
     part = kit.Part("Shelves")
-    fills = ["paint_red", "star_amber", "star_white", "star_green", "star_gold", "star_pink", "star_violet", "star_silver", "star_blue"]
     for side in (-1, 1):
-        for level, z in enumerate((1.42, 1.78, 2.14)):
-            part.box((1.36, 0.22, 0.035), (side * 2.12, WALL - 0.12, z), "oak", 0.006)
-            for dx in (-0.55, 0.55):
-                part.prism([(0, 0), (0.0, -0.16), (0.02, -0.16), (0.16, 0)], 0.03, (side * 2.12 + dx, WALL - 0.12, z - 0.018), "iron", 0, (0, 0, 90))
-            x = side * 2.12 - 0.58
-            while x < side * 2.12 + 0.56:
-                pick = rng.random()
-                if pick < 0.7:
-                    wide = rng.uniform(0.05, 0.068)
-                    jar(part, (x + wide, WALL - 0.13, z + 0.018), rng.uniform(0.15, 0.21), wide, rng.choice(fills))
-                    x += wide * 2 + 0.03
-                elif pick < 0.85:
-                    for book in range(rng.randrange(2, 5)):
-                        thick, high = rng.uniform(0.02, 0.04), rng.uniform(0.17, 0.23)
-                        part.box((thick, 0.15, high), (x + thick / 2, WALL - 0.13, z + 0.018 + high / 2), rng.choice(("paint_red", "paint_blue", "paint_green", "kraft")), 0.004)
-                        x += thick + 0.002
-                    x += 0.04
-                else:
-                    for roll in range(3):
-                        part.lathe([(0, 0), (0.022, 0), (0.022, 0.2), (0.008, 0.2), (0.008, 0.19), (0, 0.19)], (x + 0.025 + 0.045 * roll, WALL - 0.13, z + 0.018), "kraft", 12)
-                    x += 0.17
+        rack(part, (side * 2.12, WALL, 0), 1.36, (1.42, 1.78, 2.14))
+        rack(part, (side * 2.12, WALL, 0), 1.36, (0.62,), 0.36, "dark_oak")
+        x = side * 2.12 - 0.56
+        for _ in range(9):
+            thick, high = rng.uniform(0.02, 0.04), rng.uniform(0.15, 0.2)
+            part.box((thick, 0.14, high), (x + thick / 2, WALL - 0.12, 2.158 + high / 2), rng.choice(("paint_red", "paint_blue", "paint_green", "kraft")), 0.004)
+            x += thick + 0.002
+    # A side table for what people leave here.
+    part.box((0.62, 1.3, 0.05), (-2.62, -0.62, 0.86), "oak", 0.01)
+    for x in (-2.87, -2.37):
+        for y in (-0.06, -1.18):
+            part.box((0.07, 0.07, 0.84), (x, y, 0.42), "dark_oak", 0.01)
+    part.box((0.5, 1.2, 0.03), (-2.62, -0.62, 0.3), "oak", 0.006)
+    coil(part, (2.98, 0.1, 1.75), 0.15, 4)
     part.done()
+
+
+def build_keepsakes():
+    """One object for each thing somebody can leave in the workshop. Hidden until it is
+    given. The names end in the ids of src/data/keepsakes.gd."""
+    book = kit.Part("Keep_PRICE_BOOK")
+    for index, (dx, turn) in enumerate(((0.0, 3), (0.012, -2), (-0.006, 1))):
+        book.box((0.2, 0.003, 0.3), (dx, -0.004 * index, 0), "paper", 0.0008, (0, turn, 0), 1)
+    for row in range(9):
+        book.box((0.12 - 0.02 * (row % 3), 0.001, 0.006), (-0.012, -0.0105, 0.1 - row * 0.024), "ink", 0, segments=1)
+        book.box((0.018, 0.001, 0.006), (0.068, -0.0105, 0.1 - row * 0.024), "paint_red", 0, segments=1)
+    book.lathe([(0, 0.012), (0.009, 0.01), (0.007, 0.0), (0, 0)][::-1], (0, -0.012, 0.135), "brass", 12, (90, 0, 0))
+    book.done((-1.24, WALL - 0.1, 1.92))
+
+    grid = kit.Part("Keep_COOLING_RACK")
+    for index in range(13):
+        x = -0.2 + index * 0.0335
+        grid.tube([(x, -0.15, 0.06 + 0.012 * math.sin(index * 0.5)), (x, 0.15, 0.06)], 0.0025, "steel", 6)
+    for y in (-0.15, 0.0, 0.15):
+        grid.tube([(-0.21, y, 0.062), (0.0, y, 0.056 if y else 0.05), (0.21, y, 0.064)], 0.004, "steel", 6)
+    for x in (-0.2, 0.2):
+        for y in (-0.15, 0.15):
+            grid.tube([(x, y, 0.062), (x * 1.04, y * 1.04, 0.0)], 0.004, "steel", 6)
+    for index in range(44):
+        r = 0.0115
+        grid.lathe([(0, -r), (r * 0.7, -r * 0.7), (r, 0), (r * 0.7, r * 0.7), (0, r)], (-0.185 + 0.037 * (index % 11), -0.11 + 0.07 * (index // 11), 0.076), "star_amber" if index % 3 else "star_white", 8)
+    grid.done((-2.62, -0.3, 0.885), (0, 0, 84))
+
+    stone = kit.Part("Keep_WALL_STONE")
+    stone.box((0.42, 0.26, 0.2), (0, 0, 0.1), "stone", 0.045, (0, 3, 0), 3)
+    stone.box((0.13, 0.006, 0.05), (0.02, -0.129, 0.115), "brass", 0.002)
+    stone.done((2.35, -0.35, 0.0), (0, 0, -16))
+
+    press = kit.Part("Keep_LEAF_PRESS")
+    for z in (0.02, 0.075):
+        press.box((0.3, 0.24, 0.026), (0, 0, z), "oak", 0.006)
+    for z in (0.038, 0.046, 0.054):
+        press.box((0.27, 0.21, 0.006), (0, 0, z), "paper", 0.001, segments=1)
+    for x in (-0.12, 0.12):
+        for y in (-0.09, 0.09):
+            press.lathe([(0, 0), (0.007, 0), (0.007, 0.13), (0, 0.13)], (x, y, 0), "steel", 10)
+            press.box((0.05, 0.012, 0.014), (x, y, 0.105), "brass", 0.004, (0, 0, 40 * x / 0.12 + y * 200))
+    for a, leaf in ((20, "star_amber"), (75, "paint_red"), (140, "star_gold")):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        press.prism([(0, 0), (0.03, 0.022), (0.075, 0.0), (0.03, -0.022)], 0.0015, (0.02 * c - 0.02, 0.02 * s, 0.09), leaf, 0, (90, 0, a))
+    press.done((-2.62, -0.74, 0.885), (0, 0, 8))
+
+    clock = kit.Part("Keep_MANTEL_CLOCK")
+    clock.box((0.3, 0.12, 0.035), (0, 0, 0.0175), "dark_oak", 0.006)
+    clock.lathe([(0, 0), (0.115, 0), (0.12, 0.008), (0.12, 0.092), (0.115, 0.1), (0, 0.1)], (0, 0.05, 0.145), "dark_oak", 40, (90, 0, 0))
+    clock.box((0.23, 0.1, 0.12), (0, 0, 0.085), "dark_oak", 0.006)
+    clock.lathe([(0, 0), (0.088, 0), (0.094, -0.006), (0.099, 0.0), (0.099, 0.008)], (0, -0.056, 0.145), "brass", 40, (90, 0, 0))
+    clock.lathe([(0, 0.0), (0.086, 0.0)][::-1], (0, -0.0575, 0.145), "enamel", 40, (90, 0, 0))
+    for hour in range(12):
+        a = math.radians(hour * 30)
+        clock.box((0.005, 0.002, 0.014 if hour % 3 else 0.02), (math.sin(a) * 0.072, -0.059, 0.145 + math.cos(a) * 0.072), "ink", 0, (0, hour * 30, 0), 1)
+    clock.box((0.007, 0.002, 0.045), (-0.0215, -0.0605, 0.1505), "ink", 0, (0, -72, 0), 1)
+    clock.box((0.005, 0.002, 0.066), (0, -0.0615, 0.178), "ink", 0, (0, 0, 0), 1)
+    clock.done((2.62, WALL - 0.14, 2.158))
+
+    bell = kit.Part("Keep_SHIPS_BELL")
+    bell.lathe([(0.0, 0.2), (0.03, 0.198), (0.06, 0.18), (0.075, 0.12), (0.085, 0.06), (0.12, 0.005), (0.128, 0.0), (0.112, 0.004), (0.07, 0.07), (0, 0.17)][::-1], (0, 0, -0.27), "brass", 40)
+    bell.lathe([(0.0865, 0.058), (0.089, 0.052), (0.092, 0.046)], (0, 0, -0.27), "ink", 40)
+    bell.tube([(0, 0, -0.12), (0, 0, -0.29)], 0.006, "iron", 8)
+    bell.lathe([(0, -0.02), (0.016, -0.014), (0.02, 0), (0.014, 0.014), (0, 0.018)], (0, 0, -0.29), "iron", 14)
+    bell.tube([(0, 0, -0.3), (0.006, 0, -0.38), (-0.004, 0, -0.47)], 0.009, "rope", 8)
+    bell.tube([(0, 0, -0.07), (0, 0, 0.0)], 0.011, "iron", 8)
+    bell.done((0.94, 0.35, 2.74))
+
+    stamp = kit.Part("Keep_TOWN_STAMP")
+    stamp.box((0.13, 0.09, 0.02), (0, 0, 0.01), "ink", 0.004)
+    stamp.box((0.115, 0.075, 0.004), (0, 0, 0.021), "paint_blue", 0.001)
+    stamp.lathe([(0, 0), (0.026, 0), (0.028, 0.012), (0.014, 0.024), (0.01, 0.045), (0.02, 0.07), (0.018, 0.088), (0, 0.095)], (0.12, -0.02, 0), "dark_oak", 24)
+    stamp.lathe([(0.0285, 0.001), (0.03, 0.004), (0.0285, 0.007)], (0.12, -0.02, 0), "brass", 24)
+    stamp.done((-2.62, -1.08, 0.885), (0, 0, 12))
+
+    frame = kit.Part("Keep_ILSES_BRUSH")
+    frame.box((0.12, 0.014, 0.36), (0, 0, 0), "dark_oak", 0.004)
+    frame.box((0.095, 0.004, 0.335), (0, -0.008, 0), "cloth_wine", 0.001, segments=1)
+    frame.lathe([(0, 0), (0.008, 0.004), (0.016, 0.03), (0.012, 0.05)], (0, -0.022, -0.14), "rope", 12)
+    frame.lathe([(0.013, 0.048), (0.013, 0.07), (0.008, 0.076), (0.011, 0.14), (0.005, 0.28), (0, 0.284)], (0, -0.022, -0.14), "oak", 12)
+    frame.done((1.24, WALL - 0.09, 1.92))
+
+    mortar = kit.Part("Keep_FIFTH_MORTAR")
+    mortar.lathe([(0, 0.05), (0.125, 0.05), (0.13, 0.06), (0.13, 0.98), (0.146, 0.985), (0.146, 1.03), (0.112, 1.03), (0.112, 0.2), (0, 0.2)], (0, 0, 0), "steel", 40)
+    for z in (0.3, 0.72):
+        mortar.lathe([(0.131, z), (0.142, z + 0.006), (0.142, z + 0.034), (0.131, z + 0.04)], (0, 0, 0), "iron", 40)
+    mortar.box((0.44, 0.44, 0.05), (0, 0, 0.025), "dark_oak", 0.008)
+    for a in range(4):
+        c, s = math.cos(math.radians(45 + a * 90)), math.sin(math.radians(45 + a * 90))
+        mortar.tube([(c * 0.27, s * 0.27, 0.05), (c * 0.13, s * 0.13, 0.34)], 0.013, "iron", 8)
+    mortar.done((1.98, -1.05, 0.0), (0, 0, 20))
 
 
 def build_clutter(rng):
@@ -235,10 +298,10 @@ def build_tools():
     brush.lathe([(0, 0), (0.008, 0.004), (0.012, 0.022), (0.009, 0.034)], (0, 0, 0), "rope", 10)
     brush.lathe([(0.0098, 0.032), (0.0098, 0.05), (0.006, 0.054), (0.0075, 0.1), (0.004, 0.19), (0, 0.192)], (0, 0, 0), "oak", 10)
     brush.done()
-    for name, shape in (("MouldHeart", heart), ("MouldStar", star_shape)):
-        mould = kit.Part(name)
-        points = [shape(s / 72) for s in range(73)]
-        mould.tube([(x, y, 0.02) for x, y in points], 0.022, "brass", 8)
+    for name, strokes in FIGURES.items():
+        mould = kit.Part("Mould" + name)
+        for points in strokes:
+            mould.tube([(x, y, 0.02) for x, y in points], 0.022, "brass", 8)
         mould.done()
     book = kit.Part("Notebook")
     book.box((0.17, 0.23, 0.006), (0, 0, 0.003), "leather", 0.002)
@@ -267,12 +330,13 @@ def build_choices():
     template.tube([(0, -0.004, 0.0015), (0, -0.03, 0.003)], 0.003, "brass", 8)
     template.lathe([(0, 0), (0.0055, 0.002), (0.008, 0.02), (0.0065, 0.06), (0.0075, 0.072), (0, 0.076)], (0, -0.026, 0.005), "oak", 14, (90, 0, 0))
     template.done()
-    for name, shape in (("CutterHeart", heart), ("CutterStar", star_shape)):
-        cutter = kit.Part(name)
-        points = [tuple(v * 0.036 for v in shape(s / 60)) for s in range(61)]
-        cutter.sheet([[(x, y, z) for x, y in points] for z in (0.0, 0.016)], "brass")
-        cutter.sheet([[(x, y, z) for x, y in points[::-1]] for z in (0.0, 0.016)], "brass")
-        cutter.tube([(x, y, 0.016) for x, y in points], 0.0026, "brass", 8)
+    for name, strokes in FIGURES.items():
+        cutter = kit.Part("Cutter" + name)
+        for stroke in strokes:
+            points = [(x * 0.036, y * 0.036) for x, y in stroke]
+            cutter.sheet([[(x, y, z) for x, y in points] for z in (0.0, 0.016)], "brass")
+            cutter.sheet([[(x, y, z) for x, y in points[::-1]] for z in (0.0, 0.016)], "brass")
+            cutter.tube([(x, y, 0.016) for x, y in points], 0.0026, "brass", 8)
         cutter.done()
     leather = kit.Part("ToolRoll")
     leather.box((0.27, 0.215, 0.004), (0, 0, 0.002), "leather", 0.0015, segments=1)
@@ -321,6 +385,30 @@ def star_shape(along):
     return a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k
 
 
+def spiral(along):
+    way = math.sqrt(along)
+    return math.cos(way * 4 * math.pi) * way, -math.sin(way * 4 * math.pi) * way
+
+
+def pen(corners):
+    """A stroke with steps small enough for a bent tube. y up, as on the paper."""
+    points = [corners[0]]
+    for (ax, ay), (bx, by) in zip(corners, corners[1:]):
+        steps = max(int(math.hypot(bx - ax, by - ay) / 0.08), 1)
+        points += [(ax + (bx - ax) * k / steps, ay + (by - ay) * k / steps) for k in range(1, steps + 1)]
+    return points
+
+
+# The outlines of BloomShape in src/sim: what the mould shows is what the sky will read.
+FIGURES = {
+    "Heart": [[heart(s / 72) for s in range(73)]],
+    "Star": [[star_shape(s / 72) for s in range(73)]],
+    "Spiral": [[spiral((s / 90) ** 2) for s in range(91)]],
+    "LetterG": [pen([(0.62, 0.58), (0.3, 0.82), (-0.12, 0.84), (-0.5, 0.6), (-0.68, 0.2), (-0.68, -0.24), (-0.48, -0.62), (-0.1, -0.84), (0.32, -0.8), (0.64, -0.52), (0.66, -0.08), (0.18, -0.08)])],
+    "LetterR": [pen([(-0.54, -0.84), (-0.54, 0.84), (0.16, 0.84), (0.5, 0.64), (0.54, 0.36), (0.36, 0.08), (0.0, 0.0), (-0.4, 0.0)]), pen([(0.12, -0.12), (0.56, -0.84)])],
+}
+
+
 def main():
     rng = random.Random(4)
     kit.begin()
@@ -328,6 +416,8 @@ def main():
     build_ground()
     build_bench()
     build_shelves(rng)
+    build_jar()
+    build_keepsakes()
     build_clutter(rng)
     build_shell()
     build_tools()

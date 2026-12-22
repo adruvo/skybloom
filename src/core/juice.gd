@@ -39,11 +39,12 @@ static func punch(target: CanvasItem, amount: float = 0.12, duration: float = 0.
 	return tween
 
 
-static func fade_in(target: CanvasItem, duration: float = 0.2) -> Tween:
+## after: seconds in which what lies behind can still be seen.
+static func fade_in(target: CanvasItem, duration: float = 0.2, after: float = 0.0) -> Tween:
 	var tween: Tween = _tween(target)
 	target.modulate.a = 0.0
 	target.visible = true
-	tween.tween_property(target, "modulate:a", 1.0, duration)
+	tween.tween_property(target, "modulate:a", 1.0, duration).set_delay(after)
 	return tween
 
 

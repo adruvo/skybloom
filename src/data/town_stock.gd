@@ -25,6 +25,20 @@ const TABLE: Array[Dictionary] = [
 		"stars": 32,
 		"charge": 0.4
 	},
+	{
+		"id": "TOWN_TEAL",
+		"family": StarFamilies.Id.PEONY,
+		"colour": StarColours.Id.TEAL,
+		"stars": 34,
+		"charge": 0.6
+	},
+	{
+		"id": "TOWN_VIOLET",
+		"family": StarFamilies.Id.CHRYSANTHEMUM,
+		"colour": StarColours.Id.VIOLET,
+		"stars": 30,
+		"charge": 0.65
+	},
 ]
 
 

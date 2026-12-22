@@ -1,12 +1,23 @@
 class_name Wish
 extends RefCounted
-## A commission: who asks, what they hope to see, what it is worth.
-## All text hangs on the id: WISH_<ID>_... keys in locale/story.csv.
+## A commission: who asks, what they hope to see, what it is worth, and what is different
+## about the work this time. All text hangs on the id: WISH_<ID>_... keys in
+## locale/story.csv.
 
 var id: String
 var person: String
+## Second person at the hatch, "" for most. They want something from the same shell.
+var guest: String = ""
 var traits: Array[WishTrait]
 var pay: int
+## An old shell to repair, or null. What is in it stays in it.
+var old_shell: ShellDesign
+## Stars and casings the customer brought. When there are any, nothing else goes in.
+var tin: Stock
+## A shell on a photograph, or null. The picture says what the words leave out.
+var photo: ShellDesign
+## Somebody else's shell that goes up at the same moment, or null.
+var partner: ShellDesign
 
 
 func _init(wish_id: String, from: String, wanted: Array[WishTrait], money: int) -> void:
@@ -14,6 +25,35 @@ func _init(wish_id: String, from: String, wanted: Array[WishTrait], money: int) 
 	person = from
 	traits = wanted
 	pay = money
+
+
+func with_guest(other: String) -> Wish:
+	guest = other
+	return self
+
+
+func repairing(shell: ShellDesign) -> Wish:
+	old_shell = shell
+	return self
+
+
+func from_tin(parts: Stock) -> Wish:
+	tin = parts
+	return self
+
+
+## The picture is also a trait: how much the new shell looks like it.
+func from_photo(shell: ShellDesign) -> Wish:
+	photo = shell
+	traits.push_front(WishTrait.like(BloomAnalyser.measure(BloomBuilder.build(shell))))
+	return self
+
+
+## Both leave their mortars at once and should open side by side.
+func meeting(shell: ShellDesign) -> Wish:
+	partner = shell
+	traits.push_front(WishTrait.beside(BloomBuilder.build(shell)))
+	return self
 
 
 ## Key of a text of this commission, for example text_key("ASK").

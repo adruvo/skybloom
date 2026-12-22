@@ -85,9 +85,9 @@ ACTION_UNDO,Undo,Späť o krok
 ACTION_REDO,Redo,Znova
 ACTION_ADVANCE,Next step,Ďalší krok
 ACTION_NOTEBOOK,Notebook,Zápisník
-STATUS_EVENING,Evening %d,Večer %d
+STATUS_EVENING,"Week %d, evening %d","Týždeň %d, večer %d"
 STATUS_MONEY,%d crowns   good name %d,%d korún   dobré meno %d
-PAGE_EVENING,Evening %d,Večer %d
+PAGE_EVENING,"Week %d, evening %d","Týždeň %d, večer %d"
 PAGE_CLOSE,Close the notebook,Zavrieť zápisník
 HINT_SKIP,Skip,Preskočiť
 HINT_LAY,Lay,Uložiť
@@ -148,7 +148,6 @@ READY_DELIVER,Hand it over,Odovzdať
 READY_CHANGE,Change something,Niečo zmeniť
 REACTION_PAY,+%d crowns   +%d good name,+%d korún   +%d dobré meno
 SHOP_TITLE,The harbour store,Prístavný obchod
-SHOP_TEXT,"The boy with the crate waits while you count. Amber, white and small casings are topped up for free.","Chlapec s debnou počká, kým spočítaš. Jantárové, biele a malé obaly dopĺňa zadarmo."
 SHOP_LEAVE,Lock up for tonight,Na dnes zamknúť
 SHOP_HAVE,you have %d,máš %d
 SHOP_BUY,%d crowns,%d korún
@@ -220,6 +219,13 @@ COLOUR_VIOLET,violet,fialová
 COLOUR_PINK,pink,ružová
 COLOUR_SILVER,silver,strieborná
 COLOUR_WHITE,white,biela
+COLOUR_ROSE,rose,bledoružová
+COLOUR_PEACH,peach,broskyňová
+COLOUR_MINT,mint,mätová
+COLOUR_SKY,sky blue,nebeská modrá
+COLOUR_LILAC,lilac,orgovánová
+COLOUR_CRIMSON,crimson,karmínová
+COLOUR_INDIGO,indigo,indigová
 SHAPE_FREE,no shape at all,žiadny tvar
 SHAPE_BALL,a ball,guľa
 SHAPE_RING,a ring,kruh
@@ -271,3 +277,24 @@ FAMILY_EMBER_TEXT,barely glows,sotva žeravie
 BENCH_STORE,Call the store,Zavolať obchod
 SHOP_BACK,Back to the bench,Späť k stolu
 ACTION_STORE,Call the store,Zavolať obchod
+TOOL_SPIRAL,Spiral mould,Špirálová forma
+TOOL_LETTER_G,Letter G,Písmeno G
+TOOL_LETTER_R,Letter R,Písmeno R
+HELP_STARS_SPIRAL,The spiral mould lies on paper. Start in the middle and follow it out.,Špirálová forma leží na papieri. Začni v strede a choď po nej von.
+HELP_STARS_LETTER,The letter lies on paper as you write it. The ferry reads it from behind.,"Písmeno leží na papieri tak, ako sa píše. Trajekt ho číta zozadu."
+SHAPE_LETTER_G,the letter G,písmeno G
+SHAPE_LETTER_R,the letter R,písmeno R
+BENCH_TURN_PLATE,Turn the plate over,Otočiť tanier
+BENCH_ONLY_TIN,Only what the customer brought goes into this one.,"Do tejto ide len to, čo zákazník priniesol."
+BENCH_COUNT,%d lights,%d svetiel
+BENCH_CONTRAST_0,the colours agree,farby si rozumejú
+BENCH_CONTRAST_1,the colours tease each other,farby sa doberajú
+BENCH_CONTRAST_2,the colours quarrel,farby sa hádajú
+PLAN_SKIP,Leave it out,Vynechať
+WEEK_NEXT,Next week,Ďalší týždeň
+STORY_SO_FAR,This is as far as the story goes for now. Spring comes with the next part.,Potiaľto zatiaľ siaha príbeh. Jar príde s ďalšou časťou.
+SHOP_NEW,new,nové
+SHOP_TOO_DEAR,not enough money,nestačia peniaze
+HINT_TAKE,Take it,Vziať
+KEEPSAKE_LEFT,Left on the bench,Zostalo na stole
+PLAN_CURVE,how the town holds its breath,ako mesto tají dych

@@ -27,6 +27,8 @@ class Cue:
 
 var seconds: float
 var mortars: int
+## Seconds a mortar needs between two shells.
+var reload: float = RELOAD
 var most_cues: int
 var most_shells: int
 var cues: Array[Cue] = []
@@ -98,7 +100,7 @@ func remove(cue: Cue) -> void:
 
 func is_free(at: float, mortar: int, besides: Cue) -> bool:
 	for cue: Cue in cues:
-		if cue != besides and cue.mortar == mortar and absf(cue.at - at) < RELOAD:
+		if cue != besides and cue.mortar == mortar and absf(cue.at - at) < reload:
 			return false
 	return true
 

@@ -11,14 +11,17 @@ var _rail: FiringRail
 var _feeling: float = 0.0
 var _excitement: Excitement
 var _over: bool = false
+var _from_pier: bool = false
 
 
 func _begin() -> void:
 	world.send_home()
+	world.travel(Shows.place(campaign.show_id()))
 	world.gather_crowd(World.CROWD.size())
 	world.go("crowd")
 	world.crowd_feels(Verdict.Mood.KIND)
 	run = ShowRun.new(campaign.programme, campaign.show_recipes(), campaign.by_hand)
+	run.window = campaign.beat_window()
 	_excitement = Excitement.of(campaign.programme, campaign.show_recipes())
 	_rail = FiringRail.new(run, campaign, _excitement)
 	add_child(_rail)
@@ -59,7 +62,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_rail.show_hit(shot)
 	elif event.is_action_pressed(&"advance"):
 		get_viewport().set_input_as_handled()
-		world.go("pier" if world.rig.shot == "crowd" else "crowd")
+		_from_pier = not _from_pier
+		world.go("pier" if _from_pier else "crowd")
 
 
 func _send(shot: ShowRun.Shot) -> void:

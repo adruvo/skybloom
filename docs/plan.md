@@ -1,22 +1,20 @@
 # Plan
 
 What is open up to 1.0. Something that is not finished is not in the build.
-Milestone 1 (the first week) is what this repository is about right now.
+Milestones 1 (the first week) and 2, first half (seasons one and two), are in the build.
 
 ## Open for 1.0
 
 ### The craft
-- Casings of 8 and 12 inches, shells in shells (secondary breaks), three stage colour change.
-  The tables hold the numbers; the week does not sell them.
-- Star families that are drawn and judged but not sold in the first week: ghost, falling
-  leaves, whistle, ember.
-- Letters and spirals as moulds.
-- Better mortars and workshop comfort with a use.
+- The 12 inch casing and shells in shells (secondary breaks). The table holds the numbers of the
+  casing; nobody sells it.
+- Symmetry disc and more mortars than the fifth one as things to buy.
 
 ### The story
-- Weeks 2 and later: about 74 more commissions, 8 more people, four seasons, three more story
-  shows and eight optional ones, Ilse's remaining pages, keepsakes.
-- Places to launch from: beach, boat, hill, lighthouse, castle ruin.
+- Seasons three and four: about 40 more commissions, 3 more people, one more story show, five
+  more optional ones, the rest of Ilse's pages. What happens in them is written in
+  [story.md](story.md).
+- Places to launch from: hill, lighthouse, castle ruin.
 
 ### The show
 - Shows of up to 120 seconds with up to 7 mortars, free camera replay, photo mode, share codes.
@@ -54,9 +52,6 @@ in photosensitivity mode no place at all with more than 3.
 
 In a crowded sky strobes glimmer instead of blinking and breaks rise in a third of a second. The
 check is our own measurement, not a certified test (for example Harding), which is open for 1.0.
-
-### Sharper finds
-- The programme board lists nine shells and shows five and a half at once.
 
 ### Release (needs the owner)
 - Steamworks partner account, app ids, depots, store page, capsule art.

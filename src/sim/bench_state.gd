@@ -21,6 +21,10 @@ var step: Step = Step.CASING
 ## Packing the second, different half.
 var on_upper: bool = false
 var stock: Stock
+## Stars of an old shell that is being repaired. They came with it and stay in it.
+var old_stars: int = 0
+## Sheets of paper that one turn of the shell takes up.
+var sheets: int = 1
 
 var _undo: Array[Dictionary] = []
 var _redo: Array[Dictionary] = []
@@ -107,8 +111,7 @@ func lay(
 
 ## Moulds always lie on the paper plate.
 static func tool_layer(tool: Catalogue.Tool, layer: BenchGeometry.Layer) -> BenchGeometry.Layer:
-	var mould: bool = tool == Catalogue.Tool.HEART or tool == Catalogue.Tool.STAR
-	return BenchGeometry.Layer.PLATE if mould else layer
+	return BenchGeometry.Layer.PLATE if Catalogue.MOULDS.has(tool) else layer
 
 
 ## Takes away stars near a point, with the same symmetry.
@@ -129,11 +132,32 @@ func pick_up(layer: BenchGeometry.Layer, point: Vector2, folds: int = 1) -> int:
 
 
 func clear_half() -> void:
-	if step != Step.STARS or points().is_empty():
+	var kept: int = _kept()
+	if step != Step.STARS or points().size() <= kept:
 		return
 	_record()
-	_set_half(PackedVector3Array(), PackedInt32Array())
+	_set_half(points().slice(0, kept), kinds().slice(0, kept))
 	changed.emit()
+
+
+func has_plate() -> bool:
+	for half: PackedVector3Array in [design.lower, design.upper]:
+		for point: Vector3 in half:
+			if absf(point.y) <= ShellDesign.RIM:
+				return true
+	return false
+
+
+## Turns the paper plate over before the shell is closed, so that what is on it reads from
+## the other side of the bay.
+func turn_plate() -> bool:
+	if step != Step.CLOSE or old_stars > 0 or not has_plate():
+		return false
+	_record()
+	design.lower = _turned_over(design.lower)
+	design.upper = _turned_over(design.upper)
+	changed.emit()
+	return true
 
 
 func pour_charge(amount: float) -> void:
@@ -184,7 +208,7 @@ func wrap() -> bool:
 	if step != Step.WRAP or design.wraps >= ShellDesign.MAX_WRAPS:
 		return false
 	_record()
-	design.wraps += 1
+	design.wraps = mini(design.wraps + sheets, ShellDesign.MAX_WRAPS)
 	changed.emit()
 	return true
 
@@ -222,7 +246,7 @@ func advance() -> bool:
 
 
 func back() -> bool:
-	if step == Step.CASING:
+	if step == Step.CASING or (old_stars > 0 and step == Step.STARS):
 		return false
 	_record()
 	step = (step - 1) as Step
@@ -250,6 +274,8 @@ func redo() -> bool:
 
 ## Starts from a finished recipe, ready to change or deliver.
 func load_design(source: ShellDesign) -> void:
+	if old_stars > 0:
+		return
 	_record()
 	design = source.copy()
 	on_upper = false
@@ -257,7 +283,17 @@ func load_design(source: ShellDesign) -> void:
 	changed.emit()
 
 
+## Opens an old shell. Its casing is given, its stars stay, the gaps are the work.
+func open_old(shell: ShellDesign) -> void:
+	reset()
+	design = shell.copy()
+	old_stars = design.lower.size()
+	step = Step.STARS
+	changed.emit()
+
+
 func reset() -> void:
+	old_stars = 0
 	design = ShellDesign.new()
 	step = Step.CASING
 	on_upper = false
@@ -267,13 +303,14 @@ func reset() -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"design": design.to_dict(), "step": step, "on_upper": on_upper}
+	return {"design": design.to_dict(), "step": step, "on_upper": on_upper, "old_stars": old_stars}
 
 
 func read(data: Dictionary) -> void:
 	design = ShellDesign.from_dict(Fields.table(data, "design"))
 	step = clampi(Fields.whole(data, "step"), 0, Step.READY) as Step
 	on_upper = Fields.flag(data, "on_upper") and not design.mirrored
+	old_stars = clampi(Fields.whole(data, "old_stars"), 0, design.lower.size())
 	_undo.clear()
 	_redo.clear()
 
@@ -315,10 +352,23 @@ func _remove_near(middle: Vector3, reach: float) -> void:
 	var all: PackedVector3Array = points()
 	var all_kinds: PackedInt32Array = kinds()
 	for index: int in all.size():
-		if all[index].distance_to(middle) > reach:
+		if index < _kept() or all[index].distance_to(middle) > reach:
 			keep.append(all[index])
 			keep_kinds.append(all_kinds[index])
 	_set_half(keep, keep_kinds)
+
+
+static func _turned_over(half: PackedVector3Array) -> PackedVector3Array:
+	var result: PackedVector3Array = half.duplicate()
+	for index: int in result.size():
+		if absf(result[index].y) <= ShellDesign.RIM:
+			result[index].x = -result[index].x
+	return result
+
+
+## Stars at the start of the open half that cannot be taken out.
+func _kept() -> int:
+	return 0 if on_upper else old_stars
 
 
 func _set_half(new_points: PackedVector3Array, new_kinds: PackedInt32Array) -> void:

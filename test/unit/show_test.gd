@@ -186,3 +186,15 @@ func test_a_rehearsal_includes_the_shell_it_starts_at() -> void:
 	assert_int(fired.size()).is_equal(2)
 	for shot: ShowRun.Shot in fired:
 		assert_float(shot.fired_at).is_equal_approx(shot.due, 0.06)
+
+
+func test_the_composer_keeps_the_limits_and_makes_a_good_show() -> void:
+	for id: String in Shows.TABLE:
+		var programme: ShowProgramme = Shows.programme(id)
+		ShowComposer.compose(programme, _recipes)
+		assert_int(programme.shells()).is_less_equal(programme.most_shells)
+		(
+			assert_int(programme.shells_between(programme.seconds - 10.0, programme.seconds))
+			. is_greater(Excitement.FULL_SKY - 1)
+		)
+		assert_int(Excitement.of(programme, _recipes).score).is_greater(60)

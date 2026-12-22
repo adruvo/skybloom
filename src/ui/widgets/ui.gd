@@ -93,6 +93,8 @@ static func star_name(kind: int) -> String:
 	var colour: String = _tr(StarColours.KEYS[StarKind.colour(kind)])
 	if StarKind.second(kind) != StarKind.colour(kind):
 		colour = "%s - %s" % [colour, _tr(StarColours.KEYS[StarKind.second(kind)])]
+	if StarKind.third(kind) != StarKind.second(kind):
+		colour = "%s - %s" % [colour, _tr(StarColours.KEYS[StarKind.third(kind)])]
 	return "%s, %s" % [family, colour]
 
 

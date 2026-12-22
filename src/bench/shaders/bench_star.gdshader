@@ -5,7 +5,9 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "star_marks.gdshaderinc"
 
+// COLOR.a holds the third colour of the change as its number plus one, over 32.
 uniform float show_marks = 1.0;
+uniform vec3 paints[32];
 varying vec3 spot;
 varying flat vec4 custom;
 
@@ -22,8 +24,11 @@ void vertex() {
 void fragment() {
 	float ghost = step(custom.a, -0.5);
 	int mark = int(abs(custom.a) + 0.25) - 1;
-	float second = smoothstep(-0.03, 0.03, spot.x) * step(0.001, dot(custom.rgb, vec3(1.0)));
-	vec3 base = mix(COLOR.rgb, custom.rgb, second);
+	int third = int(COLOR.a * 32.0 + 0.5) - 1;
+	float has_second = step(0.001, dot(custom.rgb, vec3(1.0)));
+	vec3 last = paints[max(third, 0)];
+	float has_third = third >= 0 ? 1.0 : 0.0;
+	vec3 base = stage_paint(spot.xz, COLOR.rgb, custom.rgb, last, has_second, has_third);
 	float sign_here = star_mark(mark, spot.xz * 1.25) * step(0.0, spot.y) * show_marks;
 	float light = dot(base, vec3(0.3, 0.6, 0.1));
 	vec3 ink = light > 0.22 ? base * 0.12 : base * 0.2 + vec3(0.75, 0.7, 0.6);

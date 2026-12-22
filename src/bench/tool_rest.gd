@@ -12,8 +12,11 @@ const TOOLS: Array[Array] = [
 	["Tweezers", Vector3(-0.1, 0.01, 0.075), 1.0, Vector3(-PI * 0.5, 0.0, 0.0)],
 	["Template", Vector3(-0.045, 0.006, -0.03), 1.0, Vector3.ZERO],
 	["Scoop", Vector3(0.018, 0.036, -0.0), 0.9, Vector3.ZERO],
-	["CutterHeart", Vector3(0.09, 0.005, -0.05), 1.0, Vector3.ZERO],
-	["CutterStar", Vector3(0.09, 0.005, 0.045), 1.0, Vector3.ZERO],
+	["CutterHeart", Vector3(0.066, 0.005, -0.068), 0.72, Vector3.ZERO],
+	["CutterStar", Vector3(0.066, 0.005, 0.002), 0.72, Vector3.ZERO],
+	["CutterSpiral", Vector3(0.066, 0.005, 0.07), 0.72, Vector3.ZERO],
+	["CutterLetterG", Vector3(0.114, 0.005, -0.034), 0.72, Vector3.ZERO],
+	["CutterLetterR", Vector3(0.114, 0.005, 0.038), 0.72, Vector3.ZERO],
 ]
 ## Gauge parts by layer and where the hand finds them.
 const LAYERS: Dictionary[int, Array] = {
@@ -49,10 +52,15 @@ func _ready() -> void:
 		piece.scale = Vector3.ONE * size
 		_tools[tool] = piece
 		var middle: Vector3 = Vector3(ROLL.x + place.x, ROLL.y + place.y, ROLL.z)
-		if tool in [Catalogue.Tool.HEART, Catalogue.Tool.STAR]:
+		var is_mould: bool = Catalogue.MOULDS.has(tool)
+		if is_mould:
 			middle.z += place.z
 		var item: ShelfItem = ShelfItem.new(
-			middle, 0.046, piece, _name_tool.bind(tool), _view.choose_tool.bind(tool)
+			middle,
+			0.03 if is_mould else 0.046,
+			piece,
+			_name_tool.bind(tool),
+			_view.choose_tool.bind(tool)
 		)
 		items.append(item)
 	_lay("Gauge", GAUGE)

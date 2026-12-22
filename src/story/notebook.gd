@@ -90,6 +90,8 @@ func _show_wish() -> void:
 	_body.add_child(Ui.label(VisitStage.person_key(wish.person), &"InkNameLabel"))
 	for part: String in ["L1", "L2", "L3", "ASK"]:
 		_body.add_child(Ui.label(wish.text_key(part), &"InkLabel", true))
+	if wish.photo != null:
+		_body.add_child(PhotoCard.new(wish.photo, 260.0))
 	_body.add_child(Ui.label("BOOK_HINT", &"InkDimLabel"))
 	_body.add_child(Ui.label(wish.text_key("HINT"), &"InkHandLabel", true))
 
@@ -104,7 +106,7 @@ func _show_shells() -> void:
 		words.add_child(Ui.plain(TraitWords.sentence(recipe.traits()), &"InkLabel", true))
 		words.add_child(Ui.plain(contents(recipe.design), &"InkDimLabel", true))
 		row.add_child(words)
-		if _campaign.phase == Campaign.Phase.BENCH:
+		if _campaign.phase == Campaign.Phase.BENCH and _campaign.bench.old_stars == 0:
 			row.add_child(Ui.button("BOOK_USE", _use.bind(recipe), &"PaperButton"))
 		_body.add_child(row)
 
@@ -116,7 +118,7 @@ func _show_words() -> void:
 
 func _show_pages() -> void:
 	for evening: int in _campaign.evening + 1:
-		var page: String = Week.page(evening)
+		var page: String = Calendar.page(evening)
 		_body.add_child(Ui.label(page + "_TITLE", &"InkNameLabel", true))
 		_body.add_child(Ui.label(page + "_TEXT", &"InkHandLabel", true))
 

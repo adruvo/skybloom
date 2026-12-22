@@ -21,10 +21,16 @@ static func measure(bloom: Bloom) -> BloomTraits:
 	traits.shape_fits = BloomShape.fits(points)
 	traits.shape = BloomShape.best(traits.shape_fits)
 	traits.symmetry = BloomShape.symmetry(points)
+	if traits.shape_fits[BloomShape.Id.FLAT] > 0.0:
+		for letter: int in BloomShape.LETTERS:
+			traits.behind_fits[letter] = BloomShape.fit_from_behind(points, letter as BloomShape.Id)
+	traits.lights = bloom.packed_count
+	traits.height = bloom.burst_point.y
+	traits.moment = bloom.burst_at
 	traits.size = _size(bloom)
 	traits.palette = _palette(bloom, 0.0, 1.0)
 	traits.warmth = _warmth(traits.palette)
-	traits.contrast = _contrast(traits.palette)
+	traits.contrast = contrast_of(traits.palette)
 	traits.density = clampf(
 		float(bloom.packed_count) / (FULL_DENSITY * bloom.radius * bloom.radius), 0.0, 1.0
 	)
@@ -88,7 +94,7 @@ static func _warmth(palette: PackedFloat32Array) -> float:
 
 
 ## Two strong colours far apart give 1; one colour alone gives 0.
-static func _contrast(palette: PackedFloat32Array) -> float:
+static func contrast_of(palette: PackedFloat32Array) -> float:
 	var result: float = 0.0
 	for first: int in palette.size():
 		for second: int in range(first + 1, palette.size()):

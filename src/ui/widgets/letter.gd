@@ -5,9 +5,11 @@ extends PanelContainer
 
 const WIDE: float = 900.0
 const TEXT_SIZE: int = 34
+## Who has more to say writes smaller and to the edge of the paper.
+const MUCH: int = 500
+const WIDER: float = 1000.0
+const SMALLER: int = 31
 const SEPARATION: int = 14
-## Keeps a note from reading like the last line of the letter.
-const NOTE_GAP: float = 12.0
 
 var scroll: ReadingScroll
 
@@ -19,8 +21,9 @@ var _buttons: HBoxContainer = Ui.row(SEPARATION)
 func _init(title: String, text: String, margin: int) -> void:
 	theme_type_variation = &"PaperPanel"
 	var words: Label = Ui.label(text, &"InkHandLabel", true)
-	words.custom_minimum_size = Vector2(WIDE, 0.0)
-	words.add_theme_font_size_override("font_size", TEXT_SIZE)
+	var is_long: bool = String(TranslationServer.translate(text)).length() > MUCH
+	words.custom_minimum_size = Vector2(WIDER if is_long else WIDE, 0.0)
+	words.add_theme_font_size_override("font_size", SMALLER if is_long else TEXT_SIZE)
 	scroll = ReadingScroll.new(words, self, float(margin))
 	_buttons.alignment = BoxContainer.ALIGNMENT_END
 	_column.add_child(Ui.label(title, &"InkHeaderLabel", true))
@@ -35,14 +38,10 @@ func add_heading(line: Label) -> void:
 	_column.move_child(line, 0)
 
 
-## A small line between the text and the buttons.
-func add_note(line: Label) -> void:
-	var gap: Control = Control.new()
-	gap.custom_minimum_size = Vector2(0.0, NOTE_GAP)
-	_column.add_child(gap)
-	_column.move_child(gap, _buttons.get_index())
-	_column.add_child(line)
-	_column.move_child(line, _buttons.get_index())
+## Something of its own between the text and the buttons.
+func add_block(block: Control) -> void:
+	_column.add_child(block)
+	_column.move_child(block, _buttons.get_index())
 
 
 func add_button(button: Button) -> void:

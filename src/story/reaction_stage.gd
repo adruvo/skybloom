@@ -22,7 +22,7 @@ var _skip: HintBar
 
 func _begin() -> void:
 	_wish = campaign.wish()
-	_verdict = campaign.verdicts[_wish.id]
+	_verdict = campaign.answer()
 	world.welcome(_wish.person, _wish.guest)
 	world.customer.relax()
 	world.take_to_rail()
@@ -81,6 +81,7 @@ func _speak() -> void:
 	for index: int in _wish.traits.size():
 		lines.append(_wish.reaction_key(index, _verdict.grades[index]))
 	lines.append(_wish.text_key("LEAVE"))
+	_speech.values = {"lights": campaign.recipes[-1].traits().lights}
 	_speech.say(VisitStage.person_key(_wish.person), lines)
 
 
@@ -107,10 +108,17 @@ func _add_mark(index: int) -> void:
 
 
 func _add_pay() -> void:
-	var text: String = tr("REACTION_PAY") % [_verdict.money, _verdict.reputation]
+	var text: String = tr("REACTION_PAY") % [campaign.gained_money, campaign.gained_name]
 	_card.add_child(Ui.plain(text, &"InkNameLabel"))
+	var before: int = campaign.reputation - campaign.gained_name
+	if GoodName.step_of(campaign.reputation) > GoodName.step_of(before):
+		_card.add_child(Ui.label(GoodName.title_key(campaign.reputation), &"InkHandLabel", true))
+	if campaign.nail().has(_wish.id):
+		_card.add_child(Ui.label("NAIL_HANGS", &"InkDimLabel", true))
+	elif not campaign.again.is_empty():
+		_card.add_child(Ui.label("NAIL_DOWN", &"InkDimLabel", true))
 	var left: String = Keepsakes.left_by(_wish.id)
-	if not left.is_empty():
+	if not left.is_empty() and campaign.again.is_empty():
 		_card.add_child(Ui.label("KEEPSAKE_LEFT", &"InkDimLabel"))
 		_card.add_child(Ui.label("KEEPSAKE_" + left, &"InkNameLabel", true))
 		_card.add_child(Ui.label("KEEPSAKE_%s_TEXT" % left, &"InkDimLabel", true))

@@ -19,6 +19,8 @@ const MOULDS: Dictionary[int, String] = {
 	Catalogue.Tool.SPIRAL: "MouldSpiral",
 	Catalogue.Tool.LETTER_G: "MouldLetterG",
 	Catalogue.Tool.LETTER_R: "MouldLetterR",
+	Catalogue.Tool.FISH: "MouldFish",
+	Catalogue.Tool.CROWN: "MouldCrown",
 }
 
 ## Seconds for which the count or the reason stays readable after a stroke.
@@ -27,6 +29,8 @@ const REFUSALS: Dictionary[int, String] = {
 	BenchState.Refusal.FULL: "REFUSED_FULL",
 	BenchState.Refusal.NO_STOCK: "REFUSED_NO_STOCK",
 	BenchState.Refusal.TOO_CLOSE: "REFUSED_TOO_CLOSE",
+	BenchState.Refusal.NO_ROOM_FOR_SHELL: "REFUSED_NO_ROOM",
+	BenchState.Refusal.NO_CASING: "REFUSED_NO_CASING",
 }
 
 var _front: ShaderMaterial = _make_front()
@@ -58,6 +62,7 @@ func enter() -> void:
 func leave() -> void:
 	_dress_front(null)
 	view.ghosts.visible = false
+	view.shells.clear_ghosts()
 	for part: String in [TWEEZERS, "Plate"] + HANDS.values() + MOULDS.values():
 		view.hide_part(part)
 
@@ -79,8 +84,12 @@ func hover(delta: float) -> void:
 	_front.set_shader_parameter(&"hand", view.pointer.position / screen)
 	var layer: BenchGeometry.Layer = _layer()
 	var point: Vector2 = view.on_layer(layer)
+	view.shells.clear_ghosts()
 	if not _in_reach(point):
 		view.ghosts.clear()
+	elif view.holds_shells():
+		view.ghosts.clear()
+		view.shells.show_ghosts(point)
 	else:
 		_show_ghosts(layer, point)
 	_show_plate()
@@ -180,7 +189,7 @@ func _tell(text: String) -> void:
 func _is_complete() -> bool:
 	if view.state.room_left() < 1:
 		return true
-	if view.tool in [Catalogue.Tool.HAND, Catalogue.Tool.POUR]:
+	if view.tool in [Catalogue.Tool.HAND, Catalogue.Tool.POUR, Catalogue.Tool.SHELL]:
 		return false
 	var casing: int = view.state.design.casing
 	var gap: float = BenchGeometry.spacing(casing, _layer()) * 0.5

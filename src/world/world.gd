@@ -24,6 +24,8 @@ const FACE_LIGHT: Vector3 = Vector3(-0.75, 1.75, 1.35)
 const PAIR_GAP: float = 0.24
 ## A partner's shell opens close enough to touch.
 const BESIDE: Vector3 = Vector3(-24.0, 0.0, 0.0)
+## Distance between a shell and the try before it, in halves of both.
+const SIDE_BY_SIDE: float = 0.95
 ## Crowd places on the pier: [x, z, person, turn in degrees, other clothes or 0]. They stand
 ## in small groups along the rail that the show camera looks past.
 const CROWD: Array[Array] = [
@@ -49,6 +51,9 @@ var customer: Person
 ## The second one when two people share a wish.
 var guest: Person
 var sound: FireworkSound
+
+## How fast the world goes by. Below 1 through the slow glass.
+var pace: float = 1.0
 
 var _time: float = 0.0
 var _crowd: Array[Person] = []
@@ -80,10 +85,18 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
+	_time += delta * pace
 	bay.set_time(_time)
 	for person: Person in _visitors():
 		person.notice(rig.camera.global_position)
+	if store.visible:
+		store.boy.notice(rig.camera.global_position)
+
+
+## The hour before sunrise, or night again.
+func set_morning(on: bool) -> void:
+	bay.dawn = 1.0 if on else 0.0
+	workshop.set_dawn(on)
 
 
 func now() -> float:
@@ -201,12 +214,33 @@ func _visitors() -> Array[Person]:
 
 
 ## Flies a commission the way the customer sees it, with the other shell when there is one.
-## Returns when it bursts.
-func launch_wish(wish: Wish, bloom: Bloom, later: float) -> float:
-	rig.frame(Bay.mortar(1, 3), bloom)
+## before: the last try, for those who can load two. Returns when it bursts.
+func launch_wish(wish: Wish, bloom: Bloom, later: float, before: Bloom = null) -> float:
+	var middle: Vector3 = Bay.mortar(1, 3)
+	var seen: Array[CameraRig.Target] = [CameraRig.Target.new(middle, bloom)]
 	if wish.partner != null:
-		launch(BloomBuilder.build(wish.partner), Bay.mortar(0, 3) + BESIDE, later)
-	return launch(bloom, Bay.mortar(1, 3), later)
+		var other: Bloom = BloomBuilder.build(wish.partner)
+		var from: Vector3 = Bay.mortar(0, 3) + BESIDE
+		seen.append(CameraRig.Target.new(from, other))
+		launch(other, from, later)
+	if before != null:
+		# Far enough to the side that the two never touch.
+		var gap: float = (before.radius + bloom.radius) * SIDE_BY_SIDE
+		var place: Vector3 = middle + Vector3(gap, 0.0, 0.0)
+		seen.append(CameraRig.Target.new(place, before))
+		launch(before, place, later)
+	rig.frame(seen)
+	return launch(bloom, middle, later)
+
+
+## Holds the picture of a whole show: high enough for its largest shell, and it stays there.
+func frame_show(programme: ShowProgramme, recipes: Array[Recipe]) -> void:
+	var seen: Array[CameraRig.Target] = []
+	for cue: ShowProgramme.Cue in programme.cues:
+		var place: Vector3 = Bay.mortar(cue.mortar, programme.mortars, bay.place)
+		seen.append(CameraRig.Target.new(place, recipes[cue.recipe].bloom()))
+	if not seen.is_empty():
+		rig.frame(seen)
 
 
 ## The counter for the nth visit of the story.

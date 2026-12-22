@@ -20,6 +20,8 @@ var _stages: Dictionary[Campaign.Phase, GDScript] = {
 	Campaign.Phase.SHOW_RUN: ShowStage,
 	Campaign.Phase.SHOW_RESULT: ResultStage,
 	Campaign.Phase.WEEK_END: WeekEndStage,
+	Campaign.Phase.ENDING: EndingStage,
+	Campaign.Phase.CREDITS: CreditsStage,
 }
 var _root: Control
 var _bench_changed: bool = false
@@ -122,6 +124,7 @@ func _show_stage() -> void:
 		stage.queue_free()
 		_root.remove_child(stage)
 	world.workshop.furnishing.show_story(campaign)
+	world.bay.set_gifts(campaign.goods)
 	world.bay.set_season(Season.snow(campaign), Season.ice(campaign))
 	stage = _stages[campaign.phase].new(world, campaign)
 	stage.set_meta(&"phase", campaign.phase)

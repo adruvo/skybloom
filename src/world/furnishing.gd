@@ -24,8 +24,12 @@ const CUTTERS: Dictionary[int, String] = {
 	Catalogue.Tool.SPIRAL: "CutterSpiral",
 	Catalogue.Tool.LETTER_G: "CutterLetterG",
 	Catalogue.Tool.LETTER_R: "CutterLetterR",
+	Catalogue.Tool.FISH: "CutterFish",
+	Catalogue.Tool.CROWN: "CutterCrown",
 }
 
+## Tallest thing that stands on a board of the store.
+const HIGHEST: float = 0.34
 const RUG: String = "RUG"
 const BOAT: String = "MODEL_BOAT"
 const LAMP: String = "SHIP_LAMP"
@@ -57,8 +61,9 @@ func show_story(story: Campaign) -> void:
 	for row: Array in Keepsakes.TABLE:
 		var id: String = row[0]
 		_room.part("Keep_" + id).visible = owned.has(id)
-	for id: int in Comforts.TABLE.size():
-		_show_comfort(Comforts.name_of(id), story.comforts.has(Comforts.name_of(id)))
+	for id: int in Goods.TABLE.size():
+		if Goods.group(id) != Goods.Group.GIFT:
+			_show_comfort(Goods.name_of(id), story.goods.has(Goods.name_of(id)))
 	for thing: String in Leftovers.all():
 		_room.part("Left_" + thing).visible = Leftovers.on(story.evening).has(thing)
 	_put_up_jars(story)
@@ -66,10 +71,19 @@ func show_story(story: Campaign) -> void:
 	_hang_moulds(story.evening)
 
 
-## A comfort as it stands in the store. The rug is rolled up there.
-func on_shelf(comfort: int) -> MeshInstance3D:
-	var part: String = Comforts.name_of(comfort)
-	return _room.copy_of(("ComfortRolled_" if part == RUG else "Comfort_") + part)
+## Something as it stands in the store. The rug is rolled up there, big things are only there
+## as a small model.
+func on_shelf(good: int) -> MeshInstance3D:
+	var part: String = Goods.name_of(good)
+	if Goods.group(good) == Goods.Group.GIFT:
+		return _room.copy_of("GiftModel_" + part)
+	var piece: MeshInstance3D = _room.copy_of(
+		("ComfortRolled_" if part == RUG else "Comfort_") + part
+	)
+	var high: float = piece.get_aabb().size.y
+	if high > HIGHEST:
+		piece.scale = Vector3.ONE * HIGHEST / high
+	return piece
 
 
 func _show_comfort(comfort: String, owned: bool) -> void:

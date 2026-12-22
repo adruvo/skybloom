@@ -23,6 +23,8 @@ var _ask: Label
 var _inside: HBoxContainer = Ui.row(PHOTO_GAP)
 var _room: float = -1.0
 var _folds: bool = false
+## A photograph or a drawing lies next to the writing.
+var _has_card: bool = false
 
 
 func _init(wish: Wish, view: BenchView) -> void:
@@ -35,8 +37,10 @@ func _init(wish: Wish, view: BenchView) -> void:
 	_ask = Ui.label(wish.text_key("ASK"), &"InkHandLabel", true)
 	_ask.custom_minimum_size = Vector2(WIDE, 0.0)
 	_inside.add_child(_ask)
-	if wish.photo != null:
-		_inside.add_child(PhotoCard.new(wish.photo, PHOTO))
+	var card: Control = SketchCard.of_wish(wish, PHOTO)
+	_has_card = card != null
+	if _has_card:
+		_inside.add_child(card)
 	column.add_child(_inside)
 	add_child(column)
 
@@ -64,8 +68,7 @@ func is_folded() -> bool:
 
 
 func _fit() -> void:
-	var has_photo: bool = _wish.photo != null
-	var beside: float = PHOTO + float(PHOTO_GAP) if has_photo else 0.0
+	var beside: float = PHOTO + float(PHOTO_GAP) if _has_card else 0.0
 	var free: float = get_viewport_rect().size.x * SHARE - EDGES - beside
 	var wide: float = clampf(free, NARROW, WIDE)
 	_ask.custom_minimum_size.x = wide
@@ -77,7 +80,7 @@ func _fit() -> void:
 			font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wide, size_of).y
 		)
 		_ask.add_theme_font_size_override("font_size", size_of)
-		if maxf(tall, PHOTO if has_photo else 0.0) + AROUND <= _room:
+		if maxf(tall, PHOTO if _has_card else 0.0) + AROUND <= _room:
 			_folds = false
 			break
 	_inside.visible = not _folds

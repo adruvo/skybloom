@@ -10,6 +10,10 @@ const SKY_OVER: float = 1.6
 const WATER_SHARE: float = 0.45
 const WATER_LEAST: float = 5.0
 const WATER_MOST: float = 11.0
+## Of the picture, from left to right, that blooms may fill.
+const ACROSS: float = 0.94
+const NARROWEST: float = 20.0
+const WIDEST: float = 66.0
 
 ## name: [position, look at, field of view]. Workshop shots are relative to the workshop.
 const SHOTS: Dictionary[String, Array] = {
@@ -26,6 +30,8 @@ const SHOTS: Dictionary[String, Array] = {
 }
 const OUTSIDE: Dictionary[String, Array] = {
 	"pier": [Vector3(0.0, 3.7, -8.5), Vector3(0.0, 27.0, -330.0), 60.0],
+	# At the end of the pier, with nothing between the eye and the water.
+	"tip": [Vector3(-1.6, 3.35, -20.6), Vector3(0.0, 27.0, -330.0), 60.0],
 	"menu": [Vector3(0.6, 3.5, -12.5), Vector3(-92.0, 62.0, -330.0), 60.0],
 	"crowd": [Vector3(11.5, 2.6, 3.0), Vector3(-20.0, 58.0, -330.0), 42.0],
 	# From the water, on whoever looks up, with the lit town behind them.
@@ -58,6 +64,18 @@ const ALONG_SECONDS: float = 0.4
 const DRAWN_FOR: float = 16.0 / 9.0
 const SITES: PackedStringArray = ["", "_beach", "_boat", "_mole", "_castle", "_hill"]
 
+
+## A bloom that has to be in the picture, and where it leaves from.
+class Target:
+	extends RefCounted
+	var from: Vector3
+	var bloom: Bloom
+
+	func _init(mortar: Vector3, shell: Bloom) -> void:
+		from = mortar
+		bloom = shell
+
+
 var camera: Camera3D
 ## Launch place of tonight. The views over the bay turn to it.
 var site: Shows.Place = Shows.Place.PIER
@@ -77,20 +95,34 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 
 
-## Turns up to where a shell will open, close enough that the bloom fills the picture and
-## the shore still shows at the bottom.
-func frame(mortar: Vector3, bloom: Bloom) -> void:
+## Turns up to where shells will open, close enough that they fill the picture and the shore
+## still shows at the bottom.
+func frame(seen: Array[Target]) -> void:
 	var from: Vector3 = place(shot).origin
-	var way: Vector3 = mortar + bloom.burst_point - from
-	var away: float = Vector2(way.x, way.z).length()
-	var top: float = rad_to_deg(atan((way.y + bloom.radius) / away)) + SKY_OVER
+	var top: float = 0.0
+	var sides: Vector2 = Vector2(INF, -INF)
+	for target: Target in seen:
+		var way: Vector3 = target.from + target.bloom.burst_point - from
+		var away: float = Vector2(way.x, way.z).length()
+		var half: float = rad_to_deg(atan(target.bloom.radius / away))
+		var turn: float = rad_to_deg(atan2(-way.x, -way.z))
+		top = maxf(top, rad_to_deg(atan((way.y + target.bloom.radius) / away)) + SKY_OVER)
+		sides = Vector2(minf(sides.x, turn - half), maxf(sides.y, turn + half))
 	var under: float = clampf(top * WATER_SHARE, WATER_LEAST, WATER_MOST)
 	var goal: Transform3D = Transform3D(Basis.IDENTITY, from)
 	goal.basis = (
-		Basis(Vector3.UP, atan2(-way.x, -way.z))
+		Basis(Vector3.UP, deg_to_rad((sides.x + sides.y) * 0.5))
 		* Basis(Vector3.RIGHT, deg_to_rad((top - under) * 0.5))
 	)
-	_glide(goal, clampf(top + under, 20.0, 62.0))
+	var view: float = maxf(top + under, _view_for(sides.y - sides.x))
+	_glide(goal, clampf(view, NARROWEST, WIDEST))
+
+
+## Vertical angle with room for so many degrees from left to right.
+func _view_for(degrees: float) -> float:
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	var wide: float = tan(deg_to_rad(minf(degrees, 150.0) * 0.5)) / ACROSS
+	return rad_to_deg(2.0 * atan(wide * screen.y / screen.x))
 
 
 static func place(shot_name: String) -> Transform3D:

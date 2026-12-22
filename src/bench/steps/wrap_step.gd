@@ -25,7 +25,7 @@ func shot() -> String:
 
 func enter() -> void:
 	_turned = 0.0
-	view.stars.visible = false
+	view.hide_stars()
 	view.put("Ball", view.centre(), view.bowl())
 	view.put("Brush", view.centre() + Vector3(view.bowl() * 0.9, 0.05, view.bowl() * 0.75))
 	refresh()

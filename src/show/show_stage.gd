@@ -12,7 +12,7 @@ var _feeling: float = 0.0
 var _excitement: Excitement
 var _music: ShowMusic
 var _over: bool = false
-var _from_pier: bool = false
+var _from_tip: bool = false
 
 
 func _begin() -> void:
@@ -20,6 +20,7 @@ func _begin() -> void:
 	world.travel(Shows.place(campaign.show_id()))
 	world.gather_crowd(World.CROWD.size())
 	world.go("crowd")
+	world.frame_show(campaign.programme, campaign.show_recipes())
 	world.crowd_feels(Verdict.Mood.KIND)
 	run = ShowRun.new(campaign.programme, campaign.show_recipes(), campaign.by_hand)
 	run.window = campaign.beat_window()
@@ -45,6 +46,8 @@ func _process(delta: float) -> void:
 		return
 	for shot: ShowRun.Shot in run.step(delta):
 		_send(shot)
+		if campaign.by_hand:
+			_rail.show_miss()
 	_music.follow(_felt_now(), run.time, delta)
 	_feeling += delta
 	if _feeling > 1.0:
@@ -69,10 +72,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if shot != null:
 			_send(shot)
 			_rail.show_hit(shot)
+			if shot.accuracy >= ShowRun.ON_TIME:
+				Audio.play_ui(&"ui_confirm")
 	elif event.is_action_pressed(&"advance"):
 		get_viewport().set_input_as_handled()
-		_from_pier = not _from_pier
-		world.go("pier" if _from_pier else "crowd")
+		_from_tip = not _from_tip
+		world.go("tip" if _from_tip else "crowd")
+		world.frame_show(campaign.programme, campaign.show_recipes())
 
 
 func _send(shot: ShowRun.Shot) -> void:

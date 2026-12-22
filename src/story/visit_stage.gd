@@ -26,8 +26,8 @@ func _begin() -> void:
 		lines.append(wish.text_key(part))
 	_speech.say(person_key(wish.person), lines)
 	Juice.fade_in(_speech, 0.4)
-	if wish.photo != null:
-		var card: PhotoCard = PhotoCard.new(wish.photo, 330.0)
+	var card: Control = SketchCard.of_wish(wish, 330.0)
+	if card != null:
 		Ui.place(self, card, Ui.END, Ui.MIDDLE, 90)
 		card.rotation = 0.05
 		Juice.fade_in(card, 0.6)

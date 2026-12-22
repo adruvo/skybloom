@@ -99,8 +99,9 @@ func _show_wish() -> void:
 	_body.add_child(Ui.label(VisitStage.person_key(wish.person), &"InkNameLabel"))
 	for part: String in ["L1", "L2", "L3", "ASK"]:
 		_body.add_child(Ui.label(wish.text_key(part), &"InkLabel", true))
-	if wish.photo != null:
-		_body.add_child(PhotoCard.new(wish.photo, 260.0))
+	var card: Control = SketchCard.of_wish(wish, 260.0)
+	if card != null:
+		_body.add_child(card)
 	_body.add_child(Ui.label("BOOK_HINT", &"InkDimLabel"))
 	_body.add_child(Ui.label(wish.text_key("HINT"), &"InkHandLabel", true))
 

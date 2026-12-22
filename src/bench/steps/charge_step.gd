@@ -85,10 +85,25 @@ func press() -> void:
 
 
 func hold(delta: float) -> void:
+	if not _pouring:
+		return
+	var before: float = view.state.design.charge
 	view.state.pour_charge(POUR_PER_SECOND * delta)
-	if view.state.design.charge >= FULL and _pouring:
+	var mark: float = mark_between(before, view.state.design.charge) if view.has_scale() else 0.0
+	if mark > 0.0:
+		view.state.pour_charge(mark - view.state.design.charge)
+	if mark > 0.0 or view.state.design.charge >= FULL:
 		_stop()
 		Audio.play_sfx(&"wood_tap", 0.02)
+
+
+## The mark that was reached on the way from one amount to another, 0 when there was none. The
+## brass scale tips there and the scoop stops.
+static func mark_between(from: float, to: float) -> float:
+	for mark: float in MARKS:
+		if from < mark - 0.001 and to >= mark:
+			return mark
+	return 0.0
 
 
 func release() -> void:

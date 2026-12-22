@@ -61,7 +61,7 @@ const TABLE: Dictionary[String, Array] = {
 	"hull": ["kraft", Color(0.62, 0.45, 0.25), 1.0, 0.0, 0.0],
 	"steel": ["iron", Color(2.2, 2.2, 2.2), 0.6, 0.9, 0.0],
 	"glaze": [NO_TEXTURE, Color(0.12, 0.3, 0.33), 1.0, 0.0, 0.0],
-	"glass": [NO_TEXTURE, Color(0.75, 0.9, 0.9, 0.16), 1.0, 0.0, 0.0],
+	"glass": [NO_TEXTURE, Color(0.75, 0.9, 0.9, 0.1), 1.0, 0.0, 0.0],
 	"star_red": ["cloth", Color("a8352c"), 0.12, 0.0, 0.0],
 	"star_amber": ["cloth", Color("c98a35"), 0.12, 0.0, 0.0],
 	"star_gold": ["cloth", Color("b79a52"), 0.12, 0.0, 0.0],

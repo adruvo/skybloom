@@ -30,7 +30,7 @@ func enter() -> void:
 func leave() -> void:
 	view.hide_part("BowlUpper")
 	view.hide_part("BowlLower")
-	view.stars.visible = false
+	view.hide_stars()
 
 
 func refresh() -> void:

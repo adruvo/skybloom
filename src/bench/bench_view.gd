@@ -26,9 +26,13 @@ var tool: Catalogue.Tool = Catalogue.Tool.HAND
 var layer: BenchGeometry.Layer = BenchGeometry.Layer.OUTER
 var folds: int = 1
 var kind: int = 0
+## Small shells that can go into this one, and the one in the hand.
+var rack: Array[Recipe] = []
+var in_hand: int = 0
 
 var stars: BenchStars
 var ghosts: BenchStars
+var shells: SmallShells
 var shelf: BenchShelf
 var coach: BenchCoach
 ## Seconds since the hand last did something.
@@ -52,7 +56,10 @@ func _init(campaign: Campaign, room: Workshop) -> void:
 	coach = campaign.coach
 	stars = BenchStars.new(room)
 	ghosts = BenchStars.new(room, true)
+	shells = SmallShells.new(self)
 	shelf = BenchShelf.new(self)
+	rack = campaign.small_shells()
+	_take_shell(0)
 	_steps = {
 		BenchState.Step.CASING: CasingStep.new(self),
 		BenchState.Step.STARS: StarsStep.new(self),
@@ -67,6 +74,7 @@ func _init(campaign: Campaign, room: Workshop) -> void:
 func _ready() -> void:
 	add_child(stars)
 	add_child(ghosts)
+	add_child(shells)
 	add_child(shelf)
 	pointer.place(get_viewport().get_visible_rect().size * Vector2(0.5, 0.5))
 	state.changed.connect(refresh)
@@ -113,6 +121,20 @@ func restock() -> void:
 	_current.refresh()
 
 
+func has_scale() -> bool:
+	return _campaign.has(Goods.Id.SCALE)
+
+
+## True while the hand lays small shells instead of stars.
+func holds_shells() -> bool:
+	return tool == Catalogue.Tool.SHELL
+
+
+func choose_shell(index: int) -> void:
+	_take_shell(index)
+	_tell()
+
+
 func choose_kind(id: int) -> void:
 	if id != kind:
 		coach.did(BenchCoach.Lesson.STAR)
@@ -136,6 +158,9 @@ func choose_layer(id: int) -> void:
 
 
 func step_kind(way: int) -> void:
+	if holds_shells():
+		choose_shell(posmod(in_hand + way, rack.size()))
+		return
 	choose_kind(kinds[posmod(kinds.find(kind) + way, kinds.size())])
 
 
@@ -148,13 +173,14 @@ func step_layer(way: int) -> void:
 
 
 func step_folds(way: int) -> void:
-	var index: int = BenchState.FOLDS.find(folds) + way
-	_turn_wheel(BenchState.FOLDS[clampi(index, 0, BenchState.FOLDS.size() - 1)])
+	var marks: PackedInt32Array = _campaign.folds()
+	_turn_wheel(marks[clampi(marks.find(folds) + way, 0, marks.size() - 1)])
 
 
 ## The wheel only turns one way and starts again after the last mark.
 func next_folds() -> void:
-	_turn_wheel(BenchState.FOLDS[posmod(BenchState.FOLDS.find(folds) + 1, BenchState.FOLDS.size())])
+	var marks: PackedInt32Array = _campaign.folds()
+	_turn_wheel(marks[posmod(marks.find(folds) + 1, marks.size())])
 
 
 ## Keys for those who do not want to aim at things.
@@ -204,6 +230,13 @@ func draw_stars() -> void:
 	var points: PackedVector3Array = state.points()
 	stars.show_stars(points, state.kinds(), sizes_of(points), bowl(), true)
 	stars.visible = true
+	shells.refresh()
+	shells.visible = true
+
+
+func hide_stars() -> void:
+	stars.visible = false
+	shells.visible = false
 
 
 ## Star size follows the spacing of the place it lies in.
@@ -296,6 +329,11 @@ func handle(event: InputEvent) -> bool:
 			_release()
 		return true
 	return _current.handle(event)
+
+
+func _take_shell(index: int) -> void:
+	in_hand = index
+	state.small_shell = rack[index].design if index < rack.size() else null
 
 
 func _turn_wheel(times: int) -> void:

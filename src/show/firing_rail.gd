@@ -6,7 +6,8 @@ extends Control
 const AHEAD: float = 7.0
 const HIGH: float = 86.0
 const MARK_AT: float = 0.16
-const HIT_SECONDS: float = 0.7
+const HIT_SECONDS: float = 0.9
+const WORD_AT: Vector2 = Vector2(-40.0, -64.0)
 
 var _run: ShowRun
 var _campaign: Campaign
@@ -14,6 +15,7 @@ var _recipes: Array[Recipe] = []
 var _excitement: Excitement
 var _hit: float = 0.0
 var _hit_accuracy: float = 0.0
+var _word: Label = Ui.label("", &"HeaderLabel")
 
 
 func _init(run: ShowRun, campaign: Campaign, excitement: Excitement) -> void:
@@ -30,15 +32,37 @@ func _ready() -> void:
 	offset_bottom = -26.0
 	offset_left = 60.0
 	offset_right = -420.0
+	_word.visible = false
+	_word.position = Vector2(size.x * MARK_AT + WORD_AT.x, WORD_AT.y)
+	add_child(_word)
 
 
+## The answer to a press, at once: a ring at the mark and a word above it.
 func show_hit(shot: ShowRun.Shot) -> void:
 	_hit = HIT_SECONDS
 	_hit_accuracy = shot.accuracy
+	if shot.accuracy >= ShowRun.ON_TIME:
+		_say("HIT_ON_TIME", Palette.GOOD)
+	else:
+		_say("HIT_EARLY" if shot.late < 0.0 else "HIT_LATE", Palette.ACCENT_BRIGHT)
+
+
+## Nobody pressed, so the crew did.
+func show_miss() -> void:
+	_hit = HIT_SECONDS
+	_hit_accuracy = 0.0
+	_say("HIT_CREW", Palette.TEXT_DIM)
+
+
+func _say(word: String, colour: Color) -> void:
+	_word.text = word
+	_word.add_theme_color_override("font_color", colour)
 
 
 func _process(delta: float) -> void:
 	_hit = maxf(_hit - delta, 0.0)
+	_word.visible = _hit > 0.0
+	_word.modulate.a = minf(_hit / HIT_SECONDS * 2.0, 1.0)
 	queue_redraw()
 
 

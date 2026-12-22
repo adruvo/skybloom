@@ -12,6 +12,8 @@ var _title: String
 var _message: String
 var _confirm_text: String
 var _cancel_text: String
+## Both answers are fine, so only the focus says what Enter does.
+var _is_open_question: bool = false
 var _panel: PanelContainer
 var _confirm: Button
 var _cancel: Button
@@ -20,13 +22,18 @@ var _done: bool = false
 
 ## All texts are translation keys or plain text.
 static func create(
-	title: String, message: String, confirm_text: String, cancel_text: String = "COMMON_CANCEL"
+	title: String,
+	message: String,
+	confirm_text: String,
+	cancel_text: String = "COMMON_CANCEL",
+	is_open_question: bool = false
 ) -> ConfirmDialog:
 	var dialog: ConfirmDialog = ConfirmDialog.new()
 	dialog._title = title
 	dialog._message = message
 	dialog._confirm_text = confirm_text
 	dialog._cancel_text = cancel_text
+	dialog._is_open_question = is_open_question
 	return dialog
 
 
@@ -65,7 +72,7 @@ func _ready() -> void:
 	column.add_child(buttons)
 	_cancel = _button(_cancel_text, false)
 	buttons.add_child(_cancel)
-	_confirm = _button(_confirm_text, true)
+	_confirm = _button(_confirm_text, not _is_open_question)
 	buttons.add_child(_confirm)
 	_cancel.pressed.connect(_finish.bind(false))
 	_confirm.pressed.connect(_finish.bind(true))

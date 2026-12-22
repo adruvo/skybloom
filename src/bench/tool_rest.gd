@@ -17,6 +17,9 @@ const TOOLS: Array[Array] = [
 	["CutterSpiral", Vector3(0.066, 0.005, 0.07), 0.72, Vector3.ZERO],
 	["CutterLetterG", Vector3(0.114, 0.005, -0.034), 0.72, Vector3.ZERO],
 	["CutterLetterR", Vector3(0.114, 0.005, 0.038), 0.72, Vector3.ZERO],
+	["Ball", Vector3(-0.14, 0.024, 0.085), 0.021, Vector3.ZERO],
+	["CutterFish", Vector3(0.114, 0.005, -0.1), 0.72, Vector3.ZERO],
+	["CutterCrown", Vector3(0.114, 0.005, 0.105), 0.72, Vector3.ZERO],
 ]
 ## Gauge parts by layer and where the hand finds them.
 const LAYERS: Dictionary[int, Array] = {
@@ -52,7 +55,7 @@ func _ready() -> void:
 		piece.scale = Vector3.ONE * size
 		_tools[tool] = piece
 		var middle: Vector3 = Vector3(ROLL.x + place.x, ROLL.y + place.y, ROLL.z)
-		var is_mould: bool = Catalogue.MOULDS.has(tool)
+		var is_mould: bool = Catalogue.MOULDS.has(tool) or tool == Catalogue.Tool.SHELL
 		if is_mould:
 			middle.z += place.z
 		var item: ShelfItem = ShelfItem.new(
@@ -102,7 +105,7 @@ func place_of_layer(layer: BenchGeometry.Layer) -> Vector3:
 
 func _add_wheel() -> void:
 	var wheel: MeshInstance3D = _lay("Wheel", WHEEL)
-	for index: int in BenchState.FOLDS[BenchState.FOLDS.size() - 1]:
+	for index: int in BenchState.ALL_FOLDS.size():
 		var bead: MeshInstance3D = _view.workshop.copy_of("Star")
 		bead.set_surface_override_material(0, Materials.named("chosen_bead"))
 		bead.scale = Vector3.ONE * 0.0062

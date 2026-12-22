@@ -17,6 +17,8 @@ const SEAL_AT: Vector3 = Vector3(-0.0175, 0.0185, 0.0285)
 const COUNT_AT: Vector3 = Vector3(0.0075, 0.0202, 0.0288)
 ## Stars in the bowl per star in the heap, so that a full place means plenty.
 const SHARE: float = 7.0
+const BALL: float = 0.021
+const BALL_AT: Vector3 = Vector3(0.0, 0.029, -0.0095)
 const FRAME_AT: Vector3 = Vector3(0.0, 0.0275, -0.0095)
 const PULL_AT: Vector3 = Vector3(0.0, 0.018, 0.205)
 
@@ -35,6 +37,8 @@ var _heaps: BenchStars
 var _seals: BenchStars
 var _counts: Array[Label3D] = []
 var _lights: Array[MeshInstance3D] = []
+## A small shell in every place, seen while the hand lays shells.
+var _balls: Array[MeshInstance3D] = []
 
 
 func _init(view: BenchView) -> void:
@@ -65,6 +69,11 @@ func _ready() -> void:
 		light.position = place + FRAME_AT
 		add_child(light)
 		_lights.append(light)
+		var ball: MeshInstance3D = _view.workshop.copy_of("Ball")
+		ball.position = place + BALL_AT
+		ball.scale = Vector3.ONE * BALL
+		add_child(ball)
+		_balls.append(ball)
 		var item: ShelfItem = ShelfItem.new(
 			place, 0.042, light, _title.bind(index), _take.bind(index)
 		)
@@ -84,14 +93,16 @@ func refresh() -> void:
 	var seals: PackedVector3Array = PackedVector3Array()
 	var seal_sizes: PackedFloat32Array = PackedFloat32Array()
 	var shown: Array[int] = _shown()
+	var has_shells: bool = _view.holds_shells()
 	for index: int in PAGE:
+		_balls[index].visible = has_shells and index < shown.size()
 		_counts[index].visible = index < shown.size()
 		if index >= shown.size():
 			continue
 		var kind: int = shown[index]
-		var left: int = _view.state.left_of(kind)
+		var left: int = _left_of(kind)
 		_counts[index].text = str(left)
-		for star: int in mini(ceili(float(left) / SHARE), HEAP):
+		for star: int in 0 if has_shells else mini(ceili(float(left) / SHARE), HEAP):
 			points.append(_place(index) + _in_heap(star))
 			kinds.append(kind)
 			radii.append(STAR)
@@ -99,7 +110,7 @@ func refresh() -> void:
 		seal_sizes.append(SEAL)
 	show_near()
 	_heaps.show_loose(points, kinds, radii)
-	_seals.show_loose(seals, PackedInt32Array(shown), seal_sizes)
+	_seals.show_loose(seals, _painted(shown), seal_sizes)
 	_pull.piece.visible = _pages() > 1
 
 
@@ -107,7 +118,7 @@ func refresh() -> void:
 func show_near() -> void:
 	var shown: Array[int] = _shown()
 	for index: int in PAGE:
-		var is_ours: bool = index < shown.size() and shown[index] == _view.kind
+		var is_ours: bool = index < shown.size() and shown[index] == _chosen()
 		_lights[index].visible = is_ours or (index < shown.size() and _items[index].is_near)
 		_lights[index].transparency = 0.0 if is_ours else 0.6
 
@@ -117,25 +128,62 @@ func place_of(kind: int) -> Vector3:
 
 
 func _pages() -> int:
-	return ceili(float(_view.kinds.size()) / float(PAGE))
+	return ceili(float(_all().size()) / float(PAGE))
 
 
 func _page() -> int:
-	return floori(float(maxi(_view.kinds.find(_view.kind), 0)) / float(PAGE))
+	return floori(float(maxi(_all().find(_chosen()), 0)) / float(PAGE))
 
 
 ## The layer that holds the kind in the hand.
 func _shown() -> Array[int]:
-	return _view.kinds.slice(_page() * PAGE, (_page() + 1) * PAGE)
+	return _all().slice(_page() * PAGE, (_page() + 1) * PAGE)
+
+
+## What the places hold: kinds of stars, or the numbers of the small shells.
+func _all() -> Array[int]:
+	if not _view.holds_shells():
+		return _view.kinds
+	var result: Array[int] = []
+	result.assign(range(_view.rack.size()))
+	return result
+
+
+func _chosen() -> int:
+	return _view.in_hand if _view.holds_shells() else _view.kind
+
+
+func _left_of(kind: int) -> int:
+	return _view.state.shells_left() if _view.holds_shells() else _view.state.left_of(kind)
+
+
+## The seal of a shell has the colour that most of its stars have.
+func _painted(shown: Array[int]) -> PackedInt32Array:
+	if not _view.holds_shells():
+		return PackedInt32Array(shown)
+	var result: PackedInt32Array = PackedInt32Array()
+	for index: int in shown:
+		result.append(ShellPalette.main_kind(_view.rack[index].design))
+	return result
 
 
 func _title(index: int) -> String:
 	var kind: int = _shown()[index]
-	return "%s  %d" % [Ui.star_name(kind), _view.state.left_of(kind)]
+	var title: String = (
+		Ui.star_name(kind) if not _view.holds_shells() else tr(_view.rack[kind].name_key())
+	)
+	return "%s  %d" % [title, _left_of(kind)]
 
 
 func _take(index: int) -> void:
-	_view.choose_kind(_shown()[index])
+	_take_one(_shown()[index])
+
+
+func _take_one(which: int) -> void:
+	if _view.holds_shells():
+		_view.choose_shell(which)
+	else:
+		_view.choose_kind(which)
 
 
 func _title_pull() -> String:
@@ -143,7 +191,7 @@ func _title_pull() -> String:
 
 
 func _turn_page() -> void:
-	_view.choose_kind(_view.kinds[posmod(_page() + 1, _pages()) * PAGE])
+	_take_one(_all()[posmod(_page() + 1, _pages()) * PAGE])
 
 
 static func _place(index: int) -> Vector3:

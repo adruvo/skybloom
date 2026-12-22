@@ -27,7 +27,7 @@ func reads() -> String:
 
 
 func enter() -> void:
-	view.stars.visible = false
+	view.hide_stars()
 	view.ghosts.visible = false
 	view.hide_part("Turntable")
 	_row.clear()

@@ -8,6 +8,8 @@ uniform vec3 afterglow : source_color = vec3(0.78, 0.36, 0.22);
 uniform float glow_strength = 0.30;
 uniform vec3 glow_direction = vec3(-0.75, 0.0, -0.66);
 uniform vec3 moon_direction = vec3(0.42, 0.31, -0.85);
+// 1: the sun is about to come up.
+uniform float dawn : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D clouds : repeat_enable, filter_linear_mipmap;
 
 float hash13(vec3 p) {
@@ -55,27 +57,35 @@ vec3 moon_disc(vec3 way) {
 	return vec3(0.95, 0.93, 0.84) * disc * (lit * shade * 0.78 + 0.012);
 }
 
+const vec3 DAWN_ZENITH = vec3(0.115, 0.225, 0.340);
+const vec3 DAWN_MIDDLE = vec3(0.360, 0.440, 0.480);
+const vec3 DAWN_HORIZON = vec3(0.900, 0.560, 0.360);
+
 void sky() {
 	vec3 way = EYEDIR;
 	float up = max(way.y, 0.0);
-	vec3 colour = mix(horizon, middle, smoothstep(0.0, 0.22, up));
-	colour = mix(colour, zenith, smoothstep(0.12, 0.75, up));
+	vec3 zenith_now = mix(zenith, DAWN_ZENITH, dawn);
+	vec3 middle_now = mix(middle, DAWN_MIDDLE, dawn);
+	vec3 horizon_now = mix(horizon, DAWN_HORIZON, dawn);
+	vec3 colour = mix(horizon_now, middle_now, smoothstep(0.0, 0.22, up));
+	colour = mix(colour, zenith_now, smoothstep(0.12, 0.75, up));
 	float side = max(dot(normalize(vec3(way.x, 0.0, way.z)), normalize(glow_direction)), 0.0);
 	float low = exp(-up * 13.0);
-	colour += afterglow * glow_strength * pow(side, 3.0) * low;
+	colour += afterglow * (glow_strength + dawn * 1.1) * pow(side, 3.0) * low;
 	vec2 plane = way.xz / (up + 0.22);
 	float veil = texture(clouds, plane * 0.055).r * 0.65 + texture(clouds, plane * 0.17 + 0.3).r * 0.35;
 	veil = smoothstep(0.50, 0.82, veil) * smoothstep(0.02, 0.16, up);
 	if (!AT_CUBEMAP_PASS) {
-		colour += stars(way) * smoothstep(0.05, 0.40, up) * (1.0 - veil * 0.85);
+		colour += stars(way) * smoothstep(0.05, 0.40, up) * (1.0 - veil * 0.85) * (1.0 - dawn);
 	}
-	vec3 lit_cloud = mix(horizon * 0.75, afterglow * 0.55, pow(side, 2.0) * low * 1.6);
+	vec3 lit_cloud = mix(horizon_now * 0.75, afterglow * 0.55, pow(side, 2.0) * low * 1.6);
+	lit_cloud = mix(lit_cloud, vec3(0.95, 0.58, 0.42), dawn * 0.7);
 	colour = mix(colour, lit_cloud, veil * 0.42);
 	float moon = dot(way, normalize(moon_direction));
 	if (!AT_CUBEMAP_PASS) {
-		colour += moon_disc(way);
+		colour += moon_disc(way) * (1.0 - 0.8 * dawn);
 	}
-	colour += vec3(0.30, 0.36, 0.40) * pow(max(moon, 0.0), 900.0) * 0.16;
-	colour += vec3(0.12, 0.17, 0.20) * pow(max(moon, 0.0), 30.0) * 0.16;
+	colour += vec3(0.30, 0.36, 0.40) * pow(max(moon, 0.0), 900.0) * 0.16 * (1.0 - dawn);
+	colour += vec3(0.12, 0.17, 0.20) * pow(max(moon, 0.0), 30.0) * 0.16 * (1.0 - dawn);
 	COLOR = colour;
 }

@@ -62,4 +62,7 @@ func show_flight(traits: BloomTraits) -> void:
 	_seen.add_child(Ui.label("READY_SEEN", &"InkDimLabel"))
 	for word: String in TraitWords.words(traits):
 		_seen.add_child(Ui.plain(word, &"InkHandLabel"))
+	var knows_all: bool = _campaign.helped_by(Keepsakes.Effect.NUMBERS) > 0.0
+	for number: String in TraitWords.numbers(_campaign.wish(), traits, knows_all):
+		_seen.add_child(Ui.plain(number, &"InkNameLabel", true))
 	UiOverlay.focus(_test)

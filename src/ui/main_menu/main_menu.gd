@@ -48,7 +48,7 @@ func _ready() -> void:
 ## Nothing flashes before the player has said how much light is fine.
 func _ask_about_light() -> void:
 	var dialog: ConfirmDialog = ConfirmDialog.create(
-		"LIGHT_TITLE", "LIGHT_TEXT", "LIGHT_SOFTER", "LIGHT_NORMAL"
+		"LIGHT_TITLE", "LIGHT_TEXT", "LIGHT_SOFTER", "LIGHT_NORMAL", true
 	)
 	UiOverlay.open(_content, dialog, self)
 	dialog.finished.connect(_on_light_answer)

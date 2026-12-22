@@ -16,7 +16,7 @@ func shot() -> String:
 func enter() -> void:
 	_wrapped = ShellBall.new(view)
 	view.add_child(_wrapped)
-	view.stars.visible = false
+	view.hide_stars()
 
 
 func leave() -> void:

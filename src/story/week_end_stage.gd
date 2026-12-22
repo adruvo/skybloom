@@ -11,24 +11,24 @@ func _begin() -> void:
 	world.disperse_crowd()
 	world.travel(Shows.Place.PIER)
 	world.go("room")
+	world.set_morning(true)
 	var show: String = campaign.show_id()
 	var part: String = "AFTER_TEXT" if campaign.shows.has(show) else "SKIPPED"
 	var paper: Letter = Letter.new(
 		Shows.text_key(show, "AFTER_TITLE"), Shows.text_key(show, part), MARGIN
 	)
-	var is_last: bool = Calendar.is_last(campaign.evening)
-	if is_last:
-		paper.add_note(Ui.label("STORY_SO_FAR", &"InkDimLabel", true))
 	var leave: Button = Ui.button("PAUSE_TO_MENU", SceneRouter.go_to_menu, &"PaperButton")
 	paper.add_button(leave)
 	Ui.place(self, paper, Ui.END, Ui.MIDDLE, MARGIN)
 	Juice.fade_in(paper, 0.5, LOOK_ROUND)
-	if is_last:
-		UiOverlay.focus(leave)
-		return
-	var go_on: Button = Ui.button("WEEK_NEXT", campaign.go_on, &"PaperButton")
+	var next: String = "ENDING_LOOK" if Calendar.is_last(campaign.evening) else "WEEK_NEXT"
+	var go_on: Button = Ui.button(next, campaign.go_on, &"PaperButton")
 	paper.add_button(go_on)
 	UiOverlay.focus(go_on)
+
+
+func _exit_tree() -> void:
+	world.set_morning(false)
 
 
 func music() -> StringName:

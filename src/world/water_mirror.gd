@@ -64,6 +64,10 @@ func set_environment(environment: Environment) -> void:
 	_camera.environment = environment
 
 
+func set_dawn(dawn: float) -> void:
+	Night.break_day(_camera.environment, dawn)
+
+
 func set_active(on: bool) -> void:
 	_active = on
 	var mode: SubViewport.UpdateMode = SubViewport.UPDATE_DISABLED

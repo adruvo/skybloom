@@ -5,15 +5,19 @@ extends Node3D
 
 const LAYERS: int = 3
 ## Unlit stars are charcoal with a tint, a little lighter than on the bench: glass eats light.
-const TINT: float = 0.62
+const TINT: float = 0.82
 const COAL: Color = Color(0.07, 0.065, 0.06)
-const GLOW: float = 0.05
+const GLOW: float = 0.12
 ## Grains to a metre.
 const GRAIN: float = 34.0
+
+## Middle of the paper on the glass.
+const LABEL: Vector3 = Vector3(0.0, 0.066, 0.067)
 
 static var _paints: Dictionary[int, StandardMaterial3D] = {}
 static var _powder: NoiseTexture2D
 
+var _glass: MeshInstance3D
 var _fills: Array[MeshInstance3D] = []
 
 
@@ -25,9 +29,20 @@ func _init(room: Workshop, kind: int) -> void:
 		fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(fill)
 		_fills.append(fill)
-	var glass: MeshInstance3D = room.copy_of("JarGlass")
-	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(glass)
+	_glass = room.copy_of("JarGlass")
+	_glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_glass)
+
+
+## Words on the paper of the jar. paper is for a label of another colour.
+func write(words: Label3D, paper: Material = null) -> void:
+	words.position = LABEL
+	add_child(words)
+	if paper == null:
+		return
+	for surface: int in _glass.mesh.get_surface_count():
+		if _glass.mesh.surface_get_material(surface).resource_name == "paper":
+			_glass.set_surface_override_material(surface, paper)
 
 
 ## A bag fills one layer. A kind that changes colour always shows all of its colours.

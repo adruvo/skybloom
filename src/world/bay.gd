@@ -41,11 +41,26 @@ const IN_A_ROW: Vector3 = Vector3(39.0, 0.0, 14.0)
 const MOON_SHADOWS: float = 60.0
 const RIPPLE: float = 0.13
 const ADAPT: float = 0.3
+const MOON_COLOUR: Color = Color(0.66, 0.78, 0.9)
+const MOON_ENERGY: float = 0.16
+## The first light comes from where the last one went.
+const SUN_COLOUR: Color = Color(1.0, 0.72, 0.5)
+const SUN_ENERGY: float = 0.75
+const MOON_FROM: Vector3 = Vector3(42.0, 31.0, -85.0)
+const SUN_FROM: Vector3 = Vector3(-75.0, 17.0, -66.0)
 ## Low quality draws the world smaller; words and buttons stay sharp.
 const LOW_SCALE: float = 0.7
 
 var sky: FireworkSky
 var place: Shows.Place = Shows.Place.PIER
+
+## 0 night, 1 the hour before sunrise.
+var dawn: float = 0.0:
+	set(value):
+		dawn = value
+		Night.break_day(_world.environment, dawn)
+		_water.set_dawn(dawn)
+		_shine()
 
 var _lights: BurstLights
 var _water: WaterMirror
@@ -74,13 +89,11 @@ func _ready() -> void:
 	add_child(_lights)
 	add_child(_snowfall)
 	_add_town()
-	_moon.light_color = Color(0.66, 0.78, 0.9)
-	_moon.light_energy = 0.16
 	_moon.shadow_enabled = true
 	_moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	_moon.directional_shadow_max_distance = MOON_SHADOWS
-	_moon.look_at_from_position(Vector3(42.0, 31.0, -85.0), Vector3.ZERO)
 	add_child(_moon)
+	_shine()
 	set_quality(Settings.data.quality)
 	set_season(0.0, 0.0)
 
@@ -116,6 +129,7 @@ func _add_lamp(parent: Node3D, at: Vector3, reach: float, energy: float) -> void
 
 func set_quality(level: int) -> void:
 	_world.environment = Night.environment(level)
+	Night.break_day(_world.environment, dawn)
 	sky.set_quality(level as FireworkSky.Quality)
 	_water.set_quality(level)
 	_lights.set_shadows(level > 0)
@@ -126,6 +140,13 @@ func set_quality(level: int) -> void:
 		Viewport.SCREEN_SPACE_AA_SMAA if level > 0 else Viewport.SCREEN_SPACE_AA_FXAA
 	)
 	_moon.shadow_enabled = level > 0
+
+
+## Moon or first sun, whichever is up.
+func _shine() -> void:
+	_moon.light_color = MOON_COLOUR.lerp(SUN_COLOUR, dawn)
+	_moon.light_energy = lerpf(MOON_ENERGY, SUN_ENERGY, dawn)
+	_moon.look_at_from_position(MOON_FROM if dawn < 0.5 else SUN_FROM, Vector3.ZERO)
 
 
 func set_place(next: Shows.Place) -> void:

@@ -183,6 +183,7 @@ func talk(on: bool) -> void:
 
 ## Shows a mood until the next one.
 func feel(mood: Verdict.Mood) -> void:
+	_show_cat(mood != Verdict.Mood.PUZZLED)
 	match mood:
 		Verdict.Mood.MOVED:
 			_want(0.8, 0.0, 1.0, 1.0)
@@ -194,7 +195,15 @@ func feel(mood: Verdict.Mood) -> void:
 			_want(0.0, 0.7, -0.5, 0.0)
 
 
+## An animal that was startled is inside the coat, all of it.
+func _show_cat(on: bool) -> void:
+	for node: Node in find_children("Cat*", "MeshInstance3D", true, false):
+		var piece: MeshInstance3D = node
+		piece.visible = on
+
+
 func relax() -> void:
+	_show_cat(true)
 	_want(0.25, 0.0, 0.0, 0.0)
 
 

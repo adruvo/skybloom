@@ -59,6 +59,15 @@ const TABLE: Dictionary[String, Array] = {
 	"cloth_grey": ["cloth", Color("5b6166"), 0.12, 0.0, 0.0],
 	"cloth_plum": ["cloth", Color("6a3550"), 0.12, 0.0, 0.0],
 	"cloth_white": ["cloth", Color("d9d6cc"), 0.12, 0.0, 0.0],
+	"cloth_denim": ["cloth", Color("3f5a78"), 0.1, 0.0, 0.0],
+	"cloth_wool": ["cloth", Color("d8c7a2"), 0.2, 0.0, 0.0],
+	"cloth_green": ["cloth", Color("2f8a4c"), 0.12, 0.0, 0.0],
+	"cloth_captain": ["cloth", Color("2b4a6b"), 0.1, 0.0, 0.0],
+	"tweed": ["cloth", Color("7d6a4c"), 0.16, 0.0, 0.0],
+	"oilskin": [NO_TEXTURE, Color("d29a22"), 1.0, 0.0, 0.0],
+	"book_blue": ["kraft", Color("33597a"), 0.3, 0.0, 0.0],
+	"book_red": ["kraft", Color("8a3226"), 0.3, 0.0, 0.0],
+	"crust": ["kraft", Color(1.5, 1.35, 1.1), 0.18, 0.0, 0.0],
 	"hair_grey": ["cloth", Color("8d8680"), 0.06, 0.0, 0.0],
 	"hair_white": ["cloth", Color("dcd7cc"), 0.06, 0.0, 0.0],
 	"hair_copper": ["cloth", Color("a9502a"), 0.06, 0.0, 0.0],
@@ -77,6 +86,9 @@ const TABLE: Dictionary[String, Array] = {
 	"iris_green": [NO_TEXTURE, Color("4d7a45"), 1.0, 0.0, 0.0],
 	"iris_blue": [NO_TEXTURE, Color("4a7f9e"), 1.0, 0.0, 0.0],
 	"eye_white": [NO_TEXTURE, Color("f2ece0"), 1.0, 0.0, 0.0],
+	"lash": [NO_TEXTURE, Color("20120d"), 1.0, 0.0, 0.0],
+	"teeth": [NO_TEXTURE, Color("efe6d4"), 1.0, 0.0, 0.0],
+	"mouth_dark": [NO_TEXTURE, Color("3a0f10"), 1.0, 0.0, 0.0],
 	"eye_pupil": [NO_TEXTURE, Color("0b0806"), 1.0, 0.0, 0.0],
 	"boot": ["kraft", Color("2d211a"), 0.3, 0.0, 0.0],
 	"eye_spark": [NO_TEXTURE, Color(1.0, 0.95, 0.85), 1.0, 0.0, 0.8],
@@ -115,6 +127,8 @@ static func _make(surface: String) -> StandardMaterial3D:
 	var result: StandardMaterial3D = StandardMaterial3D.new()
 	result.resource_name = surface
 	result.albedo_color = tint
+	# People carry their contact shadows and blush in the vertex colours.
+	result.vertex_color_use_as_albedo = true
 	result.metallic = row[3]
 	result.roughness = 0.18 if texture == NO_TEXTURE else 1.0
 	result.uv1_scale = Vector3.ONE / metres

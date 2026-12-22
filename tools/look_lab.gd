@@ -85,7 +85,12 @@ func _people() -> void:
 		add_child(person)
 		person.stand_at_hatch()
 		person.feel(Verdict.Mood.HAPPY)
+		await get_tree().create_timer(0.9).timeout
 		await _shot(3.0, "person_%s" % id)
+		person.feel(Verdict.Mood.PUZZLED)
+		person.talk(true)
+		await get_tree().create_timer(1.4).timeout
+		await _shot(3.0, "person_%s_talks" % id)
 		person.free()
 
 

@@ -11,7 +11,7 @@ const SHORE_UNDER: float = 11.0
 
 ## name: [position, look at, field of view]. Workshop shots are relative to the workshop.
 const SHOTS: Dictionary[String, Array] = {
-	"hatch": [Vector3(0.0, 1.6, 0.75), Vector3(0.0, 1.48, -1.3), 29.0],
+	"hatch": [Vector3(0.0, 1.6, 0.75), Vector3(0.0, 1.5, -1.2), 27.0],
 	"bench": [Vector3(0.0, 1.84, 0.5), Vector3(0.0, 0.98, -0.03), 38.0],
 	"ball": [Vector3(0.0, 1.5, 0.98), Vector3(0.0, 1.16, 0.0), 40.0],
 	"shelf": [Vector3(0.9, 1.7, 0.95), Vector3(2.05, 1.72, -0.8), 48.0],

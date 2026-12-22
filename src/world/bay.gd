@@ -6,7 +6,7 @@ extends Node3D
 const TOWN: PackedScene = preload("res://assets/models/town.glb")
 const LAMP_COLOUR: Color = Color(1.0, 0.66, 0.34)
 ## Pier lamps that really light the crowd; the many small ones only glow.
-const PIER_LAMPS: Array[Vector3] = [Vector3(-4.9, 4.6, -4.0), Vector3(4.9, 4.6, -19.0)]
+const PIER_LAMPS: Array[Vector3] = [Vector3(4.9, 4.6, -4.0), Vector3(4.9, 4.6, -19.0)]
 
 const MORTARS: Vector3 = Vector3(0.0, 1.6, -330.0)
 const MORTAR_GAP: float = 62.0

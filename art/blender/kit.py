@@ -232,6 +232,7 @@ def export(name):
         filepath=out_path(name), export_format="GLB", export_apply=True, export_yup=True,
         export_animations=False, export_morph=True, export_cameras=False, export_lights=False,
         export_tangents=False, export_materials="EXPORT",
+        export_vertex_color="ACTIVE",
     )
-    count = sum(len(m.polygons) for m in bpy.data.meshes)
+    count = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
     print(f"BUILT {name}: {len(bpy.data.objects)} objects, {count} faces")

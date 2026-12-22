@@ -6,20 +6,21 @@ extends Node3D
 ## Where a customer stands to watch their shell: at the rail, in front of the camera.
 const AT_RAIL: Vector3 = Vector3(0.95, 1.55, -11.6)
 const CRATE_AT_RAIL: float = 0.35
-## Crowd places on the pier: [x, z, person, turn in degrees].
+## Crowd places on the pier: [x, z, person, turn in degrees, other clothes or 0]. They stand
+## in small groups along the rail that the show camera looks past.
 const CROWD: Array[Array] = [
-	[-3.4, -6.2, "edvin", 8.0],
-	[-2.3, -9.4, "ada", -6.0],
-	[-1.2, -6.8, "marta", 4.0],
-	[0.1, -11.0, "twins", 0.0],
-	[1.5, -7.4, "ines", -8.0],
-	[2.6, -10.2, "anselm", 10.0],
-	[3.6, -6.6, "ada", -12.0],
-	[-3.8, -13.0, "ines", 14.0],
-	[-1.7, -14.6, "anselm", -4.0],
-	[1.9, -14.2, "edvin", 6.0],
-	[3.7, -13.4, "marta", -9.0],
-	[0.3, -16.6, "ada", 2.0],
+	[4.55, -5.4, "edvin", 10.0, 0],
+	[3.75, -6.1, "marta", -14.0, 0],
+	[4.6, -8.7, "twins", 4.0, 0],
+	[3.6, -9.3, "ada", -6.0, 0],
+	[4.55, -11.6, "anselm", 12.0, 0],
+	[3.8, -12.2, "ines", -10.0, 0],
+	[4.6, -14.4, "marta", 6.0, 3],
+	[3.7, -15.0, "edvin", -8.0, 2],
+	[2.3, -7.5, "ines", 8.0, 4],
+	[1.9, -11.0, "anselm", -4.0, 5],
+	[4.5, -17.2, "ada", 9.0, 1],
+	[3.2, -18.0, "twins", 0.0, 2],
 ]
 
 var bay: Bay
@@ -141,8 +142,11 @@ func gather_crowd(count: int) -> void:
 		var x: float = row[0]
 		var z: float = row[1]
 		var person: Person = Person.new(who)
+		var clothes: int = row[4]
+		if clothes > 0:
+			person.disguise(clothes)
 		add_child(person)
-		person.position = Vector3(x, 1.55, z)
+		person.position = Vector3(x, 1.55 + (CRATE_AT_RAIL if who == "twins" else 0.0), z)
 		person.rotation.y = PI + deg_to_rad(turn)
 		person.look_up(true)
 		_crowd.append(person)

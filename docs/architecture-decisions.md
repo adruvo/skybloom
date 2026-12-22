@@ -31,6 +31,9 @@ are unlocked at that moment; a solver bot proves it).
 ## 4. 3D assets are built by scripts
 `art/blender/*.py` build the models in Blender in background mode and export GLB to
 `assets/models/`. Scripts and GLB are both committed. No hand-edited binary without a source.
+People are built from `art/blender/figures/`: clothes are surfaces with folds, collars and
+pockets laid on them, heads and hands are melted clay, contact shadow and blush are baked into
+vertex colours. The game finds the parts it moves by name (`Head`, `LidL`, `ArmFree`, `Fore`).
 
 ## 5. Desktop only
 Mobile code of the shared template (Android, iOS, Play Billing, safe areas, haptics) is removed,

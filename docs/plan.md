@@ -21,6 +21,23 @@ Milestones 1 (the first week) and 2, first half (seasons one and two), are in th
 ### The show
 - Shows of up to 120 seconds with up to 7 mortars, free camera replay, photo mode, share codes.
 
+### Look and sound
+The [art bible](art-bible.md#gaps-found) says where to look for each of these.
+- The music does not answer the show yet: one piece of 64 seconds loops, whatever is in the sky.
+- Smoke lit by the next shell can hardly be seen in a show, and not at all in the water.
+- Skin is one flat colour; close up it looks like plastic.
+- Water away from reflections is nearly black instead of blue-green, and gold bursts turn the
+  hills brown.
+- Amber, peach, white and gold stars lie close together under the workshop lamp; amber ones look
+  like bread rolls.
+- The shelves of the store repeat the same few goods past the star jars; the workshop is bare in
+  the first week.
+- A finale in photosensitivity mode keeps the limit but looks like haze.
+- Focus and the main button share one amber.
+- Controller hints are words with the names of an Xbox pad, no pictures.
+- The game starts in high quality on every machine and does not know a Steam Deck; glow costs the
+  same at every quality.
+
 ### After the story
 - Open Bay: free mode, all parts, weekly theme. The demo gets free mode with three families.
 
@@ -55,9 +72,9 @@ in photosensitivity mode no place at all with more than 3.
 | Photosensitivity mode | nowhere more than 2 | nowhere more than 3 | nowhere more than 3 | nowhere more than 3 |
 | Normal light | 1.9 percent, up to 7 | 2.2 percent, up to 6 | 1.9 percent, up to 6 | 2.4 percent, up to 6 |
 
-In a crowded sky strobes glimmer instead of blinking and breaks rise in a third of a second. The
-Snow throws every burst back; in photosensitivity mode it does so about half as much. The
-check is our own measurement, not a certified test (for example Harding), which is open for 1.0.
+In a crowded sky strobes glimmer instead of blinking and breaks rise in a third of a second. Snow
+throws every burst back; in photosensitivity mode it does so about half as much. The check is our
+own measurement, not a certified test (for example Harding), which is open for 1.0.
 
 ### Release (needs the owner)
 - Steamworks partner account, app ids, depots, store page, capsule art.

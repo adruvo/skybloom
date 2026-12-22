@@ -123,12 +123,13 @@ tools\autoplay.cmd                     1920x1080, the whole week
 tools\autoplay.cmd 1280x800 week       Steam Deck size
 tools\autoplay.cmd 1280x800 smoke      menu, settings, first pages, bench (what CI runs)
 tools\autoplay.cmd 1920x1080 story      both seasons, more than an hour
+tools\autoplay.cmd 1920x1080 resume     goes on where a story run stopped
 tools\screenshots.cmd                  every checked size into out\screens\<size>
 ```
 
 `tools/autoplay.gd` starts with the game (`-- --autoplay=week`). `WeekPlayer` packs the shells
 the solver found with real mouse, key and gamepad events, buys what it needs, reads the
-reactions, composes the show, fires it by hand and saves a picture of every screen. It has its
+reactions, buys something for the workshop when enough is left, composes the show, fires it by hand and saves a picture of every screen. It has its
 own settings and save files and a watchdog. Exit code 0 and `AUTOPLAY OK` mean every step saw
 the screen it expected and every customer was moved.
 
@@ -136,8 +137,8 @@ The pictures are for looking at: nothing clipped or overlapping at 1280x800, foc
 hints match the device. `python tools/contact_sheet.py out/sheet.png 5 510 out/autoplay/*.png`
 puts them on one sheet (needs Pillow).
 
-`-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`, `rooms`, `boards`,
-`people` and `sequence:FAMILY` photograph one part of the look, the last one as a row of moments.
+`-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`, `rooms`,
+`boards`, `scales`, `people` and `sequence:FAMILY` photograph one part of the look, the last one as a row of moments.
 
 ## Performance bench
 

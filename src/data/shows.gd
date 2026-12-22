@@ -12,7 +12,7 @@ const TABLE: Dictionary[String, Dictionary] = {
 		"mortars": 3,
 		"cues": 44,
 		"shells": 120,
-		"pay": 220,
+		"pay": 180,
 		"optional": false,
 		"loudest": 1.0
 	},
@@ -23,7 +23,7 @@ const TABLE: Dictionary[String, Dictionary] = {
 		"mortars": 3,
 		"cues": 44,
 		"shells": 120,
-		"pay": 240,
+		"pay": 190,
 		"optional": true,
 		"loudest": 1.0
 	},
@@ -34,7 +34,7 @@ const TABLE: Dictionary[String, Dictionary] = {
 		"mortars": 4,
 		"cues": 56,
 		"shells": 150,
-		"pay": 340,
+		"pay": 270,
 		"optional": false,
 		"loudest": 1.0
 	},
@@ -45,7 +45,7 @@ const TABLE: Dictionary[String, Dictionary] = {
 		"mortars": 4,
 		"cues": 48,
 		"shells": 130,
-		"pay": 300,
+		"pay": 240,
 		"optional": true,
 		"loudest": 1.0
 	},
@@ -56,7 +56,7 @@ const TABLE: Dictionary[String, Dictionary] = {
 		"mortars": 4,
 		"cues": 48,
 		"shells": 130,
-		"pay": 320,
+		"pay": 260,
 		"optional": true,
 		"loudest": 0.42
 	},
@@ -67,7 +67,7 @@ const TABLE: Dictionary[String, Dictionary] = {
 		"mortars": 5,
 		"cues": 66,
 		"shells": 180,
-		"pay": 480,
+		"pay": 380,
 		"optional": false,
 		"loudest": 1.0
 	},

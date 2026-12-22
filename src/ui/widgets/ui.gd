@@ -51,15 +51,6 @@ static func panel(variation: StringName, content: Control) -> PanelContainer:
 	return result
 
 
-static func scroll(content: Control) -> ScrollContainer:
-	var result: ScrollContainer = ScrollContainer.new()
-	result.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	result.follow_focus = true
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	result.add_child(content)
-	return result
-
-
 static func clear(parent: Node) -> void:
 	for child: Node in parent.get_children():
 		parent.remove_child(child)

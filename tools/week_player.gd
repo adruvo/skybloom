@@ -4,6 +4,9 @@ extends RefCounted
 ## it packs are the ones the solver found, so it also proves that a hand can make them. It
 ## cannot say whether that is fun.
 
+## Crowns the bot keeps for the stars of the next evening.
+const RESERVE: int = 190
+
 ## How many evenings to play from the first one.
 var evenings: int = Calendar.WEEK
 var eyes: PlayerEyes
@@ -11,8 +14,6 @@ var eyes: PlayerEyes
 var _hands: PlayerHands
 var _bench: BenchPlayer
 var _show: ShowPlayer
-## One line for every evening: money, good name, seconds of play.
-var _ledger: PackedStringArray = PackedStringArray()
 
 
 func _init(hands: PlayerHands, shot: Callable) -> void:
@@ -23,7 +24,8 @@ func _init(hands: PlayerHands, shot: Callable) -> void:
 
 
 func play() -> void:
-	for evening: int in evenings:
+	# A new story begins on evening 0, a story that goes on somewhere later.
+	for evening: int in range(eyes.campaign().evening, evenings):
 		var began: int = Time.get_ticks_msec()
 		await _evening(evening)
 		if not eyes.is_fine():
@@ -31,28 +33,45 @@ func play() -> void:
 		var seconds: int = roundi(float(Time.get_ticks_msec() - began) * 0.001)
 		var story: Campaign = eyes.campaign()
 		var numbers: Array = [evening + 1, story.money, story.reputation, seconds]
-		_ledger.append("EVENING %d: %d crowns, name %d, %d s" % numbers)
+		print("EVENING %d: %d crowns, name %d, %d s" % numbers)
 		if evening + 1 < evenings and not Calendar.show_of(evening).is_empty():
 			await _hands.click_button(eyes.game(), "WEEK_NEXT")
-	print("\n".join(_ledger))
 
 
 func _evening(evening: int) -> void:
-	await eyes.expect(Campaign.Phase.PAGE)
-	await _hands.wait(2.2)
-	await eyes.shot.call("page_%d" % (evening + 1))
-	await _hands.key(KEY_ENTER)
+	var begun: Callable = func() -> bool:
+		return eyes.campaign().evening == evening and not SceneRouter.is_transitioning
+	if not await _hands.until(begun, PlayerEyes.PATIENCE):
+		eyes.fail("evening %d never came" % (evening + 1))
+		return
+	if eyes.campaign().phase == Campaign.Phase.PAGE:
+		await _hands.wait(2.2)
+		await eyes.shot.call("page_%d" % (evening + 1))
+		await _hands.key(KEY_ENTER)
 	if not Calendar.show_of(evening).is_empty():
 		await _show.play()
 		return
-	for visit: int in Calendar.visits(evening).size():
-		await _visit(visit)
-		if not eyes.is_fine():
-			return
+	if eyes.campaign().phase != Campaign.Phase.SHOP:
+		for visit: int in range(eyes.campaign().visit, Calendar.visits(evening).size()):
+			await _visit(visit)
+			if not eyes.is_fine():
+				return
 	await _shop(evening)
 
 
 func _visit(visit: int) -> void:
+	if eyes.campaign().phase == Campaign.Phase.REACTION:
+		await _react(eyes.campaign().wish().id.to_lower())
+		return
+	if eyes.campaign().phase != Campaign.Phase.BENCH:
+		await _listen(visit)
+	var name: String = eyes.campaign().wish().id.to_lower()
+	await _bench.pack(name)
+	if eyes.is_fine():
+		await _react(name)
+
+
+func _listen(visit: int) -> void:
 	await eyes.expect(Campaign.Phase.VISIT)
 	var name: String = eyes.campaign().wish().id.to_lower()
 	await _hands.wait(1.6)
@@ -66,9 +85,6 @@ func _visit(visit: int) -> void:
 		else:
 			await _hands.pad(JOY_BUTTON_A)
 		await _hands.wait(0.15)
-	await _bench.pack(name)
-	if eyes.is_fine():
-		await _react(name)
 
 
 func _react(name: String) -> void:
@@ -103,7 +119,25 @@ func _shop(evening: int) -> void:
 	await _hands.key(KEY_RIGHT)
 	await _hands.wait(0.6)
 	await eyes.shot.call("shop_%d" % (evening + 1))
+	await _treat_yourself(evening)
 	await _hands.click_button(eyes.game(), "SHOP_LEAVE")
+
+
+## Buys something for the workshop as soon as enough is left for the next evening.
+func _treat_yourself(evening: int) -> void:
+	var story: Campaign = eyes.campaign()
+	var shelf: StoreGood.Shelf = StoreGood.Shelf.COMFORTS
+	for comfort: int in Comforts.on_sale(evening, story.comforts):
+		if story.money - story.price_of_comfort(comfort) < RESERVE:
+			continue
+		var view: StoreView = eyes.game().stage.get_child(0)
+		view.good_of(comfort, shelf).grab_focus()
+		await _hands.wait(0.9)
+		await eyes.shot.call("comfort_%s" % Comforts.name_of(comfort).to_lower())
+		await _hands.key(KEY_ENTER)
+		await _hands.wait(0.8)
+		if not story.comforts.has(Comforts.name_of(comfort)):
+			eyes.fail("the store kept the money and the %s" % Comforts.name_of(comfort))
 
 
 func _find_speech() -> SpeechBox:

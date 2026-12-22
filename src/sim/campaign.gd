@@ -8,6 +8,9 @@ signal moved
 enum Phase { PAGE, VISIT, BENCH, REACTION, SHOP, SHOW_PLAN, SHOW_RUN, SHOW_RESULT, WEEK_END }
 
 const START_MONEY: int = 80
+## A show pays this much of its fee whatever happens, and this much more for a full score.
+const LEAST_SHOW_PAY: float = 0.5
+const SCORE_PAY: float = 0.35
 
 var phase: Phase = Phase.PAGE
 var evening: int = 0
@@ -16,6 +19,8 @@ var visit: int = 0
 var money: int = START_MONEY
 var reputation: int = 0
 var stock: Stock = Stock.new()
+## Names of what was bought to make the workshop comfortable.
+var comforts: PackedStringArray = PackedStringArray()
 var bench: BenchState
 var recipes: Array[Recipe] = []
 ## Notebook lines the player has found: keys of what a customer's word meant.
@@ -135,6 +140,10 @@ func price_of_casing(casing: int) -> int:
 	return _reduced(Casings.price(casing))
 
 
+func price_of_comfort(comfort: int) -> int:
+	return _reduced(Comforts.price(comfort))
+
+
 ## What the wish would make of the shell on the bench. Costs nothing: a test flight over
 ## the bay is part of the craft.
 func try_out() -> Verdict:
@@ -195,12 +204,21 @@ func buy_casing(casing: int) -> bool:
 	return true
 
 
+func buy_comfort(comfort: int) -> bool:
+	var price: int = price_of_comfort(comfort)
+	if money < price or not Comforts.on_sale(evening, comforts).has(comfort):
+		return false
+	money -= price
+	comforts.append(Comforts.name_of(comfort))
+	return true
+
+
 ## The show is over: score from the curve, pay and a bonus for firing by hand.
 func finish_show(run: ShowRun) -> void:
 	if phase != Phase.SHOW_RUN:
 		return
 	show_score = Excitement.of(programme, show_recipes()).score
-	var share: float = 0.4 + float(show_score) / 100.0
+	var share: float = LEAST_SHOW_PAY + float(show_score) / 100.0 * SCORE_PAY
 	var extra: float = helped_by(Keepsakes.Effect.SHOW_PAY)
 	if run.by_hand:
 		extra += run.bonus() + helped_by(Keepsakes.Effect.MORE_BONUS) * run.exactness()
@@ -239,6 +257,7 @@ func to_dict() -> Dictionary:
 		"money": money,
 		"reputation": reputation,
 		"stock": stock.to_dict(),
+		"comforts": Array(comforts),
 		"bench": bench.to_dict(),
 		"recipes": kept,
 		"notes": Array(notes),
@@ -258,6 +277,7 @@ static func from_dict(data: Dictionary) -> Campaign:
 	result.money = maxi(Fields.whole(data, "money"), 0)
 	result.reputation = maxi(Fields.whole(data, "reputation"), 0)
 	result.stock = Stock.from_dict(Fields.table(data, "stock"))
+	result.comforts = Fields.words(data, "comforts")
 	result.bench = BenchState.new(result.stock)
 	result.bench.read(Fields.table(data, "bench"))
 	for row: Variant in Fields.list(data, "recipes"):

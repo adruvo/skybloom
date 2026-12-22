@@ -1,8 +1,8 @@
 class_name Furnishing
 extends Node3D
 ## What the workshop has collected: a jar for every kind of star that was bought, casings on
-## the low boards, moulds on the wall, and what people have left. The room starts nearly
-## empty and is full at the end.
+## the low boards, moulds on the wall, what people have left and what makes it comfortable.
+## The room starts nearly empty and is full at the end.
 
 const LEVELS: PackedFloat32Array = [1.44, 1.797, 2.158]
 const LOW_LEVEL: float = 0.638
@@ -26,11 +26,26 @@ const CUTTERS: Dictionary[int, String] = {
 	Catalogue.Tool.LETTER_R: "CutterLetterR",
 }
 
+const RUG: String = "RUG"
+const BOAT: String = "MODEL_BOAT"
+const LAMP: String = "SHIP_LAMP"
+const LAMP_LIGHT: Vector3 = Vector3(-1.95, 2.3, 0.2)
+
 var _room: Workshop
+## The light of the ship's lamp in the dark half of the room.
+var _glow: OmniLight3D
 
 
 func _init(room: Workshop) -> void:
 	_room = room
+	_glow = OmniLight3D.new()
+	_glow.position = LAMP_LIGHT
+	_glow.light_color = Workshop.LAMP_COLOUR
+	_glow.light_energy = 0.9
+	_glow.omni_range = 3.4
+	_glow.light_specular = 0.3
+	_glow.visible = false
+	_room.add_child(_glow)
 
 
 ## Puts up what belongs to the story as it is now.
@@ -42,9 +57,25 @@ func show_story(story: Campaign) -> void:
 	for row: Array in Keepsakes.TABLE:
 		var id: String = row[0]
 		_room.part("Keep_" + id).visible = owned.has(id)
+	for id: int in Comforts.TABLE.size():
+		_show_comfort(Comforts.name_of(id), story.comforts.has(Comforts.name_of(id)))
 	_put_up_jars(story)
 	_put_up_casings(story.stock)
 	_hang_moulds(story.evening)
+
+
+## A comfort as it stands in the store. The rug is rolled up there.
+func on_shelf(comfort: int) -> MeshInstance3D:
+	var part: String = Comforts.name_of(comfort)
+	return _room.copy_of(("ComfortRolled_" if part == RUG else "Comfort_") + part)
+
+
+func _show_comfort(comfort: String, owned: bool) -> void:
+	_room.part("Comfort_" + comfort).visible = owned
+	if comfort == BOAT:
+		_room.part("ComfortUnder_" + BOAT).visible = owned
+	if comfort == LAMP:
+		_glow.visible = owned
 
 
 func _put_up_jars(story: Campaign) -> void:

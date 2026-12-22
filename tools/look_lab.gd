@@ -5,6 +5,7 @@ extends Node
 ##   calm       the finale in photosensitivity mode
 ##   single     small shells as the game frames them
 ##   bay        the bay from every place outside     rooms    workshop and store, first and last
+##   scales     the screens with the most text, interface at 100 and 150 percent
 ##   boards     the programme board and the launch place of the three story shows
 ##   families   every star family at its best moment      sequence:FAMILY  12 frames of one
 
@@ -47,6 +48,8 @@ func _ready() -> void:
 		await _bench()
 	elif argument == "rooms":
 		await _rooms()
+	elif argument == "scales":
+		await _scales()
 	elif argument == "boards":
 		await _boards()
 	elif argument == "finale":
@@ -107,8 +110,8 @@ func _people() -> void:
 		var person: Person = Person.new(id)
 		add_child(person)
 		person.stand_at_hatch()
-		person.feel(Verdict.Mood.HAPPY)
-		await get_tree().create_timer(0.9).timeout
+		person.feel(Verdict.Mood.MOVED)
+		await get_tree().create_timer(1.6).timeout
 		await _shot(3.0, "person_%s" % id)
 		person.feel(Verdict.Mood.PUZZLED)
 		person.talk(true)
@@ -158,11 +161,27 @@ func _bench() -> void:
 ## The rooms that grow: first and last evening of the workshop, the store, the programme.
 func _rooms() -> void:
 	for evening: int in [0, Calendar.size() - 2]:
+		var hatch: Game = await _game_at(evening, Campaign.Phase.VISIT)
+		if evening > 0:
+			_make_comfortable(hatch)
+		await _screen("rooms_hatch_%d" % evening)
+		hatch.world.go("room", true)
+		hatch.stage.visible = false
+		await _screen("rooms_bare_%d" % evening)
+		hatch.free()
+	for evening: int in [0, Calendar.size() - 2]:
 		for phase: Campaign.Phase in [Campaign.Phase.PAGE, Campaign.Phase.SHOP]:
 			var room: Game = await _game_at(evening, phase)
 			var label: String = "store" if phase == Campaign.Phase.SHOP else "workshop"
 			await _screen("rooms_%s_%d" % [label, evening])
 			room.free()
+
+
+## Everything the store sells for the room.
+func _make_comfortable(room: Game) -> void:
+	for comfort: int in Comforts.TABLE.size():
+		room.campaign.comforts.append(Comforts.name_of(comfort))
+	room.world.workshop.furnishing.show_story(room.campaign)
 
 
 ## The programme board and the bay of every launch place, with a composed show.
@@ -184,6 +203,30 @@ func _boards() -> void:
 		room.free()
 
 
+## The screens with the most text, at the normal and at the biggest size of the interface.
+func _scales() -> void:
+	var last: int = Calendar.size() - 1
+	var others: Dictionary[String, Campaign.Phase] = {
+		"page": Campaign.Phase.PAGE,
+		"show_plan": Campaign.Phase.SHOW_PLAN,
+		"shop": Campaign.Phase.SHOP,
+	}
+	for scale: float in [1.0, SettingsData.UI_SCALE_MAX]:
+		get_tree().root.content_scale_factor = scale
+		var label: String = "scale_%d_" % roundi(scale * 100.0)
+		var room: Game = await _game_at(last, Campaign.Phase.WEEK_END)
+		await _screen(label + "last_morning")
+		room.open_notebook()
+		await _screen(label + "notebook")
+		room.free()
+		get_tree().paused = false
+		for screen: String in others:
+			room = await _game_at(last, others[screen])
+			await _screen(label + screen)
+			room.free()
+	get_tree().root.content_scale_factor = 1.0
+
+
 ## The running game on an evening, with everything bought and everybody answered until then.
 func _game_at(evening: int, phase: Campaign.Phase) -> Game:
 	if is_instance_valid(_bay):
@@ -201,6 +244,8 @@ func _game_at(evening: int, phase: Campaign.Phase) -> Game:
 		story.stock.add_casings(casing, 1)
 	story.evening = evening
 	story.phase = phase
+	if phase == Campaign.Phase.WEEK_END:
+		story.shows[story.show_id()] = 87
 	Save.use_path("user://look_lab_save.json")
 	Settings.set_language("en")
 	Save.data["story"] = story.to_dict()

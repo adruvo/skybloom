@@ -81,8 +81,9 @@ class Face:
 	## The free hand when it holds something that has to stay upright, like a flag.
 	var carrying: Node3D
 	var carry_rest: Vector3
-	var arm_rest: Vector3
-	var fore_rest: Vector3
+	## The arm at rest from joint to joint.
+	var upper: Vector3
+	var lower: Vector3
 	## Clothes and arms, lifted a little by every breath.
 	var chest: Array[Node3D] = []
 	var next_blink: float = 1.0
@@ -95,6 +96,7 @@ class Face:
 
 var id: String
 
+var _own_way: Gesture
 var _faces: Array[Face] = []
 var _time: float = 0.0
 var _talking: bool = false
@@ -111,6 +113,7 @@ var _up: float = 0.0
 
 func _init(who: String) -> void:
 	id = who
+	_own_way = Gesture.new(who)
 	var everyone: Node3D = MODEL.instantiate()
 	var body: Node3D = everyone.get_node(id)
 	body.owner = null
@@ -171,7 +174,7 @@ func feel(mood: Verdict.Mood) -> void:
 		Verdict.Mood.MOVED:
 			_want(0.8, 0.0, 1.0, 1.0)
 		Verdict.Mood.HAPPY:
-			_want(1.0, 0.0, 0.6, 0.45)
+			_want(1.0, 0.0, 0.6, 0.0)
 		Verdict.Mood.KIND:
 			_want(0.35, 0.0, 0.3, 0.0)
 		Verdict.Mood.PUZZLED:
@@ -213,9 +216,9 @@ func _act(face: Face, delta: float) -> void:
 	var nod: float = sin(time * 5.2) * 0.035 if _talking else 0.0
 	var idle: float = sin(time * 0.43) * 0.09 + sin(time * 0.9 + 1.0) * 0.03
 	face.head.rotation = Vector3(
-		(sin(time * 1.3) * 0.015 + nod) * still - _up * 0.42,
+		(sin(time * 1.3) * 0.015 + nod) * still - _up * 0.42 + _wave * _own_way.nod,
 		idle * still * (1.0 - _up * 0.6),
-		sin(time * 0.31) * 0.035 * still + _sad * 0.09
+		sin(time * 0.31) * 0.035 * still + _sad * 0.09 + _wave * _own_way.tilt
 	)
 	_open_mouth(face, time)
 	_blink(face, time, delta)
@@ -236,12 +239,13 @@ func _move_arm(face: Face, time: float, still: float) -> void:
 	var talk: float = _gesture * (0.5 + 0.5 * sin(time * 2.3)) * still
 	var beat: float = _gesture * sin(time * 4.1) * 0.12 * still
 	var shake: float = _wave * sin(time * 8.0) * 0.16 * still
-	face.arm.rotation = (
-		face.arm_rest + Vector3(swing - talk * 0.12 - _wave * 0.75, 0.0, -_wave * 0.3)
+	var arm: Quaternion = Quaternion.from_euler(Vector3(swing - talk * 0.12, 0.0, 0.0))
+	var fore: Quaternion = Quaternion.from_euler(Vector3(-talk * 0.3, talk * 0.18, beat))
+	var moved: Array[Quaternion] = _own_way.reach(
+		face.arm.position, face.head.position, face.upper, face.lower, time * still
 	)
-	face.fore.rotation = (
-		face.fore_rest + Vector3(-talk * 0.3 - _wave * 0.6, talk * 0.18, beat + shake - _wave * 0.1)
-	)
+	face.arm.quaternion = arm.slerp(moved[0], _wave)
+	face.fore.quaternion = fore.slerp(moved[1], _wave)
 	if face.carrying != null:
 		face.carrying.rotation = face.carry_rest + Vector3(_wave * 1.2, 0.0, shake)
 
@@ -293,9 +297,9 @@ func _add_face(root: Node, offset: float) -> void:
 	face.head = _part(root, "Head")
 	face.arm = _part(root, "ArmFree")
 	face.fore = _part(face.arm, "Fore")
-	face.arm_rest = face.arm.rotation
-	face.fore_rest = face.fore.rotation
 	var hand: Node3D = _part(face.fore, "ArmFreeHand")
+	face.upper = face.fore.position
+	face.lower = hand.position
 	if hand.get_child_count() > 0:
 		face.carrying = hand
 		face.carry_rest = hand.rotation

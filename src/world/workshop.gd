@@ -42,7 +42,9 @@ const TOOLS: PackedStringArray = [
 	"Wheel",
 ]
 ## Patterns the game copies, and what people leave when they do: hidden until then.
-const PUT_AWAY: PackedStringArray = ["JarGlass", "JarFill1", "JarFill2", "JarFill3"]
+const PUT_AWAY: PackedStringArray = [
+	"JarGlass", "JarFill1", "JarFill2", "JarFill3", "ComfortRolled_RUG"
+]
 const LAMP_COLOUR: Color = Color(1.0, 0.76, 0.5)
 
 var furnishing: Furnishing

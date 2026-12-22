@@ -3,7 +3,11 @@ extends Control
 ## A small drawing of a bloom at its best moment, made from the real stars.
 
 const MOST_STARS: int = 260
-const LOOK_AT: float = 1.1
+## Seconds after the break that are tried; the brightest one is drawn, because some families
+## glow at once and others only when they fall.
+const MOMENTS: PackedFloat32Array = [1.1, 0.5, 0.08, 1.6, 2.2, 3.0]
+## So many stars are asked for the brightest moment.
+const TRIED_STARS: int = 24
 
 var _bloom: Bloom
 
@@ -36,7 +40,7 @@ static func draw_picture(canvas: CanvasItem, bloom: Bloom, area: Rect2) -> void:
 static func draw_stars(canvas: CanvasItem, bloom: Bloom, area: Rect2, paint: Callable) -> void:
 	var middle: Vector2 = area.get_center()
 	var half: float = minf(area.size.x, area.size.y) * 0.5
-	var time: float = bloom.burst_at + LOOK_AT
+	var time: float = bloom.burst_at + best_moment(bloom)
 	var zoom: float = half * 0.84 / maxf(bloom.radius, 1.0)
 	var step: int = maxi(ceili(float(bloom.size()) / float(MOST_STARS)), 1)
 	for index: int in range(0, bloom.size(), step):
@@ -49,8 +53,24 @@ static func draw_stars(canvas: CanvasItem, bloom: Bloom, area: Rect2, paint: Cal
 			continue
 		var colour: Color = paint.call(bloom.colour(index, time))
 		canvas.draw_circle(
-			middle + spot, maxf(half * 0.03, 1.35), Color(colour, clampf(bright, 0.35, 1.0))
+			middle + spot, maxf(half * 0.042, 1.8), Color(colour, clampf(bright, 0.6, 1.0))
 		)
+
+
+## Seconds after the break at which a shell looks most like itself.
+static func best_moment(bloom: Bloom) -> float:
+	var best: float = MOMENTS[0]
+	var most: float = 0.0
+	var step: int = maxi(ceili(float(bloom.size()) / float(TRIED_STARS)), 1)
+	for moment: float in MOMENTS:
+		var light: float = 0.0
+		for index: int in range(0, bloom.size(), step):
+			light += bloom.brightness(index, bloom.burst_at + moment)
+		# A later moment has to be clearly better: the shape is cleanest early.
+		if light > most * 1.4:
+			most = light
+			best = moment
+	return best
 
 
 static func _paint(colour: int) -> Color:

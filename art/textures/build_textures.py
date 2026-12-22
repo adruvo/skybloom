@@ -143,11 +143,15 @@ def paper(rng, base, fibre):
 
 
 def cloth(rng, base, thread):
+    """Felted wool: the threads are wide enough for a face to face picture and blur into the
+    nap, because a sharp fine weave turns into rings on a screen."""
     y, x = np.mgrid[0:SIZE, 0:SIZE] / SIZE * 6.283
-    weave = np.sin(x * 96) * np.cos(y * 96) * 0.5 + 0.5
+    weave = np.sin(x * 34) * np.cos(y * 34) * 0.5 + 0.5
+    nap = fractal(rng, 90, 90, 3)
     folds = fractal(rng, 5, 5, 4)
-    colour = mix(base, thread, weave * 0.55 + folds * 0.3)
-    return colour, weave * 0.4 + folds * 0.3, 0.9 + 0 * weave, 1.6
+    height = weave * 0.35 + nap * 0.45
+    colour = mix(base, thread, weave * 0.22 + nap * 0.4 + folds * 0.3)
+    return colour, height + folds * 0.3, 0.9 + 0 * weave, 1.3
 
 
 def hair(rng, dark, light):

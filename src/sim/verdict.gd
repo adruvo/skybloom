@@ -7,8 +7,8 @@ enum Mood { MOVED, HAPPY, KIND, PUZZLED }
 const MOVED_FROM: float = 0.88
 const HAPPY_FROM: float = 0.68
 const KIND_FROM: float = 0.42
-const LEAST_PAY: float = 0.45
-const MOST_PAY: float = 1.35
+const LEAST_PAY: float = 0.7
+const MOST_PAY: float = 1.05
 const MOST_REPUTATION: float = 4.0
 
 var scores: PackedFloat32Array = PackedFloat32Array()

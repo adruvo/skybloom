@@ -37,7 +37,8 @@ Steam only (Windows, Linux, Steam Deck). Single player. Target price 11.99 USD, 
 - Season (4 of them, about 2 to 2.5 h each): new star families, bigger casings, a story chapter,
   and a festival. The last one is the Midsummer Festival that stopped twelve years ago.
 
-Length: 8 to 10 h story, then Open Bay (free mode, all parts, share codes, weekly theme).
+Length: 8 to 10 h story, then Open Bay (free mode, all parts, share codes, weekly theme). What
+seasons one and two take is in [Length and money](#length-and-money).
 
 ## The shell
 
@@ -144,15 +145,47 @@ stopped.
 
 ## Progress
 
-Money buys casings, star families, tools (ring template, tweezers, mould, symmetry disc, better
-mortar), workshop comfort and decoration. People and places to launch from (beach, pier, boat, hill,
-lighthouse, castle ruin) come with the story. Everything has a place in the workshop: every kind of
-star that was bought gets a jar on the wall, casings lie on the low boards, moulds hang on the left
-wall, and what people leave stands on the side table or hangs by the hatch. There is no abstract
-upgrade list.
+Money buys casings, stars and six things that make the workshop a place to sit in (geranium, kettle,
+ship's lamp, rug, radio, a model of the ferry; `src/data/comforts.gd`). They help with nothing.
+Moulds, tools, people and places to launch from (beach, pier, boat, hill, lighthouse, castle ruin)
+come with the story, and better mortars from people who build them. Reason: a mould that had to be
+bought first would only stand between the player and a wish that asks for it. Everything has a place
+in the workshop: every kind of star that was bought gets a jar on the wall, casings lie on the low
+boards, moulds hang on the left wall, and what people leave stands on the side table or hangs by the
+hatch. There is no abstract upgrade list.
+
+A shell pays between 70 and 105 percent of what was promised, a show between 50 and 85 percent of
+its fee, plus up to half of that for firing by hand and for keepsakes. Reason: with 45 to 135
+percent a good player was on the way to 7000 crowns at the end of season two, with nothing to spend
+them on, while a poor one could hardly buy the next bag. Now the worst answers still pay for all
+parts (`content_test.gd` proves it), and the best ones pay for the parts and the six comforts, one
+after the other.
 
 The store is a wall of shelves. You walk along it, look at a jar, take it, and it lands in the crate
 that Rasmus carries along. Reason: a list with buttons sold the same goods and told nothing.
+
+### Length and money
+
+From the log of `tools\autoplay.cmd 1920x1080 story`: a bot that gives the best answers, buys all
+six comforts and fires every show by hand. Crowns at the end of each evening, the fourth one is
+the show night.
+
+| Week | Evening 1 | Evening 2 | Evening 3 | Show night | Bot plays for |
+| --- | --- | --- | --- | --- | --- |
+| 1, First Light | 127 | 130 | 112 | 293 | 7.9 min |
+| 2, The Wall Is Thirty | 287 | 335 | 203 | 392 | 9.7 min |
+| 3, The Boats Come In | 364 | 237 | 369 | 636 | 9.9 min |
+| 4, Winter Fair | 651 | 517 | 613 | 902 | 9.3 min |
+| 5, Quieter Than a Door | 926 | 731 | 554 | 863 | 10.1 min |
+| 6, Longest Night | 970 | 1151 | 1282 | 1734 | 9.1 min |
+
+- Money is tight for two weeks and stops being a question in week six: after the last comfort
+  there is nothing left to save for. The 12 inch casing and the mortars of season three have to
+  take that up.
+- The bot needs 56 minutes, knows every answer and reads nothing. What a person needs is an
+  estimate, nobody has measured it: 13,100 words at 180 a minute are 73 minutes; 40 shells at 2.5
+  to 4 minutes with one or two tests, 100 to 160 minutes; six programmes at 5 to 10 minutes, 30 to
+  60; the shows themselves and the store, 25. Together about 4 to 5 hours for two seasons.
 
 ## Look and sound
 

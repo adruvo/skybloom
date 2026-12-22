@@ -4,7 +4,7 @@ extends RefCounted
 ## the shells pinned to it, and the excitement of the town as a red string above.
 
 const CURVE_SHARE: float = 0.4
-const CURVE_TOP: float = 34.0
+const CURVE_TOP: float = 40.0
 const CHIP: float = 58.0
 ## In a crowded finale the pictures get smaller, but not smaller than this.
 const LEAST_CHIP: float = 36.0
@@ -76,13 +76,17 @@ func _height(share: float) -> float:
 
 
 func _draw_seconds(programme: ShowProgramme) -> void:
+	var words: String = _board.tr("PLAN_CURVE")
+	var title: float = (
+		_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x + 16.0
+	)
 	for second: int in range(5, int(programme.seconds), 5):
 		var x: float = _board.spot(float(second), 0).x
 		var strong: bool = second % 10 == 0
 		var ink: Color = Color(Palette.INK_DIM, 0.42 if strong else 0.16)
 		_board.draw_line(Vector2(x, 6.0), Vector2(x, _board.size.y - 6.0), ink, 1.5)
-		if strong:
-			_write(Vector2(x + 6.0, _board.size.y - 7.0), "%d s" % second, Palette.INK_DIM)
+		if strong and x > title:
+			_write(Vector2(x + 6.0, 26.0), "%d s" % second, Palette.INK_DIM)
 	var line: float = _board.size.y * CURVE_SHARE
 	_board.draw_dashed_line(
 		Vector2(8.0, line),

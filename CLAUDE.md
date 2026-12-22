@@ -37,7 +37,8 @@ tools\lint.cmd --fix                 reformat first
 tools\run_tests.cmd --headless       all tests, exit 0 = green (this is what CI runs)
 tools\run_tests.cmd --headless res://test/unit/save_store_test.gd
 tools\coverage_report.cmd            every non-view class must be named in a test
-tools\autoplay.cmd [WxH] [week|smoke] plays the first week, screenshots in out\autoplay
+tools\autoplay.cmd [WxH] [week|smoke|story] plays the first week or both seasons, screenshots in
+                                     out\autoplay, money and time of every evening in the log
 tools\screenshots.cmd                the same at every checked size
 tools\bench.cmd                      frame times of the finale
 tools\flash_check.cmd [calm|normal]  flashes per second in the finale
@@ -59,6 +60,7 @@ tools\steam_check.cmd                check the Steam adapter against the running
 2. `tools\lint.cmd`, then `tools\run_tests.cmd --headless`.
 3. Anything visible changed: run `tools\autoplay.cmd` and look at the PNG files yourself.
    The UI must look deliberate at 1920x1080 and at 1280x800.
+   New commissions, prices or shows: `tools\autoplay.cmd 1920x1080 story` (more than an hour).
 4. After adding a script with `class_name`, the class cache must be refreshed
    (`godot --headless --path . --import`); the tool scripts do it for you.
 

@@ -32,11 +32,14 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var kinds: Array[int] = Catalogue.kinds(_campaign.evening)
 	var casings: Array[int] = Catalogue.casings(_campaign.evening)
-	_world.store.stock_up(kinds, casings, _campaign.evening)
+	var comforts: Array[int] = Comforts.on_sale(_campaign.evening, _campaign.comforts)
+	_world.store.stock_up(kinds, casings, comforts, _campaign.evening)
 	for kind: int in kinds:
-		_add_good(StoreGood.new(_campaign, kind, false))
+		_add_good(StoreGood.new(_campaign, kind, StoreGood.Shelf.STARS))
 	for casing: int in casings:
-		_add_good(StoreGood.new(_campaign, casing, true))
+		_add_good(StoreGood.new(_campaign, casing, StoreGood.Shelf.CASINGS))
+	for comfort: int in comforts:
+		_add_good(StoreGood.new(_campaign, comfort, StoreGood.Shelf.COMFORTS))
 	var head: VBoxContainer = Ui.column(4)
 	head.add_child(Ui.label("SHOP_TITLE", &"HeaderLabel"))
 	head.add_child(_money)
@@ -82,10 +85,10 @@ func _gui_input(event: InputEvent) -> void:
 		_walk(1)
 
 
-## The good that sells a kind of star or a casing, or null.
-func good_of(id: int, is_casing: bool) -> StoreGood:
+## The good that sells a kind of star, a casing or a comfort, or null.
+func good_of(id: int, shelf: StoreGood.Shelf) -> StoreGood:
 	for good: StoreGood in _goods:
-		if good.sells(id, is_casing):
+		if good.sells(id, shelf):
 			return good
 	return null
 
@@ -102,7 +105,7 @@ func _add_good(good: StoreGood) -> void:
 
 ## Up and down inside a column, left and right along the shelf, down again to the door.
 func _link(jars: int) -> void:
-	var casings: int = _goods.size() - jars
+	var low: int = _goods.size() - jars
 	for index: int in _goods.size():
 		var good: StoreGood = _goods[index]
 		var steps: Array[int] = [index - Store.ROWS, index + Store.ROWS, index - 1, index + 1]
@@ -115,7 +118,7 @@ func _link(jars: int) -> void:
 			if index % Store.ROWS == 0:
 				steps[2] = index
 			if index % Store.ROWS == Store.ROWS - 1 or index == jars - 1:
-				steps[3] = jars + _nearest(index, false, range(casings), true)
+				steps[3] = jars + _nearest(index, false, range(low), true)
 		var sides: Array[Side] = [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]
 		for way: int in sides.size():
 			var other: Control = _leave if steps[way] == -1 else _goods[maxi(steps[way], 0)]
@@ -123,14 +126,14 @@ func _link(jars: int) -> void:
 
 
 ## Which of the others stands most directly above or below a good: its place in the list.
-static func _nearest(index: int, is_casing: bool, others: Array, are_casings: bool) -> int:
-	var along: float = Store.place_of(index, is_casing).x
+static func _nearest(index: int, is_low: bool, others: Array, are_low: bool) -> int:
+	var along: float = Store.place_of(index, is_low).x
 	var best: int = 0
 	for place: int in others.size():
 		var other: int = others[place]
 		var known: int = others[best]
-		var off: float = absf(Store.place_of(other, are_casings).x - along)
-		if off < absf(Store.place_of(known, are_casings).x - along):
+		var off: float = absf(Store.place_of(other, are_low).x - along)
+		if off < absf(Store.place_of(known, are_low).x - along):
 			best = place
 	return best
 
@@ -176,6 +179,8 @@ func _on_taken(index: int) -> void:
 		return
 	Audio.play_sfx(&"coins", 0.05)
 	_world.store.take(index)
+	if _goods[index].is_sold_out():
+		_world.store.sell_out(index)
 	_choose(index)
 	_show_money()
 

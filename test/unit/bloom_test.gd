@@ -101,6 +101,17 @@ func test_light_rises_with_the_burst_and_ends() -> void:
 	)
 
 
+## Cards and notebook show a shell at one moment; a ghost is dark when a peony is brightest.
+func test_the_picture_of_every_family_has_light() -> void:
+	for family: int in StarFamilies.TABLE.size():
+		var bloom: Bloom = BloomBuilder.build(Shells.design(Shells.plan(Shells.kind(family))))
+		var time: float = bloom.burst_at + BloomPicture.best_moment(bloom)
+		var lit: int = 0
+		for index: int in bloom.size():
+			lit += 1 if bloom.brightness(index, time) > 0.15 else 0
+		assert_int(lit).override_failure_message(StarFamilies.name_key(family)).is_greater(12)
+
+
 func test_star_kinds_survive_packing() -> void:
 	for family: int in StarFamilies.PLAYABLE:
 		var kind: int = StarKind.pack(family, StarColours.Id.TEAL, StarColours.Id.RED)

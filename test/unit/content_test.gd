@@ -1,9 +1,6 @@
 extends GdUnitTestSuite
 ## Proves both seasons: every wish can be met with the parts and the money of its evening.
 
-## Share of the pay for a programme of a single shell.
-const WEAK_SHOW: float = 0.4
-
 ## Key to its English and Slovak text.
 var _story: Dictionary[String, PackedStringArray] = {}
 
@@ -19,7 +16,7 @@ func test_every_wish_is_solvable_and_affordable() -> void:
 		story.evening = evening
 		story.stock.refill()
 		if not Calendar.show_of(evening).is_empty():
-			var least: float = float(Shows.pay(Calendar.show_of(evening))) * WEAK_SHOW
+			var least: float = float(Shows.pay(Calendar.show_of(evening))) * Campaign.LEAST_SHOW_PAY
 			story.money += 0 if Shows.is_optional(Calendar.show_of(evening)) else roundi(least)
 		for id: String in Calendar.visits(evening):
 			var wish: Wish = Wishes.find(id)
@@ -92,6 +89,9 @@ func test_every_evening_and_keepsake_has_its_words() -> void:
 		_assert_written("KEEPSAKE_%s" % str(row[0]))
 		_assert_written("KEEPSAKE_%s_TEXT" % str(row[0]))
 		assert_array(Array(Wishes.ids())).contains([row[1]])
+	for comfort: int in Comforts.TABLE.size():
+		_assert_written(Comforts.text_key(comfort))
+		_assert_written(Comforts.text_key(comfort) + "_TEXT")
 
 
 func _assert_written(key: String) -> void:

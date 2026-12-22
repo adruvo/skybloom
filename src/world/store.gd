@@ -77,7 +77,7 @@ func _init(room: Workshop) -> void:
 
 
 ## Puts the goods of an evening on the boards. New ones carry a paper tag.
-func stock_up(kinds: Array[int], casings: Array[int], evening: int) -> void:
+func stock_up(kinds: Array[int], casings: Array[int], comforts: Array[int], evening: int) -> void:
 	for piece: Node3D in _goods + _extras:
 		piece.queue_free()
 	_goods.clear()
@@ -96,15 +96,17 @@ func stock_up(kinds: Array[int], casings: Array[int], evening: int) -> void:
 		_put(ball, place_of(index, true) + Vector3(0.0, radius, 0.0))
 		if evening > 0 and not Catalogue.casings(evening - 1).has(casings[index]):
 			_add_tag(place_of(index, true))
-
-	_fill_up(kinds.size(), casings.size())
+	for index: int in comforts.size():
+		var place: Vector3 = place_of(casings.size() + index, true)
+		_put(_room.furnishing.on_shelf(comforts[index]), place)
+	_fill_up(kinds.size(), casings.size() + comforts.size())
 
 
 ## No board stays empty: what was not sold yet makes room for the stars later.
-func _fill_up(jars: int, casings: int) -> void:
+func _fill_up(jars: int, low: int) -> void:
 	for index: int in range(jars, BAYS * JARS.size() * ROWS):
 		_put_ware(place_of(index, false), index)
-	for index: int in range(casings, BAYS * CASINGS.size()):
+	for index: int in range(low, BAYS * CASINGS.size()):
 		_put_ware(place_of(index, true), index * 3 + 1)
 
 
@@ -117,9 +119,10 @@ func _put_ware(place: Vector3, number: int) -> void:
 	_extras.append(ware)
 
 
-## Jars stand in columns of three, in the order in which they came; casings below them.
-static func place_of(index: int, is_casing: bool) -> Vector3:
-	if is_casing:
+## Jars stand in columns of three, in the order in which they came. On the low board below
+## them lie casings, then what makes a room comfortable.
+static func place_of(index: int, is_low: bool) -> Vector3:
+	if is_low:
 		return Vector3(_along(index, CASINGS), CASING_LEVEL, FRONT)
 	return Vector3(_along(index / ROWS, JARS), LEVELS[index % ROWS], FRONT)
 
@@ -156,6 +159,11 @@ func take(index: int) -> void:
 	tween.tween_property(piece, "position", _crate.position + spot, seconds * 0.45)
 	tween.parallel().tween_property(piece, "scale", piece.scale * 0.8, seconds * 0.45)
 	tween.tween_callback(piece.reparent.bind(_crate))
+
+
+## There was only one of these.
+func sell_out(index: int) -> void:
+	_goods[index].visible = false
 
 
 func good(index: int) -> Node3D:

@@ -67,3 +67,13 @@ func test_v3_opens_as_it_was_saved() -> void:
 	assert_str(story.wish().id).is_equal("MARTA_SHOP")
 	assert_int(story.bench.old_stars).is_greater(0)
 	assert_int(story.shows["FIRST_LIGHT"]).is_greater(0)
+
+
+func test_v3_gets_an_empty_room_and_v4_keeps_its_comforts() -> void:
+	var old: Dictionary = {"version": 3, "story": {"evening": 6}}
+	var story: Dictionary = Fields.table(SaveMigrations.migrate(old), "story")
+	assert_array(Fields.list(story, "comforts")).is_empty()
+	var text: String = FileAccess.get_file_as_string("res://test/fixtures/saves/v4.json")
+	var stored: Dictionary = JSON.parse_string(text)
+	var read: Campaign = Campaign.from_dict(Fields.table(SaveMigrations.migrate(stored), "story"))
+	assert_array(Array(read.comforts)).contains_exactly(["GERANIUM", "KETTLE"])

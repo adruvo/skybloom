@@ -87,8 +87,18 @@ stored: whoever has been answered has left theirs, and `Campaign.helped_by` sums
 The store and the workshop are places, not lists. `Store` stands far below the bay, knows where
 goods stand and nothing about prices; `StoreView` lays an invisible button over every jar, so
 mouse, keys and stick use the same focus, and `StoreGood` calls the campaign. `Furnishing` puts
-up in the workshop what the campaign says is there: jars, casings, moulds, keepsakes. The three
+up in the workshop what the campaign says is there: jars, casings, moulds, keepsakes and
+the `Comforts` that were bought. The same models stand on the low board of the store. The three
 launch places are parts of the town model that are hidden until `World.travel` calls for them.
+
+`Person` acts: breath, eyes, mouth, mood. How somebody is moved is their own `Gesture`: a place for
+the wrist near the face, a lean of the elbow, a nod. The arm finds the bend by itself, so one table
+row is enough for a new person of any build.
+
+Long text lies on a `Letter`: it grows with its text up to the height of the screen, then its
+`ReadingScroll` takes wheel, keys and stick, and the buttons stay where they can be reached. The
+notebook reads through the same scroll. `screens_fit_test.gd` holds every long text of the story,
+in both languages, and the buttons of every phase at 150 percent against the edges of the screen.
 
 The programme hangs on a `CorkBoard`: `PlanBoard` takes the input, `PlanSheet` draws the paper,
 the strings and the curve, `PlanCards` shows every shell of the night at once.

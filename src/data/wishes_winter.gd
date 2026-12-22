@@ -39,7 +39,7 @@ static func _casimir_copy() -> Wish:
 	var wanted: Array[WishTrait] = [
 		WishTrait.ranged(WishTrait.Kind.SYMMETRY, 0.7),
 	]
-	return Wish.new("CASIMIR_COPY", "casimir", wanted, 150).from_photo(OldShells.city_shell())
+	return Wish.new("CASIMIR_COPY", "casimir", wanted, 98).from_photo(OldShells.city_shell())
 
 
 ## A boy who cannot tell red from green can tell blue from yellow. And he likes to be dizzy.
@@ -48,7 +48,7 @@ static func _ada_jonas() -> Wish:
 		WishTrait.in_shape(BloomShape.Id.SPIRAL),
 		WishTrait.in_colours([StarColours.Id.BLUE, StarColours.Id.LEMON], 0.25),
 	]
-	return Wish.new("ADA_JONAS", "ada", wanted, 124)
+	return Wish.new("ADA_JONAS", "ada", wanted, 81)
 
 
 ## A drawing by a friend: a star that is not the same star at the end.
@@ -58,7 +58,7 @@ static func _rasmus_drawing() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SURPRISE, 0.5),
 		WishTrait.ranged(WishTrait.Kind.SIZE, 55.0),
 	]
-	return Wish.new("RASMUS_DRAWING", "rasmus", wanted, 118)
+	return Wish.new("RASMUS_DRAWING", "rasmus", wanted, 77)
 
 
 ## The horn of the new ferry has frozen. Something has to scream until it thaws.
@@ -68,7 +68,7 @@ static func _ines_whistle() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.DURATION, 2.2),
 		WishTrait.in_colours([StarColours.Id.SILVER], 0.4),
 	]
-	return Wish.new("INES_WHISTLE", "ines", wanted, 122)
+	return Wish.new("INES_WHISTLE", "ines", wanted, 79)
 
 
 ## The town has paid for one crate of blue and one of white. It should look like more.
@@ -78,7 +78,7 @@ static func _birgit_budget() -> Wish:
 		WishTrait.in_colours([StarColours.Id.BLUE, StarColours.Id.WHITE], 0.3),
 		WishTrait.in_shape(BloomShape.Id.BALL),
 	]
-	return Wish.new("BIRGIT_BUDGET", "birgit", wanted, 140).from_tin(
+	return Wish.new("BIRGIT_BUDGET", "birgit", wanted, 91).from_tin(
 		OldShells.tin(
 			Casings.Id.SIX,
 			{
@@ -96,7 +96,7 @@ static func _marta_star() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.WARMTH, 0.6),
 		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.5),
 	]
-	return Wish.new("MARTA_STAR", "marta", wanted, 110)
+	return Wish.new("MARTA_STAR", "marta", wanted, 72)
 
 
 ## It has not snowed yet and there is a plan.
@@ -106,7 +106,7 @@ static func _twins_snow() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.65),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.4),
 	]
-	return Wish.new("TWINS_SNOW", "twins", wanted, 112)
+	return Wish.new("TWINS_SNOW", "twins", wanted, 73)
 
 
 ## The channel freezes. She wants to hear it break.
@@ -116,7 +116,7 @@ static func _ines_ice() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.WARMTH, -INF, -0.45),
 		WishTrait.ranged(WishTrait.Kind.SIZE, 60.0),
 	]
-	return Wish.new("INES_ICE", "ines", wanted, 128)
+	return Wish.new("INES_ICE", "ines", wanted, 83)
 
 
 ## Forty-seven shopping lists in a clock case. One light for each, and gently.
@@ -126,7 +126,7 @@ static func _anselm_lists() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.75),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.4),
 	]
-	return Wish.new("ANSELM_LISTS", "anselm", wanted, 130)
+	return Wish.new("ANSELM_LISTS", "anselm", wanted, 84)
 
 
 ## A bloom inside a bloom, laid evenly, by a hand that does not shake.
@@ -136,7 +136,7 @@ static func _casimir_hand() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SYMMETRY, 0.7),
 		WishTrait.ranged(WishTrait.Kind.CONTRAST, 0.4),
 	]
-	return Wish.new("CASIMIR_HAND", "casimir", wanted, 160)
+	return Wish.new("CASIMIR_HAND", "casimir", wanted, 104)
 
 
 ## A letter. It stands on every delivery note and nobody has asked what for.
@@ -146,7 +146,7 @@ static func _rasmus_name() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.5),
 		WishTrait.ranged(WishTrait.Kind.SIZE, 45.0),
 	]
-	return Wish.new("RASMUS_NAME", "rasmus", wanted, 126)
+	return Wish.new("RASMUS_NAME", "rasmus", wanted, 82)
 
 
 ## Edvin wants it to last, Ines wants it to bang. They have been waiting for the ice together.
@@ -156,7 +156,7 @@ static func _edvin_salt() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, 0.5),
 		WishTrait.in_colours([StarColours.Id.WHITE], 0.3),
 	]
-	return Wish.new("EDVIN_SALT", "edvin", wanted, 138).with_guest("ines")
+	return Wish.new("EDVIN_SALT", "edvin", wanted, 90).with_guest("ines")
 
 
 ## Seven kittens in the drawer with the invoices. Seven lights, no noise.
@@ -166,7 +166,7 @@ static func _signe_litter() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.25),
 		WishTrait.ranged(WishTrait.Kind.WARMTH, 0.4),
 	]
-	return Wish.new("SIGNE_LITTER", "signe", wanted, 120)
+	return Wish.new("SIGNE_LITTER", "signe", wanted, 78)
 
 
 ## A new mortar has to be tried with something heavy.
@@ -176,7 +176,7 @@ static func _holm_mortar() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SIZE, 100.0),
 		WishTrait.ranged(WishTrait.Kind.SYMMETRY, 0.6),
 	]
-	return Wish.new("HOLM_MORTAR", "holm", wanted, 210)
+	return Wish.new("HOLM_MORTAR", "holm", wanted, 136)
 
 
 ## It begins as one thing and is corrected before it is over.
@@ -186,7 +186,7 @@ static func _birgit_minutes() -> Wish:
 		WishTrait.in_colours([StarColours.Id.SKY, StarColours.Id.INDIGO], 0.2),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.5),
 	]
-	return Wish.new("BIRGIT_MINUTES", "birgit", wanted, 150)
+	return Wish.new("BIRGIT_MINUTES", "birgit", wanted, 98)
 
 
 ## The last shell Ilse packed for a Midsummer that did not come. Half of it is mice.
@@ -196,7 +196,7 @@ static func _marta_again() -> Wish:
 		WishTrait.in_colours([StarColours.Id.GOLD], 0.5),
 		WishTrait.ranged(WishTrait.Kind.DURATION, 4.6),
 	]
-	return Wish.new("MARTA_AGAIN", "marta", wanted, 150).repairing(OldShells.last_willow())
+	return Wish.new("MARTA_AGAIN", "marta", wanted, 98).repairing(OldShells.last_willow())
 
 
 ## He sends up one of his own, slowly, and yours should be there when it opens.
@@ -205,7 +205,7 @@ static func _casimir_last() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.CONTRAST, 0.35),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.6),
 	]
-	return Wish.new("CASIMIR_LAST", "casimir", wanted, 190).meeting(OldShells.slow_white())
+	return Wish.new("CASIMIR_LAST", "casimir", wanted, 124).meeting(OldShells.slow_white())
 
 
 ## Few lights, far apart, for a long time. As when you are out there.
@@ -215,7 +215,7 @@ static func _edvin_snow() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.DURATION, 4.8),
 		WishTrait.ranged(WishTrait.Kind.WARMTH, -INF, -0.2),
 	]
-	return Wish.new("EDVIN_SNOW", "edvin", wanted, 140)
+	return Wish.new("EDVIN_SNOW", "edvin", wanted, 91)
 
 
 ## The first evening the dogs may stay outside. Holm wants to see it from the wall as well.
@@ -225,7 +225,7 @@ static func _signe_lead() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SIZE, 80.0),
 		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.7),
 	]
-	return Wish.new("SIGNE_LEAD", "signe", wanted, 160).with_guest("holm")
+	return Wish.new("SIGNE_LEAD", "signe", wanted, 104).with_guest("holm")
 
 
 ## The willow once more, in silver, because it is winter and she would have asked.
@@ -236,4 +236,4 @@ static func _anselm_bench() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.85),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.4),
 	]
-	return Wish.new("ANSELM_BENCH", "anselm", wanted, 170)
+	return Wish.new("ANSELM_BENCH", "anselm", wanted, 110)

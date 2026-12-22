@@ -9,6 +9,8 @@ enum Tab { WISH, SHELLS, WORDS, PAGES }
 
 const TAB_KEYS: PackedStringArray = ["BOOK_WISH", "BOOK_SHELLS", "BOOK_WORDS", "BOOK_PAGES"]
 const WIDE: float = 1240.0
+const TALL: float = 700.0
+const MARGIN: float = 24.0
 
 var _campaign: Campaign
 var _tabs: Array[Button] = []
@@ -40,13 +42,15 @@ func _ready() -> void:
 	heads.add_child(space)
 	heads.add_child(Ui.button("COMMON_BACK", close, &"PaperButton"))
 	column.add_child(heads)
-	var page: ScrollContainer = Ui.scroll(_body)
-	page.custom_minimum_size = Vector2(WIDE, 700.0)
-	column.add_child(page)
 	var paper: PanelContainer = Ui.panel(&"PaperPanel", column)
+	var page: ReadingScroll = ReadingScroll.new(_body, paper, MARGIN)
+	page.fixed_height = TALL
+	page.custom_minimum_size.x = minf(WIDE, get_viewport_rect().size.x - MARGIN * 6.0)
+	column.add_child(page)
 	Ui.place(self, paper, Ui.MIDDLE, Ui.MIDDLE, 0)
 	Audio.play_sfx(&"page")
-	_show_tab(Tab.WISH if _campaign.wish() != null else Tab.SHELLS)
+	var is_asked: bool = _campaign.wish() != null or _campaign.phase == Campaign.Phase.SHOW_PLAN
+	_show_tab(Tab.WISH if is_asked else Tab.SHELLS)
 	UiOverlay.focus(_tabs[_shown])
 	Juice.fade_in(self, 0.14)
 
@@ -84,6 +88,11 @@ func _show_tab(tab: Tab) -> void:
 
 
 func _show_wish() -> void:
+	if _campaign.phase == Campaign.Phase.SHOW_PLAN:
+		var show: String = _campaign.show_id()
+		_body.add_child(Ui.label(Shows.text_key(show, "TITLE"), &"InkNameLabel", true))
+		_body.add_child(Ui.label(Shows.text_key(show, "TEXT"), &"InkHandLabel", true))
+		return
 	var wish: Wish = _campaign.wish()
 	if wish == null or _campaign.phase == Campaign.Phase.SHOP:
 		return

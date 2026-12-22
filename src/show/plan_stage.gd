@@ -6,11 +6,14 @@ extends Stage
 const CARDS_WIDE: float = 470.0
 ## The board hangs below this share of the screen, over it is the sky.
 const BOARD_TOP: float = 0.38
+## Height above the board that holds the letter and the hints.
+const LETTER_ROOM: float = 260.0
 
 var board: PlanBoard
 var cards: PlanCards
 
 var _sky: Control = Control.new()
+var _letter_text: Label
 var _score: Label = Ui.plain("", &"InkNameLabel")
 var _notes: HFlowContainer = HFlowContainer.new()
 var _start_buttons: Array[Button] = []
@@ -48,7 +51,9 @@ func _begin() -> void:
 	add_child(cork)
 	cork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cork.anchor_top = BOARD_TOP
-	_sky.anchor_bottom = BOARD_TOP
+	# With a big interface the board needs more room: it takes it from the sky.
+	cork.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	cork.resized.connect(_share_the_sky.bind(cork))
 	cork.offset_left = 24.0
 	cork.offset_right = -24.0
 	cork.offset_bottom = -20.0
@@ -57,15 +62,23 @@ func _begin() -> void:
 	UiOverlay.focus(board)
 
 
+## The board grows with the interface. What is left above it may have no room for the whole
+## letter; its text is in the notebook too.
+func _share_the_sky(cork: Control) -> void:
+	_sky.anchor_bottom = 0.0
+	_sky.offset_bottom = cork.position.y
+	_letter_text.visible = _sky.offset_bottom > LETTER_ROOM
+
+
 ## What this night is and from where it is fired.
 func _add_letter() -> void:
 	var words: VBoxContainer = Ui.column(4)
 	var show: String = campaign.show_id()
 	words.add_child(Ui.label(Shows.text_key(show, "TITLE"), &"InkNameLabel"))
-	var text: Label = Ui.label(Shows.text_key(show, "TEXT"), &"InkHandLabel", true)
-	text.add_theme_font_size_override("font_size", 30)
-	text.custom_minimum_size = Vector2(760.0, 0.0)
-	words.add_child(text)
+	_letter_text = Ui.label(Shows.text_key(show, "TEXT"), &"InkHandLabel", true)
+	_letter_text.add_theme_font_size_override("font_size", 30)
+	_letter_text.custom_minimum_size = Vector2(760.0, 0.0)
+	words.add_child(_letter_text)
 	Ui.place(_sky, Ui.panel(&"SlipPanel", words), Ui.START, Ui.START, 24)
 
 

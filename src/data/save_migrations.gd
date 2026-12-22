@@ -9,8 +9,9 @@ extends RefCounted
 ## v2: every row of story.programme.cues got a fourth number, the size of the volley
 ## v3: star kinds are packed with five bits a field instead of four; story.shows holds the
 ##     score of every show by id
+## v4: story.comforts names what was bought for the workshop
 
-const CURRENT_VERSION: int = 3
+const CURRENT_VERSION: int = 4
 
 
 static func defaults() -> Dictionary:
@@ -45,6 +46,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 		_v1_to_v2(result)
 	if version_of(result) < 3:
 		_v2_to_v3(result)
+	if version_of(result) < 4:
+		_v3_to_v4(result)
 	return _fill_missing(result, defaults())
 
 
@@ -71,6 +74,13 @@ static func _v2_to_v3(data: Dictionary) -> void:
 	if score > 0:
 		story["shows"] = {"FIRST_LIGHT": score}
 	data["version"] = 3
+
+
+static func _v3_to_v4(data: Dictionary) -> void:
+	var story: Dictionary = Fields.table(data, "story")
+	if not story.is_empty():
+		story["comforts"] = []
+	data["version"] = 4
 
 
 static func _widen_design(design: Dictionary) -> void:

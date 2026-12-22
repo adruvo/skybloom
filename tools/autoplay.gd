@@ -1,7 +1,8 @@
 extends Node
 ## Scripted visual playtest with real input events. Saves a PNG of every screen to
 ## out/autoplay/. "week" walks menu -> settings -> the whole first week -> menu, "story" the
-## same with all evenings there are, "smoke" stops after the first commission is on the bench.
+## same with all evenings there are, "resume" goes on where a story run stopped, "smoke" stops
+## after the first commission is on the bench.
 ## Needs a real window (not --headless), screenshots come from the rendered viewport.
 ##
 ## Run: tools\autoplay.cmd            (or: godot --path . -- --autoplay=week)
@@ -17,7 +18,7 @@ const PATIENCE: float = 30.0
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
 
-## Scenario name from --autoplay=NAME: week, story or smoke.
+## Scenario name from --autoplay=NAME: week, story, resume or smoke.
 var argument: String = "week"
 
 var _hands: PlayerHands = PlayerHands.new()
@@ -31,13 +32,19 @@ func _ready() -> void:
 	# Keeps Godot from importing the screenshots as project assets.
 	FileAccess.open("res://out/.gdignore", FileAccess.WRITE).close()
 	# Never touch the developer's real settings and save.
-	for path: String in [SETTINGS_PATH, SAVE_PATH, SAVE_PATH + ".bak"]:
+	var old: PackedStringArray = [SETTINGS_PATH]
+	if argument != "resume":
+		old.append_array([SAVE_PATH, SAVE_PATH + ".bak"])
+		# Pictures of two runs in one folder show a game that never was.
+		for picture: String in DirAccess.get_files_at(OUT_DIR):
+			old.append(OUT_DIR.path_join(picture))
+	for path: String in old:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 	Settings.use_path(SETTINGS_PATH)
 	Settings.set_language("en")
 	# Build servers draw on the processor, where a frame at high quality takes seconds.
-	var longest: float = LONGEST_STORY if argument == "story" else LONGEST
+	var longest: float = LONGEST_STORY if _is_long() else LONGEST
 	if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_CPU:
 		Settings.set_quality(FireworkSky.Quality.LOW)
 		longest = LONGEST_ON_PROCESSOR
@@ -54,7 +61,7 @@ func _ready() -> void:
 		await _first_minutes()
 	else:
 		var player: WeekPlayer = WeekPlayer.new(_hands, _shot)
-		if argument == "story":
+		if _is_long():
 			player.evenings = Calendar.size()
 		await player.play()
 		_failed = _failed or not player.eyes.is_fine()
@@ -64,6 +71,10 @@ func _ready() -> void:
 		await _leave()
 	if _failed:
 		get_tree().quit(1)
+
+
+func _is_long() -> bool:
+	return argument in ["story", "resume"]
 
 
 func _give_up() -> void:
@@ -79,6 +90,11 @@ func _menu() -> void:
 	await _hands.key(KEY_ENTER)
 	await _hands.wait(2.0)
 	await _shot("menu")
+	if argument == "resume":
+		await _hands.key(KEY_ENTER)
+		await _hands.wait(1.6)
+		await _expect_scene("Game")
+		return
 	await _hands.key(KEY_DOWN)
 	await _hands.pad(JOY_BUTTON_DPAD_DOWN)
 	await _hands.pad(JOY_BUTTON_DPAD_UP)

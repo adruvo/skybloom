@@ -32,7 +32,7 @@ func _init(campaign: Campaign) -> void:
 	_campaign = campaign
 	_recipes = campaign.show_recipes()
 	focus_mode = Control.FOCUS_ALL
-	custom_minimum_size = Vector2(600.0, 390.0)
+	custom_minimum_size = Vector2(600.0, 280.0)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
 	resized.connect(queue_redraw)

@@ -104,6 +104,21 @@ func test_the_store_sells_only_what_tonight_has_and_money_covers() -> void:
 	assert_bool(story.buy_stars(red)).is_false()
 
 
+func test_a_comfort_is_bought_once_and_stays() -> void:
+	var story: Campaign = Campaign.new()
+	story.evening = Calendar.size() - 1
+	story.money = 1000
+	assert_bool(story.buy_comfort(Comforts.Id.RUG)).is_true()
+	assert_int(story.money).is_equal(1000 - Comforts.price(Comforts.Id.RUG))
+	assert_bool(story.buy_comfort(Comforts.Id.RUG)).is_false()
+	assert_array(Array(story.comforts)).contains_exactly(["RUG"])
+	assert_array(Array(Campaign.from_dict(story.to_dict()).comforts)).contains_exactly(["RUG"])
+	assert_array(Comforts.on_sale(story.evening, story.comforts)).not_contains([Comforts.Id.RUG])
+	assert_array(Comforts.on_sale(0, PackedStringArray())).is_empty()
+	story.money = Comforts.price(Comforts.Id.RADIO) - 1
+	assert_bool(story.buy_comfort(Comforts.Id.RADIO)).is_false()
+
+
 func test_planning_again_gives_the_pay_back() -> void:
 	var story: Campaign = Campaign.new()
 	for step: int in 60:

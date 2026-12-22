@@ -42,7 +42,7 @@ static func _marta() -> Wish:
 		WishTrait.in_shape(BloomShape.Id.BALL),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.42),
 	]
-	return Wish.new("MARTA_OVEN", "marta", wanted, 46)
+	return Wish.new("MARTA_OVEN", "marta", wanted, 30)
 
 
 ## The twins want a finish line for their boat race: a ring, in green, that snaps.
@@ -52,7 +52,7 @@ static func _twins() -> Wish:
 		WishTrait.in_colours([StarColours.Id.GREEN], 0.35),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, 0.5),
 	]
-	return Wish.new("TWINS_RACE", "twins", wanted, 58)
+	return Wish.new("TWINS_RACE", "twins", wanted, 38)
 
 
 ## The fisherman wants the boats to see it from the far bank: white, big, lasting.
@@ -62,7 +62,7 @@ static func _edvin() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SIZE, 62.0),
 		WishTrait.ranged(WishTrait.Kind.DENSITY, 0.55),
 	]
-	return Wish.new("EDVIN_HARBOUR", "edvin", wanted, 84)
+	return Wish.new("EDVIN_HARBOUR", "edvin", wanted, 55)
 
 
 ## The teacher's class drew a heart for the caretaker who retires.
@@ -72,7 +72,7 @@ static func _ada() -> Wish:
 		WishTrait.in_colours([StarColours.Id.PINK], 0.6),
 		WishTrait.ranged(WishTrait.Kind.SYMMETRY, 0.62),
 	]
-	return Wish.new("ADA_SCHOOL", "ada", wanted, 76)
+	return Wish.new("ADA_SCHOOL", "ada", wanted, 49)
 
 
 ## The widower remembers a willow over the water and a long goodbye.
@@ -83,7 +83,7 @@ static func _anselm() -> Wish:
 		WishTrait.in_colours([StarColours.Id.GOLD], 0.5),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.42),
 	]
-	return Wish.new("ANSELM_WILLOW", "anselm", wanted, 84)
+	return Wish.new("ANSELM_WILLOW", "anselm", wanted, 55)
 
 
 ## The ferry captain retires her old boat for a new one: one thing that becomes another.
@@ -93,7 +93,7 @@ static func _ines() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.CONTRAST, 0.45),
 		WishTrait.ranged(WishTrait.Kind.SIZE, 60.0),
 	]
-	return Wish.new("INES_FERRY", "ines", wanted, 88)
+	return Wish.new("INES_FERRY", "ines", wanted, 57)
 
 
 ## Thirty-one animals under one bed: nothing that bangs, and still worth looking up for.
@@ -103,7 +103,7 @@ static func _signe_shelter() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.DURATION, 3.6),
 		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.75),
 	]
-	return Wish.new("SIGNE_SHELTER", "signe", wanted, 78)
+	return Wish.new("SIGNE_SHELTER", "signe", wanted, 51)
 
 
 ## Nine days retired. Nine lights, evenly spaced; he will count them.
@@ -113,7 +113,7 @@ static func _holm_nine() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SYMMETRY, 0.7),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.5),
 	]
-	return Wish.new("HOLM_NINE", "holm", wanted, 64)
+	return Wish.new("HOLM_NINE", "holm", wanted, 42)
 
 
 ## Two bags the chandlery cannot sell. Nothing else goes in, and they should not look alike.
@@ -122,7 +122,7 @@ static func _rasmus_crate() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.CONTRAST, 0.5),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, 0.5),
 	]
-	return Wish.new("RASMUS_CRATE", "rasmus", wanted, 70).from_tin(
+	return Wish.new("RASMUS_CRATE", "rasmus", wanted, 46).from_tin(
 		OldShells.tin(
 			Casings.Id.FOUR,
 			{
@@ -140,7 +140,7 @@ static func _twins_quarrel() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.36),
 		WishTrait.in_colours([StarColours.Id.RED, StarColours.Id.GREEN], 0.22),
 	]
-	return Wish.new("TWINS_QUARREL", "twins", wanted, 82)
+	return Wish.new("TWINS_QUARREL", "twins", wanted, 53)
 
 
 ## The colours of the town, large enough for the council, short enough for the agenda.
@@ -150,7 +150,7 @@ static func _birgit_agenda() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SIZE, 62.0),
 		WishTrait.ranged(WishTrait.Kind.DURATION, -INF, 3.4),
 	]
-	return Wish.new("BIRGIT_AGENDA", "birgit", wanted, 96)
+	return Wish.new("BIRGIT_AGENDA", "birgit", wanted, 62)
 
 
 ## A shell from Ilse's shelf that lost half its stars. What is left in it stays.
@@ -160,7 +160,7 @@ static func _marta_shop() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.WARMTH, 0.6),
 		WishTrait.ranged(WishTrait.Kind.DENSITY, 0.6),
 	]
-	return Wish.new("MARTA_SHOP", "marta", wanted, 84).repairing(OldShells.torn_loaf())
+	return Wish.new("MARTA_SHOP", "marta", wanted, 55).repairing(OldShells.torn_loaf())
 
 
 ## Thirty years of harbour wall: long, silver, and it must not fall over at once.
@@ -170,7 +170,7 @@ static func _holm_wall() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.DURATION, 4.2),
 		WishTrait.ranged(WishTrait.Kind.SIZE, 60.0),
 	]
-	return Wish.new("HOLM_WALL", "holm", wanted, 98)
+	return Wish.new("HOLM_WALL", "holm", wanted, 64)
 
 
 ## For a boat behind the headland: high above the rock, red, and wide.
@@ -180,7 +180,7 @@ static func _edvin_flare() -> Wish:
 		WishTrait.in_colours([StarColours.Id.RED], 0.6),
 		WishTrait.ranged(WishTrait.Kind.SIZE, 70.0),
 	]
-	return Wish.new("EDVIN_FLARE", "edvin", wanted, 112)
+	return Wish.new("EDVIN_FLARE", "edvin", wanted, 73)
 
 
 ## The first letter of the old ferry, for those who stand behind it.
@@ -190,7 +190,7 @@ static func _ines_behind() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.SIZE, 50.0),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.55),
 	]
-	return Wish.new("INES_BEHIND", "ines", wanted, 104)
+	return Wish.new("INES_BEHIND", "ines", wanted, 68)
 
 
 ## One boat inside the other, because there are two now.
@@ -200,7 +200,7 @@ static func _twins_two() -> Wish:
 		WishTrait.in_colours([StarColours.Id.GREEN, StarColours.Id.ORANGE], 0.25),
 		WishTrait.ranged(WishTrait.Kind.SIZE, 45.0),
 	]
-	return Wish.new("TWINS_TWO", "twins", wanted, 98)
+	return Wish.new("TWINS_TWO", "twins", wanted, 64)
 
 
 ## The third class has pressed two hundred leaves. This one falls by itself.
@@ -210,7 +210,7 @@ static func _ada_leaves() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.DURATION, 5.0),
 		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.8),
 	]
-	return Wish.new("ADA_LEAVES", "ada", wanted, 110)
+	return Wish.new("ADA_LEAVES", "ada", wanted, 72)
 
 
 ## A photograph gone brown. What colour it was he does not remember; the picture shows the rest.
@@ -218,7 +218,7 @@ static func _anselm_photo() -> Wish:
 	var wanted: Array[WishTrait] = [
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.4),
 	]
-	return Wish.new("ANSELM_PHOTO", "anselm", wanted, 116).from_photo(OldShells.photograph())
+	return Wish.new("ANSELM_PHOTO", "anselm", wanted, 75).from_photo(OldShells.photograph())
 
 
 ## Embers under a pot, for people who come in from the cold.
@@ -228,7 +228,7 @@ static func _marta_soup() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.DURATION, 3.8),
 		WishTrait.ranged(WishTrait.Kind.SIZE, -INF, 48.0),
 	]
-	return Wish.new("MARTA_SOUP", "marta", wanted, 90)
+	return Wish.new("MARTA_SOUP", "marta", wanted, 58)
 
 
 ## Forty geese cross at a hundred metres. Stay under them and do not shout.
@@ -238,4 +238,4 @@ static func _signe_geese() -> Wish:
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.3),
 		WishTrait.ranged(WishTrait.Kind.DENSITY, 0.5),
 	]
-	return Wish.new("SIGNE_GEESE", "signe", wanted, 104)
+	return Wish.new("SIGNE_GEESE", "signe", wanted, 68)

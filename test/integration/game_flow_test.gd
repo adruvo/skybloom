@@ -195,6 +195,27 @@ func test_pouring_can_be_switched_on_and_off_instead_of_held() -> void:
 	assert_float(bench.design.charge).is_equal(poured)
 
 
+## A button under the mouse takes the release for itself; the hand must let go all the same.
+func test_the_hand_lets_go_when_the_release_never_arrives() -> void:
+	var runner: GdUnitSceneRunner = await _at_the_stars()
+	var stage: BenchStage = _game(runner).stage
+	var view: BenchView = stage.view
+	view.choose_tool(Catalogue.Tool.POUR)
+	var press: InputEventAction = InputEventAction.new()
+	press.action = &"use"
+	press.pressed = true
+	Input.action_press(&"use")
+	view.handle(press)
+	await runner.simulate_frames(2)
+	var laid: int = view.state.points().size()
+	assert_int(laid).is_greater(0)
+	Input.action_release(&"use")
+	await runner.simulate_frames(2)
+	view.pointer.place(view.pointer.position + Vector2(180.0, 0.0))
+	await runner.simulate_frames(3)
+	assert_int(view.state.points().size()).is_equal(laid)
+
+
 func test_volleys_are_composed_with_keys_and_fly_together() -> void:
 	var story: Campaign = Campaign.new()
 	story.recipes = Shells.recipes(6)
@@ -256,8 +277,8 @@ func test_the_store_sells_what_stands_on_its_shelves() -> void:
 	assert_bool(game.world.store.visible).is_true()
 	assert_float(Store.place_of(kinds.size() - 1, false).x).is_less(Store.WIDE)
 	for kind: int in kinds:
-		assert_object(view.good_of(kind, false)).is_not_null()
-	var good: StoreGood = view.good_of(kinds[-1], false)
+		assert_object(view.good_of(kind, StoreGood.Shelf.STARS)).is_not_null()
+	var good: StoreGood = view.good_of(kinds[-1], StoreGood.Shelf.STARS)
 	var money: int = game.campaign.money
 	var before: int = good.owned()
 	good.grab_focus()
@@ -285,9 +306,15 @@ func test_the_workshop_fills_up_with_the_story() -> void:
 		assert_bool(room.part("Keep_" + keepsake).visible).is_false()
 		story.verdicts[asked] = Verdict.new()
 	story.evening = Calendar.size() - 1
+	for comfort: int in Comforts.TABLE.size():
+		assert_bool(room.part("Comfort_" + Comforts.name_of(comfort)).visible).is_false()
+		var piece: MeshInstance3D = auto_free(room.furnishing.on_shelf(comfort))
+		assert_object(piece.mesh).is_not_null()
+		story.comforts.append(Comforts.name_of(comfort))
 	for kind: int in Catalogue.kinds(story.evening):
 		story.stock.add_stars(kind, Catalogue.BAG)
 	room.furnishing.show_story(story)
+	assert_bool(room.part("Comfort_RUG").visible).is_true()
 	assert_int(room.furnishing.get_child_count()).is_greater(empty + 30)
 	for row: Array in Keepsakes.TABLE:
 		var keepsake: String = row[0]

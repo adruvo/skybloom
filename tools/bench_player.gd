@@ -87,9 +87,9 @@ func _supply(plan: SolverBot.Plan, wish: Wish) -> void:
 		return
 	for kind: int in bags:
 		for bag: int in bags[kind]:
-			await _buy(store.view.good_of(kind, false))
+			await _buy(store.view.good_of(kind, StoreGood.Shelf.STARS))
 	if buys_casing:
-		await _buy(store.view.good_of(plan.casing, true))
+		await _buy(store.view.good_of(plan.casing, StoreGood.Shelf.CASINGS))
 	await _hands.wait(0.5)
 	await _shoot("store")
 	await _hands.key(KEY_ESCAPE)
@@ -127,7 +127,8 @@ func _fill(plan: SolverBot.Plan) -> void:
 			await _hands.click(_eyes.in_bowl(BenchGeometry.Layer.PLATE, place))
 	else:
 		await _choose(plan.tool, plan.layer, plan.kind)
-		await _hands.move_to(_eyes.in_bowl(plan.layer, Vector2(0.8, 0.0)))
+		var on: BenchGeometry.Layer = BenchState.tool_layer(plan.tool, plan.layer)
+		await _hands.move_to(_eyes.in_bowl(on, Vector2(0.8, 0.0)))
 		await _hands.wait(0.2)
 		await _shoot("ghosts")
 		await _sweep(plan.tool, plan.layer, 0 if plan.mixed else SolverBot.NOTHING)
@@ -169,6 +170,8 @@ func _choose(tool: Catalogue.Tool, layer: BenchGeometry.Layer, kind: int) -> voi
 
 ## Goes round with the button held until the bowl takes no more, or only over its slices.
 func _sweep(tool: Catalogue.Tool, layer: BenchGeometry.Layer, slice: int) -> void:
+	# Moulds lie on the plate, above the layer that the plan names.
+	var on: BenchGeometry.Layer = BenchState.tool_layer(tool, layer)
 	for circle: int in range(SolverBot.CIRCLES - 1, -1, -1):
 		if tool == Catalogue.Tool.RING and circle != RING_CIRCLE:
 			continue
@@ -183,7 +186,7 @@ func _sweep(tool: Catalogue.Tool, layer: BenchGeometry.Layer, slice: int) -> voi
 			var is_ours: bool = slice == SolverBot.NOTHING or SolverBot.slice_of(turn) == slice
 			if is_down and not is_ours:
 				await _hands.mouse(at, false)
-			at = _eyes.in_bowl(layer, Vector2.from_angle(TAU * turn) * away)
+			at = _eyes.in_bowl(on, Vector2.from_angle(TAU * turn) * away)
 			await _hands.move_to(at, is_down and is_ours)
 			if is_ours and not is_down:
 				await _hands.mouse(at, true)

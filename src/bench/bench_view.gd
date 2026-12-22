@@ -235,6 +235,9 @@ func _process(delta: float) -> void:
 	if shelf.visible:
 		shelf.hover(on_plane(0.012), delta)
 	_current.hover(delta)
+	# A button on the screen swallows the release when the mouse is let go above it.
+	if _holding and not Settings.data.toggle_holds and not Input.is_action_pressed(&"use"):
+		_release()
 	if _holding:
 		_current.hold(delta)
 

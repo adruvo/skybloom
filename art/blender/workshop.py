@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
+from comforts import build_comforts  # noqa: E402
 from furniture import barrel, build_jar, coil, crate, rack  # noqa: E402
 
 TOP = 0.95  # bench top
@@ -418,6 +419,7 @@ def main():
     build_shelves(rng)
     build_jar()
     build_keepsakes()
+    build_comforts()
     build_clutter(rng)
     build_shell()
     build_tools()

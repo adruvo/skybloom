@@ -294,6 +294,7 @@ PLAN_SKIP,Leave it out,Vynechať
 WEEK_NEXT,Next week,Ďalší týždeň
 STORY_SO_FAR,This is as far as the story goes for now. Spring comes with the next part.,Potiaľto zatiaľ siaha príbeh. Jar príde s ďalšou časťou.
 SHOP_NEW,new,nové
+SHOP_YOURS,"Yours. It is waiting in the workshop.","Tvoje. Čaká to v dielni."
 SHOP_TOO_DEAR,not enough money,nestačia peniaze
 HINT_TAKE,Take it,Vziať
 KEEPSAKE_LEFT,Left on the bench,Zostalo na stole

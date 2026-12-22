@@ -142,15 +142,17 @@ puts them on one sheet (needs Pillow).
 
 `tools\bench.cmd` plays the finale of the design document: sixty big shells within five
 seconds over the whole bay with mirror, lights and glow. It prints GPU and CPU time per frame,
-then holds the fullest moment still: its fastest frames say what the picture costs when
-another program uses the card too.
+then holds 21 moments of it still for a second each. The fastest tenth of those frames says what
+the picture costs when another program uses the card too ("card to itself").
 Results are kept in [plan.md](plan.md).
 
 ## Flashes
 
 `tools\flash_check.cmd calm` (or `normal`) plays the same finale frame by frame, `calm:show` the
-end of the first show as the crowd sees it, and counts flashes in a grid of 48 x 27 cells with the definition of WCAG 2.3.1. `calm` fails when
-any place flashes more than three times within a second; `normal` only reports.
+end of the first show as the crowd sees it, and counts flashes in a grid of 48 x 27 cells with the
+definition of WCAG 2.3.1. `calm` fails when any place flashes more than three times within a
+second, `normal` when more than 2.8 percent of the picture does. The camera stands still, so two
+runs see the same pictures and give the same numbers.
 
 ## CI
 

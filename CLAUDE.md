@@ -72,6 +72,8 @@ tools\steam_check.cmd                check the Steam adapter against the running
   that is placed by anchors (see `Juice.slide_in`).
 - A `SceneTree` script run with `-s` cannot use autoload names in `_init`. Tools that need
   autoloads work in `_process`.
+- After a change of a town surface in `Materials.TABLE` the town must be imported again: delete
+  `.godot/imported/town.glb*` and run the import. `one_surface_test.gd` fails until then.
 - Folders `out/`, `build/` and `reports/` hold a `.gdignore` so Godot does not import
   screenshots and builds. Keep those files.
 - gdUnit4 `scene_runner` scenes must not call `SceneRouter.go_to`: it would replace the

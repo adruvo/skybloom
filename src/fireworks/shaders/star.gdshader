@@ -12,8 +12,13 @@ global uniform float sky_time;
 // 1 normal, 0 photosensitivity mode: no strobe, soft break flash.
 global uniform float flash_limit;
 
+// True in the buffer of a crowded sky: one layer of sparks instead of two.
+uniform bool crowded = false;
+
 const float SMALLEST_PIXELS = 1.25;
 const float HEAD_REACH = 2.6;
+// The waves smear the mirror anyway, so only the stars that lead leave a tail in the water.
+const float MIRROR_TAIL_FROM = 0.5;
 // Glowing charcoal and metal: what every star leaves behind, whatever its own colour.
 const vec3 HOT_GRAIN = vec3(1.0, 0.66, 0.30);
 const vec3 COLD_GRAIN = vec3(0.85, 0.20, 0.045);
@@ -71,8 +76,11 @@ void vertex() {
 	float age = sky_time - birth;
 	life = vec4(ignite, end, age, strength);
 	float linger = grains.x > 0.0 ? shape.x : 0.12;
+	bool is_faint_in_water = (
+		CAMERA_POSITION_WORLD.y < 0.0 && VERTEX.z < 0.5 && strength < MIRROR_TAIL_FROM
+	);
 
-	if (age < ignite || age > end + linger) {
+	if (age < ignite || age > end + linger || is_faint_in_water) {
 		POSITION = vec4(0.0, 0.0, -2.0, 1.0);
 	} else {
 		bool is_head = VERTEX.z > 0.5;
@@ -145,9 +153,16 @@ float grain_light(float rate, float salt) {
 float strobe_level(float hz) {
 	float beat = fract(life.z * hz * (0.75 + 0.5 * seed) + seed * 7.0);
 	float hard = smoothstep(0.0, 0.05, beat) * (1.0 - smoothstep(0.16, 0.26, beat));
+	// Hundreds of blinking stars over each other are one big flash; in a full sky they glimmer.
+	hard = crowded ? 0.22 + 0.4 * hard : hard;
 	return mix(0.28, hard, flash_limit);
 }
 
+// Share of the break flash that is left when the sky is full: sixty of them would be a strobe.
+const float CROWD_FLASH = 0.15;
+const float CROWD_HEAD = 0.78;
+// Seconds a break needs to reach full light in a full sky.
+const float CROWD_RISE = 0.35;
 const float CALM_SWELL = 1.6;
 const float CALM_HEAD = 0.32;
 const float CALM_LIGHT = 0.21;
@@ -167,7 +182,7 @@ vec3 head() {
 	if (family == FLASH) {
 		vec3 burst = mix(vec3(1.0, 0.93, 0.80), colour_a, 0.35);
 		vec3 light = burst * (3.0 * exp(-d * 60.0) + 0.55 * exp(-d * 9.0) + 0.10 * edge) * edge;
-		return light * shape.z * head_level * life.w * mix(0.012, 1.0, flash_limit);
+		return light * shape.z * head_level * life.w * mix(0.012, crowded ? CROWD_FLASH : 1.0, flash_limit);
 	}
 	float core = exp(-d * 85.0);
 	float corona = exp(-d * 22.0);
@@ -175,16 +190,17 @@ vec3 head() {
 	vec3 colour = stage_colour(life.z);
 	float along = (life.z - life.x) / (life.y - life.x);
 	// White hot when it lights, its own colour for most of its life, ember red at the end.
-	float hot = mix(0.70 * flash_limit, 0.12, smoothstep(0.0, 0.3, along));
+	float hot = mix((crowded ? 0.4 : 0.70) * flash_limit, 0.12, smoothstep(0.0, 0.3, along));
 	colour = mix(colour, colour * vec3(1.0, 0.55, 0.32), smoothstep(0.72, 1.0, along) * 0.8);
 	vec3 light = mix(colour, vec3(1.0, 0.97, 0.90), hot) * core * 4.2;
 	light += colour * (corona * 0.8 + halo * 0.05);
-	light *= flicker(life.z) * mix(mix(0.75, 1.5, flash_limit), 0.75, smoothstep(0.0, 0.7, along));
+	float start = crowded ? 0.35 + 0.6 * smoothstep(0.0, CROWD_RISE, life.z - life.x) : 1.5;
+	light *= flicker(life.z) * mix(mix(0.75, start, flash_limit), 0.75, smoothstep(0.0, 0.7, along));
 	if (family == CRACKLE_BIT) {
 		light *= mix(0.12, 1.0, flash_limit);
 	}
 	// Calm: many heads crossing one place blink there, however steady each of them is.
-	light *= mix(CALM_HEAD, 1.0, flash_limit);
+	light *= mix(CALM_HEAD, crowded ? CROWD_HEAD : 1.0, flash_limit);
 	return light * edge * shape.z * head_level * life.w;
 }
 
@@ -199,7 +215,12 @@ vec3 tail() {
 	vec3 burning = mix(colour, HOT_GRAIN * dot(colour, vec3(0.4)), cooling * 0.65);
 	vec3 light = burning * shape.w * profile * (0.03 * fresh + 0.55 * pow(fresh, 7.0));
 	if (grains.x > 0.0) {
-		float sum = grain_light(grains.x, 1.0) + grain_light(grains.x * 0.61, 2.0);
+		float sum = grain_light(grains.x, 1.0);
+		if (crowded) {
+			sum *= 1.6;
+		} else {
+			sum += grain_light(grains.x * 0.61, 2.0);
+		}
 		float cold = clamp(trail.y / (grains.z * 2.0), 0.0, 1.0);
 		vec3 grain = mix(mix(colour, HOT_GRAIN, 0.22), mix(colour, vec3(1.0), 0.12) * COLD_GRAIN, cold);
 		light += grain * sum * smoothstep(0.0, 0.25, fresh) * 1.35;

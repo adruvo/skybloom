@@ -1,17 +1,24 @@
 extends Node
 ## Performance bench of the finale in the design document: sixty big shells with sixty
 ## thousand stars at once, over the whole bay with its mirror, lights and glow.
-## Prints GPU and CPU time per frame. Budget on an RTX 3070 Ti: GPU under 6 ms, CPU under 1.
-## A bloom is a function of time, so after the run the fullest moment is held still for a while.
-## Its fastest frames say what the picture costs when other programs leave the card alone.
+## Budget on an RTX 3070 Ti: GPU under 6 ms, CPU (script and render setup together) under 1.
 ##
-## Run: tools\bench.cmd [WxH]          (or: godot --path . -- --bench)
+## First the finale plays once; that run gives the CPU times and what the card really needed.
+## A bloom is a function of time, so afterwards MOMENTS moments of the same finale are held
+## still, each for HOLD frames. The fastest tenth of those frames says what the picture costs
+## when no other program uses the card in between. On an idle card both say the same.
+##
+## Run: tools\bench.cmd [parts to leave out]          (or: godot --path . -- --bench)
 
 const FROM: float = 7.0
 const UNTIL: float = 17.0
 const STEP: float = 1.0 / 60.0
 const WARMUP: int = 40
-const HOLD: int = 700
+const MOMENTS: int = 21
+const HOLD: int = 60
+## Frames until the times of a new moment arrive from the card.
+const SETTLE: int = 6
+const FASTEST: float = 0.1
 
 var argument: String = ""
 
@@ -22,9 +29,10 @@ var _stars: int = 0
 var _gpu: PackedFloat32Array = PackedFloat32Array()
 var _cpu: PackedFloat32Array = PackedFloat32Array()
 var _script: PackedFloat32Array = PackedFloat32Array()
-var _held: PackedFloat32Array = PackedFloat32Array()
+var _held: Array[PackedFloat32Array] = []
+var _held_cpu: PackedFloat32Array = PackedFloat32Array()
 var _most_alive: int = 0
-var _fullest: float = FROM
+var _viewports: Array[RID] = []
 
 
 func _ready() -> void:
@@ -40,42 +48,52 @@ func _ready() -> void:
 	rig.camera.fov = 74.0
 	_stars = Finale.launch(_bay.sky, 0 if argument == "empty" else 60)
 	_leave_out()
-	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	_viewports.append(get_viewport().get_viewport_rid())
 	for mirror: Node in _bay.find_children("*", "SubViewport", true, false):
 		var viewport: SubViewport = mirror
-		RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(), true)
+		_viewports.append(viewport.get_viewport_rid())
+	for viewport: RID in _viewports:
+		RenderingServer.viewport_set_measure_render_time(viewport, true)
 
 
 func _process(_delta: float) -> void:
 	_frame += 1
+	var is_held: bool = _time > UNTIL
+	@warning_ignore("integer_division")
+	var moment: int = _held_cpu.size() / HOLD
 	var begin: int = Time.get_ticks_usec()
-	_bay.set_time(_fullest if _time > UNTIL else _time)
+	_bay.set_time(moment_time(moment) if is_held else _time)
 	var spent: float = float(Time.get_ticks_usec() - begin) / 1000.0
 	if _frame <= WARMUP:
 		return
-	var holding: bool = _time > UNTIL
-	if not holding and _alive() > _most_alive:
-		_most_alive = _alive()
-		_fullest = _time
 	var gpu: float = 0.0
 	var cpu: float = 0.0
-	var viewports: Array[RID] = [get_viewport().get_viewport_rid()]
-	for mirror: Node in _bay.find_children("*", "SubViewport", true, false):
-		var viewport: SubViewport = mirror
-		viewports.append(viewport.get_viewport_rid())
-	for viewport: RID in viewports:
+	for viewport: RID in _viewports:
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(viewport)
-	if holding:
-		_held.append(gpu)
-		if _held.size() >= HOLD:
-			_report()
-			get_tree().quit()
+	if is_held:
+		_hold(moment, gpu, cpu)
 		return
+	_most_alive = maxi(_most_alive, _alive())
 	_time += STEP
 	_script.append(spent)
 	_gpu.append(gpu)
 	_cpu.append(cpu)
+
+
+static func moment_time(moment: int) -> float:
+	return lerpf(FROM, UNTIL, float(moment) / float(MOMENTS - 1))
+
+
+func _hold(moment: int, gpu: float, cpu: float) -> void:
+	if moment >= _held.size():
+		_held.append(PackedFloat32Array())
+	if _held_cpu.size() % HOLD >= SETTLE:
+		_held[moment].append(gpu)
+	_held_cpu.append(cpu)
+	if _held_cpu.size() >= HOLD * MOMENTS:
+		_report()
+		get_tree().quit()
 
 
 ## Switches parts off by name (--bench=mirror,smoke,stars,halo,msaa) to see what each costs;
@@ -105,16 +123,29 @@ func _report() -> void:
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	print("BENCH finale at %s window %s" % [size, DisplayServer.window_get_size()])
 	print("BENCH stars laid %d, most points of light at once %d" % [_stars, _most_alive])
-	_line("GPU, bay and mirror", _gpu)
+	print("BENCH draws %d" % _draws())
 	_line("CPU, render setup", _cpu)
 	_line("CPU, script", _script)
-	_held.sort()
-	print(
-		(
-			"BENCH fullest moment held: fastest tenth %.2f ms, middle %.2f ms"
-			% [_held[int(float(HOLD) * 0.1)], _held[int(float(HOLD) * 0.5)]]
-		)
-	)
+	_line("GPU as it played", _gpu)
+	var clean: PackedFloat32Array = PackedFloat32Array()
+	for frames: PackedFloat32Array in _held:
+		frames.sort()
+		clean.append(frames[int(float(frames.size()) * FASTEST)])
+	_line("GPU, card to itself", clean)
+	print("BENCH GPU by moment %s" % str(clean))
+
+
+func _draws() -> int:
+	var result: int = 0
+	for viewport: RID in _viewports:
+		for kind: int in [
+			RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+			RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW,
+		]:
+			result += RenderingServer.viewport_get_render_info(
+				viewport, kind, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
+			)
+	return result
 
 
 func _line(label: String, samples: PackedFloat32Array) -> void:
@@ -125,10 +156,11 @@ func _line(label: String, samples: PackedFloat32Array) -> void:
 		total += value
 	print(
 		(
-			"BENCH %-22s avg %.2f ms, p95 %.2f ms, max %.2f ms"
+			"BENCH %-22s avg %.2f ms, middle %.2f ms, p95 %.2f ms, max %.2f ms"
 			% [
 				label,
 				total / float(sorted.size()),
+				sorted[int(float(sorted.size()) * 0.5)],
 				sorted[int(float(sorted.size()) * 0.95)],
 				sorted[-1]
 			]

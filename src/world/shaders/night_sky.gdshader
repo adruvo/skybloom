@@ -1,5 +1,4 @@
 shader_type sky;
-render_mode use_quarter_res_pass;
 // Late dusk over the bay: a warm rest of the day low on one side, stars above, a small moon.
 
 uniform vec3 zenith : source_color = vec3(0.010, 0.022, 0.048);

@@ -51,13 +51,15 @@ var _total: float = 0.0
 
 func _init() -> void:
 	var star_material: ShaderMaterial = _material(STAR_SHADER, 2)
+	var crowd_material: ShaderMaterial = _material(STAR_SHADER, 2)
+	crowd_material.set_shader_parameter(&"crowded", true)
 	_smoke_material = _material(SMOKE_SHADER, 0)
 	_halo_material = _material(HALO_SHADER, 1)
 	_smoke_material.set_shader_parameter(&"noise", _cloud_noise())
 	var quad: QuadMesh = QuadMesh.new()
 	quad.size = Vector2(2.0, 2.0)
 	_stars = ShellPool.new(null, star_material, SKY_LAYER, BloomBuffer.STRIDE)
-	_crowd_stars = ShellPool.new(null, star_material, SKY_LAYER, BloomBuffer.STRIDE)
+	_crowd_stars = ShellPool.new(null, crowd_material, SKY_LAYER, BloomBuffer.STRIDE)
 	_smoke = ShellPool.new(quad, _smoke_material, SMOKE_LAYER, SmokePuffs.STRIDE)
 	_halos = _make_halos(quad)
 	for node: Node3D in [_smoke, _halos, _stars, _crowd_stars]:

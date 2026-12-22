@@ -12,6 +12,8 @@ const MORTARS: Vector3 = Vector3(0.0, 1.6, -330.0)
 const MORTAR_GAP: float = 62.0
 ## From one shell of a volley to the next. A little nearer too, so they do not hide each other.
 const IN_A_ROW: Vector3 = Vector3(39.0, 0.0, 14.0)
+## The moon only draws the pier and the people on it; one shadow picture is enough for that.
+const MOON_SHADOWS: float = 60.0
 const RIPPLE: float = 0.13
 const ADAPT: float = 0.3
 ## Low quality draws the world smaller; words and buttons stay sharp.
@@ -43,7 +45,8 @@ func _ready() -> void:
 	_moon.light_color = Color(0.66, 0.78, 0.9)
 	_moon.light_energy = 0.16
 	_moon.shadow_enabled = true
-	_moon.directional_shadow_max_distance = 120.0
+	_moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_moon.directional_shadow_max_distance = MOON_SHADOWS
 	_moon.look_at_from_position(Vector3(42.0, 31.0, -85.0), Vector3.ZERO)
 	add_child(_moon)
 	set_quality(Settings.data.quality)
@@ -51,8 +54,10 @@ func _ready() -> void:
 
 func _add_town() -> void:
 	var town: Node3D = TOWN.instantiate()
-	Materials.dress(town)
 	MeshCrowd.gather(town)
+	for node: Node in town.get_children():
+		var part: GeometryInstance3D = node
+		part.material_override = OneSurface.material()
 	add_child(town)
 	for place: Vector3 in PIER_LAMPS:
 		var lamp: OmniLight3D = OmniLight3D.new()

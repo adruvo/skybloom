@@ -4,6 +4,7 @@ extends Node
 ##   finale     sixty shells                          show    the first show, most of all its end
 ##   calm       the finale in photosensitivity mode
 ##   single     small shells as the game frames them
+##   bay        the bay from every place outside
 ##   families   every star family at its best moment      sequence:FAMILY  12 frames of one
 
 ## Share of the burn at which each family looks most like itself.
@@ -31,6 +32,8 @@ func _ready() -> void:
 		await get_tree().process_frame
 	if argument.begins_with("sequence:"):
 		await _sequence(argument.get_slice(":", 1))
+	elif argument == "bay":
+		await _outside()
 	elif argument == "workshop":
 		await _workshop()
 	elif argument == "people":
@@ -73,6 +76,13 @@ func _sequence(key: String) -> void:
 		for frame: int in 12:
 			var at: float = bloom.burst_at - 0.3 + (span + 0.3) * float(frame) / 11.0
 			await _shot(at, "seq_%s_%02d" % [key.to_lower(), frame])
+
+
+## The bay without a shell, from every place outside the workshop.
+func _outside() -> void:
+	for shot: String in CameraRig.OUTSIDE:
+		_rig.cut_to(shot)
+		await _shot(3.0, "bay_%s" % shot)
 
 
 ## The room from the places the camera stands in the game.

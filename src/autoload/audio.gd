@@ -5,6 +5,8 @@ extends Node
 const SFX_PLAYERS: int = 8
 const UI_PLAYERS: int = 4
 const MUSIC_FADE_SECONDS: float = 1.6
+## The sound thread lets go of a stopped stream at its next mix. A few of them pass in this time.
+const LAST_MIX_MSEC: int = 60
 const FOLDER: String = "res://assets/audio/%s.ogg"
 
 var _streams: Dictionary[StringName, AudioStream] = {}
@@ -33,6 +35,14 @@ func _ready() -> void:
 	_ambience = _make_player(&"SFX")
 	_loops = _make_player(&"SFX")
 	get_tree().node_added.connect(_on_node_added)
+
+
+## The game ends: whatever still plays belongs to the sound thread, which has to give it back
+## before the engine counts what was left behind.
+func _exit_tree() -> void:
+	for player: AudioStreamPlayer in _sfx_players + _ui_players + [_music, _ambience, _loops]:
+		player.stop()
+	OS.delay_msec(LAST_MIX_MSEC)
 
 
 ## The sound with this name, loaded once. Null when there is no such file.

@@ -63,7 +63,11 @@ dimmer stars that swell after the burst, soft heads, no sparks in the tails) and
 `tools/flash_check.gd` counts flashes by WCAG 2.3.1 and fails when any
 place has more than three in a second. The water moves with the same clock as the sky.
 
-`MeshCrowd` turns repeated meshes of the town (1500 trees, houses) into a few MultiMeshes at load.
+Everything of the town that never moves is drawn with one material (`OneSurface`): the textures
+lie in arrays, `tools/import/town_import.gd` joins the surfaces of every mesh when the model is
+imported and writes layer, tint and glow into the vertices. `MeshCrowd` then turns repeated meshes
+(1500 trees, houses) into a few MultiMeshes. That happens at load and not at import, because an
+import without a graphics card loses the places of a MultiMesh.
 
 ## The story
 

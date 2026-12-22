@@ -7,7 +7,7 @@ extends Node
 ## Calm is held to more than that: nowhere in the picture more than three in a second.
 ##
 ## Run: tools\flash_check.cmd calm   (or normal, calm:show, normal:show). Plays the finale of
-## the bench, or the first show of the story as the crowd sees it. Exit code 1 when calm fails.
+## the bench, or the first show of the story as the crowd sees it. Exit code 1 over the limit.
 
 const COLUMNS: int = 48
 const ROWS: int = 27
@@ -42,6 +42,8 @@ func _ready() -> void:
 	Settings.use_path("user://flash_check.cfg")
 	_calm = argument.begins_with("calm")
 	Settings.set_photosensitive(_calm)
+	# The camera sways with the clock of the machine; every run has to see the same pictures.
+	Settings.set_reduced_motion(true)
 	_bay = Bay.new()
 	add_child(_bay)
 	_bay.sky.calm = _calm
@@ -83,7 +85,7 @@ func _run() -> void:
 	for count: int in _most:
 		places[count] += 1
 	print("FLASHES places by their most flashes in a second, from 0: %s" % str(places))
-	get_tree().quit(1 if over and _calm else 0)
+	get_tree().quit(1 if over else 0)
 
 
 func _look(picture: Image) -> void:

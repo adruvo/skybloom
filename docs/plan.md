@@ -26,22 +26,21 @@ Milestone 1 (the first week) is what this repository is about right now.
 
 ### Speed
 Measured on an RTX 3070 Ti at 1920x1080, quality high, with `tools\bench.cmd`: 60 shells, 64,202
-points of light at once, whole bay with its mirror. The card was idle before the runs.
+points of light at once, whole bay with its mirror.
 
-| | Budget | Measured | Before the shared buffers |
+| | Budget | Milestone 1 | Now |
 |---|---|---|---|
-| GPU, average | 6 ms | 6.2 to 6.4 ms | 5.9 ms |
-| GPU, fullest moment held still | 6 ms | 7.6 ms | 7.2 ms |
-| CPU, render setup | 1 ms together with script | 1.2 to 1.5 ms | 2.6 to 3.1 ms |
-| CPU, script | | 0.3 ms | 0.5 ms |
+| CPU, render setup | 1 ms together with script | 1.2 to 1.5 ms | 0.5 to 0.6 ms |
+| CPU, script | | 0.3 ms | 0.35 ms |
+| Draw calls | | 1323 | 172 |
+| GPU, average | 6 ms | 6.2 to 6.4 ms | open |
+| GPU, fullest moment held still | 6 ms | 7.6 ms | open |
 
-- All shells share three buffers and the 1500 trees are a few MultiMeshes. The CPU cost is half of
-  what it was and still about 1.5 to 1.8 ms instead of 1 ms.
-- What is left is the bay, not the fireworks: without a single shell the render setup already takes
-  about 1.1 ms. Candidates: houses with 8 or 9 materials each on one shared material, the mirror
-  every second frame.
-- The GPU budget is missed by a little: every star in the buffer now passes the vertex shader, also
-  before its launch and after its end. Candidate: shorter tails in the mirror.
+- The town is one material now (`OneSurface`), the moon has one shadow map for the near 60 m.
+- The GPU got less to do (one layer of sparks in a crowded sky, no tails of faint stars in the
+  mirror, fewer draws), but the numbers of milestone 1 come from an idle card and the new ones do
+  not exist on one yet: another program used the card during every run. In runs taken turn by turn
+  with milestone 1 the finale was faster, never proven under 6 ms.
 - Medium quality on Steam Deck class hardware is not measured.
 
 ### Flashes
@@ -51,15 +50,13 @@ in photosensitivity mode no place at all with more than 3.
 | | Finale of the bench | End of the first show |
 |---|---|---|
 | Photosensitivity mode | nowhere more than 2 | nowhere more than 3 |
-| Normal light | 3.3 percent, up to 7 | 2.5 percent, up to 6 |
+| Normal light | 2.3 percent, up to 7 | 2.2 percent, up to 6 |
 
-Normal light is over the limit in the finale of sixty big shells. No show of the first week can be
-that dense, but later ones can. The first start asks about light before anything flashes. The
+In a crowded sky strobes glimmer instead of blinking and breaks rise in a third of a second. The
 check is our own measurement, not a certified test (for example Harding), which is open for 1.0.
 
 ### Sharper finds
 - The programme board lists nine shells and shows five and a half at once.
-- One warning at exit: four resources still in use.
 
 ### Release (needs the owner)
 - Steamworks partner account, app ids, depots, store page, capsule art.

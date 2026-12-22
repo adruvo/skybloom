@@ -137,8 +137,7 @@ READY_SEEN,The sky showed:,Obloha ukázala:
 READY_TEST,Test it over the bay,Vyskúšať nad zálivom
 READY_DELIVER,Hand it over,Odovzdať
 READY_CHANGE,Change something:,Niečo zmeniť:
-REACTION_PAY,+%d crowns   +%d good name,+%d korún   +%d k dobrému menu
-SHOP_TITLE,The harbour store,Prístavný obchod
+REACTION_PAY,%+d crowns   %+d good name,%+d korún   %+d k dobrému menu
 SHOP_LEAVE,Lock up for tonight,Na dnes zamknúť
 SHOP_HAVE,you have %d,máš %d
 SHOP_BUY,%d crowns,%d korún
@@ -179,7 +178,7 @@ RESULT_TITLE,The smoke drifts off,Dym odpláva
 RESULT_TOWN_0,They clapped because they are polite. Marta says the first loaf is always for the birds.,"Tlieskali, lebo sú slušní. Marta vraví, že prvý bochník je vždy pre vtáky."
 RESULT_TOWN_1,"They clapped, and a few stayed on the pier, looking up, in case there was more.","Tlieskali a pár ľudí zostalo na móle a pozeralo hore, či nepríde ešte niečo."
 RESULT_TOWN_2,They were loud for a long time. The twins have already asked about next week.,Dlho boli hluční. Dvojčatá sa už pýtali na budúci týždeň.
-RESULT_TOWN_3,Nobody clapped. Not for a good while. Then everybody did at once.,Nikto netlieskal. Dobrú chvíľu. A potom všetci naraz.
+RESULT_TOWN_3,"First there was only the water. Then one pair of hands. Then everybody, all the way round the bay.","Najprv bolo počuť len vodu. Potom jeden pár rúk. Potom všetkých, dookola celého zálivu."
 RESULT_SCORE,%d of 100,%d zo 100
 RESULT_PAY,The town paid %d crowns.,Mesto zaplatilo %d korún.
 RESULT_AGAIN,Compose it again,Zložiť ho znova
@@ -282,7 +281,6 @@ BENCH_CONTRAST_1,the colours tease each other,farby sa doberajú
 BENCH_CONTRAST_2,the colours quarrel,farby sa hádajú
 PLAN_SKIP,Leave it out,Vynechať
 WEEK_NEXT,Next week,Ďalší týždeň
-STORY_SO_FAR,This is as far as the story goes for now. Spring comes with the next part.,Potiaľto zatiaľ siaha príbeh. Jar príde s ďalšou časťou.
 SHOP_NEW,new,nové
 SHOP_YOURS,Yours. It is waiting in the workshop.,Tvoje. Čaká to v dielni.
 SHOP_TOO_DEAR,not enough money,nestačia peniaze
@@ -318,3 +316,86 @@ FUSE_TOP,Opens at the very top,Otvorí sa úplne hore
 FUSE_EARLY,Opens on the way up,Otvorí sa cestou hore
 FUSE_LATE,Opens on the way down,Otvorí sa cestou dole
 PLAN_ALL,All,Všetky
+NUMBER_LIGHTS,%d lights,svetiel: %d
+NUMBER_ARMS,%d arms,ramien: %d
+NUMBER_ARMS_NONE,no clear arms,žiadne jasné ramená
+NUMBER_BREAKS,opens %d times,otvorí sa %d-krát
+NUMBER_LATER,the last one %.1f s after the first,posledná %.1f s po prvej
+NUMBER_MOMENT,opens after %.1f s,otvorí sa po %.1f s
+NUMBER_HEIGHT,%d m up,vo výške %d m
+NUMBER_WIDE,%d m across,priemer %d m
+NUMBER_LOWEST,ends %d m above the water,končí %d m nad vodou
+NUMBER_LOWEST_UNDER,goes %d m into the water,končí %d m pod vodou
+NUMBER_LONG,burns for %.1f s,horí %.1f s
+NUMBER_LOUD,"loudness %d, a door is 53","hlučnosť %d, dvere majú 53"
+SHOP_BAG,%d stars for %d crowns,%d hviezd za %d korún
+SHOP_HAVE_CASINGS,%d on the shelf,na polici: %d
+SHOP_NAME_FIRST,Only for a good name of %d,Len pre dobré meno od %d
+SHOP_RETURN,Give the last one back,Vrátiť posledný nákup
+HINT_RETURN,Give back,Vrátiť
+HINT_SLOW,Slow glass,Pomalé sklo
+NAIL_TITLE,On the nail: these would come back for a better one.,Na klinci: títo by si prišli po lepšiu.
+NAIL_HANGS,"The slip hangs on the nail. They would come back for a better one, any evening.",Lístok visí na klinci. Po lepšiu by prišli ktorýkoľvek večer.
+NAIL_DOWN,The slip comes off the nail.,Lístok ide dolu z klinca.
+NAIL_BACK,Hang the slip back,Zavesiť lístok späť
+NAME_0,"""Is somebody in there again?""","""Je tam zase niekto?"""
+NAME_1,"""The one in Ilse's workshop.""","""Ten niekto v Ilsinej dielni."""
+NAME_2,"""Ask at the workshop.""","""Spýtaj sa v dielni."""
+NAME_3,"""Our workshop.""","""Naša dielňa."""
+NAME_4,"""They come from the inland villages for it.""","""Chodia sem kvôli tomu až z vnútrozemia."""
+NAME_5,"""Like Ilse. No. Like you.""","""Ako Ilse. Nie. Po svojom."""
+HIT_ON_TIME,On time!,Presne!
+HIT_EARLY,Early,Skoro
+HIT_LATE,Late,Neskoro
+HIT_CREW,The crew did it,Odpálila posádka
+RESULT_HAND,"By your hand: %d of %d on time, %+d crowns.","Tvojou rukou: %d z %d načas, %+d korún."
+TOOL_SHELL,Small shell,Malá guľa
+TOOL_FISH,Fish mould,Forma s rybou
+TOOL_CROWN,Crown mould,Forma s korunou
+HELP_STARS_SHELL,"A small finished shell goes in whole, before the stars. It takes its stars from the colour you hold.","Malá hotová guľa ide dnu celá, ešte pred hviezdami. Hviezdy do nej idú z farby, ktorú držíš."
+HELP_STARS_FISH,The fish mould lies on paper. Hold and follow its edge.,Forma s rybou leží na papieri. Drž a choď po jej okraji.
+HELP_STARS_FISH_ONCE,The fish mould lies on paper. Press once and follow its edge.,Forma s rybou leží na papieri. Stlač raz a choď po jej okraji.
+HELP_STARS_CROWN,The crown mould lies on paper. Hold and follow its edge.,Forma s korunou leží na papieri. Drž a choď po jej okraji.
+HELP_STARS_CROWN_ONCE,The crown mould lies on paper. Press once and follow its edge.,Forma s korunou leží na papieri. Stlač raz a choď po jej okraji.
+SHAPE_CLOCK,a clock face,ciferník
+SHAPE_FISH,a fish,ryba
+SHAPE_QUESTION,a question mark,otáznik
+SHAPE_CROWN,a crown,koruna
+SHAPE_LETTER_K,the letter K,písmeno K
+RULE_SOFT_LANDING,a soft landing,mäkké pristátie
+RULE_SOFT_LANDING_TEXT,The end grew quiet step by step and never let go of anybody.,Koniec tíchol krok za krokom a nikoho nepustil.
+RULE_HELD_BREATH,a held breath,zadržaný dych
+RULE_HELD_BREATH_TEXT,The quiet part had something to look at. The whole bay held its breath.,V tichej časti sa bolo na čo pozerať. Celý záliv zadržal dych.
+REFUSED_NO_ROOM,No room for a small shell here,Pre malú guľu tu nie je miesto
+REFUSED_NO_CASING,No small casings left,Malé obaly sa minuli
+GOOD_SCALE,A powder scale,Váha na prach
+GOOD_SCALE_TEXT,"For the bench. The charge stops at every mark, and the shell says what it weighs.","Na stôl. Náplň sa zastaví na každej značke, takže ju vieš zopakovať na zrnko."
+GOOD_WINDER,A paper winder,Navíjačka papiera
+GOOD_WINDER_TEXT,From a sausage factory. One turn of the handle and all the sheets are on.,Z továrne na klobásy. Jedno otočenie kľukou a všetky hárky sú na mieste.
+GOOD_TWIN_RACK,A second test mortar,Druhý skúšobný mažiar
+GOOD_TWIN_RACK_TEXT,Every test flight goes up next to the one before it. You see what you have changed.,"Každý skúšobný let vyletí vedľa toho predošlého. Uvidíš, čo sa zmenilo."
+GOOD_SLOW_GLASS,A slow glass,Pomalé sklo
+GOOD_SLOW_GLASS_TEXT,"You look through it at a test flight, and the flight takes its time. Rasmus does not know how it works. It says so on the box.","Pozeráš sa cez neho na skúšobný let a let si dá načas. Rasmus nevie, ako to funguje. Je to napísané aj na škatuli."
+GOOD_SIXTH_MORTAR,A sixth mortar,Šiesty mažiar
+GOOD_SIXTH_MORTAR_TEXT,For every show. Mr. Holm has already swept the place where it will stand.,"Na každé predstavenie. Pán Holm už zametol miesto, kde bude stáť."
+GOOD_SEVENTH_MORTAR,A seventh mortar,Siedmy mažiar
+GOOD_SEVENTH_MORTAR_TEXT,More do not fit on the raft. Mr. Holm has tried it with chalk.,Viac sa ich na plť nezmestí. Pán Holm to skúšal kriedou.
+GOOD_WATER_LAMPS,Lamps on the water,Lampy na vode
+GOOD_WATER_LAMPS_TEXT,"For the town. Forty glass floats with candles in them, moored in front of the pier. Edvin says they are in the way. He tied them there.","Pre mesto. Štyridsať sklených plavákov so sviečkou, uviazaných pred mólom. Edvin vraví, že zavadzajú. Uväzoval ich on."
+GOOD_FLEET,Lights for the fleet,Svetlá pre flotilu
+GOOD_FLEET_TEXT,For the town. A string of bulbs for every mast in the harbour. The herring have not commented.,Pre mesto. Šnúra žiaroviek na každý stožiar v prístave. Slede sa nevyjadrili.
+GOOD_BANDSTAND,A bandstand,Hudobný altánok
+GOOD_BANDSTAND_TEXT,"For the town, on the quay. Seven people have said they can play the accordion.","Pre mesto, na nábrežie. Sedem ľudí sa prihlásilo, že vie na harmonike."
+GOOD_CAROUSEL,The carousel,Kolotoč
+GOOD_CAROUSEL_TEXT,For the town. It has been in a barn since the last festival. One horse is missing and Tove has a list of suspects.,Pre mesto. Od poslednej slávnosti stál v stodole. Jeden kôň chýba a Tove má zoznam podozrivých.
+KEEPSAKE_DIVIDING_DISC,A dividing disc,Deliaci kotúč
+KEEPSAKE_DIVIDING_DISC_TEXT,"From Lene Vane. The repeat wheel can now do five, seven and nine.","Od Lene Vaneovej. Koliesko už vie aj päť, sedem a deväť."
+KEEPSAKE_LAMP_HORN,A fog horn,Hmlový roh
+KEEPSAKE_LAMP_HORN_TEXT,"From Oda. It calls before a shell, so what your hand fires on the mark pays better.","Od Ody. Zahučí pred guľou, takže za presnú ruku sa platí lepšie."
+KEEPSAKE_TWO_BOWLS,Two bowls from the boat,Dve misky z člna
+KEEPSAKE_TWO_BOWLS_TEXT,"From Torvald, who does not need them. More amber and white stars dry in them every night.","Od Torvalda, ktorý ich nepotrebuje. Každú noc v nich uschne viac jantárových a bielych hviezd."
+KEEPSAKE_GAUGE,A gauge,Merač
+KEEPSAKE_GAUGE_TEXT,From Lene Vane. The ready shell shows its numbers before it has ever flown.,Od Lene Vaneovej. Hotová guľa ukáže svoje čísla ešte pred prvým letom.
+PERSON_TORVALD,"Torvald Strand, fisherman","Torvald Strand, rybár"
+PERSON_LENE,"Lene Vane, engineer","Lene Vaneová, inžinierka"
+PERSON_ODA,"Oda Brisk, lighthouse keeper","Oda Brisková, strážkyňa majáka"

@@ -113,7 +113,7 @@ static func _buttons(theme: Theme, font: Font, bold: Font) -> void:
 		_box(Palette.ACCENT, Palette.ACCENT_BRIGHT, 2)
 	)
 	theme.set_stylebox("disabled", "Button", _box(Color(Palette.SURFACE, 0.8), Palette.SURFACE, 2))
-	theme.set_stylebox("focus", "Button", _focus_ring(Palette.ACCENT))
+	theme.set_stylebox("focus", "Button", _focus_ring(Palette.FOCUS))
 
 	theme.set_type_variation("PrimaryButton", "Button")
 	theme.set_font("font", "PrimaryButton", bold)
@@ -125,7 +125,7 @@ static func _buttons(theme: Theme, font: Font, bold: Font) -> void:
 		_box(Palette.ACCENT_BRIGHT, Color.WHITE, 2),
 		_box(Palette.ACCENT.darkened(0.15), Palette.ACCENT, 2)
 	)
-	theme.set_stylebox("focus", "PrimaryButton", _focus_ring(Color.WHITE))
+	theme.set_stylebox("focus", "PrimaryButton", _focus_ring(Palette.FOCUS))
 
 	theme.set_type_variation("SmallButton", "Button")
 	theme.set_font_size("font_size", "SmallButton", FONT_SIZE_SMALL)
@@ -133,7 +133,9 @@ static func _buttons(theme: Theme, font: Font, bold: Font) -> void:
 		var small: StyleBoxFlat = theme.get_stylebox(state, "Button").duplicate()
 		_margins(small, 20.0, 8.0)
 		theme.set_stylebox(state, "SmallButton", small)
-	theme.set_stylebox("focus", "SmallButton", _focus_ring(Palette.ACCENT))
+	theme.set_stylebox("focus", "SmallButton", _focus_ring(Palette.FOCUS))
+
+	_trail(theme, bold)
 
 	theme.set_type_variation("PlainButton", "Button")
 	theme.set_font_size("font_size", "PlainButton", 46)
@@ -148,6 +150,29 @@ static func _buttons(theme: Theme, font: Font, bold: Font) -> void:
 	lit.set_corner_radius_all(3)
 	_button_boxes(theme, "PlainButton", clear, lit, lit)
 	theme.set_stylebox("focus", "PlainButton", lit)
+
+
+## The names of the steps on the bench: the present one is a tab, the others are words.
+static func _trail(theme: Theme, bold: Font) -> void:
+	var clear: StyleBoxFlat = _box(Color.TRANSPARENT, Color.TRANSPARENT, 0)
+	_margins(clear, 13.0, 3.0)
+	var hover: StyleBoxFlat = clear.duplicate()
+	hover.bg_color = Color(Palette.TEXT, 0.12)
+	var now: StyleBoxFlat = clear.duplicate()
+	now.bg_color = Color(Palette.ACCENT, 0.2)
+	now.border_color = Palette.ACCENT
+	now.border_width_bottom = 3
+	for type: String in ["TrailButton", "TrailNowButton"]:
+		theme.set_type_variation(type, "Button")
+		theme.set_font_size("font_size", type, 26)
+		var rest: StyleBoxFlat = now if type == "TrailNowButton" else clear
+		_button_colours(theme, type, Palette.TEXT, Color.WHITE)
+		_button_boxes(theme, type, rest, now if rest == now else hover, now)
+		theme.set_stylebox("disabled", type, rest)
+		theme.set_color("font_disabled_color", type, Color(Palette.TEXT_DIM, 0.5))
+	theme.set_font("font", "TrailNowButton", bold)
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+		theme.set_color(state, "TrailNowButton", Palette.ACCENT_BRIGHT)
 
 
 static func _button_colours(theme: Theme, type: String, rest: Color, hot: Color) -> void:
@@ -244,7 +269,13 @@ static func _paper(theme: Theme, body: Font, medium: Font, title: Font, hand: Fo
 	off.border_color = Color(Palette.INK_DIM, 0.35)
 	theme.set_stylebox("disabled", "PaperButton", off)
 	theme.set_color("font_disabled_color", "PaperButton", Color(Palette.INK_DIM, 0.6))
-	theme.set_stylebox("focus", "PaperButton", _focus_ring(Palette.INK_RED))
+	theme.set_stylebox("focus", "PaperButton", _focus_ring(Palette.INK_FOCUS))
+	theme.set_type_variation("PaperSmallButton", "PaperButton")
+	theme.set_font_size("font_size", "PaperSmallButton", 26)
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var small: StyleBoxFlat = theme.get_stylebox(state, "PaperButton").duplicate()
+		_margins(small, 10.0, 5.0)
+		theme.set_stylebox(state, "PaperSmallButton", small)
 
 
 static func _variation(theme: Theme, type: String, box: StyleBox) -> void:
@@ -275,7 +306,7 @@ static func _switches(theme: Theme) -> void:
 	empty.set_content_margin_all(6.0)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		theme.set_stylebox(state, "CheckButton", empty)
-	var ring: StyleBoxFlat = _focus_ring(Palette.ACCENT)
+	var ring: StyleBoxFlat = _focus_ring(Palette.FOCUS)
 	ring.set_corner_radius_all(24)
 	ring.set_expand_margin_all(2.0)
 	theme.set_stylebox("focus", "CheckButton", ring)

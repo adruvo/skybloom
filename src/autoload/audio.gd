@@ -7,6 +7,8 @@ const UI_PLAYERS: int = 4
 const MUSIC_FADE_SECONDS: float = 1.6
 ## The sound thread lets go of a stopped stream at its next mix. A few of them pass in this time.
 const LAST_MIX_MSEC: int = 60
+## Variants star_lay_0 to _4 are five steps of a scale: a stroke of the hand walks up them.
+const LAY_STEPS: int = 5
 const FOLDER: String = "res://assets/audio/%s.ogg"
 
 var _streams: Dictionary[StringName, AudioStream] = {}
@@ -59,6 +61,12 @@ func has_sound(sound: StringName) -> bool:
 
 func play_sfx(sound: StringName, pitch_variation: float = 0.0) -> void:
 	_next_sfx = _play(_sfx_players, _next_sfx, sound, pitch_variation)
+
+
+## A star was laid, the nth of this stroke.
+func play_lay(number: int) -> void:
+	var way: int = number % (LAY_STEPS * 2 - 2)
+	play_sfx(&"star_lay_%d" % (way if way < LAY_STEPS else LAY_STEPS * 2 - 2 - way), 0.02)
 
 
 func play_ui(sound: StringName) -> void:

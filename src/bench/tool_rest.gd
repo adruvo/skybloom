@@ -1,11 +1,11 @@
 class_name ToolRest
 extends Node3D
-## Tools on their leather roll, a gauge that shows the shell cut open (tap a layer to work on
-## it) and a brass wheel with one bead for every repeat around the bowl.
+## Tools on their leather roll, a card with the shell cut open (tap a layer to work on it) and
+## a brass wheel with one bead for every repeat around the bowl.
 
-const ROLL: Vector3 = Vector3(0.415, 0.0, -0.11)
-const GAUGE: Vector3 = Vector3(0.352, 0.0, 0.085)
-const WHEEL: Vector3 = Vector3(0.49, 0.0, 0.1)
+const ROLL: Vector3 = Vector3(0.5, 0.0, -0.085)
+const GAUGE: Vector3 = Vector3(0.442, 0.0, 0.122)
+const WHEEL: Vector3 = Vector3(0.592, 0.0, 0.138)
 const BEADS: float = 0.038
 ## Model, place on the roll, size, turn. Order as in Catalogue.Tool.
 const TOOLS: Array[Array] = [
@@ -81,7 +81,7 @@ func refresh() -> void:
 	for tool: int in _tools:
 		# What the hand holds is not on the roll.
 		_tools[tool].visible = tool != _view.tool
-	var worked: int = BenchState.tool_layer(_view.tool, _view.layer)
+	var worked: int = BenchGeometry.layer_for(_view.tool, _view.layer)
 	for layer: int in _layers:
 		_layers[layer].material_overlay = (Materials.named("chosen") if layer == worked else null)
 	for index: int in _beads.size():
@@ -94,6 +94,10 @@ func refresh() -> void:
 func place_of(tool: Catalogue.Tool) -> Vector3:
 	var index: int = _view.tools.find(tool)
 	return items[index].at
+
+
+func place_of_layer(layer: BenchGeometry.Layer) -> Vector3:
+	return items[_view.tools.size() + layer].at
 
 
 func _add_wheel() -> void:

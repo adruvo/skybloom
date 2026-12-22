@@ -77,3 +77,15 @@ func test_v3_gets_an_empty_room_and_v4_keeps_its_comforts() -> void:
 	var stored: Dictionary = JSON.parse_string(text)
 	var read: Campaign = Campaign.from_dict(Fields.table(SaveMigrations.migrate(stored), "story"))
 	assert_array(Array(read.comforts)).contains_exactly(["GERANIUM", "KETTLE"])
+
+
+func test_old_stories_know_the_bench_and_v5_keeps_what_was_learned() -> void:
+	var old: Dictionary = {"version": 4, "story": {"evening": 6}}
+	var known: Campaign = Campaign.from_dict(Fields.table(SaveMigrations.migrate(old), "story"))
+	for lesson: int in BenchCoach.Lesson.size():
+		assert_bool(known.coach.knows(lesson as BenchCoach.Lesson)).is_true()
+	var text: String = FileAccess.get_file_as_string("res://test/fixtures/saves/v5.json")
+	var stored: Dictionary = JSON.parse_string(text)
+	var read: Campaign = Campaign.from_dict(Fields.table(SaveMigrations.migrate(stored), "story"))
+	assert_bool(read.coach.knows(BenchCoach.Lesson.STAR)).is_true()
+	assert_bool(read.coach.knows(BenchCoach.Lesson.WHEEL)).is_false()

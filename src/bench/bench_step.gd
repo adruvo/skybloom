@@ -20,6 +20,11 @@ func help_key() -> String:
 	return ""
 
 
+## What the hand reads off at this moment: how much, how many, or why not. Already translated.
+func reads() -> String:
+	return ""
+
+
 ## True when the use button is held for the work, not tapped.
 func is_held() -> bool:
 	return false

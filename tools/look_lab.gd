@@ -16,6 +16,8 @@ const SLOVAK: String = ":sk"
 const BEST_MOMENT: PackedFloat32Array = [
 	0.42, 0.5, 0.6, 0.6, 1.12, 0.4, 0.5, 0.6, 0.55, 0.5, 1.6, 0.5, 0.6, 0.4
 ]
+## The commission with the longest slip: a photo lies next to the words.
+const PHOTO_EVENING: int = 12
 const OUT: String = "res://out/lab"
 
 var argument: String = "families"
@@ -168,7 +170,7 @@ func _single() -> void:
 		plan.tool = rows[index][0]
 		plan.kind = StarKind.pack(family, colour)
 		plan.casing = rows[index][3]
-		plan.layer = BenchState.tool_layer(plan.tool, BenchGeometry.Layer.OUTER)
+		plan.layer = BenchGeometry.layer_for(plan.tool, BenchGeometry.Layer.OUTER)
 		if plan.tool == Catalogue.Tool.RING:
 			plan.layer = BenchGeometry.Layer.PLATE
 		plan.inner = -1
@@ -182,12 +184,47 @@ func _single() -> void:
 			await _shot(bloom.burst_at + later, "single_%d_%d" % [index, roundi(later * 10.0)])
 
 
-## The bench with everything the last evening before the show brings.
+## The bench on the first evening while the bowl fills, and on the last ones with full shelves.
 func _bench() -> void:
-	var room: Game = await _game_at(2, Campaign.Phase.BENCH)
-	room.campaign.bench.advance()
-	await get_tree().create_timer(1.6).timeout
-	await _screen("bench_stars")
+	for evening: int in [0, Calendar.size() - 2]:
+		var room: Game = await _game_at(evening, Campaign.Phase.BENCH)
+		var stage: BenchStage = room.stage
+		var state: BenchState = room.campaign.bench
+		if evening > 0:
+			for kind: int in Catalogue.kinds(evening):
+				room.campaign.stock.add_stars(kind, 60 + kind % 90)
+			for casing: int in Catalogue.casings(evening):
+				room.campaign.stock.add_casings(casing, 1)
+			stage.view.restock()
+			await _screen("bench_%d_casings" % evening)
+			state.choose_casing(Casings.Id.SIX)
+		state.advance()
+		await get_tree().create_timer(1.0).timeout
+		await _screen("bench_%d_empty" % evening)
+		var kinds: Array[int] = stage.view.kinds
+		for slot: Vector3 in BenchGeometry.slots(
+			Catalogue.Tool.POUR, state.design.casing, BenchGeometry.Layer.OUTER, 0.0
+		):
+			var kind: int = kinds[0]
+			if evening > 0:
+				kind = kinds[floori(absf(slot.y) * 6.0) * 3 % kinds.size()]
+			state.lay(Catalogue.Tool.HAND, BenchGeometry.Layer.OUTER, Vector2(slot.x, slot.z), kind)
+		stage.view.choose_kind(kinds[kinds.size() - 1])
+		if evening > 0:
+			stage.view.choose_tool(Catalogue.Tool.RING)
+			stage.view.step_folds(4)
+		await get_tree().create_timer(2.0).timeout
+		await _screen("bench_%d_stars" % evening)
+		for step: String in ["charge", "close", "wrap", "fuse"]:
+			if state.step == BenchState.Step.CLOSE:
+				state.close()
+			else:
+				state.advance()
+			if state.step == BenchState.Step.CHARGE:
+				state.pour_charge(0.5)
+			await get_tree().create_timer(1.4).timeout
+			await _screen("bench_%d_%s" % [evening, step])
+		room.free()
 
 
 ## The rooms that grow: first and last evening of the workshop, the store, the programme.
@@ -252,11 +289,47 @@ func _scales() -> void:
 		await _screen(label + "notebook")
 		room.free()
 		get_tree().paused = false
+		await _scaled_bench(label)
 		for screen: String in others:
 			room = await _game_at(last, others[screen])
 			await _screen(label + screen)
 			room.free()
 	get_tree().root.content_scale_factor = 1.0
+
+
+## The bench with the longest slip, one with a photo, while stars are laid and at the end.
+func _scaled_bench(label: String) -> void:
+	for easy: bool in [false, true]:
+		Settings.set_easy_font(easy)
+		var letters: String = "easy_" if easy else ""
+		var room: Game = await _game_at(PHOTO_EVENING, Campaign.Phase.BENCH)
+		var state: BenchState = room.campaign.bench
+		for kind: int in Catalogue.kinds(PHOTO_EVENING):
+			room.campaign.stock.add_stars(kind, 60)
+		(room.stage as BenchStage).view.restock()
+		while state.step < BenchState.Step.STARS:
+			state.advance()
+		for index: int in 24:
+			var place: Vector2 = Vector2.from_angle(float(index) * 2.4) * 0.85
+			state.lay(
+				Catalogue.Tool.HAND,
+				BenchGeometry.Layer.OUTER,
+				place,
+				StarKind.pack(StarFamilies.Id.PEONY, StarColours.Id.WHITE)
+			)
+		await get_tree().create_timer(1.2).timeout
+		await _screen(label + letters + "bench")
+		state.advance()
+		state.advance()
+		await get_tree().create_timer(1.2).timeout
+		await _screen(label + letters + "close")
+		state.close()
+		state.advance()
+		state.advance()
+		await get_tree().create_timer(1.2).timeout
+		await _screen(label + letters + "ready")
+		room.free()
+	Settings.set_easy_font(false)
 
 
 ## The running game on an evening, with everything bought and everybody answered until then.

@@ -17,6 +17,8 @@ func _begin() -> void:
 	world.customer.relax()
 	view = BenchView.new(campaign, world.workshop)
 	view.step_changed.connect(_on_step_changed)
+	view.store_wanted.connect(_on_store)
+	view.notebook_wanted.connect(func() -> void: overlay_wanted.emit(Notebook.new(campaign)))
 	world.workshop.add_child(view)
 	hud = BenchHud.new(campaign, view)
 	hud.test_requested.connect(test_flight)

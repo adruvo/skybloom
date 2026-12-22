@@ -49,6 +49,7 @@ func hold(delta: float) -> void:
 	if _pressed >= 1.0:
 		_pressed = 0.0
 		Audio.play_sfx(&"shell_close", 0.04)
+		view.coach.did(BenchCoach.Lesson.CLOSE)
 		view.state.close()
 
 

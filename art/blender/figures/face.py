@@ -357,9 +357,12 @@ class Head:
             data.materials.append(kit.material(name))
         data.polygons.foreach_set("material_index", [slots.index(name) for name in surfaces])
         data.polygons.foreach_set("use_smooth", [True] * len(faces))
-        # Skin has no texture. One place for all corners, or the export splits every vertex.
-        flat = data.uv_layers.new(name="UVMap")
-        flat.data.foreach_set("uv", [0.0] * (2 * len(data.loops)))
+        # Skin is unrolled round the head. Every vertex has one place, or the export splits it;
+        # the seam lies at the back under the hair.
+        skin = data.uv_layers.new(name="UVMap")
+        for loop in data.loops:
+            x, y, z = points[loop.vertex_index]
+            skin.data[loop.index].uv = (math.atan2(x, -y) * 0.095, z)
         data.update()
         return data
 

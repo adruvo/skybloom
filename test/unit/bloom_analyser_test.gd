@@ -166,3 +166,17 @@ func test_plain_words_follow_the_numbers() -> void:
 	assert_str(words[0]).is_equal(tr("COLOUR_GREEN"))
 	assert_str(words[2]).is_equal(tr("WORD_SIZE_2"))
 	assert_str(TraitWords.sentence(traits)).contains(tr("SHAPE_RING"))
+
+
+## From the shore the two rings of a mirrored bowl lie one behind the other.
+func test_a_ring_laid_in_the_bowl_is_a_ring_and_no_ball() -> void:
+	for away: float in [0.55, 0.7, 0.88]:
+		var design: ShellDesign = ShellDesign.new()
+		design.wraps = ShellDesign.MAX_WRAPS
+		for index: int in 14:
+			var place: Vector2 = Vector2.from_angle(TAU * float(index) / 14.0) * away
+			design.lower.append(BenchGeometry.on_layer(BenchGeometry.Layer.OUTER, place))
+			design.lower_kinds.append(Shells.kind(StarFamilies.Id.PEONY))
+		var traits: BloomTraits = BloomAnalyser.measure(BloomBuilder.build(design))
+		assert_int(traits.shape).is_equal(BloomShape.Id.RING)
+		assert_float(traits.shape_fits[BloomShape.Id.BALL]).is_less(0.2)

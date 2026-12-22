@@ -3,6 +3,8 @@ extends Control
 ## A small drawing of a bloom at its best moment, made from the real stars.
 
 const MOST_STARS: int = 260
+## Marks are larger than points, so fewer of them make the same picture.
+const MOST_MARKS: int = 70
 ## Seconds after the break that are tried; the brightest one is drawn, because some families
 ## glow at once and others only when they fall.
 const MOMENTS: PackedFloat32Array = [1.1, 0.5, 0.08, 1.6, 2.2, 3.0]
@@ -36,13 +38,16 @@ static func draw_picture(canvas: CanvasItem, bloom: Bloom, area: Rect2) -> void:
 		draw_stars(canvas, bloom, area, _paint)
 
 
-## Only the stars. paint gives the colour for a colour id.
+## Only the stars, as points or, for those who asked for it, as the marks of their colours.
+## paint gives the colour for a colour id.
 static func draw_stars(canvas: CanvasItem, bloom: Bloom, area: Rect2, paint: Callable) -> void:
 	var middle: Vector2 = area.get_center()
 	var half: float = minf(area.size.x, area.size.y) * 0.5
 	var time: float = bloom.burst_at + best_moment(bloom)
 	var zoom: float = half * 0.84 / maxf(bloom.radius, 1.0)
-	var step: int = maxi(ceili(float(bloom.size()) / float(MOST_STARS)), 1)
+	var marks: bool = Settings.data.star_marks
+	var most: int = MOST_MARKS if marks else MOST_STARS
+	var step: int = maxi(ceili(float(bloom.size()) / float(most)), 1)
 	for index: int in range(0, bloom.size(), step):
 		var bright: float = bloom.brightness(index, time)
 		if bright <= 0.03:
@@ -51,10 +56,15 @@ static func draw_stars(canvas: CanvasItem, bloom: Bloom, area: Rect2, paint: Cal
 		var spot: Vector2 = Vector2(place.x, -place.y)
 		if spot.length() > half * 0.98:
 			continue
-		var colour: Color = paint.call(bloom.colour(index, time))
-		canvas.draw_circle(
-			middle + spot, maxf(half * 0.042, 1.8), Color(colour, clampf(bright, 0.6, 1.0))
-		)
+		var id: int = bloom.colour(index, time)
+		var paint_of: Color = paint.call(id)
+		var colour: Color = Color(paint_of, clampf(bright, 0.6, 1.0))
+		if marks:
+			MarkPen.draw(
+				canvas, StarColours.mark(id), middle + spot, maxf(half * 0.07, 3.5), colour
+			)
+		else:
+			canvas.draw_circle(middle + spot, maxf(half * 0.042, 1.8), colour)
 
 
 ## Seconds after the break at which a shell looks most like itself.

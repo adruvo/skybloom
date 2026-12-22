@@ -65,7 +65,7 @@ func test_undo_and_redo_go_over_whole_strokes_and_steps() -> void:
 	_bench.undo()
 	_bench.undo()
 	assert_int(_bench.step).is_equal(BenchState.Step.CASING)
-	assert_bool(_bench.can_undo()).is_false()
+	assert_bool(_bench.history.can_undo()).is_false()
 
 
 func test_stars_can_be_taken_out_again() -> void:
@@ -133,7 +133,7 @@ func test_the_bench_comes_back_from_the_save_file_at_every_step() -> void:
 
 
 func test_moulds_lie_on_the_plate() -> void:
-	var layer: BenchGeometry.Layer = BenchState.tool_layer(
+	var layer: BenchGeometry.Layer = BenchGeometry.layer_for(
 		Catalogue.Tool.HEART, BenchGeometry.Layer.CORE
 	)
 	assert_int(layer).is_equal(BenchGeometry.Layer.PLATE)
@@ -173,3 +173,68 @@ func test_a_mould_can_be_filled_without_gaps() -> void:
 				var at: Vector2 = Vector2(slot.x, slot.z)
 				bench.lay(tool, BenchGeometry.Layer.PLATE, at, _star())
 			assert_int(bench.points().size()).is_equal(slots.size())
+
+
+func _finished() -> void:
+	_bench.advance()
+	_lay(Vector2(0.4, 0.0), 3)
+	_bench.advance()
+	_bench.pour_charge(0.4)
+	_bench.advance()
+	_bench.close()
+	_bench.advance()
+	_bench.advance()
+
+
+func test_every_step_opens_again_and_leads_straight_back() -> void:
+	_finished()
+	assert_int(_bench.step).is_equal(BenchState.Step.READY)
+	assert_bool(_bench.go_to(BenchState.Step.CHARGE)).is_true()
+	_bench.pour_charge(0.2)
+	assert_bool(_bench.go_to(BenchState.Step.READY)).is_true()
+	assert_float(_bench.design.charge).is_equal_approx(0.6, 0.001)
+	assert_int(_bench.points().size()).is_equal(3)
+	_bench.go_to(BenchState.Step.STARS)
+	_bench.clear_half()
+	assert_bool(_bench.can_go_to(BenchState.Step.READY)).is_false()
+	assert_bool(_bench.can_go_to(BenchState.Step.CASING)).is_true()
+	_bench.reset()
+	assert_bool(_bench.can_go_to(BenchState.Step.STARS)).is_false()
+
+
+## The names of the steps are the only way to the first half once there are two.
+func test_two_halves_take_turns() -> void:
+	_bench.advance()
+	_lay(Vector2(0.4, 0.0))
+	_bench.advance()
+	_bench.advance()
+	_bench.open_other_half()
+	_lay(Vector2(0.0, 0.4), 2)
+	_bench.advance()
+	assert_int(_bench.step).is_equal(BenchState.Step.CLOSE)
+	_bench.go_to(BenchState.Step.STARS)
+	assert_int(_bench.points().size()).is_equal(2)
+	_bench.go_to(BenchState.Step.STARS)
+	assert_int(_bench.points().size()).is_equal(1)
+
+
+func test_one_size_of_casing_is_no_question() -> void:
+	_bench.open_new()
+	assert_int(_bench.step).is_equal(BenchState.Step.CASING)
+	var shelf: Stock = Stock.new()
+	shelf.refill()
+	var bench: BenchState = BenchState.new(shelf)
+	bench.open_new()
+	assert_int(bench.step).is_equal(BenchState.Step.STARS)
+	assert_int(bench.design.casing).is_equal(Casings.Id.THREE)
+	assert_bool(bench.go_to((bench.step - 1) as BenchState.Step)).is_false()
+
+
+func test_a_refused_star_says_why() -> void:
+	_bench.advance()
+	_lay(Vector2(0.3, 0.3))
+	assert_int(_bench.refused).is_equal(BenchState.Refusal.NONE)
+	_lay(Vector2(0.3, 0.3))
+	assert_int(_bench.refused).is_equal(BenchState.Refusal.TOO_CLOSE)
+	_bench.lay(Catalogue.Tool.HAND, BenchGeometry.Layer.OUTER, Vector2(0.0, -0.6), 9999)
+	assert_int(_bench.refused).is_equal(BenchState.Refusal.NO_STOCK)

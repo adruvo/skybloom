@@ -15,7 +15,8 @@ src/autoload/   Thin singletons that connect the layers to the engine.
 src/fireworks/  Draws blooms: star, smoke and halo shaders, light on the surroundings, sound delay.
 src/world/      Lantern Bay: town, water, workshop, store, people, the one camera.
 src/bench/      The craft bench: one class per step, the hand, what lies about to
-                be taken (`BenchShelf`), the short panel (`BenchPanel`) with the `PaletteStrip`.
+                be taken (`BenchShelf`: star case, tools, phone, notebook), the slate that draws the
+                bloom (`PictureSlate`), one hint at a time (`BenchHint`, chosen by `BenchCoach`).
 src/story/      Page, visit, reaction, looking around in the store, notebook, end of the week.
 src/show/       Planning, running and judging the show night on screen.
 src/ui/         Theme, menu, settings, dialogs, widgets.
@@ -41,6 +42,8 @@ BenchState  --design-->  ShellDesign  --BloomBuilder-->  Bloom  --BloomBuffer-->
 - `Ballistics` holds the flight formula once, as text and as functions. `ShaderSource` writes
   the text into `ballistics.gdshaderinc`. A test evaluates the text, compares it with the
   functions, and fails when the saved include is out of date.
+- `BenchState` holds the shell and its step, `UndoHistory` the way back. A shell can go to any step
+  it has already seen; steps without a decision (one size of casing) are left out.
 - `BloomBuilder` is deterministic: the scatter is seeded by the design's fingerprint, and
   stars lie on a grid of 0.0001 so a shell read from a save file blooms like the original.
 - Coordinates in the bowl: x to the right, z toward the player, y up out of the bowl. The

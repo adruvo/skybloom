@@ -9,6 +9,9 @@ const HANDS: Dictionary[int, String] = {
 	Catalogue.Tool.RING: "Template",
 	Catalogue.Tool.POUR: "Scoop",
 }
+## The size a ghost has when the hand is not over its place.
+const FAINT: float = 0.45
+const FRONT: Shader = preload("res://src/bench/shaders/bowl_front.gdshader")
 const TWEEZERS: String = "Tweezers"
 const MOULDS: Dictionary[int, String] = {
 	Catalogue.Tool.HEART: "MouldHeart",
@@ -18,10 +21,23 @@ const MOULDS: Dictionary[int, String] = {
 	Catalogue.Tool.LETTER_R: "MouldLetterR",
 }
 
+## Seconds for which the count or the reason stays readable after a stroke.
+const TOLD: float = 1.5
+const REFUSALS: Dictionary[int, String] = {
+	BenchState.Refusal.FULL: "REFUSED_FULL",
+	BenchState.Refusal.NO_STOCK: "REFUSED_NO_STOCK",
+	BenchState.Refusal.TOO_CLOSE: "REFUSED_TOO_CLOSE",
+}
+
+var _front: ShaderMaterial = _make_front()
+var _tells: float = 0.0
+var _said: String = ""
 var _ring: float = 0.8
 var _erasing: bool = false
 var _last: Vector2 = Vector2.ZERO
 var _hand: MeshInstance3D
+var _laid: int = 0
+var _has_rung: bool = false
 
 
 func help_key() -> String:
@@ -36,9 +52,11 @@ func enter() -> void:
 	view.put("BowlLower", view.centre(), view.bowl())
 	_take_tool()
 	view.ghosts.visible = true
+	_dress_front(_front)
 
 
 func leave() -> void:
+	_dress_front(null)
 	view.ghosts.visible = false
 	for part: String in [TWEEZERS, "Plate"] + HANDS.values() + MOULDS.values():
 		view.hide_part(part)
@@ -51,11 +69,18 @@ func refresh() -> void:
 	_show_plate()
 
 
+func reads() -> String:
+	return _said if _tells > 0.0 else ""
+
+
 func hover(delta: float) -> void:
+	_tells -= delta
+	var screen: Vector2 = view.get_viewport().get_visible_rect().size
+	_front.set_shader_parameter(&"hand", view.pointer.position / screen)
 	var layer: BenchGeometry.Layer = _layer()
 	var point: Vector2 = view.on_layer(layer)
 	if not _in_reach(point):
-		view.ghosts.multimesh.visible_instance_count = 0
+		view.ghosts.clear()
 	else:
 		_show_ghosts(layer, point)
 	_show_plate()
@@ -63,12 +88,16 @@ func hover(delta: float) -> void:
 	if Input.is_action_pressed(&"erase") and _erasing:
 		if view.state.pick_up(layer, point, view.folds) > 0:
 			Audio.play_sfx(&"star_pick", 0.12)
+			_count()
+			view.coach.did(BenchCoach.Lesson.ERASE)
 
 
 func press() -> void:
 	_ring = clampf(view.on_layer(_layer()).length(), 0.12, BenchGeometry.RADIUS[_layer()])
 	_last = view.on_layer(_layer())
 	view.state.begin_stroke()
+	_laid = 0
+	_has_rung = false
 	_lay_at(_last)
 
 
@@ -84,6 +113,12 @@ func hold(_delta: float) -> void:
 
 func release() -> void:
 	view.state.end_stroke()
+	if _laid == 0 and _in_reach(_last) and view.state.refused != BenchState.Refusal.NONE:
+		_tell(view.tr(REFUSALS[view.state.refused]))
+		Audio.play_sfx(&"wood_tap", 0.2)
+	if _laid > 0:
+		view.coach.used_tool(view.tool)
+		view.hand_changed.emit()
 
 
 func handle(event: InputEvent) -> bool:
@@ -102,11 +137,61 @@ func _lay_at(point: Vector2) -> void:
 	if not _in_reach(point):
 		return
 	if view.state.lay(view.tool, view.layer, point, view.kind, view.folds, _ring) > 0:
-		Audio.play_sfx(&"star_lay", 0.14)
+		Audio.play_lay(_laid)
+		_laid += 1
+		_count()
+		if not _has_rung and _is_complete():
+			_has_rung = true
+			Audio.play_sfx(&"ring_done")
+
+
+## Only the outside of the bowl; the rim and the lining stay solid.
+func _dress_front(material: Material) -> void:
+	var bowl: MeshInstance3D = view.workshop.part("BowlLower")
+	for surface: int in bowl.mesh.get_surface_count():
+		if bowl.mesh.surface_get_material(surface).resource_name == "kraft":
+			bowl.set_surface_override_material(surface, material)
+
+
+static func _make_front() -> ShaderMaterial:
+	var paper: StandardMaterial3D = Materials.named("kraft")
+	var result: ShaderMaterial = ShaderMaterial.new()
+	result.shader = FRONT
+	result.set_shader_parameter(&"colour", paper.albedo_texture)
+	result.set_shader_parameter(&"bumps", paper.normal_texture)
+	result.set_shader_parameter(&"rough", paper.roughness_texture)
+	result.set_shader_parameter(&"tint", paper.albedo_color)
+	result.set_shader_parameter(&"tiles", paper.uv1_scale.x)
+	return result
+
+
+## Stars of the whole shell, as the store counts them and the sky shows them.
+func _count() -> void:
+	var stars: int = view.state.design.star_count()
+	_tell(view.tr("BENCH_COUNT") % [stars, Casings.capacity(view.state.design.casing)])
+
+
+func _tell(text: String) -> void:
+	_said = text
+	_tells = TOLD
+
+
+## The ring or mould has a star in every place, or nothing more goes in.
+func _is_complete() -> bool:
+	if view.state.room_left() < 1:
+		return true
+	if view.tool in [Catalogue.Tool.HAND, Catalogue.Tool.POUR]:
+		return false
+	var casing: int = view.state.design.casing
+	var gap: float = BenchGeometry.spacing(casing, _layer()) * 0.5
+	for slot: Vector3 in BenchGeometry.slots(view.tool, casing, _layer(), _ring):
+		if _is_free(slot, gap):
+			return false
+	return true
 
 
 func _layer() -> BenchGeometry.Layer:
-	return BenchState.tool_layer(view.tool, view.layer)
+	return BenchGeometry.layer_for(view.tool, view.layer)
 
 
 func _in_reach(point: Vector2) -> bool:
@@ -140,7 +225,7 @@ func _show_ghosts(layer: BenchGeometry.Layer, point: Vector2) -> void:
 				off
 				< (BenchState.POUR_WIDTH if view.tool == Catalogue.Tool.POUR else BenchState.SNAP)
 			)
-		sizes[index] *= 1.0 if near else 0.5
+		sizes[index] *= 1.0 if near else FAINT
 	view.ghosts.show_stars(all, kinds, sizes, view.bowl())
 
 

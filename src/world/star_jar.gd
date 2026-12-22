@@ -4,10 +4,15 @@ extends Node3D
 ## the bottom; the level says how much is left.
 
 const LAYERS: int = 3
-## Mended glass: stars have to shine through it.
-const BRIGHTER: float = 0.12
+## Unlit stars are charcoal with a tint, a little lighter than on the bench: glass eats light.
+const TINT: float = 0.62
+const COAL: Color = Color(0.07, 0.065, 0.06)
+const GLOW: float = 0.05
+## Grains to a metre.
+const GRAIN: float = 34.0
 
 static var _paints: Dictionary[int, StandardMaterial3D] = {}
+static var _powder: NoiseTexture2D
 
 var _fills: Array[MeshInstance3D] = []
 
@@ -35,10 +40,31 @@ func show_count(kind: int, count: int) -> void:
 static func _paint(colour: int) -> StandardMaterial3D:
 	if not _paints.has(colour):
 		var paint: StandardMaterial3D = StandardMaterial3D.new()
-		paint.albedo_color = StarColours.PAINT[colour]
-		paint.roughness = 0.75
+		var tint: Color = StarColours.PAINT[colour]
+		paint.albedo_color = COAL.lerp(tint, TINT)
+		paint.albedo_texture = _grains()
+		paint.uv1_triplanar = true
+		paint.uv1_scale = Vector3.ONE * GRAIN
+		paint.roughness = 0.95
 		paint.emission_enabled = true
-		paint.emission = StarColours.PAINT[colour]
-		paint.emission_energy_multiplier = BRIGHTER
+		paint.emission = tint
+		paint.emission_energy_multiplier = GLOW
 		_paints[colour] = paint
 	return _paints[colour]
+
+
+static func _grains() -> NoiseTexture2D:
+	if _powder == null:
+		var noise: FastNoiseLite = FastNoiseLite.new()
+		noise.noise_type = FastNoiseLite.TYPE_VALUE
+		noise.frequency = 0.22
+		var steps: Gradient = Gradient.new()
+		steps.colors = PackedColorArray([Color(0.35, 0.35, 0.35), Color.WHITE])
+		_powder = NoiseTexture2D.new()
+		_powder.width = 128
+		_powder.height = 128
+		_powder.seamless = true
+		_powder.generate_mipmaps = true
+		_powder.color_ramp = steps
+		_powder.noise = noise
+	return _powder

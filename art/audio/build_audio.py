@@ -120,10 +120,46 @@ def split(rng):
 # The bench
 
 
-def star_lay(rng):
-    t = seconds(0.09)
-    tick = np.sin(2 * np.pi * rng.uniform(640, 760) * t) * decay(0.09, 0.008)
-    return loud(tick * 0.6 + band(noise(rng, 0.09), 500, 3600) * decay(0.09, 0.006), 0.4)
+LAY_TONES = (587.3, 659.3, 740.0, 880.0, 987.8)  # five steps of the key the workshop music is in
+
+
+def star_lay(step):
+    """A dry pellet set down on pressed paper: a tick, the hollow bowl, a little settling."""
+
+    def make(rng):
+        t = seconds(0.26)
+        total = band(noise(rng, 0.26), 900, 6200) * decay(0.26, 0.0032) * 0.8
+        total += band(noise(rng, 0.26), 240, 900) * decay(0.26, 0.014) * 0.7
+        bowl = np.sin(2 * np.pi * LAY_TONES[step] * t) + 0.35 * np.sin(2 * np.pi * LAY_TONES[step] * 2.71 * t) * decay(0.26, 0.012)
+        total += attack(bowl * decay(0.26, 0.03), 0.001) * 0.34
+        for start, size in ((0.045 + 0.012 * rng.random(), 0.3), (0.08 + 0.02 * rng.random(), 0.13)):
+            grain = band(noise(rng, 0.05), 1300, 7000) * decay(0.05, 0.002) * size
+            at = int(start * RATE)
+            total[at : at + len(grain)] += grain
+        return loud(fade_out(total, 0.05), 0.36)
+
+    return make
+
+
+def stars_back(rng):
+    """A bowl of stars tipped into a tin."""
+    total = np.zeros(int(0.95 * RATE))
+    for _ in range(75):
+        at = int(min(abs(rng.normal(0.2, 0.17)), 0.8) * RATE)
+        ping = np.sin(2 * np.pi * rng.uniform(1500, 3600) * seconds(0.08)) * decay(0.08, 0.009) * 0.3
+        hit = (band(noise(rng, 0.08), 700, 7000) * decay(0.08, 0.004) + ping) * rng.uniform(0.2, 1.0)
+        total[at : at + len(hit)] += hit
+    return loud(fade_out(total, 0.25), 0.36)
+
+
+def ring_done(rng):
+    """The last star of a ring: two soft notes."""
+    total = np.zeros(int(1.6 * RATE))
+    for start, note, size in ((0.0, 81, 0.5), (0.09, 86, 0.6)):
+        sound = piano(note, 1.4, size, rng)
+        at = int(start * RATE)
+        total[at : at + len(sound)] += sound
+    return loud(fade_out(room(total, 0.9, 0.2, rng, 0.2), 0.5), 0.2)
 
 
 def star_pick(rng):
@@ -354,11 +390,13 @@ def music_show(rng):
 SOUNDS = {
     "star_pick": star_pick, "wood_tap": wood_tap, "shell_close": shell_close, "paper_strip": paper_strip,
     "snip": snip, "coins": coins, "match": match, "page": page, "door_bell": door_bell, "applause": applause,
-    "star_lay": star_lay, "pour": pour, "bay": bay,
+    "stars_back": stars_back, "ring_done": ring_done, "pour": pour, "bay": bay,
     "ui_hover": ui(720, 0.07, 0.01, 0.12), "ui_click": ui(480, 0.12, 0.018, 0.26), "ui_confirm": ui(590, 0.3, 0.06, 0.3),
     "ui_back": ui(330, 0.16, 0.025, 0.26), "ui_error": ui(170, 0.24, 0.05, 0.34),
     "music_workshop": music_workshop, "music_menu": music_menu, "music_show": music_show,
 }
+for number in range(len(LAY_TONES)):
+    SOUNDS[f"star_lay_{number}"] = star_lay(number)
 for number in range(3):
     for key, maker in (("lift", lift), ("break", break_bang), ("crackle", crackle), ("whistle", whistle), ("split", split)):
         SOUNDS[f"{key}_{number}"] = maker

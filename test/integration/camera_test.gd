@@ -55,6 +55,24 @@ func test_after_a_glide_the_picture_stands_still_even_when_a_shell_bursts() -> v
 	assert_float(Engine.time_scale).is_equal(1.0)
 
 
+func test_narrow_screens_still_see_the_whole_bench() -> void:
+	assert_float(CameraRig.fitted(43.0, 16.0 / 9.0)).is_equal(43.0)
+	assert_float(CameraRig.fitted(43.0, 21.0 / 9.0)).is_equal(43.0)
+	var view: float = deg_to_rad(CameraRig.fitted(43.0, 1.6)) * 0.5
+	var wide: float = tan(deg_to_rad(43.0) * 0.5) * 16.0 / 9.0
+	assert_float(tan(view) * 1.6).is_equal_approx(wide, 0.0001)
+
+
+## A mirror that is switched off holds whatever was in the memory of the graphics card.
+func test_the_mirror_works_wherever_the_hatch_is_in_the_picture() -> void:
+	for shot: String in CameraRig.SHOTS:
+		var view: Transform3D = CameraRig.place(shot)
+		var top: float = CameraRig.field_of_view(shot) * 0.5
+		var highest: float = rad_to_deg(asin(-view.basis.z.y)) + top
+		if highest > -12.0:
+			assert_array(Array(World.SEES_WATER)).contains([shot])
+
+
 ## Halfway through it is on the way, never beyond the goal.
 func test_a_glide_does_not_overshoot() -> void:
 	var rig: CameraRig = auto_free(CameraRig.new())

@@ -164,8 +164,10 @@ Lights:
 - Pier lamps: two `OmniLight3D` that really light the crowd, energy 2.2, range 11 m; the other
   lamps only glow by emission. Beach fires: four omni lights, energy 9, range 42 m, visible only
   on beach nights.
-- Workshop (`workshop.gd`): one `SpotLight3D` over the bench (energy 1.25, angle 64, range 3.4,
-  size 0.05, shadow blur 1.6, shadows off at Low), plus six omni fills: room glow 0.7, lantern
+- Workshop (`workshop.gd`): one warm `SpotLight3D` over the bench (energy 1.25, angle 64, range
+  3.4, size 0.05, shadow blur 1.6, shadows off at Low), one cool spot of moonlight that falls
+  through the hatch across slate and wood (energy 3.6) so the bench has two colours of light, a
+  small glow of the stove behind the player, plus six omni fills: room glow 0.7, lantern
   for customers 1.5, moon rim 2.6 in moon blue, pier rim 1.6, two side glows 0.45.
 - Fireworks (`src/fireworks/burst_lights.gd`): one directional key with 2 split shadows to
   160 m that follows the weighted middle of the brightest bursts (energy 1.9, angular size 3),
@@ -196,9 +198,14 @@ Anti-aliasing: SMAA always; MSAA 2x in 3D only at High (`bay.gd` `set_quality`).
   0.92, a mirrored camera at 25 / 33 / 45 % resolution by quality, smeared vertically in six
   taps like real water stretching lights. Ice plates (Voronoi, 7.5 m) close in from both sides
   of a 36 m channel in winter. The mirror leaves out smoke.
-- Bench pellets (`src/bench/shaders/bench_star.gdshader`): rough 0.92 powder balls in their
-  paint colour with the colour's mark inked on top (dark ink on light pellets, cream on dark),
-  ghosts as dithered emissive pellets.
+- Bench pellets (`bench_star.gdshader`, `Pellets`): charcoal pressed with metal salt, dark, rough
+  0.96 and only tinted with the colour they burn in, single bright grains, metal glints by family.
+  Nine forms for fourteen families. The clean colour is on the seal of the label in the star case.
+  Marks on the pellets themselves are a setting (off at first), on the seals they are always there.
+  Ghosts are dithered emissive pellets. Stars in jars use the same powder, a little lighter.
+- One-off pictures (`art/textures/build_pictures.py`): a worn grey-brown bench top with burns, cup
+  rings and chalk sums, a blue-grey slate as the work surface, a sheet of papers (letter, map,
+  poster, tables, blooms). The slate is the cool field that everything warm is read against.
 
 ## VFX style of the bursts
 
@@ -262,7 +269,7 @@ Ada, Anselm, Ines, Signe, Holm, Rasmus, Birgit, Casimir.
   lanterns, boats, a lighthouse, the barge 330 m out. Launch places: barge off the pier, beach
   with four fires, ferry; only one is shown at a time.
 - Workshop (`art/blender/workshop.py`, `src/world/workshop.gd`): plaster walls and dark beams,
-  a hatch onto the pier, the bench with bowl, plate, ball, gauge, wheel, tool roll, trays,
+  a hatch onto the pier, the bench with bowl, plate, ball, gauge, wheel, tool roll, star case, picture slate, phone, papers,
   moulds and cutters that appear only for the step that needs them; jars, casings, keepsakes
   and bought comforts placed by `Furnishing`.
 - Store (`art/blender/store.py`, `src/world/store.gd`, `src/story/store_view.gd`): a wooden
@@ -300,26 +307,27 @@ shadow 2 px down.
   amber. Primary: amber fill with dark text, white focus ring. Plain menu buttons: no box, a
   5 px amber bar on the left and a 14 % amber wash when hovered or focused. Paper buttons:
   translucent shade fill, ink outline, red-brown on hover.
-- Focus states: a 4 px ring 7 px outside the control, amber on night panels, white on primary,
-  INK_RED on paper, rounded switches with their own ring. Every screen sets a first focus;
+- Focus states: a 4 px ring 7 px outside the control, pale blue everywhere, so it is never taken
+  for the amber of the main button; rounded switches with their own ring. Every screen sets a first focus;
   modals go through `UiOverlay`.
 - Motion (`src/core/juice.gd`): pop 0.22 s from 80 % with back easing for things that appear,
   punch 12 % for feedback, fades 0.2 s, slide 0.28 s cubic out (menu 60 px from the left in
   0.4 s, settings 40 px from below in 0.3 s); dialogs pop from 92 to 94 %. Camera moves 1.1 s
   between shots. Speech types at 46 characters a second. Reduced motion jumps to the end and
   keeps only fades; speech then appears at once.
-- Controller prompts (`src/core/input_glyphs.gd`, `src/ui/widgets/hint_bar.gd`): text in a
-  keycap panel, switched by the last used device: key names ("Space", "Enter"), Xbox letters
-  for pads ("A", "B", "RT", "LS Left"), "Mouse 1" for mouse buttons. No icon images.
+- Controller prompts (`src/core/input_glyphs.gd`, `src/ui/widgets/glyph_icon.gd`): drawn pictures
+  of the button of the device in use: Xbox letters in their colours, PlayStation shapes, plain
+  positions for unknown pads, the rear buttons of a Steam Deck, a mouse with the right button lit,
+  and keycaps for keys.
 - HUD: a slim dark bar top right (evening, crowns in amber, good name), a step breadcrumb at the
-  top centre with the current step in amber, tool cycler top right on the bench, hint bar and
-  action buttons along the bottom.
+  top centre with the current step in amber, one hint pill at the bottom, buttons only for what
+  can be done now. No lists on the bench.
 
 ## Audio direction
 
 Everything is synthesised by `art/audio/build_audio.py` (numpy, scipy), no recordings.
 
-- Workshop and bench: `star_pick`, `star_lay`, `wood_tap`, `pour` (grain), `shell_close`,
+- Workshop and bench: `star_pick`, `star_lay_0` to `_4` (tuned steps), `ring_done`, `stars_back`, `wood_tap`, `pour` (grain), `shell_close`,
   `paper_strip`, `snip`, `match`, `page`, `coins`, `door_bell`.
 - Fireworks: three variants each of `lift`, `break`, `crackle`, `whistle`, `split`;
   `applause`; `bay` ambience. Bangs arrive by distance at 343 m/s, pitch falls with size.
@@ -331,7 +339,8 @@ Everything is synthesised by `art/audio/build_audio.py` (numpy, scipy), no recor
 
 ## Quality levels
 
-`SettingsData.quality` 0 to 2, default 2 (High). Applied in `bay.gd`, `world.gd`,
+`SettingsData.quality` 0 to 2. The first start chooses: Medium on a Steam Deck, High elsewhere
+(`src/core/machine.gd`). Applied in `bay.gd`, `world.gd`,
 `firework_sky.gd`, `water_mirror.gd`.
 
 | | Low | Medium | High |
@@ -378,7 +387,7 @@ commit that touched `src/`).
    black next to reflections; hills read blue-green, not brown, when no burst lights them.
 3. Workshop: the bench reads as wood and brass, not as one orange field; the pellets show their
    colour and mark (amber, white, gold and peach told apart under the lamp).
-4. Bench UI: breadcrumb, tool cycler, wish slip, hint bar and buttons do not overlap the bowl;
+4. Bench UI: breadcrumb, wish slip, hint and buttons do not overlap the bowl;
    every hint matches the last used device.
 5. Faces: eyes have catchlights, lids and brows move between frames, no clipping of hair, hat
    or glasses; skin is not plastic-shiny; speech is fully typed in the shot.
@@ -400,73 +409,31 @@ commit that touched `src/`).
 
 ## Gaps found
 
-1. Proportions contradict the GDD. `docs/gdd.md` asks for "real proportions"; the figures in
-   `art/blender/figures/marta_and_twins.py`, `harbour_folk.py` and `newcomers.py` are about
-   5.5 to 6.5 heads tall with large eyes (`face.py` `Look.eye` 0.0265 on a 0.09 half width).
-   Screens (`out/lab/person_*.png`, `out/final/72_anselm_willow_visit.png`) show a vinyl-toy
-   style. Either the GDD changes to "stylised, big heads" or the people are rebuilt; right now
-   the document and the game disagree.
-2. Skin is a flat colour. `src/world/materials.gd` gives every `skin_*`, `lip_*` and `iris_*`
+1. Skin is a flat colour. `src/world/materials.gd` gives every `skin_*`, `lip_*` and `iris_*`
    no texture; only vertex shading and SSS. Close-ups at 27 to 36 degrees FOV read as smooth
    plastic, against "painted textures" in the GDD.
-3. Water is black, not "deep blue-green". `water.gdshader` `deep` `#020608` and `shallow`
+2. Water is black, not "deep blue-green". `water.gdshader` `deep` `#020608` and `shallow`
    `#030E10` are near black; away from reflections the bay reads as a black plane in
    `out/final/19_marta_oven_flight.png` and `out/lab/bay_face.png`.
-4. Hills turn brown. In test flights (`out/final/17_marta_oven_test.png`,
+3. Hills turn brown. In test flights (`out/final/17_marta_oven_test.png`,
    `out/autoplay/17_marta_oven_flight.png`) the gold bursts plus `RICHNESS 1.25` in
    `burst_lights.gd` and the grey-green `ground` tint make the hills look like sand dunes;
    the blue-green night the GDD describes survives only at the edges of the frame.
-5. The bench is one warm field. Workshop lamp `#FFC280` on orange-stained wood makes the
-   bench, bowl, trays and pellets the same hue (`out/autoplay/10_marta_oven_stars.png`). Amber
-   paint `#C98A35`, peach `#E0B08C`, white `#DDD6C6` and gold `#B79A52` sit very close under
-   that lamp.
-6. Amber stars look like hot cross buns. Amber's mark is CROSS (`star_colours.gd`), inked dark
-   on a cream-orange ball in `bench_star.gdshader`; a full bowl of them in the first commission
-   (a baker's loaf) reads as bread rolls rather than powder pellets. Funny once, but it is the
-   first image of the craft.
-7. Music does not answer the show. GDD: "music ... that answers the show". `show_stage.gd`
+4. Music does not answer the show. GDD: "music ... that answers the show". `show_stage.gd`
    only returns `&"music_show"`, a fixed 64 s piece looped by `audio.gd`; nothing follows the
    programme, the excitement curve or the finale.
-8. Controller prompts are text, Xbox only. `src/core/input_glyphs.gd` prints "A", "RT",
-   "LS Left"; a PlayStation pad under Steam Input also shows "A". No glyph images, no Steam
-   Deck specific art; "Mouse 1" is shown for mouse buttons. Fine for a prototype, below the
-   bar of the comparables.
-9. Focus and primary look alike. On the light notice (`out/final/01_light_notice.png`) focus
-   sits on "Normal light" with an amber ring while "Softer light" has the amber fill; two
-   amber "selected" looks side by side (`theme_builder.gd`: Button focus ring is ACCENT, the
-   same colour as the PrimaryButton fill).
-10. The default quality ignores the budget. `settings_data.gd` defaults to High (MSAA 2x plus
-    SMAA, 10 segment tails, 60 000 lights) on every machine; the GDD budget targets Medium on
-    Steam Deck and nothing detects the Deck.
-11. Glow never scales down. `night.gd` turns glow on at every quality; Low saves on SSAO and
+8. Glow never scales down. `night.gd` turns glow on at every quality; Low saves on SSAO and
     resolution only. On Low the 70 % resolution with full glow gives soft, smeared bursts.
-12. Calm mode looks like haze. `out/lab/calm_03.png`: dimmed heads (32 %), 21 % swell and the
+9. Calm mode looks like haze. `out/lab/calm_03.png`: dimmed heads (32 %), 21 % swell and the
     same tails and grains make a finale a green-grey fog with few readable bursts. The rule
     is met, the picture is weak.
-13. Smoke is hard to see. `smoke.gdshader` paints puffs `#05090D` unless lit; in the show shots
+10. Smoke is hard to see. `smoke.gdshader` paints puffs `#05090D` unless lit; in the show shots
     (`out/final/106_show_42.png`, `109_show_58.png`) smoke lit by the next shell, a GDD headline,
     is not visible. The water mirror also excludes the smoke layer (`water_mirror.gd`
     `cull_mask`).
-14. The store shelves repeat. The store is now a place (`src/story/store_view.gd`,
+11. The store shelves repeat. The store is now a place (`src/story/store_view.gd`,
     `out/autoplay/21_twins_race_store.png`), but past the star jars every column repeats the
     same sack, lantern, ring stack, tin pair and green box in the same order; at 1280x800 the
     tiling is obvious. The older list panel still appears in `out/final/23_store_twins_race.png`
     (stale, see 17).
-15. The workshop is bare in week one. `out/lab/rooms_workshop_0.png`: plain plaster walls, empty
-    shelves, little clutter, against "no grey boxes" and the warmth of the comparables.
-    Comforts come later, but the first room the player sees is the emptiest.
-16. "Dyslexia-friendly" is mislabelled. The GDD promises a dyslexia-friendly option; the game
-    swaps to Atkinson Hyperlegible Next, which is designed for low vision. Either name it
-    "easier to read" or add spacing and line height changes that help dyslexia.
-17. The review pictures are stale. `out/final/*.png` are from before the cork board
-    (`src/show/cork_board.gd` and `plan_sheet.gd` changed later); `out/final/103_plan_full.png`
-    still shows the old dark teal programme panel while `out/lab/board_first_light.png` shows
-    the paper one. Speech is captured mid-typing ("I brough" in
-    `out/final/08_marta_oven_visit.png`), so the autoplay shots cannot judge text layout.
-18. GDD says everything is made by our own tools. The four font families are third-party OFL
-    fonts (licence files present in `assets/fonts/`); correct for the licence, but the "Look and
-    sound" line should say so.
-19. Pellet marks do not reach the sky. The GDD promises "colour names and patterns on all
-    stars"; marks exist on the bench and in UI icons (`star_icon.gdshader`), the bursts carry
-    colour only. Correct by nature, but the accessibility claim should say "on the bench and in
-    the interface".
+

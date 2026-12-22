@@ -136,7 +136,7 @@ an AI model that wrote code and text; no image, sound or voice model was used:
 | Content | How it is made |
 | --- | --- |
 | Models (town, workshop, people) | Blender scripts in `art/blender/` |
-| Textures | numpy script `art/textures/build_textures.py` |
+| Textures | numpy scripts `art/textures/build_textures.py` (tiling) and `build_pictures.py` (bench top, slate, papers) |
 | Sounds and music | numpy script `art/audio/build_audio.py`, no samples |
 | Texts, English and Slovak | written with an AI model, `locale/*.csv` |
 | Code and shaders | written with an AI model |

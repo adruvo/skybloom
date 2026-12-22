@@ -12,7 +12,7 @@ import kit
 SHADE_REACH = 0.13
 SHADE_RAYS = 40
 # Hair is thousands of small faces close together: fewer rays do.
-HAIR_RAYS = 12
+HAIR_RAYS = 36
 CLOTH_SHADE = (0.16, 0.13, 0.2)
 # Vertex colours only darken, so a surface with pale marks is tinted here and the marks lift it.
 TINTED = {"crust": (0.6, 0.36, 0.17)}

@@ -1,9 +1,18 @@
 class_name InputGlyphs
 extends RefCounted
-## Text glyphs for input hints, chosen by the device the player used last.
-## Replace the text with icon textures per game if wanted; the lookup stays the same.
+## Which input to show for an action, chosen by the device the player used last. GlyphIcon
+## draws it; the texts here are its letters and what a screen without pictures says.
 
-enum Device { KEYBOARD, GAMEPAD }
+enum Device { KEYBOARD, GAMEPAD, MOUSE }
+## Whose letters and signs are on the pad.
+enum Pad { XBOX, PLAYSTATION, DECK, GENERIC }
+
+## Parts of the names under which pads report themselves.
+const PLAYSTATION_NAMES: PackedStringArray = ["ps3", "ps4", "ps5", "dualshock", "dualsense", "sony"]
+const DECK_NAMES: PackedStringArray = ["steam deck", "steam controller"]
+const XBOX_NAMES: PackedStringArray = ["xbox", "xinput", "x-box", "steam virtual"]
+## A nudge of the table does not count as using the mouse.
+const MOUSE_MOVED: float = 6.0
 
 const STICK_DEADZONE: float = 0.5
 const PAD_BUTTONS: Dictionary[int, String] = {
@@ -22,10 +31,44 @@ const PAD_BUTTONS: Dictionary[int, String] = {
 	JOY_BUTTON_DPAD_LEFT: "D-Left",
 	JOY_BUTTON_DPAD_RIGHT: "D-Right",
 }
+## What PlayStation and Deck write on the same buttons.
+const PLAYSTATION_BUTTONS: Dictionary[int, String] = {
+	JOY_BUTTON_A: "Cross",
+	JOY_BUTTON_B: "Circle",
+	JOY_BUTTON_X: "Square",
+	JOY_BUTTON_Y: "Triangle",
+	JOY_BUTTON_BACK: "Create",
+	JOY_BUTTON_START: "Options",
+	JOY_BUTTON_LEFT_SHOULDER: "L1",
+	JOY_BUTTON_RIGHT_SHOULDER: "R1",
+	JOY_BUTTON_LEFT_STICK: "L3",
+	JOY_BUTTON_RIGHT_STICK: "R3",
+}
+const DECK_BUTTONS: Dictionary[int, String] = {
+	JOY_BUTTON_LEFT_SHOULDER: "L1",
+	JOY_BUTTON_RIGHT_SHOULDER: "R1",
+	JOY_BUTTON_LEFT_STICK: "L3",
+	JOY_BUTTON_RIGHT_STICK: "R3",
+	JOY_BUTTON_BACK: "View",
+	JOY_BUTTON_START: "Menu",
+}
 
 
-## Device an event belongs to, or -1 when the event should not switch hints (mouse motion,
-## stick noise).
+static func pad_of(joy_name: String) -> Pad:
+	var name: String = joy_name.to_lower()
+	for pair: Array in [
+		[PLAYSTATION_NAMES, Pad.PLAYSTATION], [DECK_NAMES, Pad.DECK], [XBOX_NAMES, Pad.XBOX]
+	]:
+		var parts: PackedStringArray = pair[0]
+		var pad: Pad = pair[1]
+		for part: String in parts:
+			if name.contains(part):
+				return pad
+	return Pad.GENERIC
+
+
+## Device an event belongs to, or -1 when the event should not switch hints (a trembling
+## mouse, stick noise).
 static func device_for_event(event: InputEvent) -> int:
 	if event is InputEventKey:
 		return Device.KEYBOARD
@@ -34,13 +77,16 @@ static func device_for_event(event: InputEvent) -> int:
 	if event is InputEventJoypadMotion:
 		var motion: InputEventJoypadMotion = event
 		return Device.GAMEPAD if absf(motion.axis_value) >= STICK_DEADZONE else -1
+	if event is InputEventMouseMotion:
+		var moved: InputEventMouseMotion = event
+		return Device.MOUSE if moved.relative.length() >= MOUSE_MOVED else -1
 	if event is InputEventMouseButton:
-		return Device.KEYBOARD
+		return Device.MOUSE
 	return -1
 
 
 ## Short label for one event, for example "Space", "A" or "LS Left".
-static func event_text(event: InputEvent) -> String:
+static func event_text(event: InputEvent, pad: Pad = Pad.XBOX) -> String:
 	if event is InputEventKey:
 		var key: InputEventKey = event
 		var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
@@ -48,14 +94,17 @@ static func event_text(event: InputEvent) -> String:
 	if event is InputEventJoypadButton:
 		var button: InputEventJoypadButton = event
 		var fallback: String = "Btn %d" % button.button_index
-		return PAD_BUTTONS.get(button.button_index, fallback)
+		fallback = PAD_BUTTONS.get(button.button_index, fallback)
+		if pad == Pad.PLAYSTATION:
+			return PLAYSTATION_BUTTONS.get(button.button_index, fallback)
+		return DECK_BUTTONS.get(button.button_index, fallback) if pad == Pad.DECK else fallback
 	if event is InputEventJoypadMotion:
 		var motion: InputEventJoypadMotion = event
 		var stick: String = "LS" if motion.axis <= JOY_AXIS_LEFT_Y else "RS"
 		if motion.axis == JOY_AXIS_TRIGGER_LEFT:
-			return "LT"
+			return "LT" if pad in [Pad.XBOX, Pad.GENERIC] else "L2"
 		if motion.axis == JOY_AXIS_TRIGGER_RIGHT:
-			return "RT"
+			return "RT" if pad in [Pad.XBOX, Pad.GENERIC] else "R2"
 		var horizontal: bool = motion.axis == JOY_AXIS_LEFT_X or motion.axis == JOY_AXIS_RIGHT_X
 		if horizontal:
 			return stick + (" Left" if motion.axis_value < 0.0 else " Right")
@@ -66,15 +115,24 @@ static func event_text(event: InputEvent) -> String:
 	return ""
 
 
-## Glyph of the first binding of an action that matches the device. Empty when
-## nothing is bound.
-static func action_text(action: StringName, device: int) -> String:
+## Text of the first binding of an action that matches the device. Empty when nothing is bound.
+static func action_text(action: StringName, device: int, pad: Pad = Pad.XBOX) -> String:
+	var event: InputEvent = action_event(action, device)
+	return "" if event == null else event_text(event, pad)
+
+
+## The first binding of an action that matches the device, or null. Whoever uses the mouse has a
+## keyboard as well, so an action without a mouse button shows its key.
+static func action_event(action: StringName, device: int) -> InputEvent:
 	if not InputMap.has_action(action):
-		return ""
+		return null
+	var key: InputEvent = null
 	for event: InputEvent in InputMap.action_get_events(action):
 		var is_pad: bool = event is InputEventJoypadButton or event is InputEventJoypadMotion
 		if device == Device.GAMEPAD and is_pad:
-			return event_text(event)
-		if device == Device.KEYBOARD and event is InputEventKey:
-			return event_text(event)
-	return ""
+			return event
+		if device == Device.MOUSE and event is InputEventMouseButton:
+			return event
+		if device != Device.GAMEPAD and event is InputEventKey and key == null:
+			key = event
+	return key

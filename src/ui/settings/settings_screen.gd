@@ -203,7 +203,9 @@ func _refresh_bindings() -> void:
 		if action == _listening_action:
 			button.text = tr("SETTINGS_PRESS_KEY")
 			continue
-		var glyph: String = InputHints.glyph(action)
+		var is_pad: bool = InputHints.device == InputGlyphs.Device.GAMEPAD
+		var bound: int = InputGlyphs.Device.GAMEPAD if is_pad else InputGlyphs.Device.KEYBOARD
+		var glyph: String = InputGlyphs.action_text(action, bound, InputHints.pad)
 		button.text = glyph if not glyph.is_empty() else "-"
 
 

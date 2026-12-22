@@ -83,6 +83,23 @@ func used() -> Dictionary[int, int]:
 	return result
 
 
+func has_plate() -> bool:
+	for half: PackedVector3Array in [lower, upper]:
+		for point: Vector3 in half:
+			if absf(point.y) <= RIM:
+				return true
+	return false
+
+
+## Stars in the finished shell, both halves.
+func star_count() -> int:
+	var result: int = 0
+	var parts: Dictionary[int, int] = used()
+	for kind: int in parts:
+		result += parts[kind]
+	return result
+
+
 func is_empty() -> bool:
 	return lower.is_empty() and (mirrored or upper.is_empty())
 

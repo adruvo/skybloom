@@ -6,11 +6,14 @@ extends Node3D
 signal step_changed(step: BenchState.Step)
 ## The hand holds another star or tool, or works on another layer.
 signal hand_changed
+## The hand took the telephone or the notebook.
+signal store_wanted
+signal notebook_wanted
 
 ## Radius of the open half on the bench, by casing. Not to scale: small shells would be
 ## hard to work in.
 const BOWL: PackedFloat32Array = [0.15, 0.168, 0.185, 0.2, 0.215]
-const STAND: float = 0.052
+const STAND: float = 0.055
 
 var state: BenchState
 var workshop: Workshop
@@ -18,7 +21,7 @@ var pointer: Pointer = Pointer.new()
 ## Stars and tools that can be used this evening.
 var kinds: Array[int] = []
 var tools: Array[int] = []
-## What the hand holds: taken from the shelf or the panel, used by the star step.
+## What the hand holds: taken from the bench, used by the star step.
 var tool: Catalogue.Tool = Catalogue.Tool.HAND
 var layer: BenchGeometry.Layer = BenchGeometry.Layer.OUTER
 var folds: int = 1
@@ -27,6 +30,9 @@ var kind: int = 0
 var stars: BenchStars
 var ghosts: BenchStars
 var shelf: BenchShelf
+var coach: BenchCoach
+## Seconds since the hand last did something.
+var idle: float = 0.0
 
 var _campaign: Campaign
 var _steps: Dictionary[BenchState.Step, BenchStep] = {}
@@ -43,8 +49,9 @@ func _init(campaign: Campaign, room: Workshop) -> void:
 	tools = Catalogue.tools(campaign.evening)
 	kind = kinds[0]
 	position = Workshop.BENCH_TOP
-	stars = BenchStars.new(room.part("Star").mesh, false)
-	ghosts = BenchStars.new(room.part("Star").mesh, true)
+	coach = campaign.coach
+	stars = BenchStars.new(room)
+	ghosts = BenchStars.new(room, true)
 	shelf = BenchShelf.new(self)
 	_steps = {
 		BenchState.Step.CASING: CasingStep.new(self),
@@ -86,6 +93,7 @@ func refresh() -> void:
 			_current.leave()
 		_shown = state.step
 		_holding = false
+		stars.forget()
 		_current = _steps[state.step]
 		_current.enter()
 		shelf.set_open(state.step == BenchState.Step.STARS)
@@ -94,7 +102,7 @@ func refresh() -> void:
 	hand_changed.emit()
 
 
-## Something was bought: new trays, and the step looks at the shelf again.
+## Something was bought: more in the case, and the step looks at the shelf again.
 func restock() -> void:
 	kinds = _campaign.bench_kinds()
 	hand_changed.emit()
@@ -106,19 +114,25 @@ func restock() -> void:
 
 
 func choose_kind(id: int) -> void:
+	if id != kind:
+		coach.did(BenchCoach.Lesson.STAR)
 	kind = id
-	hand_changed.emit()
+	_tell()
 
 
 func choose_tool(id: int) -> void:
+	if id != tool:
+		coach.did(BenchCoach.Lesson.TOOL)
 	tool = id as Catalogue.Tool
 	_current.refresh()
-	hand_changed.emit()
+	_tell()
 
 
 func choose_layer(id: int) -> void:
+	if id != layer:
+		coach.did(BenchCoach.Lesson.LAYER)
 	layer = id as BenchGeometry.Layer
-	hand_changed.emit()
+	_tell()
 
 
 func step_kind(way: int) -> void:
@@ -135,14 +149,33 @@ func step_layer(way: int) -> void:
 
 func step_folds(way: int) -> void:
 	var index: int = BenchState.FOLDS.find(folds) + way
-	folds = BenchState.FOLDS[clampi(index, 0, BenchState.FOLDS.size() - 1)]
-	hand_changed.emit()
+	_turn_wheel(BenchState.FOLDS[clampi(index, 0, BenchState.FOLDS.size() - 1)])
 
 
 ## The wheel only turns one way and starts again after the last mark.
 func next_folds() -> void:
-	folds = BenchState.FOLDS[posmod(BenchState.FOLDS.find(folds) + 1, BenchState.FOLDS.size())]
-	hand_changed.emit()
+	_turn_wheel(BenchState.FOLDS[posmod(BenchState.FOLDS.find(folds) + 1, BenchState.FOLDS.size())])
+
+
+## Keys for those who do not want to aim at things.
+func choose_by_key(event: InputEvent) -> bool:
+	if event.is_action_pressed(&"star_next", true):
+		step_kind(1)
+	elif event.is_action_pressed(&"star_prev", true):
+		step_kind(-1)
+	elif event.is_action_pressed(&"tool_next"):
+		step_tool(1)
+	elif event.is_action_pressed(&"layer_next"):
+		step_layer(1)
+	elif event.is_action_pressed(&"layer_prev"):
+		step_layer(-1)
+	elif event.is_action_pressed(&"symmetry_next"):
+		step_folds(1)
+	elif event.is_action_pressed(&"symmetry_prev"):
+		step_folds(-1)
+	else:
+		return false
+	return true
 
 
 func bowl() -> float:
@@ -169,7 +202,7 @@ func hide_part(part_name: String) -> void:
 ## Shows the stars of the open half.
 func draw_stars() -> void:
 	var points: PackedVector3Array = state.points()
-	stars.show_stars(points, state.kinds(), sizes_of(points), bowl())
+	stars.show_stars(points, state.kinds(), sizes_of(points), bowl(), true)
 	stars.visible = true
 
 
@@ -232,7 +265,8 @@ func _process(delta: float) -> void:
 		&"cursor_left", &"cursor_right", &"cursor_up", &"cursor_down"
 	)
 	pointer.push(direction, delta, get_viewport().get_visible_rect().size)
-	if shelf.visible:
+	idle += delta
+	if _current.shot() == "bench":
 		shelf.hover(on_plane(0.012), delta)
 	_current.hover(delta)
 	# A button on the screen swallows the release when the mouse is let go above it.
@@ -248,10 +282,11 @@ func handle(event: InputEvent) -> bool:
 		var mouse: InputEventMouse = event
 		pointer.place(mouse.position)
 	if event.is_action_pressed(&"use"):
+		idle = 0.0
 		if Settings.data.toggle_holds and _holding and _current.is_held():
 			_release()
 			return true
-		if shelf.take():
+		if _current.shot() == "bench" and shelf.take():
 			return true
 		_holding = true
 		_current.press()
@@ -261,6 +296,18 @@ func handle(event: InputEvent) -> bool:
 			_release()
 		return true
 	return _current.handle(event)
+
+
+func _turn_wheel(times: int) -> void:
+	if times != folds:
+		coach.did(BenchCoach.Lesson.WHEEL)
+	folds = times
+	_tell()
+
+
+func _tell() -> void:
+	idle = 0.0
+	hand_changed.emit()
 
 
 func _release() -> void:

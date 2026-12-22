@@ -10,8 +10,9 @@ extends RefCounted
 ## v3: star kinds are packed with five bits a field instead of four; story.shows holds the
 ##     score of every show by id
 ## v4: story.comforts names what was bought for the workshop
+## v5: story.coach counts what the player has already done at the bench
 
-const CURRENT_VERSION: int = 4
+const CURRENT_VERSION: int = 5
 
 
 static func defaults() -> Dictionary:
@@ -48,6 +49,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 		_v2_to_v3(result)
 	if version_of(result) < 4:
 		_v3_to_v4(result)
+	if version_of(result) < 5:
+		_v4_to_v5(result)
 	return _fill_missing(result, defaults())
 
 
@@ -81,6 +84,14 @@ static func _v3_to_v4(data: Dictionary) -> void:
 	if not story.is_empty():
 		story["comforts"] = []
 	data["version"] = 4
+
+
+## Whoever has a story knows the bench.
+static func _v4_to_v5(data: Dictionary) -> void:
+	var story: Dictionary = Fields.table(data, "story")
+	if not story.is_empty():
+		story["coach"] = BenchCoach.knowing_all()
+	data["version"] = 5
 
 
 static func _widen_design(design: Dictionary) -> void:

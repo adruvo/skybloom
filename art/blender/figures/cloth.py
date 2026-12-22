@@ -190,7 +190,7 @@ def roll(part, material, centre, around, thick, waves=0.0, turns=1, seed=0.0):
         part.sheet(rows, material)
 
 
-def sleeve(name, points, radii, material, parent, seed=0.0, bunch=0.006, cuff=None):
+def sleeve(name, points, radii, material, parent, seed=0.0, bunch=0.006, cuff=None, closed=0.5):
     """A tube of cloth along points with creases where the arm bends. Pivot at the start."""
     points = [Vector(p) for p in points]
     path = [Vector(_spline([tuple(p) for p in points], t * (len(points) - 1) / 34)) for t in range(35)]
@@ -214,7 +214,10 @@ def sleeve(name, points, radii, material, parent, seed=0.0, bunch=0.006, cuff=No
             row.append(spot - origin + way * (size + bunch * crease * (0.6 + t)))
         rows.append(row)
     end = path[-1] - origin
-    rows.append([end + (p - end) * 0.72 for p in rows[-1]])
+    # The edge turns in and lies on the arm, so that no sleeve is an open pipe.
+    ahead = (path[-1] - path[-2]).normalized()
+    for share, back in ((0.9, -0.002), (0.72, 0.006), (closed, 0.018)):
+        rows.append([end + (p - end) * share - ahead * back for p in rows[-1 if share == 0.9 else 35]])
     part.sheet(rows, material)
     if cuff:
         ahead = (path[-1] - path[-4]).normalized()

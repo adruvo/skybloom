@@ -59,6 +59,8 @@ func show_story(story: Campaign) -> void:
 		_room.part("Keep_" + id).visible = owned.has(id)
 	for id: int in Comforts.TABLE.size():
 		_show_comfort(Comforts.name_of(id), story.comforts.has(Comforts.name_of(id)))
+	for thing: String in Leftovers.all():
+		_room.part("Left_" + thing).visible = Leftovers.on(story.evening).has(thing)
 	_put_up_jars(story)
 	_put_up_casings(story.stock)
 	_hang_moulds(story.evening)

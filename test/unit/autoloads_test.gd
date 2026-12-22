@@ -71,8 +71,8 @@ func test_simple_settings_apply() -> void:
 	Settings.set_photosensitive(true)
 	assert_bool(Settings.data.photosensitive).is_true()
 	Settings.set_photosensitive(false)
-	Settings.set_star_marks(false)
-	assert_bool(Settings.data.star_marks).is_false()
+	Settings.set_star_marks(true)
+	assert_bool(Settings.data.star_marks).is_true()
 	Settings.set_toggle_holds(true)
 	assert_bool(Settings.data.toggle_holds).is_true()
 	Settings.set_quality(7)
@@ -161,11 +161,11 @@ func test_save_autoload_reports_recovery_with_a_toast() -> void:
 
 
 func test_audio_finds_its_files_by_name() -> void:
-	for sound: StringName in [&"ui_hover", &"star_lay", &"break_0", &"whistle_2", &"bay"]:
+	for sound: StringName in [&"ui_hover", &"star_lay_4", &"break_0", &"whistle_2", &"bay"]:
 		assert_bool(Audio.has_sound(sound)).override_failure_message(sound).is_true()
 	assert_bool(Audio.has_sound(&"no_such_sound")).is_false()
 	Audio.play_ui(&"ui_click")
-	Audio.play_sfx(&"star_lay", 0.1)
+	Audio.play_sfx(&"star_lay_0", 0.1)
 
 
 func test_every_sound_named_in_code_exists() -> void:

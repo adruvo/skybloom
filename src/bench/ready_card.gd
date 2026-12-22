@@ -5,9 +5,15 @@ extends PanelContainer
 signal test_requested
 signal deliver_requested
 
+## What is worth another try after a test. The trail below opens the other steps.
+const CHANGES: Array[int] = [BenchState.Step.STARS, BenchState.Step.CHARGE, BenchState.Step.FUSE]
+
 var _campaign: Campaign
 var _test: Button
 var _seen: VBoxContainer = Ui.column(4)
+## What the sky showed last, kept for a change of language.
+var _shown: BloomTraits
+var _change: HBoxContainer = Ui.row(8)
 
 
 func _init(campaign: Campaign) -> void:
@@ -24,7 +30,14 @@ func _ready() -> void:
 	_test = Ui.button("READY_TEST", test_requested.emit, &"PaperButton")
 	column.add_child(_test)
 	column.add_child(Ui.button("READY_DELIVER", deliver_requested.emit, &"PaperButton"))
-	column.add_child(Ui.button("READY_CHANGE", _campaign.bench.back, &"PaperButton"))
+	column.add_child(Ui.label("READY_CHANGE", &"InkDimLabel"))
+	for step: int in CHANGES:
+		var key: String = BenchState.STEP_KEYS[step]
+		var open: Callable = _campaign.bench.go_to.bind(step as BenchState.Step)
+		var button: Button = Ui.button(key, open, &"PaperSmallButton")
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_change.add_child(button)
+	column.add_child(_change)
 
 
 func set_open(open: bool) -> void:
@@ -32,12 +45,19 @@ func set_open(open: bool) -> void:
 		return
 	visible = open
 	if open:
+		_shown = null
 		Ui.clear(_seen)
 		_seen.add_child(Ui.label("READY_TEXT", &"InkDimLabel", true))
 		UiOverlay.focus(_test)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _shown != null:
+		show_flight(_shown)
+
+
 func show_flight(traits: BloomTraits) -> void:
+	_shown = traits
 	Ui.clear(_seen)
 	_seen.add_child(Ui.label("READY_SEEN", &"InkDimLabel"))
 	for word: String in TraitWords.words(traits):

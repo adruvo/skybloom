@@ -22,6 +22,7 @@ var stock: Stock = Stock.new()
 ## Names of what was bought to make the workshop comfortable.
 var comforts: PackedStringArray = PackedStringArray()
 var bench: BenchState
+var coach: BenchCoach = BenchCoach.new()
 var recipes: Array[Recipe] = []
 ## Notebook lines the player has found: keys of what a customer's word meant.
 var notes: PackedStringArray = PackedStringArray()
@@ -259,6 +260,7 @@ func to_dict() -> Dictionary:
 		"stock": stock.to_dict(),
 		"comforts": Array(comforts),
 		"bench": bench.to_dict(),
+		"coach": coach.to_dict(),
 		"recipes": kept,
 		"notes": Array(notes),
 		"verdicts": judged,
@@ -280,6 +282,7 @@ static func from_dict(data: Dictionary) -> Campaign:
 	result.comforts = Fields.words(data, "comforts")
 	result.bench = BenchState.new(result.stock)
 	result.bench.read(Fields.table(data, "bench"))
+	result.coach = BenchCoach.from_dict(Fields.table(data, "coach"))
 	for row: Variant in Fields.list(data, "recipes"):
 		if row is Dictionary:
 			var stored: Dictionary = row
@@ -326,12 +329,10 @@ func _repair() -> void:
 
 ## The bench is cleared for what this customer brought.
 func _open_bench() -> void:
-	bench.stock = stock
-	bench.reset()
-	bench.sheets = _sheets()
 	var asked: Wish = wish()
-	if asked.tin != null:
-		bench.stock = asked.tin
+	bench.stock = stock if asked.tin == null else asked.tin
+	bench.open_new()
+	bench.sheets = _sheets()
 	if asked.old_shell != null:
 		# The parts of the old shell go on the shelf and leave again inside it.
 		var parts: Dictionary[int, int] = asked.old_shell.used()

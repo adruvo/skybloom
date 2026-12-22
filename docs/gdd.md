@@ -64,15 +64,22 @@ How the bench is built (decided while building milestone 1):
   a price on looking would teach people to stop. Stock is used when the shell is handed over.
 - Amber and white peony stars and 3 inch casings are topped up every evening, so nobody can
   run out of money and be stuck (pillar 4).
-- Stars lie in trays, tools on a leather roll, layers on a brass gauge that shows the shell cut
-  open, repeats on a wheel with beads. The hand takes them from the bench with mouse, stick or
-  keys. A small panel with arrows does the same without aiming. Reason: two columns of buttons
-  made the craft feel like a form.
-- The store can be called from the bench. Reason: wishes name colours the shelf does not have
+- Stars lie in a wooden case, tools on a leather roll, layers on a brass gauge that shows the shell
+  cut open, repeats on a wheel with beads. The hand takes them from the bench with mouse, stick or
+  keys; there is no list. Every family has its own form (cube, ball, barrel, rod, chip, cross), so
+  the hand tells stars apart before the eye reads the colour. Reason: columns of buttons and
+  spinner lists made the craft feel like a form.
+- One hint at a time. `BenchCoach` names the next thing worth knowing and is silent once it was done
+  often enough; it remembers that in the save. Reason: a row of key hints is read by nobody.
+- A star drops, bounces once and nudges its neighbours, with a note that climbs along a ring; a
+  full ring rings. After a short rest a slate behind the bowl draws the bloom in chalk. Before the
+  charge is in, it only says colour and shape: size and height are not decided yet.
+- The telephone on the bench calls the store, the red book is the notebook, the tin takes back what
+  is in the bowl. Reason: wishes name colours the shelf does not have
   yet, and walking back an evening would be a punishment.
 
-- A strip on the bench shows the shares of the colours in the shell and says in words how well they
-  get on. Reason: contrast is a tool the player should learn, and a result after the launch is too
+- A line under the chalk bloom shows the shares of the colours in the shell and says in words how
+  well they get on. Reason: contrast is a tool the player should learn, and a result after the launch is too
   late to learn it from.
 - A figure on the plate can be turned over before closing, so it reads from the ferry.
 - Some customers bring an old shell with a gap: its stars stay, the gap is the work. Some bring a

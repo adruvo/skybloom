@@ -41,6 +41,15 @@ static func is_automated() -> bool:
 	return false
 
 
+## Runs from the project open a window that does not take the keyboard away from whoever is
+## working on this computer (see no_focus in project.godot). A person who plays gets it.
+static func take_focus(window: Window) -> void:
+	if is_automated() or not window.unfocusable:
+		return
+	window.unfocusable = false
+	window.grab_focus()
+
+
 static func attach_if_requested(host: Node) -> void:
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	for flag: String in TOOLS:

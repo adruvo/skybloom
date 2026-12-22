@@ -20,6 +20,8 @@ const TOOLS: PackedStringArray = [
 	"Tweezers",
 	"Scoop",
 	"Knife",
+	"Rule",
+	"RuleMark",
 	"Brush",
 	"MouldHeart",
 	"MouldStar",
@@ -32,7 +34,13 @@ const TOOLS: PackedStringArray = [
 	"CutterSpiral",
 	"CutterLetterG",
 	"CutterLetterR",
-	"Tray",
+	"StarCase",
+	"CaseFrame",
+	"CasePull",
+	"PictureSlate",
+	"PictureFace",
+	"Telephone",
+	"Tin",
 	"ToolRoll",
 	"Gauge",
 	"GaugeOuter",
@@ -46,11 +54,17 @@ const PUT_AWAY: PackedStringArray = [
 	"JarGlass", "JarFill1", "JarFill2", "JarFill3", "ComfortRolled_RUG"
 ]
 const LAMP_COLOUR: Color = Color(1.0, 0.76, 0.5)
+## The lamp over the bench is whiter than the glow of the room, so colours stay colours.
+const BENCH_LAMP: Color = Color(1.0, 0.86, 0.68)
+## Moonlight that comes in through the hatch and lies across the bench.
+const MOON_FROM: Vector3 = Vector3(-2.0, 3.05, -3.3)
+const MOON_TO: Vector3 = Vector3(-0.1, 0.95, 0.0)
 
 var furnishing: Furnishing
 
 var _model: Node3D
 var _lamp: SpotLight3D
+var _moon: SpotLight3D
 
 
 func _init() -> void:
@@ -58,7 +72,7 @@ func _init() -> void:
 	_model = MODEL.instantiate()
 	Materials.dress(_model)
 	add_child(_model)
-	for piece: String in TOOLS + PUT_AWAY:
+	for piece: String in TOOLS + PUT_AWAY + Pellets.PARTS + PackedStringArray([Pellets.SEAL]):
 		part(piece).visible = false
 	for row: Array in Keepsakes.TABLE:
 		var id: String = row[0]
@@ -86,6 +100,7 @@ func copy_of(part_name: String) -> MeshInstance3D:
 
 func set_shadows(on: bool) -> void:
 	_lamp.shadow_enabled = on
+	_moon.shadow_enabled = on
 
 
 func _add_lights() -> void:
@@ -97,16 +112,29 @@ func _add_lights() -> void:
 	_lamp.spot_range = 3.4
 	_lamp.light_energy = 1.25
 	_lamp.light_size = 0.05
-	_lamp.light_color = LAMP_COLOUR
+	_lamp.light_color = BENCH_LAMP
 	_lamp.shadow_enabled = true
 	_lamp.shadow_blur = 1.6
 	add_child(_lamp)
+	_moon = SpotLight3D.new()
+	_moon.transform = Transform3D(Basis.IDENTITY, MOON_FROM).looking_at(MOON_TO)
+	_moon.spot_angle = 24.0
+	_moon.spot_angle_attenuation = 0.6
+	_moon.spot_range = 9.0
+	_moon.spot_attenuation = 0.3
+	_moon.light_energy = 3.6
+	_moon.light_color = MOON_COLOUR
+	_moon.light_size = 0.0
+	_moon.shadow_enabled = true
+	add_child(_moon)
 	# The glow of the room itself, and a lantern under the outside roof for the customers.
 	_add_glow(Vector3(0.0, 2.3, 1.0), 0.7, 4.5)
 	_add_glow(Vector3(0.62, 1.95, -0.5), 1.5, 2.6, LAMP_COLOUR.lerp(Color.WHITE, 0.5))
 	# The night behind them draws the outline: moonlight on one side, pier lamps on the other.
 	_add_glow(Vector3(-0.75, 2.05, -1.95), 2.6, 1.9, MOON_COLOUR)
 	_add_glow(Vector3(0.85, 1.95, -1.95), 1.6, 1.8, LAMP_COLOUR)
+	# The stove behind the player.
+	_add_glow(Vector3(2.0, 0.75, 2.1), 1.3, 3.0)
 	_add_glow(Vector3(-1.9, 1.9, -0.2), 0.45, 2.0)
 	_add_glow(Vector3(1.9, 1.9, -0.2), 0.45, 2.0)
 

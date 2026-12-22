@@ -5,19 +5,25 @@ extends RefCounted
 
 signal changed
 
+## Why a star found no place.
+enum Refusal { NONE, FULL, NO_STOCK, TOO_CLOSE }
 enum Step { CASING, STARS, CHARGE, CLOSE, WRAP, FUSE, READY }
 
 const STEP_KEYS: PackedStringArray = [
 	"STEP_CASING", "STEP_STARS", "STEP_CHARGE", "STEP_CLOSE", "STEP_WRAP", "STEP_FUSE", "STEP_READY"
 ]
-const FOLDS: PackedInt32Array = [1, 2, 3, 4, 5, 6, 8, 12]
-const MOST_UNDO: int = 200
+const FOLDS: PackedInt32Array = [1, 2, 3, 4, 5, 6, 8, 9, 12]
 ## How near the hand must be to a slot of a ring or mould, and how wide it pours.
 const SNAP: float = 0.13
 const POUR_WIDTH: float = 0.3
 
 var design: ShellDesign = ShellDesign.new()
 var step: Step = Step.CASING
+## The farthest step this shell has been to. Everything up to there can be opened again.
+var reached: Step = Step.CASING
+## What kept the last stroke from laying anything.
+var refused: Refusal = Refusal.NONE
+var history: UndoHistory = UndoHistory.new()
 ## Packing the second, different half.
 var on_upper: bool = false
 var stock: Stock
@@ -26,8 +32,6 @@ var old_stars: int = 0
 ## Sheets of paper that one turn of the shell takes up.
 var sheets: int = 1
 
-var _undo: Array[Dictionary] = []
-var _redo: Array[Dictionary] = []
 var _in_stroke: bool = false
 
 
@@ -77,8 +81,7 @@ func begin_stroke() -> void:
 
 func end_stroke() -> void:
 	_in_stroke = false
-	if not _undo.is_empty() and _undo[-1].hash() == _snapshot().hash():
-		_undo.pop_back()
+	history.drop_if_same(_snapshot())
 
 
 ## Lays stars where the hand is. point is in the opening, ring the radius of the ring being
@@ -99,19 +102,15 @@ func lay(
 	if tool == Catalogue.Tool.HAND:
 		laid = _place(BenchGeometry.on_layer(layer, point), layer, kind, folds)
 	else:
-		var on: BenchGeometry.Layer = tool_layer(tool, layer)
+		var on: BenchGeometry.Layer = BenchGeometry.layer_for(tool, layer)
 		var reach: float = POUR_WIDTH if tool == Catalogue.Tool.POUR else SNAP
 		for slot: Vector3 in BenchGeometry.slots(tool, design.casing, on, ring):
 			if Vector2(slot.x, slot.z).distance_to(point) <= reach:
 				laid += _place(slot, on, kind, folds)
+	refused = Refusal.NONE if laid > 0 else _why_not(kind)
 	if laid > 0:
 		changed.emit()
 	return laid
-
-
-## Moulds always lie on the paper plate.
-static func tool_layer(tool: Catalogue.Tool, layer: BenchGeometry.Layer) -> BenchGeometry.Layer:
-	return BenchGeometry.Layer.PLATE if Catalogue.MOULDS.has(tool) else layer
 
 
 ## Takes away stars near a point, with the same symmetry.
@@ -140,18 +139,10 @@ func clear_half() -> void:
 	changed.emit()
 
 
-func has_plate() -> bool:
-	for half: PackedVector3Array in [design.lower, design.upper]:
-		for point: Vector3 in half:
-			if absf(point.y) <= ShellDesign.RIM:
-				return true
-	return false
-
-
 ## Turns the paper plate over before the shell is closed, so that what is on it reads from
 ## the other side of the bay.
 func turn_plate() -> bool:
-	if step != Step.CLOSE or old_stars > 0 or not has_plate():
+	if step != Step.CLOSE or old_stars > 0 or not design.has_plate():
 		return false
 	_record()
 	design.lower = _turned_over(design.lower)
@@ -175,7 +166,7 @@ func close() -> bool:
 	if step != Step.CLOSE:
 		return false
 	_record()
-	step = Step.WRAP
+	_enter(Step.WRAP)
 	changed.emit()
 	return true
 
@@ -238,38 +229,52 @@ func advance() -> bool:
 		return false
 	_record()
 	if step == Step.STARS and on_upper:
-		step = Step.CLOSE
+		_enter(Step.CLOSE)
 	else:
-		step = (step + 1) as Step
+		_enter((step + 1) as Step)
 	changed.emit()
 	return true
 
 
-func back() -> bool:
-	if step == Step.CASING or (old_stars > 0 and step == Step.STARS):
+## The first step that has something to decide: one kind of casing on the shelf is no choice,
+## and an old shell comes with its own.
+func first_step() -> Step:
+	return Step.CASING if old_stars == 0 and stock.casings_to_choose() != 1 else Step.STARS
+
+
+func can_go_to(wanted: Step) -> bool:
+	if wanted < first_step() or wanted > reached:
+		return false
+	# The two halves of a shell take turns under the same name.
+	var other_half: bool = step == Step.STARS and not design.mirrored
+	return (wanted != step or other_half) and (wanted <= Step.STARS or not design.is_empty())
+
+
+## Opens a step again that this shell has already been through, or returns to where it was.
+## Nothing that was done in between is lost.
+func go_to(wanted: Step) -> bool:
+	if not can_go_to(wanted):
 		return false
 	_record()
-	step = (step - 1) as Step
-	if step < Step.CLOSE and not design.mirrored:
-		on_upper = step == Step.STARS
+	var turns: bool = step == Step.STARS and on_upper
+	on_upper = wanted == Step.STARS and not design.mirrored and not turns
+	step = wanted
 	changed.emit()
 	return true
-
-
-func can_undo() -> bool:
-	return not _undo.is_empty()
-
-
-func can_redo() -> bool:
-	return not _redo.is_empty()
 
 
 func undo() -> bool:
-	return _travel(_undo, _redo)
+	if _in_stroke or not history.can_undo():
+		return false
+	_restore(history.undo(_snapshot()))
+	return true
 
 
 func redo() -> bool:
-	return _travel(_redo, _undo)
+	if _in_stroke or not history.can_redo():
+		return false
+	_restore(history.redo(_snapshot()))
+	return true
 
 
 ## Starts from a finished recipe, ready to change or deliver.
@@ -279,7 +284,7 @@ func load_design(source: ShellDesign) -> void:
 	_record()
 	design = source.copy()
 	on_upper = false
-	step = Step.READY
+	_enter(Step.READY)
 	changed.emit()
 
 
@@ -288,7 +293,19 @@ func open_old(shell: ShellDesign) -> void:
 	reset()
 	design = shell.copy()
 	old_stars = design.lower.size()
-	step = Step.STARS
+	_enter(Step.STARS)
+	changed.emit()
+
+
+## An empty bench for a new shell. Without a choice of casings it starts with the stars.
+func open_new() -> void:
+	reset()
+	if first_step() == Step.CASING:
+		return
+	for casing: int in Casings.COUNT:
+		if stock.casing_count(casing) > 0:
+			design.casing = casing
+	_enter(Step.STARS)
 	changed.emit()
 
 
@@ -296,23 +313,41 @@ func reset() -> void:
 	old_stars = 0
 	design = ShellDesign.new()
 	step = Step.CASING
+	reached = Step.CASING
+	refused = Refusal.NONE
 	on_upper = false
-	_undo.clear()
-	_redo.clear()
+	history.clear()
 	changed.emit()
 
 
 func to_dict() -> Dictionary:
-	return {"design": design.to_dict(), "step": step, "on_upper": on_upper, "old_stars": old_stars}
+	return {
+		"design": design.to_dict(),
+		"step": step,
+		"reached": reached,
+		"on_upper": on_upper,
+		"old_stars": old_stars,
+	}
 
 
 func read(data: Dictionary) -> void:
 	design = ShellDesign.from_dict(Fields.table(data, "design"))
 	step = clampi(Fields.whole(data, "step"), 0, Step.READY) as Step
+	reached = clampi(Fields.whole(data, "reached"), step, Step.READY) as Step
 	on_upper = Fields.flag(data, "on_upper") and not design.mirrored
 	old_stars = clampi(Fields.whole(data, "old_stars"), 0, design.lower.size())
-	_undo.clear()
-	_redo.clear()
+	history.clear()
+
+
+func _enter(next: Step) -> void:
+	step = next
+	reached = maxi(reached, next) as Step
+
+
+func _why_not(kind: int) -> Refusal:
+	if room_left() < 1:
+		return Refusal.FULL
+	return Refusal.NO_STOCK if left_of(kind) < 2 else Refusal.TOO_CLOSE
 
 
 func _used(kind: int) -> int:
@@ -397,19 +432,11 @@ func _snapshot() -> Dictionary:
 
 
 func _record() -> void:
-	if _in_stroke:
-		return
-	_undo.append(_snapshot())
-	_redo.clear()
-	if _undo.size() > MOST_UNDO:
-		_undo.pop_front()
+	if not _in_stroke:
+		history.record(_snapshot())
 
 
-func _travel(from: Array[Dictionary], to: Array[Dictionary]) -> bool:
-	if from.is_empty() or _in_stroke:
-		return false
-	to.append(_snapshot())
-	var past: Dictionary = from.pop_back()
+func _restore(past: Dictionary) -> void:
 	design = ShellDesign.new()
 	design.lower = past["lower"]
 	design.lower_kinds = past["lower_kinds"]
@@ -420,7 +447,7 @@ func _travel(from: Array[Dictionary], to: Array[Dictionary]) -> bool:
 	design.charge = past["charge"]
 	design.wraps = past["wraps"]
 	design.fuse = past["fuse"]
-	step = past["step"]
+	var was: Step = past["step"]
+	_enter(was)
 	on_upper = past["on_upper"]
 	changed.emit()
-	return true

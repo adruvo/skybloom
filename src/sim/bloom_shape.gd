@@ -57,6 +57,10 @@ const OUTLINE_POINTS: int = 60
 const MOST_SAMPLES: int = 160
 ## Mean distance, in units of the figure's own size, at which a likeness is lost.
 const TOLERANCE: float = 0.26
+## A ball has stars before its middle. Of an even one an eighth lies within half its width.
+const MIDDLE: float = 0.5
+const MIDDLE_FEWEST: float = 0.04
+const MIDDLE_SHARE: float = 0.1
 const FEWEST: int = 8
 ## So many stars inside another bloom, or one in so many, are seen as a bloom of their own.
 const FEWEST_INSIDE: int = 6
@@ -251,8 +255,19 @@ static func _coverage(points: PackedVector3Array, nearest: float, farthest: floa
 	return float(filled) / float(ways)
 
 
+## Round on every side and not hollow in the picture: a ring laid in the bowl becomes two
+## rings one behind the other, and from the shore those are one ring.
 static func _ball(points: PackedVector3Array) -> float:
-	return clampf((_coverage(points, 0.45, 2.0) - 0.45) / 0.45, 0.0, 1.0)
+	var inside: int = 0
+	for point: Vector3 in points:
+		if Vector2(point.x, point.z).length() < MIDDLE:
+			inside += 1
+	var share: float = float(inside) / float(points.size())
+	var filled: float = (share - MIDDLE_FEWEST) / (MIDDLE_SHARE - MIDDLE_FEWEST)
+	# With a second bloom inside it is never hollow, however few stars that one has.
+	filled = maxf(filled, _double(points))
+	var round_about: float = (_coverage(points, 0.45, 2.0) - 0.45) / 0.45
+	return clampf(round_about, 0.0, 1.0) * clampf(filled, 0.0, 1.0)
 
 
 ## A bloom inside a bloom: a clear gap between an inner and an outer layer.

@@ -46,18 +46,12 @@ func _rebuild() -> void:
 		remove_child(child)
 		child.queue_free()
 	for index: int in mini(_actions.size(), _labels.size()):
-		var glyph: String = InputHints.glyph(_actions[index])
-		if glyph.is_empty():
+		var event: InputEvent = InputHints.event_of(_actions[index])
+		if event == null:
 			continue
-		var cap: PanelContainer = PanelContainer.new()
-		cap.theme_type_variation = &"KeycapPanel"
-		cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var cap_label: Label = Label.new()
-		cap_label.theme_type_variation = &"KeycapLabel"
-		cap_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		cap_label.text = glyph
-		cap.add_child(cap_label)
-		add_child(cap)
+		add_child(GlyphIcon.new(event, InputHints.pad))
+		if _labels[index].is_empty():
+			continue
 		var text: Label = Label.new()
 		text.theme_type_variation = &"DimLabel"
 		text.text = _labels[index]

@@ -14,6 +14,7 @@ func _init(shell: ShellDesign, wide: float) -> void:
 	_bloom = BloomBuilder.build(shell)
 	custom_minimum_size = Vector2(wide, wide)
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 

@@ -5,6 +5,10 @@ extends RefCounted
 
 const FOLDER: String = "res://assets/textures/"
 const EYE: Shader = preload("res://src/world/shaders/eye.gdshader")
+const CLOTH: Shader = preload("res://src/world/shaders/cloth.gdshader")
+const CREASES: String = "creases"
+## What people wear begins with one of these.
+const WORN: PackedStringArray = ["cloth_", "knit_", "tweed"]
 const NO_TEXTURE: String = ""
 const WHITE: Color = Color(1.0, 1.0, 1.0)
 
@@ -27,11 +31,20 @@ const TABLE: Dictionary[String, Array] = {
 	"oak": ["oak", Color(0.8, 0.8, 0.84), 1.0, 0.0, 0.0],
 	"dark_oak": ["dark_oak", WHITE, 1.6, 0.0, 0.0],
 	"bench": ["bench", Color(0.62, 0.62, 0.66), 0.8, 0.0, 0.0],
-	"brass": ["brass", Color(0.62, 0.6, 0.58), 0.5, 0.95, 0.0],
+	"benchtop": ["benchtop", WHITE, 1.0, 0.0, 0.0],
+	"work_slate": ["slate_work", WHITE, 1.0, 0.0, 0.0],
+	"work_slate_edge": ["slate_work", Color(0.7, 0.75, 0.8), 1.0, 0.0, 0.0],
+	"papers": ["papers", Color(0.74, 0.74, 0.76), 1.0, 0.0, 0.0],
+	"case": ["bench", Color(0.42, 0.36, 0.34), 0.8, 0.0, 0.0],
+	"dust_sheet": ["cloth", Color("8f979c"), 0.3, 0.0, 0.0],
+	"fuse_cord": ["cloth", Color("5f6a3e"), 0.05, 0.0, 0.0],
+	"bristle": ["hair", Color("6b5236"), 0.05, 0.0, 0.0],
+	"tin": ["iron", Color(1.7, 1.75, 1.85), 0.5, 0.75, 0.0],
+	"brass": ["brass", Color(0.74, 0.72, 0.7), 0.5, 0.8, 0.0],
 	"iron": ["iron", WHITE, 0.8, 0.8, 0.0],
 	"paper": ["paper", Color(0.66, 0.63, 0.58), 0.5, 0.0, 0.0],
 	"lining": ["paper", Color(0.36, 0.33, 0.31), 0.5, 0.0, 0.0],
-	"kraft": ["kraft", WHITE, 0.4, 0.0, 0.0],
+	"kraft": ["kraft", Color(0.8, 0.84, 0.92), 0.4, 0.0, 0.0],
 	"rope": ["cloth", Color(0.62, 0.48, 0.3), 0.1, 0.0, 0.0],
 	"paint_red": ["boards", Color(0.6, 0.16, 0.12), 1.7, 0.0, 0.0],
 	"paint_blue": ["boards", Color(0.16, 0.36, 0.5), 1.7, 0.0, 0.0],
@@ -54,27 +67,29 @@ const TABLE: Dictionary[String, Array] = {
 	"star_pink": ["cloth", Color("bf6486"), 0.12, 0.0, 0.0],
 	"star_silver": ["cloth", Color("9fa8b0"), 0.12, 0.0, 0.0],
 	"star_white": ["cloth", Color("ddd6c6"), 0.12, 0.0, 0.0],
-	"cloth_rust": ["cloth", Color("9a4a2c"), 0.12, 0.0, 0.0],
-	"cloth_cream": ["cloth", Color("e6d8ba"), 0.12, 0.0, 0.0],
-	"cloth_red": ["cloth", Color("a23327"), 0.12, 0.0, 0.0],
-	"cloth_navy": ["cloth", Color("22384f"), 0.12, 0.0, 0.0],
-	"cloth_mustard": ["cloth", Color("c08a34"), 0.12, 0.0, 0.0],
-	"cloth_teal": ["cloth", Color("2f7672"), 0.12, 0.0, 0.0],
-	"cloth_grey": ["cloth", Color("5b6166"), 0.12, 0.0, 0.0],
-	"cloth_plum": ["cloth", Color("6a3550"), 0.12, 0.0, 0.0],
-	"cloth_white": ["cloth", Color("d9d6cc"), 0.12, 0.0, 0.0],
-	"cloth_denim": ["cloth", Color("3f5a78"), 0.1, 0.0, 0.0],
-	"cloth_wool": ["cloth", Color("d8c7a2"), 0.2, 0.0, 0.0],
-	"cloth_green": ["cloth", Color("2f8a4c"), 0.12, 0.0, 0.0],
-	"cloth_captain": ["cloth", Color("2b4a6b"), 0.1, 0.0, 0.0],
-	"cloth_moss": ["cloth", Color("55663c"), 0.12, 0.0, 0.0],
-	"cloth_ochre": ["cloth", Color("a8752e"), 0.16, 0.0, 0.0],
-	"cloth_coal": ["cloth", Color("25242a"), 0.1, 0.0, 0.0],
-	"cloth_wine": ["cloth", Color("5c1f2e"), 0.1, 0.0, 0.0],
-	"cloth_dust": ["cloth", Color("7c8894"), 0.12, 0.0, 0.0],
+	"cloth_rust": ["linen", Color("9a4a2c"), 0.13, 0.0, 0.0],
+	"cloth_cream": ["linen", Color("e6d8ba"), 0.13, 0.0, 0.0],
+	"cloth_red": ["linen", Color("a23327"), 0.13, 0.0, 0.0],
+	"cloth_navy": ["twill", Color("22384f"), 0.11, 0.0, 0.0],
+	"cloth_mustard": ["knit", Color("c08a34"), 0.13, 0.0, 0.0],
+	"cloth_teal": ["twill", Color("2f7672"), 0.11, 0.0, 0.0],
+	"cloth_grey": ["twill", Color("5b6166"), 0.11, 0.0, 0.0],
+	"cloth_plum": ["twill", Color("6a3550"), 0.11, 0.0, 0.0],
+	"cloth_white": ["linen", Color("d9d6cc"), 0.13, 0.0, 0.0],
+	"cloth_denim": ["twill", Color("3f5a78"), 0.11, 0.0, 0.0],
+	"cloth_wool": ["knit", Color("d8c7a2"), 0.13, 0.0, 0.0],
+	"cloth_green": ["linen", Color("2f8a4c"), 0.13, 0.0, 0.0],
+	"cloth_captain": ["twill", Color("2b4a6b"), 0.11, 0.0, 0.0],
+	"cloth_moss": ["linen", Color("55663c"), 0.13, 0.0, 0.0],
+	"cloth_ochre": ["linen", Color("a8752e"), 0.13, 0.0, 0.0],
+	"cloth_coal": ["twill", Color("25242a"), 0.11, 0.0, 0.0],
+	"cloth_wine": ["twill", Color("5c1f2e"), 0.11, 0.0, 0.0],
+	"cloth_dust": ["twill", Color("7c8894"), 0.11, 0.0, 0.0],
 	"fur": ["hair", Color("4a3a30"), 0.08, 0.0, 0.0],
 	"cat": ["cloth", Color("c98246"), 0.05, 0.0, 0.0],
-	"tweed": ["cloth", Color("7d6a4c"), 0.16, 0.0, 0.0],
+	"knit_red": ["knit", Color("a23327"), 0.12, 0.0, 0.0],
+	"knit_cream": ["knit", Color("e6d8ba"), 0.12, 0.0, 0.0],
+	"tweed": ["twill", Color("7d6a4c"), 0.16, 0.0, 0.0],
 	"oilskin": [NO_TEXTURE, Color("d29a22"), 1.0, 0.0, 0.0],
 	"book_blue": ["kraft", Color("33597a"), 0.3, 0.0, 0.0],
 	"book_red": ["kraft", Color("8a3226"), 0.3, 0.0, 0.0],
@@ -86,15 +101,15 @@ const TABLE: Dictionary[String, Array] = {
 	"hair_silver": ["hair", Color("b4b3b0"), 0.12, 0.0, 0.0],
 	"hair_sand": ["hair", Color("b08a56"), 0.12, 0.0, 0.0],
 	"hair_brown": ["hair", Color("5c3a26"), 0.12, 0.0, 0.0],
-	"skin_rosy": [NO_TEXTURE, Color("e3a083"), 1.0, 0.0, 0.0],
-	"skin_fair": [NO_TEXTURE, Color("efb797"), 1.0, 0.0, 0.0],
-	"skin_tan": [NO_TEXTURE, Color("c98a63"), 1.0, 0.0, 0.0],
-	"skin_deep": [NO_TEXTURE, Color("8a5539"), 1.0, 0.0, 0.0],
-	"skin_pale": [NO_TEXTURE, Color("e8bfa4"), 1.0, 0.0, 0.0],
-	"skin_olive": [NO_TEXTURE, Color("c98d66"), 1.0, 0.0, 0.0],
-	"lip_rose": [NO_TEXTURE, Color("a8493f"), 1.0, 0.0, 0.0],
-	"lip_dark": [NO_TEXTURE, Color("7d4034"), 1.0, 0.0, 0.0],
-	"lip_plum": [NO_TEXTURE, Color("6b2f34"), 1.0, 0.0, 0.0],
+	"skin_rosy": ["skin", Color("e3a083"), 0.08, 0.0, 0.0],
+	"skin_fair": ["skin", Color("efb797"), 0.08, 0.0, 0.0],
+	"skin_tan": ["skin", Color("c98a63"), 0.08, 0.0, 0.0],
+	"skin_deep": ["skin", Color("8a5539"), 0.08, 0.0, 0.0],
+	"skin_pale": ["skin", Color("e8bfa4"), 0.08, 0.0, 0.0],
+	"skin_olive": ["skin", Color("c98d66"), 0.08, 0.0, 0.0],
+	"lip_rose": ["lips", Color("a8493f"), 0.05, 0.0, 0.0],
+	"lip_dark": ["lips", Color("7d4034"), 0.05, 0.0, 0.0],
+	"lip_plum": ["lips", Color("6b2f34"), 0.05, 0.0, 0.0],
 	"iris_brown": [NO_TEXTURE, Color("5a3218"), 1.0, 0.0, 0.0],
 	"iris_green": [NO_TEXTURE, Color("4d7a45"), 1.0, 0.0, 0.0],
 	"iris_grey": [NO_TEXTURE, Color("7f8c94"), 1.0, 0.0, 0.0],
@@ -104,6 +119,13 @@ const TABLE: Dictionary[String, Array] = {
 	"flame": [NO_TEXTURE, Color("ffc777"), 1.0, 0.0, 5.0],
 	"enamel_blue": [NO_TEXTURE, Color("2c566c"), 1.0, 0.0, 0.0],
 	"crockery": [NO_TEXTURE, Color("b9b09c"), 1.0, 0.0, 0.0],
+	"bakelite": [NO_TEXTURE, Color("120f10"), 1.0, 0.0, 0.0],
+	"chalk": [NO_TEXTURE, Color("dcdcd2"), 1.0, 0.0, 0.0],
+	"flour": [NO_TEXTURE, Color("d8c7a4"), 1.0, 0.0, 0.0],
+	"tea": [NO_TEXTURE, Color("2e1408"), 1.0, 0.0, 0.0],
+	"glass_brown": [NO_TEXTURE, Color("3a1c0b"), 1.0, 0.0, 0.0],
+	"wet": [NO_TEXTURE, Color("0b1418"), 1.0, 0.0, 0.0],
+	"stove_fire": [NO_TEXTURE, Color("ff7a2a"), 1.0, 0.0, 3.0],
 	"leaf": [NO_TEXTURE, Color("4c7434"), 1.0, 0.0, 0.0],
 	"enamel": [NO_TEXTURE, Color("f2ece0"), 1.0, 0.0, 0.0],
 	"ink": [NO_TEXTURE, Color("0b0806"), 1.0, 0.0, 0.0],
@@ -124,8 +146,20 @@ static var _made: Dictionary[String, Material] = {}
 
 static func named(surface: String) -> Material:
 	if not _made.has(surface):
-		_made[surface] = _eye(surface) if surface.begins_with("iris_") else _make(surface)
+		if surface.begins_with("iris_"):
+			_made[surface] = _eye(surface)
+		elif is_worn(surface):
+			_made[surface] = _cloth(surface)
+		else:
+			_made[surface] = _make(surface)
 	return _made[surface]
+
+
+static func is_worn(surface: String) -> bool:
+	for begins: String in WORN:
+		if surface.begins_with(begins):
+			return true
+	return false
 
 
 ## Gives every surface below a node its material.
@@ -161,8 +195,10 @@ static func _make(surface: String) -> StandardMaterial3D:
 	if surface.begins_with("hair_"):
 		result.anisotropy_enabled = true
 		result.anisotropy = 0.65
+	if surface.begins_with("lip_"):
+		result.normal_scale = 0.7
 	if surface.begins_with("skin_"):
-		result.roughness = 0.64
+		result.normal_scale = 0.55
 		result.subsurf_scatter_enabled = true
 		result.subsurf_scatter_strength = 0.35
 		result.subsurf_scatter_skin_mode = true
@@ -182,6 +218,21 @@ static func _eye(surface: String) -> ShaderMaterial:
 	result.resource_name = surface
 	result.shader = EYE
 	result.set_shader_parameter(&"iris", TABLE[surface][1])
+	return result
+
+
+static func _cloth(surface: String) -> ShaderMaterial:
+	var row: Array = TABLE[surface]
+	var texture: String = row[0]
+	var result: ShaderMaterial = ShaderMaterial.new()
+	result.resource_name = surface
+	result.shader = CLOTH
+	result.set_shader_parameter(&"weave", _load(texture + "_colour.jpg"))
+	result.set_shader_parameter(&"weave_normal", _load(texture + "_normal.png"))
+	result.set_shader_parameter(&"creases", _load(CREASES + "_colour.jpg"))
+	result.set_shader_parameter(&"creases_normal", _load(CREASES + "_normal.png"))
+	result.set_shader_parameter(&"tint", row[1])
+	result.set_shader_parameter(&"weave_size", row[2])
 	return result
 
 

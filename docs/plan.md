@@ -28,15 +28,9 @@ The [art bible](art-bible.md#gaps-found) says where to look for each of these.
 - Skin is one flat colour; close up it looks like plastic.
 - Water away from reflections is nearly black instead of blue-green, and gold bursts turn the
   hills brown.
-- Amber, peach, white and gold stars lie close together under the workshop lamp; amber ones look
-  like bread rolls.
-- The shelves of the store repeat the same few goods past the star jars; the workshop is bare in
-  the first week.
+- The shelves of the store repeat the same few goods past the star jars.
 - A finale in photosensitivity mode keeps the limit but looks like haze.
-- Focus and the main button share one amber.
-- Controller hints are words with the names of an Xbox pad, no pictures.
-- The game starts in high quality on every machine and does not know a Steam Deck; glow costs the
-  same at every quality.
+- Glow costs the same at every quality.
 
 ### After the story
 - Open Bay: free mode, all parts, weekly theme. The demo gets free mode with three families.

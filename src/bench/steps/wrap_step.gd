@@ -27,7 +27,7 @@ func enter() -> void:
 	_turned = 0.0
 	view.stars.visible = false
 	view.put("Ball", view.centre(), view.bowl())
-	view.put("Brush", view.centre() + Vector3(0.24, 0.05, 0.08))
+	view.put("Brush", view.centre() + Vector3(view.bowl() * 0.9, 0.05, view.bowl() * 0.75))
 	refresh()
 
 
@@ -44,6 +44,12 @@ func refresh() -> void:
 		_add_strip(_strips.size())
 
 
+func reads() -> String:
+	if _is_done():
+		return view.tr("WRAP_DONE")
+	return view.tr("WRAP_COUNT") % [view.state.design.wraps, ShellDesign.MAX_WRAPS]
+
+
 func press() -> void:
 	_last = view.pointer.position
 
@@ -51,6 +57,8 @@ func press() -> void:
 func hold(delta: float) -> void:
 	var pulled: Vector2 = view.pointer.position - _last
 	_last = view.pointer.position
+	if _is_done():
+		return
 	var screen: float = view.get_viewport().get_visible_rect().size.y
 	var turn: float = maxf(STEADY * delta, pulled.length() / screen * 9.0)
 	_turned += turn
@@ -65,6 +73,13 @@ func hold(delta: float) -> void:
 		_turned -= TURN_PER_STRIP
 		if view.state.wrap():
 			Audio.play_sfx(&"paper_strip", 0.1)
+			if _is_done():
+				Audio.play_sfx(&"ring_done")
+				view.coach.did(BenchCoach.Lesson.WRAP)
+
+
+func _is_done() -> bool:
+	return view.state.design.wraps >= ShellDesign.MAX_WRAPS
 
 
 func _add_strip(index: int) -> void:

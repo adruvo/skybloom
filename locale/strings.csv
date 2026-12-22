@@ -90,25 +90,13 @@ STATUS_MONEY,%d crowns   good name %d,%d korún   dobré meno %d
 PAGE_EVENING,"Week %d, evening %d","Týždeň %d, večer %d"
 PAGE_CLOSE,Close the notebook,Zavrieť zápisník
 HINT_SKIP,Skip,Preskočiť
-HINT_LAY,Lay,Uložiť
 HINT_ERASE,Take away,Odobrať
-HINT_STAR,Star,Hviezda
-HINT_LAYER,Layer,Vrstva
-HINT_FOLDS,Repeats,Opakovania
-HINT_TOOL,Tool,Nástroj
 HINT_BOOK,Notebook,Zápisník
 HINT_PLACE,Place or pick up,Položiť alebo zdvihnúť
 HINT_SHELL,Shell,Guľa
 HINT_VOLLEY,Together,Naraz
 HINT_FIRE,Fire,Odpáliť
 HINT_CAMERA,Change place,Zmeniť miesto
-HINT_STEP_CASING,Choose,Vybrať
-HINT_STEP_STARS,Lay,Uložiť
-HINT_STEP_CHARGE,Hold to pour,Drž a sypeš
-HINT_STEP_CLOSE,Hold to press,Drž a tlačíš
-HINT_STEP_WRAP,Hold to turn,Drž a otáčaš
-HINT_STEP_FUSE,Hold to cut,Drž a strihaš
-HINT_STEP_READY,Select,Vybrať
 STEP_CASING,Casing,Obal
 STEP_STARS,Stars,Hviezdy
 STEP_CHARGE,Charge,Náplň
@@ -117,25 +105,28 @@ STEP_WRAP,Wrap,Obaliť
 STEP_FUSE,Fuse,Zápalnica
 STEP_READY,Ready,Hotovo
 HELP_CASING,Pick a size. Bigger flies higher and holds more. Press the lifted one again to start.,Vyber veľkosť. Väčšia letí vyššie a viac sa do nej zmestí. Stlač zdvihnutú ešte raz a začni.
-HELP_STARS_HAND,"One star at a time, or a line if you keep moving.","Po jednej hviezde, alebo v línii, keď ruku neposunieš preč."
+HELP_STARS_HAND,"One star at a time, or a line if you keep moving.","Po jednej hviezde, alebo v rade, keď ťaháš ďalej."
 HELP_STARS_RING,Hold and go round. The ring keeps the width you started with.,"Drž a obíď dokola. Kruh si drží šírku, s ktorou začneš."
 HELP_STARS_POUR,Hold and sweep to fill the whole layer.,"Drž a prechádzaj miskou, vyplníš celú vrstvu."
 HELP_STARS_HEART,The heart mould lies on paper. Hold and follow its edge.,Srdcová forma leží na papieri. Drž a choď po jej okraji.
 HELP_STARS_STAR,The star mould lies on paper. Hold and follow its edge.,Hviezdna forma leží na papieri. Drž a choď po jej okraji.
-HELP_CHARGE,"Little charge: slow and close together. A full bowl: wide, hard and loud.","Málo náplne: pomaly a blízko seba. Plná miska: široko, tvrdo a nahlas."
-HELP_CLOSE,Press the halves together. The other half will be a mirror of this one.,Pritlač polovice k sebe. Druhá bude zrkadlom tejto.
-HELP_WRAP,Turn the shell. Every strip of paper makes the bloom rounder.,Otáčaj guľu. Každý pásik papiera spraví kvet guľatejším.
+HELP_CHARGE,"Hold to pour. A little: slow and close together. A full bowl: wide, hard and loud.","Drž a sypeš. Málo: pomaly a blízko seba. Plná miska: široko, tvrdo a nahlas."
+HELP_CLOSE,Hold to press the halves together. The other half is a mirror of this one.,Drž a pritlač polovice k sebe. Druhá je zrkadlom tejto.
+HELP_WRAP,Hold and turn the shell. Every sheet of paper makes the bloom rounder.,Drž a otáčaj guľu. Každý hárok papiera spraví kvet guľatejším.
 HELP_FUSE,Short: it opens on the way up. Long: on the way down. The cut snaps at the very top.,Krátka: otvorí sa cestou hore. Dlhá: cestou dole. Rez zacvakne presne na vrchole.
 HELP_READY,It looks like nothing. That is the best part.,Vyzerá ako nič. To je na tom to najlepšie.
-BENCH_STARS,Stars,Hviezdy
-BENCH_TOOL,Tool,Nástroj
+BENCH_MORE_STARS,More stars below,Ďalšie hviezdy pod nimi
+HELP_TAKE_STAR,Every star has its place in the case. Take another colour.,Každá hviezda má v kazete svoje miesto. Vezmi si inú farbu.
+HELP_TAKE_TOOL,The tools lie on the leather. Take another one.,Nástroje ležia na koži. Vezmi si iný.
+HELP_WHEEL,Turn the brass wheel. What you lay repeats all the way round.,"Otoč mosadzným kolieskom. Čo položíš, zopakuje sa dookola."
+HELP_ERASE,Take a star out again. They do not mind.,Vyber hviezdu von. Neurazí sa.
+HELP_LAYER,Stars can lie deeper. Tap a ring on the drawing of the shell.,Hviezdy môžu ležať aj hlbšie. Ťukni na kruh v nákrese gule.
+HELP_FULL,That is all the room there is. On to the next step.,Viac sa sem nezmestí. Poď na ďalší krok.
 BENCH_LAYER,Layer,Vrstva
 BENCH_FOLDS,Repeat around,Opakovať dokola
-BENCH_ROOM,Room for %d more,Miesto ešte na %d
-BENCH_CLEAR,Empty the bowl,Vysypať misku
-BENCH_UNDO,Undo,Späť o krok
+BENCH_CLEAR,Tip the bowl out,Vysypať misku
+BENCH_UNDO,Undo,Vrátiť
 BENCH_REDO,Redo,Znova
-BENCH_BACK,Step back,Predošlý krok
 BENCH_NEXT,Next step,Ďalší krok
 BENCH_OTHER_HALF,Pack the other half differently,Druhú polovicu naplniť inak
 BENCH_USE_MIRROR,Mirror this half after all,Predsa len zrkadliť túto
@@ -145,8 +136,8 @@ READY_TEXT,A test costs nothing. Ilse always made two of everything and called o
 READY_SEEN,The sky showed:,Obloha ukázala:
 READY_TEST,Test it over the bay,Vyskúšať nad zálivom
 READY_DELIVER,Hand it over,Odovzdať
-READY_CHANGE,Change something,Niečo zmeniť
-REACTION_PAY,+%d crowns   +%d good name,+%d korún   +%d dobré meno
+READY_CHANGE,Change something:,Niečo zmeniť:
+REACTION_PAY,+%d crowns   +%d good name,+%d korún   +%d k dobrému menu
 SHOP_TITLE,The harbour store,Prístavný obchod
 SHOP_LEAVE,Lock up for tonight,Na dnes zamknúť
 SHOP_HAVE,you have %d,máš %d
@@ -286,7 +277,6 @@ SHAPE_LETTER_G,the letter G,písmeno G
 SHAPE_LETTER_R,the letter R,písmeno R
 BENCH_TURN_PLATE,Turn the plate over,Otočiť tanier
 BENCH_ONLY_TIN,Only what the customer brought goes into this one.,"Do tejto ide len to, čo zákazník priniesol."
-BENCH_COUNT,%d lights,%d svetiel
 BENCH_CONTRAST_0,the colours agree,farby si rozumejú
 BENCH_CONTRAST_1,the colours tease each other,farby sa doberajú
 BENCH_CONTRAST_2,the colours quarrel,farby sa hádajú
@@ -294,8 +284,36 @@ PLAN_SKIP,Leave it out,Vynechať
 WEEK_NEXT,Next week,Ďalší týždeň
 STORY_SO_FAR,This is as far as the story goes for now. Spring comes with the next part.,Potiaľto zatiaľ siaha príbeh. Jar príde s ďalšou časťou.
 SHOP_NEW,new,nové
-SHOP_YOURS,"Yours. It is waiting in the workshop.","Tvoje. Čaká to v dielni."
+SHOP_YOURS,Yours. It is waiting in the workshop.,Tvoje. Čaká to v dielni.
 SHOP_TOO_DEAR,not enough money,nestačia peniaze
 HINT_TAKE,Take it,Vziať
 KEEPSAKE_LEFT,Left on the bench,Zostalo na stole
 PLAN_CURVE,how the town holds its breath,ako mesto tají dych
+HELP_STARS_RING_ONCE,Press once and go round. Press again to stop.,Stlač raz a obíď dokola. Ďalším stlačením prestaneš.
+HELP_STARS_POUR_ONCE,Press once and sweep to fill the layer. Press again to stop.,Stlač raz a prechádzaj miskou. Ďalším stlačením prestaneš.
+HELP_STARS_HEART_ONCE,The heart mould lies on paper. Press once and follow its edge.,Srdcová forma leží na papieri. Stlač raz a choď po jej okraji.
+HELP_STARS_STAR_ONCE,The star mould lies on paper. Press once and follow its edge.,Hviezdna forma leží na papieri. Stlač raz a choď po jej okraji.
+HELP_CHARGE_ONCE,"Press to pour, press again to stop. A little: slow and close. A full bowl: wide, hard and loud.","Stlač a sypeš, stlač znova a prestaneš. Málo: pomaly a blízko. Plná miska: široko, tvrdo a nahlas."
+HELP_CLOSE_ONCE,Press once and the halves come together. The other half is a mirror of this one.,Stlač raz a polovice sa spoja. Druhá je zrkadlom tejto.
+HELP_WRAP_ONCE,Press once and the shell turns. Every sheet of paper makes the bloom rounder.,Stlač raz a guľa sa otáča. Každý hárok papiera spraví kvet guľatejším.
+HELP_TWICE,"The other half will mirror this one, so every star counts twice.","Druhá polovica bude zrkadlom tejto, takže každá hviezda sa ráta dvakrát."
+HELP_HANDFUL,Too much? Take a handful back.,Priveľa? Odober za hrsť.
+BENCH_DONE,Done,Hotovo
+BENCH_COUNT,%d of %d stars,%d z %d hviezd
+REFUSED_FULL,The bowl is full,Miska je plná
+REFUSED_NO_STOCK,No more of these in the case,Týchto už v kazete niet
+REFUSED_TOO_CLOSE,No room between the stars,Medzi hviezdami nie je miesto
+CHARGE_0,No charge yet,Zatiaľ bez náplne
+CHARGE_1,A handful,Hrsť
+CHARGE_2,A quarter,Štvrtina
+CHARGE_3,Over a quarter,Vyše štvrtiny
+CHARGE_4,Half,Polovica
+CHARGE_5,Over half,Vyše polovice
+CHARGE_6,Three quarters,Tri štvrtiny
+CHARGE_7,Nearly full,Skoro plno
+CHARGE_8,Full. No more goes in.,Plno. Viac sa nezmestí.
+WRAP_COUNT,%d of %d sheets,%d z %d hárkov
+WRAP_DONE,Fully wrapped. It will not get any rounder.,Celkom obalená. Guľatejšia už nebude.
+FUSE_TOP,Opens at the very top,Otvorí sa úplne hore
+FUSE_EARLY,Opens on the way up,Otvorí sa cestou hore
+FUSE_LATE,Opens on the way down,Otvorí sa cestou dole

@@ -65,7 +65,7 @@ def pim():
     low, high = jumper.along(0.6), len(rings) - 1.0
     for index in range(bands):
         v0, v1 = (low + (high - low) * k / bands for k in (index, index + 1))
-        part.sheet(jumper.rows(v0, v1, 180, 540, 0.0, 0.001), "cloth_cream" if index % 2 else "cloth_red")
+        part.sheet(jumper.rows(v0, v1, 180, 540, 0.0, 0.001), "knit_cream" if index % 2 else "knit_red")
     finish(part, root)
     overalls = kit.Part("Dungarees")
     jumper.lay(overalls, "cloth_denim", 0.44, 0.72, lift=0.008)
@@ -81,9 +81,9 @@ def pim():
     brows(head, "hair_copper", 0.0042, 0.0155, 0.003, 0.0045, -0.0012, 0.0012)
     spikes(head, "hair_copper")
     freckles(head)
-    cuff = [(0.012, "cloth_red", 0.03)]
-    arm("ArmHold", root, (0.132, -0.004, tall - 0.045), (0.12, -0.2, tall - 0.2), (0.7, 0.3, -1), 0.17, (0.046, 0.042, 0.034), "cloth_red", "skin_fair", {"ahead": (-0.8, -0.35, 0.3), "palm": (-0.1, 0.8, 0.3), "thumb": 1, "curl": 0.5, "size": 0.8}, cuff=cuff, seed=1)
-    free = arm("ArmFree", root, (-0.132, -0.004, tall - 0.045), (-0.215, -0.185, tall - 0.1), (-0.8, 0.2, -1), 0.17, (0.046, 0.042, 0.034), "cloth_red", "skin_fair", {"ahead": (0.35, -0.75, 0.4), "palm": (0.7, 0.3, 0.1), "thumb": 1, "curl": 0.95, "size": 0.8}, cuff=cuff, seed=3)
+    cuff = [(0.012, "knit_red", 0.03)]
+    arm("ArmHold", root, (0.132, -0.004, tall - 0.045), (0.12, -0.2, tall - 0.2), (0.7, 0.3, -1), 0.17, (0.046, 0.042, 0.034), "knit_red", "skin_fair", {"ahead": (-0.8, -0.35, 0.3), "palm": (-0.1, 0.8, 0.3), "thumb": 1, "curl": 0.5, "size": 0.8}, cuff=cuff, seed=1)
+    free = arm("ArmFree", root, (-0.132, -0.004, tall - 0.045), (-0.215, -0.185, tall - 0.1), (-0.8, 0.2, -1), 0.17, (0.046, 0.042, 0.034), "knit_red", "skin_fair", {"ahead": (0.35, -0.75, 0.4), "palm": (0.7, 0.3, 0.1), "thumb": 1, "curl": 0.95, "size": 0.8}, cuff=cuff, seed=3)
     props.flag(free, (-0.182, -0.245, tall - 0.075), (8, -14, 0))
     shade(root, head.blushes)
     return root

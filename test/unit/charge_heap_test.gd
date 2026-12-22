@@ -18,3 +18,13 @@ func test_the_heap_shows_its_face_to_the_player() -> void:
 			seen += 1
 			assert_float(face.y).is_greater(0.0)
 	assert_int(seen).is_greater(1000)
+
+
+func test_the_words_follow_the_marks() -> void:
+	assert_str(ChargeStep.word(0.0)).is_equal("CHARGE_0")
+	assert_str(ChargeStep.word(0.1)).is_equal("CHARGE_1")
+	assert_str(ChargeStep.word(0.26)).is_equal("CHARGE_2")
+	assert_str(ChargeStep.word(0.4)).is_equal("CHARGE_3")
+	assert_str(ChargeStep.word(0.5)).is_equal("CHARGE_4")
+	assert_str(ChargeStep.word(0.9)).is_equal("CHARGE_7")
+	assert_str(ChargeStep.word(1.0)).is_equal("CHARGE_8")

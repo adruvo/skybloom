@@ -4,9 +4,14 @@ extends Control
 
 const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_screen.tscn")
 
+## Lower screens, or larger letters, leave no room for the big title and the key hints.
+const ROOM_FOR_ALL: float = 960.0
+const SMALL_TITLE: int = 116
+
 var _sky: MenuSky = MenuSky.new()
 
 @onready var _content: MarginContainer = %Content
+@onready var _title: Label = %Title
 @onready var _continue: Button = %Continue
 @onready var _new: Button = %New
 @onready var _settings: Button = %Settings
@@ -17,6 +22,8 @@ var _sky: MenuSky = MenuSky.new()
 
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(_fit)
+	_fit()
 	add_child(_sky)
 	_add_shade()
 	_continue.visible = has_story()
@@ -50,6 +57,15 @@ func _ask_about_light() -> void:
 func _on_light_answer(softer: bool) -> void:
 	Settings.answer_light_notice(softer)
 	_sky.begin()
+
+
+func _fit() -> void:
+	var is_low: bool = get_viewport_rect().size.y < ROOM_FOR_ALL
+	_hints.visible = not is_low
+	if is_low:
+		_title.add_theme_font_size_override("font_size", SMALL_TITLE)
+	else:
+		_title.remove_theme_font_size_override("font_size")
 
 
 ## Darkens the side the words stand on.

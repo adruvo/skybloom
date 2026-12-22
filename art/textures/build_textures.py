@@ -154,6 +154,86 @@ def cloth(rng, base, thread):
     return colour, height + folds * 0.3, 0.9 + 0 * weave, 1.3
 
 
+def spots(rng, count, small, large):
+    """Round soft dots on a tile that repeats, 0 to 1."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE] / SIZE
+    total = np.zeros((SIZE, SIZE))
+    for _ in range(count):
+        at, radius = rng.random(2), small + (large - small) * rng.random() ** 2
+        dx, dy = np.abs(x - at[0]), np.abs(y - at[1])
+        away = np.hypot(np.minimum(dx, 1 - dx), np.minimum(dy, 1 - dy))
+        total = np.maximum(total, np.clip(1.6 - away / radius * 1.6, 0, 1) * (0.4 + 0.6 * rng.random()))
+    return total
+
+
+def skin(rng, pale, warm):
+    """Eight centimetres of skin: pores, fine creases between them, blood that shines through
+    in patches and a few marks of sun."""
+    pores = spots(rng, 900, 0.004, 0.009)
+    creases = np.abs(fractal(rng, 40, 34, 3) - 0.5) * 2
+    patches = fractal(rng, 4, 4, 5)
+    veins = fractal(rng, 9, 9, 3)
+    marks = spots(rng, 16, 0.004, 0.01)
+    colour = mix(pale, warm, np.clip(patches * 1.9 - 0.45, 0, 1) * 0.8 + pores * 0.18)
+    colour *= (1 - np.clip(veins * 1.6 - 0.75, 0, 1) * 0.1)[..., None] * np.array([1.0, 1.02, 1.04])
+    colour *= mix(np.ones(3), hexa("d6a184"), marks * 0.5)
+    height = np.clip(creases * 2.4, 0, 1) * 0.35 - pores * 0.65 + patches * 0.15
+    return colour, height, 0.5 + 0.2 * patches + 0.12 * pores, 1.1
+
+
+def lips(rng, full, dry):
+    """Grooves run across the lips, along v."""
+    grooves = fractal(rng, 46, 3, 3, 0.6)
+    fine = fractal(rng, 150, 5, 2)
+    height = np.clip(grooves * 1.8 - 0.4, 0, 1) * 0.75 + fine * 0.25
+    return mix(dry, full, height), height, 0.62 - 0.26 * height, 1.6
+
+
+def knit(rng, shade, wool, stitches=26, rows=30):
+    """Stocking stitch: every stitch is two strands that lean into a V."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE] / SIZE
+    bend = (fractal(rng, 5, 5, 3) - 0.5) * 0.012
+    across = (x + bend) * stitches
+    side = across - np.floor(across) - 0.5
+    row = (y + bend) * rows - np.abs(side) * 1.5
+    along = row - np.floor(row) - 0.5
+    strand = np.clip(1 - (np.abs(side) * 2 - 0.5) ** 2 * 4.2, 0, 1) * np.clip(1 - along**2 * 3.4, 0, 1)
+    fuzz = fractal(rng, 160, 160, 2)
+    height = strand**0.7 + fuzz * 0.22
+    return mix(shade, wool, strand * 0.75 + fuzz * 0.35), height, 0.95 + 0 * x, 5.0
+
+
+def twill(rng, shade, thread, lines=64):
+    """Coat cloth: slanting ribs, worn paler where it rubs."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE] / SIZE
+    rib = np.sin((x + y) * lines * 6.283) * 0.5 + 0.5
+    steps = np.sin((x * 3 - y) * lines * 6.283) * 0.5 + 0.5
+    worn, nap = fractal(rng, 4, 4, 5), fractal(rng, 130, 130, 2)
+    height = rib * 0.6 + steps * 0.2 + nap * 0.3
+    return mix(shade, thread, rib * 0.35 + nap * 0.35 + worn * 0.45), height, 0.88 + 0.08 * nap, 2.4
+
+
+def linen(rng, shade, thread, threads=84):
+    """Plain weave with threads of uneven thickness."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE] / SIZE
+    uneven_x, uneven_y = value_noise(rng, threads, 3), value_noise(rng, 3, threads)
+    warp = np.abs(np.sin(x * threads * 3.1416)) * (0.65 + 0.35 * uneven_x)
+    weft = np.abs(np.sin(y * threads * 3.1416)) * (0.65 + 0.35 * uneven_y)
+    over = (np.sin(x * threads * 3.1416) * np.sin(y * threads * 3.1416) > 0) * 1.0
+    height = np.where(over > 0, warp, weft)
+    return mix(shade, thread, height * 0.7 + fractal(rng, 5, 5, 4) * 0.4), height, 0.86 + 0 * x, 2.0
+
+
+def creases(rng):
+    """Half a metre of cloth that was sat in: long soft folds that fork, for the detail layer."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE] / SIZE
+    push, where, lean = (fractal(rng, 2, 2, 2) for _ in range(3))
+    folds = (0.5 + 0.5 * np.sin((x * 4 + push * 1.3) * 6.283)) ** 1.6 * np.clip(where * 2.6 - 0.8, 0, 1)
+    cross = (0.5 + 0.5 * np.sin((x * 3 + y * 4 + lean * 1.2) * 6.283)) ** 2 * np.clip(1.5 - where * 2.4, 0, 1)
+    height = folds + cross * 0.6
+    return mix(np.ones(3) * 0.82, np.ones(3), np.clip(height * 1.5, 0, 1)), height, 1 + 0 * x, 11.0
+
+
 def hair(rng, dark, light):
     """Strands run along x."""
     strands = fractal(rng, 2, 90, 3, 0.6)
@@ -183,6 +263,12 @@ RECIPES = {
     "paper": lambda rng: paper(rng, hexa("d8c39a"), hexa("a8875a")),
     "kraft": lambda rng: paper(rng, hexa("b58d5d"), hexa("7c5a36")),
     "cloth": lambda rng: cloth(rng, hexa("b8b8b8"), hexa("f4f4f4")),
+    "skin": lambda rng: skin(rng, hexa("fff3e6"), hexa("f3c3ae")),
+    "lips": lambda rng: lips(rng, hexa("ffffff"), hexa("b98a80")),
+    "knit": lambda rng: knit(rng, hexa("767676"), hexa("ffffff")),
+    "twill": lambda rng: twill(rng, hexa("9a9a9a"), hexa("fafafa")),
+    "linen": lambda rng: linen(rng, hexa("a6a29a"), hexa("fbfaf6")),
+    "creases": lambda rng: creases(rng),
     "hair": lambda rng: hair(rng, hexa("7c7c7c"), hexa("ffffff")),
     "ground": lambda rng: ground(rng, hexa("10201c"), hexa("2c4034")),
 }

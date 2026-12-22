@@ -169,8 +169,6 @@ func test_every_family_casing_and_word_has_a_name() -> void:
 	for measure: String in TraitWords.STEPS:
 		for step: int in 3:
 			keys.append("WORD_%s_%d" % [measure, step])
-	for step: String in BenchState.STEP_KEYS:
-		keys.append("HINT_" + step)
 	for rule: String in Excitement.RULE_KEYS:
 		keys.append(rule + "_TEXT")
 	for stars: int in 4:

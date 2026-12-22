@@ -1,40 +1,64 @@
 class_name BenchShelf
 extends Node3D
-## What lies on the bench round the bowl: trays of stars on the left, tools, the layer gauge
-## and the wheel of repeats on the right. The hand takes things from here with the mouse,
-## the stick or the keys; BenchPanel is the short way for those who want none of it.
+## What lies on the bench round the bowl: the case of stars on the left, tools, the drawing of
+## the layers and the wheel of repeats on the right, the slate that shows the bloom at the
+## back. The hand takes things from here with the mouse, the stick or the keys.
 
+const FOLDS: Shader = preload("res://src/bench/shaders/chalk_folds.gdshader")
+const GRAIN: Texture2D = preload("res://assets/textures/slate_work_rough.jpg")
 const SLIDE: float = 0.3
 const AWAY: float = 0.5
+const SLATE_WIDE: float = 0.62
+const SLATE_TOP: float = 0.0104
+
+var picture: PictureSlate
 
 var _view: BenchView
-var _trays: StarTrays
+var _case: StarCase
 var _tools: ToolRest
+var _things: BenchThings
 var _near: ShelfItem
+var _is_open: bool = false
+var _folds: ShaderMaterial = ShaderMaterial.new()
+var _lines: MeshInstance3D = MeshInstance3D.new()
 
 
 func _init(view: BenchView) -> void:
 	_view = view
-	_trays = StarTrays.new(view)
+	_case = StarCase.new(view)
 	_tools = ToolRest.new(view)
+	_things = BenchThings.new(view)
+	picture = PictureSlate.new(view)
+	_folds.shader = FOLDS
+	_folds.set_shader_parameter(&"grain", GRAIN)
 
 
 func _ready() -> void:
-	add_child(_trays)
-	add_child(_tools)
+	for side: Node3D in [_case, _tools, _things, picture]:
+		add_child(side)
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2.ONE * SLATE_WIDE
+	_lines.mesh = plane
+	_lines.material_override = _folds
+	_lines.position.y = SLATE_TOP
+	add_child(_lines)
+	_case.visible = false
+	_tools.visible = false
 	_view.hand_changed.connect(refresh)
 	refresh()
 
 
-## Brings everything in from the sides or clears the bench.
+## Brings the stars and tools in from the sides or clears the bench.
 func set_open(open: bool) -> void:
-	if open == visible and is_inside_tree():
+	if open == _is_open:
 		return
-	visible = open
+	_is_open = open
+	_case.visible = open
+	_tools.visible = open
 	_near = null
 	if not open or Juice.reduced_motion or not is_inside_tree():
 		return
-	for pair: Array in [[_trays, -AWAY], [_tools, AWAY]]:
+	for pair: Array in [[_case, -AWAY], [_tools, AWAY]]:
 		var side: Node3D = pair[0]
 		var from: float = pair[1]
 		side.position.x = from
@@ -43,8 +67,12 @@ func set_open(open: bool) -> void:
 
 
 func refresh() -> void:
-	_trays.refresh()
+	_case.refresh()
 	_tools.refresh()
+	_things.refresh()
+	picture.refresh()
+	_lines.visible = _is_open and _view.folds > 1
+	_folds.set_shader_parameter(&"folds", float(_view.folds))
 
 
 ## Looks for the thing under the hand. point is on the bench top.
@@ -58,11 +86,13 @@ func hover(point: Vector3, delta: float) -> void:
 			_near = item
 	for item: ShelfItem in items():
 		item.follow(item == _near, delta)
+	_case.show_near()
+	_folds.set_shader_parameter(&"hand", atan2(point.z, point.x))
 
 
 ## True when the hand was over something and took it.
 func take() -> bool:
-	if not visible or _near == null:
+	if _near == null:
 		return false
 	_near.take.call()
 	Audio.play_sfx(&"wood_tap", 0.12)
@@ -71,17 +101,29 @@ func take() -> bool:
 
 ## Name of the thing under the hand, or nothing.
 func title() -> String:
-	return str(_near.title.call()) if visible and _near != null else ""
+	return str(_near.title.call()) if _near != null else ""
 
 
 func items() -> Array[ShelfItem]:
-	return _trays.items + _tools.items
+	return _case.items + _tools.items + _things.items if _is_open else _things.items
+
+
+## Height of the screen above the case of stars, or most of the screen while it is put away.
+func free_above_case() -> float:
+	var tall: float = get_viewport().get_visible_rect().size.y
+	if not _is_open:
+		return tall * 0.6
+	return get_viewport().get_camera_3d().unproject_position(to_global(StarCase.BACK)).y
 
 
 ## Where a star or tool lies, for a hand that knows what it wants.
 func place_of_kind(kind: int) -> Vector3:
-	return _trays.place_of(kind)
+	return _case.place_of(kind)
 
 
 func place_of_tool(tool: Catalogue.Tool) -> Vector3:
 	return _tools.place_of(tool)
+
+
+func place_of_layer(layer: BenchGeometry.Layer) -> Vector3:
+	return _tools.place_of_layer(layer)

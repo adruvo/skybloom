@@ -41,8 +41,10 @@ func _ready() -> void:
 	for action: StringName in REMAPPABLE_ACTIONS:
 		if InputMap.has_action(action):
 			_default_bindings[action] = InputMap.action_get_events(action)
-	data.load_from(_path)
+	if data.load_from(_path) != OK:
+		data.quality = Machine.first_quality()
 	apply_all()
+	DevTools.take_focus(get_window())
 
 
 func _notification(what: int) -> void:
@@ -64,6 +66,7 @@ func save() -> Error:
 
 func reset_to_defaults() -> void:
 	data.reset()
+	data.quality = Machine.first_quality()
 	apply_all()
 	save()
 

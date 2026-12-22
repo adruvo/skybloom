@@ -14,6 +14,14 @@ func casing_count(casing: int) -> int:
 	return casings.get(casing, 0)
 
 
+## How many sizes there are to pick from.
+func casings_to_choose() -> int:
+	var result: int = 0
+	for casing: int in Casings.COUNT:
+		result += int(casing_count(casing) > 0)
+	return result
+
+
 func add_stars(kind: int, count: int) -> void:
 	stars[kind] = star_count(kind) + count
 

@@ -18,6 +18,11 @@ const HALF_STEPS: int = 2000
 static var _known: Dictionary[Vector3i, PackedVector3Array] = {}
 
 
+## Moulds always lie on the paper plate.
+static func layer_for(tool: Catalogue.Tool, layer: Layer) -> Layer:
+	return Layer.PLATE if Catalogue.MOULDS.has(tool) else layer
+
+
 ## The place on a layer under a point of the opening (x right, z toward the player).
 static func on_layer(layer: Layer, point: Vector2) -> Vector3:
 	var radius: float = RADIUS[layer]

@@ -28,7 +28,7 @@ var photosensitive: bool = false
 ## The question about flashing light was answered. Not a setting, so reset() leaves it.
 var light_notice_seen: bool = false
 ## Pattern on every star, so colours are never told apart by hue alone.
-var star_marks: bool = true
+var star_marks: bool = false
 ## Simpler letter shapes everywhere.
 var easy_font: bool = false
 ## Things that are held (pouring, pressing) start with one press and stop with the next.
@@ -85,7 +85,7 @@ func read_config(config: ConfigFile) -> void:
 	reduced_motion = _bool(config.get_value(SECTION_GAME, "reduced_motion", false), false)
 	photosensitive = _bool(config.get_value(SECTION_GAME, "photosensitive", false), false)
 	light_notice_seen = _bool(config.get_value(SECTION_GAME, "light_notice_seen", false), false)
-	star_marks = _bool(config.get_value(SECTION_GAME, "star_marks", true), true)
+	star_marks = _bool(config.get_value(SECTION_GAME, "star_marks", false), false)
 	easy_font = _bool(config.get_value(SECTION_GAME, "easy_font", false), false)
 	toggle_holds = _bool(config.get_value(SECTION_GAME, "toggle_holds", false), false)
 	input_bindings = {}

@@ -14,10 +14,10 @@ const WATER_MOST: float = 11.0
 ## name: [position, look at, field of view]. Workshop shots are relative to the workshop.
 const SHOTS: Dictionary[String, Array] = {
 	"hatch": [Vector3(0.0, 1.6, 0.75), Vector3(0.0, 1.5, -1.2), 27.0],
-	"bench": [Vector3(0.0, 1.84, 0.5), Vector3(0.0, 0.98, -0.03), 41.0],
-	"ball": [Vector3(0.0, 1.5, 0.98), Vector3(0.0, 1.16, 0.0), 40.0],
+	"bench": [Vector3(0.0, 1.84, 0.56), Vector3(0.0, 0.97, -0.05), 43.0],
+	"ball": [Vector3(0.0, 1.5, 1.08), Vector3(0.0, 1.25, 0.0), 42.0],
 	"room": [Vector3(0.75, 1.82, 3.3), Vector3(0.05, 1.3, -0.8), 62.0],
-	"book": [Vector3(-0.55, 1.7, 0.55), Vector3(-0.72, 0.95, 0.12), 38.0],
+	"book": [Vector3(-0.16, 1.7, 0.27), Vector3(-0.33, 0.95, -0.38), 38.0],
 }
 const OUTSIDE: Dictionary[String, Array] = {
 	"pier": [Vector3(0.0, 3.7, -8.5), Vector3(0.0, 27.0, -330.0), 60.0],
@@ -37,6 +37,8 @@ const OUTSIDE: Dictionary[String, Array] = {
 const STORE: Array = [Vector3(0.0, 1.92, 1.55), Vector3(0.16, 1.5, -1.0), 47.0]
 const ALONG_SECONDS: float = 0.4
 ## How the crowd looks at the other launch places: a name with the place behind it.
+## Workshop shots keep the width of the bench in the picture on narrower screens.
+const DRAWN_FOR: float = 16.0 / 9.0
 const SITES: PackedStringArray = ["", "_beach", "_boat"]
 
 var camera: Camera3D
@@ -52,6 +54,10 @@ func _init() -> void:
 	camera.near = 0.03
 	camera.far = 2500.0
 	add_child(camera)
+
+
+func _ready() -> void:
+	get_viewport().size_changed.connect(_fit)
 
 
 ## Turns up to where a shell will open, close enough that the bloom fills the picture and
@@ -99,7 +105,7 @@ func cut_to(shot_name: String) -> void:
 	if _tween != null:
 		_tween.kill()
 	global_transform = place(shot_name)
-	camera.fov = field_of_view(shot_name)
+	camera.fov = _view_of(shot_name)
 
 
 func glide_to(shot_name: String, seconds: float = SECONDS) -> void:
@@ -109,7 +115,7 @@ func glide_to(shot_name: String, seconds: float = SECONDS) -> void:
 		cut_to(shot_name)
 		return
 	shot = shot_name
-	_glide(place(shot_name), field_of_view(shot_name), seconds)
+	_glide(place(shot_name), _view_of(shot_name), seconds)
 
 
 ## Walks sideways past the shelves of the store.
@@ -138,6 +144,26 @@ func _glide(goal: Transform3D, view: float, seconds: float = SECONDS) -> void:
 	_tween.set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_property(self, "global_transform", goal, seconds)
 	_tween.tween_property(camera, "fov", view, seconds)
+
+
+## Vertical angle that shows as much from left to right as a wide screen would.
+static func fitted(view: float, aspect: float) -> float:
+	if aspect >= DRAWN_FOR:
+		return view
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(view) * 0.5) * DRAWN_FOR / aspect))
+
+
+func _view_of(shot_name: String) -> float:
+	var view: float = field_of_view(shot_name)
+	if not is_inside_tree() or not SHOTS.has(shot_name):
+		return view
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	return fitted(view, screen.x / maxf(screen.y, 1.0))
+
+
+func _fit() -> void:
+	if SHOTS.has(shot) and not is_gliding():
+		camera.fov = _view_of(shot)
 
 
 static func _row(shot_name: String) -> Array:

@@ -7,7 +7,14 @@ const GRAINS: int = 260
 ## Length of the scoop from the handle to its lip.
 const CUP: float = 0.11
 
+## Marks on the wall of the bowl, and how near the charge has to be to one to be called by it.
+const MARKS: PackedFloat32Array = [0.25, 0.5, 0.75]
+const NEAR: float = 0.03
+const LINE: float = 0.006
+const FULL: float = 0.999
+
 var _fill: MeshInstance3D
+var _marks: Array[MeshInstance3D] = []
 var _grains: CPUParticles3D
 var _pouring: bool = false
 
@@ -30,12 +37,17 @@ func enter() -> void:
 	view.add_child(_fill)
 	_grains = _stream()
 	view.add_child(_grains)
+	for mark: float in MARKS:
+		_marks.append(_ring_at(mark))
 	refresh()
 
 
 func leave() -> void:
 	_fill.queue_free()
 	_grains.queue_free()
+	for mark: MeshInstance3D in _marks:
+		mark.queue_free()
+	_marks.clear()
 	view.hide_part("Scoop")
 	Audio.stop_loop(&"pour")
 
@@ -45,8 +57,8 @@ func refresh() -> void:
 	if _fill == null:
 		return
 	# The heap rises from the bottom of the bowl to its rim.
-	var level: float = lerpf(-0.97, -0.03, view.state.design.charge)
-	var wide: float = sqrt(maxf(1.0 - level * level, 0.0)) * 0.94
+	var level: float = _level(view.state.design.charge)
+	var wide: float = _wide(level)
 	_fill.visible = view.state.design.charge > 0.001
 	_fill.position = view.centre() + Vector3(0.0, level * view.bowl(), 0.0)
 	_fill.scale = Vector3(wide, 1.0, wide) * view.bowl()
@@ -74,12 +86,15 @@ func press() -> void:
 
 func hold(delta: float) -> void:
 	view.state.pour_charge(POUR_PER_SECOND * delta)
-	if view.state.design.charge >= 1.0:
+	if view.state.design.charge >= FULL and _pouring:
 		_stop()
+		Audio.play_sfx(&"wood_tap", 0.02)
 
 
 func release() -> void:
-	_stop()
+	if _pouring:
+		_stop()
+	view.coach.did(BenchCoach.Lesson.CHARGE)
 	view.state.end_stroke()
 
 
@@ -87,9 +102,54 @@ func release() -> void:
 func handle(event: InputEvent) -> bool:
 	if event.is_action_pressed(&"erase"):
 		view.state.pour_charge(-0.1)
+		view.coach.did(BenchCoach.Lesson.HANDFUL)
 		Audio.play_sfx(&"star_pick", 0.1)
 		return true
 	return false
+
+
+func reads() -> String:
+	return view.tr(word(view.state.design.charge))
+
+
+## Text key for an amount: nine words from nothing to full, exact at the marks.
+static func word(charge: float) -> String:
+	if charge < 0.005:
+		return "CHARGE_0"
+	if charge >= FULL:
+		return "CHARGE_8"
+	for index: int in MARKS.size():
+		if absf(charge - MARKS[index]) <= NEAR:
+			return "CHARGE_%d" % (index * 2 + 2)
+		if charge < MARKS[index]:
+			return "CHARGE_%d" % (index * 2 + 1)
+	return "CHARGE_7"
+
+
+static func _level(charge: float) -> float:
+	return lerpf(-0.97, -0.03, charge)
+
+
+static func _wide(level: float) -> float:
+	return sqrt(maxf(1.0 - level * level, 0.0)) * 0.94
+
+
+## A pencil line around the wall at the height of an amount.
+func _ring_at(charge: float) -> MeshInstance3D:
+	var level: float = _level(charge)
+	var line: TorusMesh = TorusMesh.new()
+	line.outer_radius = _wide(level) + LINE
+	line.inner_radius = line.outer_radius - LINE * 2.0
+	line.rings = 64
+	line.ring_segments = 6
+	var ring: MeshInstance3D = MeshInstance3D.new()
+	ring.mesh = line
+	ring.material_override = Materials.named("chalk")
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = view.centre() + Vector3(0.0, level * view.bowl(), 0.0)
+	ring.scale = Vector3(1.0, 0.6, 1.0) * view.bowl()
+	view.add_child(ring)
+	return ring
 
 
 func _stop() -> void:

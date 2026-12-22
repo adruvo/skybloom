@@ -24,7 +24,7 @@ func test_defaults() -> void:
 	assert_bool(data.reduced_motion).is_false()
 	assert_int(data.quality).is_equal(SettingsData.QUALITY_MAX)
 	assert_bool(data.photosensitive).is_false()
-	assert_bool(data.star_marks).is_true()
+	assert_bool(data.star_marks).is_false()
 	assert_bool(data.easy_font).is_false()
 	assert_bool(data.toggle_holds).is_false()
 	assert_int(data.window_mode).is_equal(SettingsData.WindowMode.WINDOWED)
@@ -49,7 +49,7 @@ func test_round_trip_of_every_value() -> void:
 	data.quality = 0
 	data.photosensitive = true
 	data.light_notice_seen = true
-	data.star_marks = false
+	data.star_marks = true
 	data.easy_font = true
 	data.toggle_holds = true
 	assert_int(data.save_to(_path)).is_equal(OK)
@@ -66,7 +66,7 @@ func test_round_trip_of_every_value() -> void:
 	assert_int(loaded.quality).is_equal(0)
 	assert_bool(loaded.photosensitive).is_true()
 	assert_bool(loaded.light_notice_seen).is_true()
-	assert_bool(loaded.star_marks).is_false()
+	assert_bool(loaded.star_marks).is_true()
 	assert_bool(loaded.easy_font).is_true()
 	assert_bool(loaded.toggle_holds).is_true()
 
@@ -113,7 +113,7 @@ func test_bad_values_are_clamped_or_replaced() -> void:
 	assert_float(data.ui_scale).is_equal(SettingsData.UI_SCALE_MAX)
 	assert_str(data.language).is_equal("")
 	assert_int(data.quality).is_equal(SettingsData.QUALITY_MAX)
-	assert_bool(data.star_marks).is_true()
+	assert_bool(data.star_marks).is_false()
 	assert_dict(data.input_bindings).is_empty()
 
 

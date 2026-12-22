@@ -4,7 +4,7 @@ extends Node3D
 ## visiting, the crowd, and the camera. Knows how things look, nothing about the rules.
 
 ## Places in the workshop from which the water can be seen through the hatch.
-const SEES_WATER: PackedStringArray = ["hatch", "room"]
+const SEES_WATER: PackedStringArray = ["hatch", "room", "ball"]
 ## Where a customer stands to watch their shell: at the rail, in front of the camera.
 const AT_RAIL: Vector3 = Vector3(0.95, 1.55, -11.6)
 const CRATE_AT_RAIL: float = 0.35

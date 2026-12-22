@@ -186,7 +186,7 @@ func test_an_old_shell_keeps_its_stars_and_costs_only_the_new_ones() -> void:
 	bench.clear_half()
 	bench.pick_up(BenchGeometry.Layer.OUTER, Vector2(0.5, 0.0), 12)
 	assert_int(bench.points().size()).is_equal(shell.lower.size())
-	assert_bool(bench.back()).is_false()
+	assert_bool(bench.go_to((bench.step - 1) as BenchState.Step)).is_false()
 	bench.load_design(ShellDesign.new())
 	assert_int(bench.points().size()).is_equal(shell.lower.size())
 	story = _reloaded(story)
@@ -251,13 +251,13 @@ func test_a_quiet_night_keeps_loud_shells_in_the_box() -> void:
 		assert_float(recipe.traits().loudness).is_less_equal(Shows.loudest("QUIETER"))
 
 
-func test_the_strip_says_how_colours_get_on() -> void:
+func test_the_slate_says_how_colours_get_on() -> void:
 	var yellow: int = Shells.kind(StarFamilies.Id.PEONY, StarColours.Id.LEMON)
 	var violet: int = Shells.kind(StarFamilies.Id.PEONY, StarColours.Id.VIOLET)
 	var design: ShellDesign = ShellDesign.ball(Casings.Id.THREE, yellow, 40)
-	var strip: PaletteStrip = auto_free(PaletteStrip.new())
-	assert_str(strip.show_design(design)).is_equal(PaletteStrip.WORDS[0])
+	assert_str(ShellPalette.word(design)).is_equal(ShellPalette.WORDS[0])
+	assert_str(ShellPalette.word(ShellDesign.new())).is_empty()
 	for index: int in 20:
 		design.lower_kinds[index * 2] = violet
-	assert_str(strip.show_design(design)).is_equal(PaletteStrip.WORDS[2])
-	assert_float(PaletteStrip.palette_of(design)[StarColours.Id.VIOLET]).is_equal_approx(0.5, 0.01)
+	assert_str(ShellPalette.word(design)).is_equal(ShellPalette.WORDS[2])
+	assert_float(ShellPalette.of(design)[StarColours.Id.VIOLET]).is_equal_approx(0.5, 0.01)

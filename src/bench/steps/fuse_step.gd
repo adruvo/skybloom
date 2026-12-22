@@ -1,12 +1,19 @@
 class_name FuseStep
 extends BenchStep
-## Cut the fuse to length. Short bursts on the way up, long on the way down.
+## Cut the fuse to length along the rule. Short bursts on the way up, long on the way down; the
+## brass mark on the rule is the top of the climb.
 
 const LENGTH: float = 0.34
 const SIDES: int = 8
 
+## Where the fuse comes out of the shell, on a ball of radius 1.
+const OUT: Vector3 = Vector3(0.36, -0.74, 0.57)
+
 var _rope: MeshInstance3D
+## The part between the shell and the bench.
+var _root: MeshInstance3D
 var _wrapped: ShellBall
+var _is_at_top: bool = false
 
 
 func help_key() -> String:
@@ -25,22 +32,27 @@ func enter() -> void:
 	_wrapped = ShellBall.new(view)
 	view.add_child(_wrapped)
 	view.put("Knife", Vector3.ZERO)
-	_rope = MeshInstance3D.new()
-	var line: CylinderMesh = CylinderMesh.new()
-	line.top_radius = 0.0055
-	line.bottom_radius = 0.0055
-	line.height = 1.0
-	line.radial_segments = SIDES
-	_rope.mesh = line
-	_rope.material_override = Materials.named("rope")
-	view.add_child(_rope)
+	_rope = _cord()
+	_root = _cord()
+	var from: Vector3 = view.centre() + OUT * view.bowl()
+	var way: Vector3 = _start() - from
+	_root.basis = Basis(Quaternion(Vector3.UP, way.normalized())).scaled_local(
+		Vector3(1.0, way.length() + 0.01, 1.0)
+	)
+	_root.position = from + way * 0.5
+	var top: float = _long(ShellDesign.FUSE_AT_TOP)
+	view.put("Rule", _start() + Vector3(0.0, -0.006, 0.027))
+	view.put("RuleMark", _start() + Vector3(top, -0.006, 0.027))
 	refresh()
 
 
 func leave() -> void:
 	_wrapped.queue_free()
 	_rope.queue_free()
-	view.hide_part("Knife")
+	_root.queue_free()
+	view.workshop.part("RuleMark").material_overlay = null
+	for part: String in ["Knife", "Rule", "RuleMark"]:
+		view.hide_part(part)
 
 
 func refresh() -> void:
@@ -52,7 +64,15 @@ func refresh() -> void:
 	_rope.position = _start() + Vector3(long * 0.5, 0.0, 0.0)
 
 
+func reads() -> String:
+	var fuse: float = view.state.design.fuse
+	if is_equal_approx(fuse, ShellDesign.FUSE_AT_TOP):
+		return view.tr("FUSE_TOP")
+	return view.tr("FUSE_EARLY" if fuse < ShellDesign.FUSE_AT_TOP else "FUSE_LATE")
+
+
 func hover(delta: float) -> void:
+	_show_click(delta)
 	var knife: MeshInstance3D = view.workshop.part("Knife")
 	var at: Vector3 = _start() + Vector3(_long(_pointed()), 0.03, 0.0)
 	knife.position = knife.position.lerp(Workshop.BENCH_TOP + at, 1.0 - exp(-delta * 18.0))
@@ -71,6 +91,7 @@ func hold(_delta: float) -> void:
 func release() -> void:
 	Audio.play_sfx(&"snip", 0.05)
 	view.state.end_stroke()
+	view.coach.did(BenchCoach.Lesson.FUSE)
 
 
 func handle(event: InputEvent) -> bool:
@@ -82,6 +103,19 @@ func handle(event: InputEvent) -> bool:
 			Audio.play_sfx(&"snip", 0.05)
 			return true
 	return false
+
+
+## The brass mark lights up and rises when the cut sits on the top of the climb.
+func _show_click(delta: float) -> void:
+	var is_there: bool = is_equal_approx(view.state.design.fuse, ShellDesign.FUSE_AT_TOP)
+	var mark: MeshInstance3D = view.workshop.part("RuleMark")
+	if is_there != _is_at_top:
+		_is_at_top = is_there
+		mark.material_overlay = Materials.named("chosen") if is_there else null
+		if is_there:
+			Audio.play_sfx(&"wood_tap", 0.02)
+	var goal: float = 1.7 if is_there else 1.0
+	mark.scale = mark.scale.lerp(Vector3.ONE * goal, 1.0 - exp(-delta * 18.0))
 
 
 func _cut() -> void:
@@ -96,7 +130,20 @@ func _pointed() -> float:
 
 
 func _start() -> Vector3:
-	return view.centre() + Vector3(view.bowl() * 0.55, -view.bowl() * 0.86, 0.17)
+	return Vector3(view.bowl() * 0.6, 0.019, 0.17)
+
+
+func _cord() -> MeshInstance3D:
+	var line: CylinderMesh = CylinderMesh.new()
+	line.top_radius = 0.0078
+	line.bottom_radius = 0.0078
+	line.height = 1.0
+	line.radial_segments = SIDES
+	var cord: MeshInstance3D = MeshInstance3D.new()
+	cord.mesh = line
+	cord.material_override = Materials.named("fuse_cord")
+	view.add_child(cord)
+	return cord
 
 
 static func _long(fuse: float) -> float:

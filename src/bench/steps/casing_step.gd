@@ -2,6 +2,11 @@ class_name CasingStep
 extends BenchStep
 ## Pick the size: the halves stand in a row, the chosen one moves to the middle.
 
+## Width of the bench that all of them share, and the most that two stand apart.
+const ROW: float = 1.16
+const APART: float = 0.36
+const ON_SLATE: float = 0.013
+
 ## Height above the bench at which the hand points at a casing.
 const POINTED: float = 0.1
 
@@ -11,6 +16,14 @@ var _models: Array[MeshInstance3D] = []
 
 func help_key() -> String:
 	return "HELP_CASING"
+
+
+func reads() -> String:
+	var casing: int = view.state.design.casing
+	var name: String = view.tr(Casings.name_key(casing))
+	var holds: String = view.tr("SHOP_CASING_HOLDS") % Casings.capacity(casing)
+	var owned: String = view.tr("SHOP_HAVE") % view.state.stock.casing_count(casing)
+	return "%s: %s, %s" % [name, holds, owned]
 
 
 func enter() -> void:
@@ -39,10 +52,10 @@ func leave() -> void:
 func hover(delta: float) -> void:
 	var chosen: int = _row.find(view.state.design.casing)
 	for index: int in _models.size():
-		var radius: float = BenchView.BOWL[_row[index]]
+		var radius: float = BenchView.BOWL[_row[index]] * _apart() / APART
 		var size: float = radius * (0.8 if index == chosen else 0.72)
 		var lifted: float = 0.05 if index == chosen else 0.0
-		var goal: Vector3 = _place(index) + Vector3(0.0, size + lifted, 0.0)
+		var goal: Vector3 = _place(index) + Vector3(0.0, size + lifted + ON_SLATE, 0.0)
 		var model: MeshInstance3D = _models[index]
 		if model.position.is_zero_approx():
 			model.position = goal
@@ -62,6 +75,7 @@ func press() -> void:
 	if best < 0:
 		return
 	if _row[best] == view.state.design.casing:
+		view.coach.did(BenchCoach.Lesson.CASING)
 		view.state.advance()
 	elif view.state.choose_casing(_row[best]):
 		Audio.play_sfx(&"wood_tap", 0.06)
@@ -89,4 +103,8 @@ func _point_at(index: int) -> void:
 
 func _place(index: int) -> Vector3:
 	var middle: float = float(_row.size() - 1) * 0.5
-	return Vector3((float(index) - middle) * 0.36, 0.0, 0.02)
+	return Vector3((float(index) - middle) * _apart(), 0.0, 0.02)
+
+
+func _apart() -> float:
+	return minf(APART, ROW / float(maxi(_row.size(), 1)))

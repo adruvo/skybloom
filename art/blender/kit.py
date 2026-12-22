@@ -14,6 +14,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 SMOOTH_ANGLE = math.radians(38)
+# Sheets of the "papers" picture, see art/textures/build_pictures.py: two columns, three rows.
+SHEETS = ("shell", "blooms", "letter", "map", "poster", "table")
 
 
 def begin():
@@ -29,6 +31,15 @@ def out_path(name):
 def material(name):
     found = bpy.data.materials.get(name)
     return found or bpy.data.materials.new(name)
+
+
+def _mean_run(rows):
+    """How far it is to each column on the way along a row, as a mean of all rows."""
+    run = [0.0]
+    for c in range(1, max(len(row) for row in rows)):
+        steps = [(row[c].co - row[c - 1].co).length for row in rows if c < len(row)]
+        run.append(run[-1] + sum(steps) / len(steps))
+    return run
 
 
 class Part:
@@ -63,6 +74,11 @@ class Part:
             for to_loop, from_loop in zip(made.loops, face.loops):
                 to_loop[self.uv].uv = from_loop[source_uv].uv
         piece.free()
+
+    def solid(self, piece, name):
+        """Takes over a bmesh that a script has shaped itself."""
+        piece.normal_update()
+        self._take(piece, name, Matrix.Identity(4))
 
     def box(self, size, at, name, bevel=0.01, turn=(0, 0, 0), segments=2):
         """A box centred at `at`."""
@@ -166,17 +182,46 @@ class Part:
         self._take(piece, name, placed(at, turn))
 
     def sheet(self, rows, name, scale=1.0):
-        """A surface through a grid of points: rows of equal length."""
+        """A surface through a grid of points: rows of equal length. The texture follows the
+        surface, as cloth does: along the rows in u, from row to row in v."""
         piece = bmesh.new()
         uv = piece.loops.layers.uv.verify()
         grid = [[piece.verts.new(p) for p in row] for row in rows]
+        across, down = _mean_run(grid), _mean_run(list(zip(*grid)))
         for r in range(len(grid) - 1):
             for c in range(len(grid[r]) - 1):
                 corners = [grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]]
                 face = piece.faces.new(corners)
-                for loop in face.loops:
-                    loop[uv].uv = (loop.vert.co.x * scale, loop.vert.co.y * scale)
+                for loop, (u, v) in zip(face.loops, ((c, r), (c + 1, r), (c + 1, r + 1), (c, r + 1))):
+                    loop[uv].uv = (across[u] * scale, down[v] * scale)
         self._take(piece, name, Matrix.Identity(4), unwrap=False)
+
+    def picture(self, size, name, at=(0, 0, 0), turn=(0, 0, 0), part=(0, 0, 1, 1), curl=0.0):
+        """A flat sheet that shows a part (left, top, right, bottom) of a picture once. curl
+        lifts the corners, as paper does that lay rolled up."""
+        piece = bmesh.new()
+        uv = piece.loops.layers.uv.verify()
+        steps = 8 if curl else 1
+        grid = []
+        for r in range(steps + 1):
+            row = []
+            for c in range(steps + 1):
+                x, y = c / steps - 0.5, 0.5 - r / steps
+                lift = curl * ((2 * x) ** 4 * 0.7 + (2 * x * 2 * y) ** 2 * 0.6)
+                row.append(piece.verts.new((x * size[0], y * size[1], lift)))
+            grid.append(row)
+        for r in range(steps):
+            for c in range(steps):
+                face = piece.faces.new([grid[r + 1][c], grid[r + 1][c + 1], grid[r][c + 1], grid[r][c]])
+                for loop, (u, v) in zip(face.loops, ((c, r + 1), (c + 1, r + 1), (c + 1, r), (c, r))):
+                    loop[uv].uv = (part[0] + (part[2] - part[0]) * u / steps, 1 - part[1] - (part[3] - part[1]) * v / steps)
+        self._take(piece, name, placed(at, turn), unwrap=False)
+
+    def paper(self, sheet, wide, at, turn=(0, 0, 0), curl=0.004):
+        """One of Ilse's sheets, lying face up."""
+        column, row = SHEETS.index(sheet) % 2, SHEETS.index(sheet) // 2
+        part = (column / 2, row / 3, (column + 1) / 2, (row + 1) / 3)
+        self.picture((wide, wide * 0.666), "papers", at, turn, part, curl)
 
     def mesh_data(self):
         for edge in self.mesh.edges:

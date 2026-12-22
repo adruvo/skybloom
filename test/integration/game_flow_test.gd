@@ -107,9 +107,9 @@ func test_the_bench_is_worked_with_keys_alone() -> void:
 ## One key is enough to reach every casing, wherever the choice stands.
 func test_the_same_key_goes_round_all_casings() -> void:
 	var story: Campaign = Campaign.new()
-	story.go_on()
-	story.go_on()
 	story.stock.add_casings(Casings.Id.SIX, 1)
+	story.go_on()
+	story.go_on()
 	Save.data["story"] = story.to_dict()
 	var runner: GdUnitSceneRunner = scene_runner(GAME)
 	await runner.simulate_frames(3)
@@ -127,9 +127,9 @@ func test_the_same_key_goes_round_all_casings() -> void:
 ## What was lifted with a key or the D-pad is what the next press takes, wherever the hand was.
 func test_the_lifted_casing_is_the_one_that_is_used() -> void:
 	var story: Campaign = Campaign.new()
-	story.go_on()
-	story.go_on()
 	story.stock.add_casings(Casings.Id.FOUR, 1)
+	story.go_on()
+	story.go_on()
 	Save.data["story"] = story.to_dict()
 	var runner: GdUnitSceneRunner = scene_runner(GAME)
 	await runner.simulate_frames(3)
@@ -155,14 +155,15 @@ func test_stars_and_tools_are_taken_from_the_bench_itself() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(GAME)
 	await runner.simulate_frames(3)
 	var view: BenchView = (_game(runner).stage as BenchStage).view
-	assert_bool(view.shelf.visible).is_false()
+	var without_stars: int = view.shelf.items().size()
 	view.state.advance()
 	await runner.simulate_frames(3)
 	assert_bool(view.shelf.visible).is_true()
+	assert_int(view.shelf.items().size()).is_greater_equal(without_stars + view.kinds.size())
 	assert_int(view.shelf.items().size()).is_greater(view.kinds.size() + view.tools.size())
 	for kind: int in view.kinds:
 		view.shelf.hover(view.shelf.place_of_kind(kind), 0.1)
-		assert_str(view.shelf.title()).is_equal(Ui.star_name(kind))
+		assert_str(view.shelf.title()).starts_with(Ui.star_name(kind))
 		assert_bool(view.shelf.take()).is_true()
 		assert_int(view.kind).is_equal(kind)
 	for tool: int in view.tools:

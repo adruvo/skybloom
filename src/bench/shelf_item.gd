@@ -12,6 +12,9 @@ var piece: Node3D
 ## Text for the tag beside the hand.
 var title: Callable
 var take: Callable
+## Height of the piece at rest, in the space of its parent.
+var base: float
+var is_near: bool = false
 
 
 func _init(where: Vector3, radius: float, node: Node3D, name_of: Callable, act: Callable) -> void:
@@ -20,9 +23,11 @@ func _init(where: Vector3, radius: float, node: Node3D, name_of: Callable, act: 
 	piece = node
 	title = name_of
 	take = act
+	base = where.y
 
 
 ## Things rise a little toward the hand.
-func follow(is_near: bool, delta: float) -> void:
-	var goal: float = LIFT if is_near else 0.0
-	piece.position.y = lerpf(piece.position.y, at.y + goal, 1.0 - exp(-delta * 16.0))
+func follow(near: bool, delta: float) -> void:
+	is_near = near
+	var goal: float = base + (LIFT if near else 0.0)
+	piece.position.y = lerpf(piece.position.y, goal, 1.0 - exp(-delta * 16.0))

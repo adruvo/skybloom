@@ -122,7 +122,10 @@ text readable, gamepad glyphs shown, no launcher, on-screen keyboard for text en
 - `tools\lint.cmd`, `tools\run_tests.cmd --headless`, `tools\coverage_report.cmd` green.
 - `tools\screenshots.cmd` reviewed at all three sizes.
 - Save from the previous public version loads (add it as a fixture).
-- Version bumped in `project.godot`.
+- Version bumped in `project.godot` and in both Windows presets of `export_presets.cfg`
+  (`file_version`, `product_version`; `app_icon_test.gd` compares them).
+- `python tools/check_exe.py build/windows/Skybloom.exe` takes the icon, name and version out
+  of the exe and compares them with ours. CI does it for the full game and the demo.
 - Exported build started once by hand on each platform.
 
 ## AI disclosure for the Steam content survey

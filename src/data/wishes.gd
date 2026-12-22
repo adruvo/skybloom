@@ -5,8 +5,12 @@ extends RefCounted
 
 
 static func ids() -> PackedStringArray:
-	return WishesAutumn.ids() + WishesWinter.ids()
+	return WishesAutumn.ids() + WishesWinter.ids() + WishesSpring.ids() + WishesSummer.ids()
 
 
 static func find(id: String) -> Wish:
-	return WishesAutumn.find(id) if WishesAutumn.ids().has(id) else WishesWinter.find(id)
+	if WishesAutumn.ids().has(id):
+		return WishesAutumn.find(id)
+	if WishesWinter.ids().has(id):
+		return WishesWinter.find(id)
+	return WishesSpring.find(id) if WishesSpring.ids().has(id) else WishesSummer.find(id)

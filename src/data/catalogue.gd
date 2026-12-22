@@ -3,12 +3,14 @@ extends RefCounted
 ## What the workshop can use and from which evening on. Stars come in bags; amber and white
 ## are always there, so no evening can start with an empty bench.
 
-enum Tool { HAND, RING, POUR, HEART, STAR, SPIRAL, LETTER_G, LETTER_R }
+enum Tool { HAND, RING, POUR, HEART, STAR, SPIRAL, LETTER_G, LETTER_R, SHELL, FISH, CROWN }
 
 const BAG: int = 120
 ## Stars of the basic kinds the harbour store tops up for free every evening.
 const FREE_STARS: int = 240
 const FREE_CASINGS: int = 3
+## Small shells go into big ones by the handful, so there have to be more of them.
+const MANY_CASINGS: int = 12
 
 const TOOL_KEYS: PackedStringArray = [
 	"TOOL_HAND",
@@ -18,7 +20,10 @@ const TOOL_KEYS: PackedStringArray = [
 	"TOOL_STAR",
 	"TOOL_SPIRAL",
 	"TOOL_LETTER_G",
-	"TOOL_LETTER_R"
+	"TOOL_LETTER_R",
+	"TOOL_SHELL",
+	"TOOL_FISH",
+	"TOOL_CROWN",
 ]
 ## The figure a mould makes. Other tools make none.
 const MOULDS: Dictionary[int, int] = {
@@ -27,10 +32,12 @@ const MOULDS: Dictionary[int, int] = {
 	Tool.SPIRAL: BloomShape.Id.SPIRAL,
 	Tool.LETTER_G: BloomShape.Id.LETTER_G,
 	Tool.LETTER_R: BloomShape.Id.LETTER_R,
+	Tool.FISH: BloomShape.Id.FISH,
+	Tool.CROWN: BloomShape.Id.CROWN,
 }
 ## Evening of the story on which each tool turns up. Beyond the calendar: not in the build.
-const TOOL_EVENING: PackedInt32Array = [0, 0, 0, 1, 2, 12, 8, 17]
-const CASING_EVENING: PackedInt32Array = [0, 1, 3, 18, 99]
+const TOOL_EVENING: PackedInt32Array = [0, 0, 0, 1, 2, 12, 8, 17, 26, 30, 42]
+const CASING_EVENING: PackedInt32Array = [0, 1, 3, 18, 34]
 
 const FREE_KINDS: Array[int] = [
 	StarFamilies.Id.PEONY | (StarColours.Id.AMBER << 5) | (31 << 10) | (31 << 15),
@@ -107,6 +114,26 @@ const STARS: Array[Array] = [
 		22
 	],
 	[StarFamilies.Id.COMET, StarColours.Id.GOLD, StarKind.SAME, StarKind.SAME, 58, 23],
+	[StarFamilies.Id.PEONY, StarColours.Id.LEMON, StarKind.SAME, StarKind.SAME, 32, 24],
+	[StarFamilies.Id.COMET, StarColours.Id.RED, StarKind.SAME, StarKind.SAME, 58, 24],
+	[StarFamilies.Id.EMBER, StarColours.Id.GREEN, StarKind.SAME, StarKind.SAME, 40, 25],
+	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.RED, StarKind.SAME, StarKind.SAME, 40, 26],
+	[StarFamilies.Id.WILLOW, StarColours.Id.AMBER, StarKind.SAME, StarKind.SAME, 56, 28],
+	[StarFamilies.Id.CRACKLE, StarColours.Id.GOLD, StarKind.SAME, StarKind.SAME, 48, 28],
+	[StarFamilies.Id.GHOST, StarColours.Id.GOLD, StarKind.SAME, StarKind.SAME, 64, 29],
+	[StarFamilies.Id.GLITTER, StarColours.Id.GREEN, StarKind.SAME, StarKind.SAME, 50, 30],
+	[StarFamilies.Id.COMET, StarColours.Id.BLUE, StarKind.SAME, StarKind.SAME, 66, 32],
+	[StarFamilies.Id.STROBE, StarColours.Id.RED, StarKind.SAME, StarKind.SAME, 50, 32],
+	[StarFamilies.Id.CHANGING, StarColours.Id.GREEN, StarColours.Id.PINK, StarKind.SAME, 64, 33],
+	[StarFamilies.Id.WILLOW, StarColours.Id.VIOLET, StarKind.SAME, StarKind.SAME, 66, 34],
+	[StarFamilies.Id.LEAVES, StarColours.Id.GOLD, StarKind.SAME, StarKind.SAME, 64, 36],
+	[StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.PINK, StarKind.SAME, StarKind.SAME, 44, 37],
+	[StarFamilies.Id.CROSSETTE, StarColours.Id.GOLD, StarKind.SAME, StarKind.SAME, 62, 38],
+	[StarFamilies.Id.EMBER, StarColours.Id.INDIGO, StarKind.SAME, StarKind.SAME, 46, 40],
+	[StarFamilies.Id.CHANGING, StarColours.Id.AMBER, StarColours.Id.INDIGO, StarKind.SAME, 72, 41],
+	[StarFamilies.Id.GHOST, StarColours.Id.VIOLET, StarKind.SAME, StarKind.SAME, 68, 42],
+	[StarFamilies.Id.WILLOW, StarColours.Id.ROSE, StarKind.SAME, StarKind.SAME, 66, 44],
+	[StarFamilies.Id.WHISTLE, StarColours.Id.GOLD, StarKind.SAME, StarKind.SAME, 64, 45],
 ]
 
 
@@ -141,6 +168,11 @@ static func casings(evening: int) -> Array[int]:
 
 static func tools(evening: int) -> Array[int]:
 	return _open(TOOL_EVENING, evening)
+
+
+## Small casings that lie on the shelf every evening.
+static func free_casings(evening: int) -> int:
+	return MANY_CASINGS if evening >= TOOL_EVENING[Tool.SHELL] else FREE_CASINGS
 
 
 static func _open(table: PackedInt32Array, evening: int) -> Array[int]:

@@ -12,7 +12,9 @@ enum Effect {
 	MORE_BONUS,
 	DOUBLE_WRAP,
 	SHOW_PAY,
-	MORTAR
+	MORTAR,
+	ALL_FOLDS,
+	NUMBERS,
 }
 
 ## [id, commission after which it arrives, effect, how much]
@@ -26,6 +28,10 @@ const TABLE: Array[Array] = [
 	["TOWN_STAMP", "BIRGIT_BUDGET", Effect.SHOW_PAY, 0.15],
 	["ILSES_BRUSH", "CASIMIR_HAND", Effect.DOUBLE_WRAP, 1.0],
 	["FIFTH_MORTAR", "HOLM_MORTAR", Effect.MORTAR, 1.0],
+	["DIVIDING_DISC", "LENE_SPEC", Effect.ALL_FOLDS, 1.0],
+	["LAMP_HORN", "ODA_FEET", Effect.MORE_BONUS, 0.1],
+	["TWO_BOWLS", "TORVALD_HOOK", Effect.FREE_STARS, 120.0],
+	["GAUGE", "LENE_SEVEN", Effect.NUMBERS, 1.0],
 ]
 
 

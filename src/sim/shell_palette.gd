@@ -13,7 +13,7 @@ static func of(design: ShellDesign) -> PackedFloat32Array:
 	var result: PackedFloat32Array = PackedFloat32Array()
 	result.resize(StarColours.COUNT)
 	var total: float = 0.0
-	var used: Dictionary[int, int] = design.used()
+	var used: Dictionary[int, int] = _burning(design)
 	for kind: int in used:
 		var part: float = float(used[kind]) / 3.0
 		for colour: int in [StarKind.colour(kind), StarKind.second(kind), StarKind.third(kind)]:
@@ -21,6 +21,26 @@ static func of(design: ShellDesign) -> PackedFloat32Array:
 			total += part
 	for colour: int in result.size():
 		result[colour] /= maxf(total, 1.0)
+	return result
+
+
+## The kind that most stars of a shell are of.
+static func main_kind(design: ShellDesign) -> int:
+	var used: Dictionary[int, int] = _burning(design)
+	var result: int = 0
+	for kind: int in used:
+		if used[kind] > used.get(result, 0):
+			result = kind
+	return result
+
+
+## Stars by kind, with those of the small shells inside.
+static func _burning(design: ShellDesign) -> Dictionary[int, int]:
+	var result: Dictionary[int, int] = design.used()
+	if not design.inner_at.is_empty():
+		var small: Dictionary[int, int] = design.inner.used()
+		for kind: int in small:
+			result[kind] = result.get(kind, 0) + small[kind] * design.inner_at.size()
 	return result
 
 

@@ -29,6 +29,12 @@ var rooms: PackedFloat32Array = PackedFloat32Array()
 
 ## Number of stars that were packed by hand; they come first in the arrays.
 var packed_count: int = 0
+## Those of them that lie in the big shell itself and draw its figure. The rest came in small
+## shells and opens later.
+var figure_count: int = 0
+## Seconds after the launch of every break, and the places of those of the small shells.
+var openings: PackedFloat32Array = PackedFloat32Array()
+var opened_at: PackedVector3Array = PackedVector3Array()
 var burst_at: float = 0.0
 var burst_point: Vector3 = Vector3.ZERO
 ## Metres the bloom reaches.

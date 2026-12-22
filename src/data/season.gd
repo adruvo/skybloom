@@ -6,6 +6,10 @@ extends RefCounted
 ## Evenings count from 0, as in Calendar.
 const SNOW_LIES: int = 15
 const ICE_LIES: int = 16
+## In the first week of spring snow only lies in the shade and the ice has gone.
+const THAW: int = 24
+const LAST_SNOW: float = 0.18
+const SPRING: int = 28
 const FIRST_FLAKES: float = 0.25
 const FRESH_SNOW: float = 0.7
 const ASKED_FOR_SNOW: String = "TWINS_SNOW"
@@ -13,6 +17,8 @@ const ASKED_FOR_SNOW: String = "TWINS_SNOW"
 
 ## 0 autumn, 1 everything is white.
 static func snow(story: Campaign) -> float:
+	if story.evening >= THAW:
+		return LAST_SNOW if story.evening < SPRING else 0.0
 	if story.evening >= ICE_LIES:
 		return 1.0
 	if story.evening >= SNOW_LIES:
@@ -25,4 +31,4 @@ static func snow(story: Campaign) -> float:
 
 ## 0 open water, 1 ice on both sides of the channel.
 static func ice(story: Campaign) -> float:
-	return 1.0 if story.evening >= ICE_LIES else 0.0
+	return 1.0 if story.evening >= ICE_LIES and story.evening < THAW else 0.0

@@ -24,15 +24,28 @@ static func build(design: ShellDesign) -> Bloom:
 	bloom.burst_at = fuse_seconds(design.casing, design.fuse)
 	var climb: Vector3 = Vector3.UP * speed_up
 	bloom.burst_point = Ballistics.position(Vector3.ZERO, climb, CLIMB_DRAG, bloom.burst_at)
-	var drift: Vector3 = Ballistics.velocity_at(climb, CLIMB_DRAG, bloom.burst_at)
+	var drift: Vector3 = drift_of(design)
 	bloom.radius = Casings.radius(design.casing) * reach_of_charge(design.charge)
 	_pack_stars(bloom, design, drift, rng)
+	bloom.figure_count = design.positions().size()
+	if bloom.figure_count > 0:
+		bloom.openings.append(bloom.burst_at)
+	InnerShells.add_stars(bloom, design, drift)
+	bloom.packed_count = bloom.size()
 	_end_effects(bloom, rng)
 	_flash(bloom, design)
+	InnerShells.add_breaks(bloom, design, drift)
 	_rising_tail(bloom, climb, design)
 	_noises(bloom, design)
 	_light_curve(bloom)
 	return bloom
+
+
+## How fast the closed shell still moves when it opens. Every star keeps that.
+static func drift_of(design: ShellDesign) -> Vector3:
+	var speed: float = Ballistics.climb_speed(Casings.height(design.casing), CLIMB_DRAG)
+	var at: float = fuse_seconds(design.casing, design.fuse)
+	return Ballistics.velocity_at(Vector3.UP * speed, CLIMB_DRAG, at)
 
 
 ## Seconds from launch to burst. fuse 0.5 is the top of the climb.
@@ -85,7 +98,6 @@ static func _pack_stars(bloom: Bloom, design: ShellDesign, drift: Vector3, rng: 
 			BenchGeometry.Layer.PLATE if flat else BenchGeometry.Layer.OUTER
 		)
 		bloom.rooms.append(BenchGeometry.spacing(design.casing, layer) * reach)
-	bloom.packed_count = points.size()
 
 
 ## Stars that crackle or split at the end of their burn.

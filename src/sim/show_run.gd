@@ -10,6 +10,8 @@ const EXACT: float = 0.12
 const BREATH: float = 1.2
 const LEAD_IN: float = 6.0
 const MOST_BONUS: float = 0.25
+## From this accuracy on the crowd would call it on time.
+const ON_TIME: float = 0.75
 
 
 ## A shell of the running show.
@@ -20,6 +22,8 @@ class Shot:
 	var due: float
 	var fired_at: float = INF
 	var accuracy: float = 0.0
+	## Seconds after its cue at which the button came down, below 0 when it was early.
+	var late: float = 0.0
 
 	func _init(source: ShowProgramme.Cue, launch: float) -> void:
 		cue = source
@@ -41,7 +45,7 @@ func _init(programme: ShowProgramme, recipes: Array[Recipe], hand: bool) -> void
 		var bloom: Bloom = recipes[cue.recipe].bloom()
 		shots.append(Shot.new(cue, cue.at - bloom.burst_at))
 		_last_burst = maxf(_last_burst, cue.at)
-		_dark_at = maxf(_dark_at, cue.at + bloom.duration)
+		_dark_at = maxf(_dark_at, cue.at + recipes[cue.recipe].traits().duration)
 	shots.sort_custom(_sooner)
 
 
@@ -82,6 +86,7 @@ func fire() -> Shot:
 				best = shot
 	if best != null:
 		best.fired_at = time
+		best.late = time - best.due
 		var off: float = absf(best.due - time)
 		best.accuracy = clampf(1.0 - maxf(off - EXACT, 0.0) / (window - EXACT), 0.0, 1.0)
 	return best
@@ -117,6 +122,14 @@ func exactness() -> float:
 	for shot: Shot in shots:
 		total += shot.accuracy
 	return total / float(shots.size())
+
+
+## Shells that the hand sent up on time.
+func hits() -> int:
+	var result: int = 0
+	for shot: Shot in shots:
+		result += int(shot.accuracy >= ON_TIME)
+	return result
 
 
 func _sooner(a: Shot, b: Shot) -> bool:

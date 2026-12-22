@@ -3,7 +3,18 @@ extends RefCounted
 ## What the crowd feels during a show, second by second, from the rules in the design
 ## document. The planner shows the curve live, the result screen names the rules.
 
-enum Rule { CONTRAST, REPETITION, SILENCE, THEME, WASHED_OUT, FINALE, WEAK_END, FULL_SKY }
+enum Rule {
+	CONTRAST,
+	REPETITION,
+	SILENCE,
+	THEME,
+	WASHED_OUT,
+	FINALE,
+	WEAK_END,
+	FULL_SKY,
+	SOFT_LANDING,
+	HELD_BREATH,
+}
 
 const RULE_KEYS: PackedStringArray = [
 	"RULE_CONTRAST",
@@ -14,6 +25,8 @@ const RULE_KEYS: PackedStringArray = [
 	"RULE_FINALE",
 	"RULE_WEAK_END",
 	"RULE_FULL_SKY",
+	"RULE_SOFT_LANDING",
+	"RULE_HELD_BREATH",
 ]
 const STEP: float = 0.5
 ## Light the eye can take before colours drown.
@@ -191,6 +204,9 @@ func _add(at: float, strength: float, lasting: float) -> void:
 
 
 func _judge(programme: ShowProgramme) -> void:
+	if programme.quiet_from < programme.seconds:
+		_judge_landing(programme)
+		return
 	var turn: int = int(programme.seconds * (1.0 - FINALE_SHARE) / STEP)
 	var before: float = 0.0
 	var end: float = 0.0
@@ -206,12 +222,40 @@ func _judge(programme: ShowProgramme) -> void:
 	var peak: float = maxf(before, end)
 	var finale: float = clampf(end / maxf(before, 0.2) - 0.35, 0.0, 1.0)
 	var last: int = programme.shells_between(programme.seconds - LAST_SECONDS, programme.seconds)
-	var fullness: float = clampf(float(last) / float(FULL_SKY), 0.0, 1.0)
-	if tops and last >= FULL_SKY:
+	var wanted: int = programme.full_sky(FULL_SKY)
+	var fullness: float = clampf(float(last) / float(wanted), 0.0, 1.0)
+	if tops and last >= wanted:
 		notes.append(Note.new(programme.seconds, Rule.FULL_SKY))
+	if programme.quiet_until > 0.0 and programme.shells_between(0.0, programme.quiet_until) > 0:
+		notes.append(Note.new(programme.quiet_until, Rule.HELD_BREATH))
+	var variety: float = _variety(programme)
+	var sum: float = 0.4 * mean + 0.18 * peak + 0.17 * finale + 0.12 * variety + 0.13 * fullness
+	score = clampi(roundi(100.0 * sum), 0, 100)
+
+
+static func _variety(programme: ShowProgramme) -> float:
 	var kinds: Dictionary[int, bool] = {}
 	for cue: ShowProgramme.Cue in programme.cues:
 		kinds[cue.recipe] = true
-	var variety: float = clampf(float(kinds.size()) / 4.0, 0.0, 1.0)
-	var sum: float = 0.4 * mean + 0.18 * peak + 0.17 * finale + 0.12 * variety + 0.13 * fullness
+	return clampf(float(kinds.size()) / 4.0, 0.0, 1.0)
+
+
+## A night that ends quietly: the height comes before, then it lets the crowd down step by step
+## and never drops them.
+func _judge_landing(programme: ShowProgramme) -> void:
+	var turn: int = int(programme.quiet_from / STEP)
+	var steps: int = int(programme.seconds / STEP)
+	var peak: float = 0.0
+	var mean: float = 0.0
+	var held: float = 0.0
+	for step: int in turn:
+		peak = maxf(peak, curve[step])
+		mean += minf(curve[step] / 0.55, 1.0) / float(turn)
+	for step: int in range(turn, steps):
+		held += minf(curve[step] / 0.2, 1.0) / float(steps - turn)
+	var last: float = curve[steps - 1]
+	var landed: bool = held > 0.7 and last > 0.05 and last < peak * 0.75
+	notes.append(Note.new(programme.seconds, Rule.SOFT_LANDING if landed else Rule.WEAK_END))
+	var end: float = held * (1.0 if landed else 0.5)
+	var sum: float = 0.34 * mean + 0.2 * peak + 0.34 * end + 0.12 * _variety(programme)
 	score = clampi(roundi(100.0 * sum), 0, 100)

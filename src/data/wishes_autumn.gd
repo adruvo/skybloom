@@ -89,9 +89,9 @@ static func _anselm() -> Wish:
 ## The ferry captain retires her old boat for a new one: one thing that becomes another.
 static func _ines() -> Wish:
 	var wanted: Array[WishTrait] = [
-		WishTrait.ranged(WishTrait.Kind.SURPRISE, 0.6),
+		WishTrait.ranged(WishTrait.Kind.SURPRISE, 0.55),
 		WishTrait.ranged(WishTrait.Kind.CONTRAST, 0.45),
-		WishTrait.ranged(WishTrait.Kind.SIZE, 60.0),
+		WishTrait.ranged(WishTrait.Kind.SIZE, 54.0),
 	]
 	return Wish.new("INES_FERRY", "ines", wanted, 57)
 

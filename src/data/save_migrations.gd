@@ -9,7 +9,7 @@ extends RefCounted
 ## v2: every row of story.programme.cues got a fourth number, the size of the volley
 ## v3: star kinds are packed with five bits a field instead of four; story.shows holds the
 ##     score of every show by id
-## v4: story.comforts names what was bought for the workshop
+## v4: story.goods names what was bought for the workshop
 ## v5: story.coach counts what the player has already done at the bench
 
 const CURRENT_VERSION: int = 5

@@ -18,6 +18,12 @@ var tin: Stock
 var photo: ShellDesign
 ## Somebody else's shell that goes up at the same moment, or null.
 var partner: ShellDesign
+## An earlier commission: the shell that was made for it comes back as the photograph or as
+## the other shell. Campaign knows which one that was.
+var earlier: String = ""
+var earlier_flies: bool = false
+## A figure somebody drew on paper, FREE when there is none.
+var drawing: BloomShape.Id = BloomShape.Id.FREE
 
 
 func _init(wish_id: String, from: String, wanted: Array[WishTrait], money: int) -> void:
@@ -53,6 +59,37 @@ func from_photo(shell: ShellDesign) -> Wish:
 func meeting(shell: ShellDesign) -> Wish:
 	partner = shell
 	traits.push_front(WishTrait.beside(BloomBuilder.build(shell)))
+	return self
+
+
+## Your own shell of an earlier evening flies next to the new one.
+func meeting_own(wish_id: String) -> Wish:
+	earlier = wish_id
+	earlier_flies = true
+	return self
+
+
+## The new shell should look like the one from an earlier evening.
+func remaking(wish_id: String) -> Wish:
+	earlier = wish_id
+	return self
+
+
+func answered_with(own: ShellDesign) -> void:
+	if earlier_flies:
+		meeting(own)
+	else:
+		from_photo(own)
+
+
+func with_drawing(figure: BloomShape.Id) -> Wish:
+	drawing = figure
+	return self
+
+
+## Somebody else's shell leaves at the same moment and yours should be quicker.
+func racing(shell: ShellDesign) -> Wish:
+	partner = shell
 	return self
 
 

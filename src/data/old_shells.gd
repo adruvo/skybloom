@@ -58,6 +58,41 @@ static func slow_white() -> ShellDesign:
 	return result
 
 
+## One side of a ball in silver, laid by somebody who counted under his breath.
+static func apprentice_half() -> ShellDesign:
+	var silver: int = star(StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.SILVER)
+	return _torn(ShellDesign.ball(Casings.Id.FOUR, silver, 84), 0.0)
+
+
+## Tove's own: small, quick and exact.
+static func toves_shell() -> ShellDesign:
+	var red: int = star(StarFamilies.Id.PEONY, StarColours.Id.RED)
+	var result: ShellDesign = ShellDesign.ball(Casings.Id.THREE, red, 44)
+	result.fuse = 0.4
+	return result
+
+
+## The first shell of Rasmus Pell. Six wraps, because he lost count.
+static func first_shell() -> ShellDesign:
+	var orange: int = star(StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.ORANGE)
+	var result: ShellDesign = ShellDesign.ball(Casings.Id.FOUR, orange, 62)
+	result.wraps = 6
+	return result
+
+
+## Handfuls of everything she ever scraped out of the oven.
+static func bakery_drawer() -> Stock:
+	return tin(
+		Casings.Id.SIX,
+		{
+			star(StarFamilies.Id.PEONY, StarColours.Id.AMBER): 52,
+			star(StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.ORANGE): 52,
+			star(StarFamilies.Id.PEONY, StarColours.Id.ROSE): 52,
+			star(StarFamilies.Id.PEONY, StarColours.Id.LEMON): 52
+		}
+	)
+
+
 ## Everything beyond a line across the bowl is gone, and wraps and charge with it.
 static func _torn(shell: ShellDesign, line: float) -> ShellDesign:
 	var result: ShellDesign = ShellDesign.new()

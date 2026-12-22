@@ -20,7 +20,7 @@ static var _known: Dictionary[Vector3i, PackedVector3Array] = {}
 
 ## Moulds always lie on the paper plate.
 static func layer_for(tool: Catalogue.Tool, layer: Layer) -> Layer:
-	return Layer.PLATE if Catalogue.MOULDS.has(tool) else layer
+	return Layer.PLATE if Catalogue.MOULDS.has(tool) or tool == Catalogue.Tool.SHELL else layer
 
 
 ## The place on a layer under a point of the opening (x right, z toward the player).
@@ -59,8 +59,8 @@ static func _places(tool: Catalogue.Tool, casing: int, layer: Layer) -> PackedVe
 			return _heart(casing)
 		Catalogue.Tool.STAR:
 			return _star(casing)
-		Catalogue.Tool.SPIRAL, Catalogue.Tool.LETTER_G, Catalogue.Tool.LETTER_R:
-			return _line(casing, Catalogue.MOULDS[tool] as BloomShape.Id)
+	if Catalogue.MOULDS.has(tool):
+		return _line(casing, Catalogue.MOULDS[tool] as BloomShape.Id)
 	return PackedVector3Array()
 
 

@@ -5,6 +5,8 @@ extends RefCounted
 const GRID: float = 0.25
 ## Two shells from one mortar need time to reload.
 const RELOAD: float = 1.5
+## A shell this loud or less can open in a quiet passage.
+const SILENT: float = 0.3
 ## How many shells of one design may leave together.
 const VOLLEYS: PackedInt32Array = [1, 3, 5]
 
@@ -31,6 +33,13 @@ var mortars: int
 var reload: float = RELOAD
 var most_cues: int
 var most_shells: int
+## Every design flies at most once, alone.
+var once: bool = false
+## Seconds before and from which only silent shells may open.
+var quiet_until: float = 0.0
+var quiet_from: float = INF
+## Loudness of every recipe of the night, in their order. Needed for the quiet passages.
+var loudness: PackedFloat32Array = PackedFloat32Array()
 var cues: Array[Cue] = []
 
 
@@ -51,6 +60,8 @@ func add(recipe: int, time: float, mortar: int, volley: int = 1) -> Cue:
 	var fits: bool = cues.size() < most_cues and shells() + volley <= most_shells
 	if not VOLLEYS.has(volley) or not fits or not is_free(at, mortar, null):
 		return null
+	if not may_open(recipe, at) or (once and (volley > 1 or uses(recipe) > 0)):
+		return null
 	var cue: Cue = Cue.new(recipe, at, clampi(mortar, 0, mortars - 1), volley)
 	cues.append(cue)
 	_sort()
@@ -60,7 +71,7 @@ func add(recipe: int, time: float, mortar: int, volley: int = 1) -> Cue:
 func move(cue: Cue, time: float, mortar: int) -> bool:
 	var at: float = clampf(snapped_time(time), 0.0, seconds)
 	var to: int = clampi(mortar, 0, mortars - 1)
-	if not is_free(at, to, cue):
+	if not is_free(at, to, cue) or not may_open(cue.recipe, at):
 		return false
 	cue.at = at
 	cue.mortar = to
@@ -70,7 +81,7 @@ func move(cue: Cue, time: float, mortar: int) -> bool:
 
 ## False when there are not enough shells left for it.
 func set_volley(cue: Cue, volley: int) -> bool:
-	if not VOLLEYS.has(volley) or shells() - cue.volley + volley > most_shells:
+	if once or not VOLLEYS.has(volley) or shells() - cue.volley + volley > most_shells:
 		return false
 	cue.volley = volley
 	return true
@@ -92,6 +103,32 @@ func shells_between(from: float, to: float) -> int:
 		if cue.at >= from and cue.at <= to:
 			result += cue.volley
 	return result
+
+
+## How often a recipe is on the board.
+func uses(recipe: int) -> int:
+	var result: int = 0
+	for cue: Cue in cues:
+		result += int(cue.recipe == recipe)
+	return result
+
+
+## Whether the night is quiet at a moment, by its own rule.
+func is_quiet_at(at: float) -> bool:
+	return at < quiet_until or at >= quiet_from
+
+
+func has_quiet_part() -> bool:
+	return quiet_until > 0.0 or quiet_from < seconds
+
+
+func may_open(recipe: int, at: float) -> bool:
+	return not is_quiet_at(at) or recipe >= loudness.size() or loudness[recipe] <= SILENT
+
+
+## How many shells of the last seconds make the sky full, for a night of this size.
+func full_sky(most: int) -> int:
+	return clampi(roundi(float(most_shells) * 0.3), 4, most)
 
 
 func remove(cue: Cue) -> void:

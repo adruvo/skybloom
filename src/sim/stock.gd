@@ -24,22 +24,35 @@ func casings_to_choose() -> int:
 
 func add_stars(kind: int, count: int) -> void:
 	stars[kind] = star_count(kind) + count
+	if stars[kind] <= 0:
+		stars.erase(kind)
+
+
+func largest_casing() -> int:
+	var result: int = 0
+	for casing: int in casings:
+		result = maxi(result, casing)
+	return result
 
 
 func add_casings(casing: int, count: int) -> void:
 	casings[casing] = casing_count(casing) + count
+	if casings[casing] <= 0:
+		casings.erase(casing)
 
 
 ## Tops the free basics up to their level. Bought stock above it stays.
-func refill() -> void:
+func refill(small_casings: int = Catalogue.FREE_CASINGS) -> void:
 	for kind: int in Catalogue.FREE_KINDS:
 		stars[kind] = maxi(star_count(kind), Catalogue.FREE_STARS)
-	casings[Casings.Id.THREE] = maxi(casing_count(Casings.Id.THREE), Catalogue.FREE_CASINGS)
+	casings[Casings.Id.THREE] = maxi(casing_count(Casings.Id.THREE), small_casings)
 
 
 func covers(design: ShellDesign) -> bool:
-	if casing_count(design.casing) < 1:
-		return false
+	var sizes: Dictionary[int, int] = design.casings_used()
+	for casing: int in sizes:
+		if casing_count(casing) < sizes[casing]:
+			return false
 	var used: Dictionary[int, int] = design.used()
 	for kind: int in used:
 		if star_count(kind) < used[kind]:
@@ -49,10 +62,12 @@ func covers(design: ShellDesign) -> bool:
 
 ## The shell leaves the workshop.
 func take(design: ShellDesign) -> void:
-	casings[design.casing] = maxi(casing_count(design.casing) - 1, 0)
+	var sizes: Dictionary[int, int] = design.casings_used()
+	for casing: int in sizes:
+		add_casings(casing, -sizes[casing])
 	var used: Dictionary[int, int] = design.used()
 	for kind: int in used:
-		stars[kind] = maxi(star_count(kind) - used[kind], 0)
+		add_stars(kind, -used[kind])
 
 
 func to_dict() -> Dictionary:

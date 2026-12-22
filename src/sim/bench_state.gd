@@ -6,13 +6,15 @@ extends RefCounted
 signal changed
 
 ## Why a star found no place.
-enum Refusal { NONE, FULL, NO_STOCK, TOO_CLOSE }
+enum Refusal { NONE, FULL, NO_STOCK, TOO_CLOSE, NO_ROOM_FOR_SHELL, NO_CASING }
 enum Step { CASING, STARS, CHARGE, CLOSE, WRAP, FUSE, READY }
 
 const STEP_KEYS: PackedStringArray = [
 	"STEP_CASING", "STEP_STARS", "STEP_CHARGE", "STEP_CLOSE", "STEP_WRAP", "STEP_FUSE", "STEP_READY"
 ]
 const FOLDS: PackedInt32Array = [1, 2, 3, 4, 5, 6, 8, 9, 12]
+## With the dividing disc also those that nobody can guess with the naked eye.
+const ALL_FOLDS: PackedInt32Array = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 ## How near the hand must be to a slot of a ring or mould, and how wide it pours.
 const SNAP: float = 0.13
 const POUR_WIDTH: float = 0.3
@@ -32,6 +34,9 @@ var old_stars: int = 0
 ## Sheets of paper that one turn of the shell takes up.
 var sheets: int = 1
 
+## The small shell the hand would lay next, or null while there is none.
+var small_shell: ShellDesign
+
 var _in_stroke: bool = false
 
 
@@ -41,15 +46,15 @@ func _init(shelf: Stock) -> void:
 
 ## Stars of the half that lies open.
 func points() -> PackedVector3Array:
-	return design.upper if on_upper else design.lower
+	return _half().points()
 
 
 func kinds() -> PackedInt32Array:
-	return design.upper_kinds if on_upper else design.lower_kinds
+	return _half().kinds()
 
 
 func room_left() -> int:
-	return design.half_capacity() - points().size()
+	return _half().room_left()
 
 
 ## Stars of a kind still on the shelf, counting what the finished shell will use.
@@ -57,18 +62,19 @@ func left_of(kind: int) -> int:
 	return stock.star_count(kind) - _used(kind)
 
 
+## Small casings on the shelf, without those in this shell.
+func shells_left() -> int:
+	return stock.casing_count(Casings.Id.THREE) - design.inner_at.size()
+
+
 func choose_casing(casing: int) -> bool:
 	if step != Step.CASING or stock.casing_count(casing) < 1:
 		return false
 	_record()
 	design.casing = casing
-	var most: int = design.half_capacity()
-	if design.lower.size() > most:
-		design.lower.resize(most)
-		design.lower_kinds.resize(most)
-	if design.upper.size() > most:
-		design.upper.resize(most)
-		design.upper_kinds.resize(most)
+	OpenHalf.new(design, false).fit()
+	OpenHalf.new(design, true).fit()
+	design.inner_at.clear()
 	changed.emit()
 	return true
 
@@ -98,15 +104,17 @@ func lay(
 		return 0
 	if not _in_stroke:
 		_record()
+	if tool == Catalogue.Tool.SHELL:
+		return _lay_shells(BenchGeometry.on_layer(BenchGeometry.Layer.PLATE, point), folds)
 	var laid: int = 0
 	if tool == Catalogue.Tool.HAND:
-		laid = _place(BenchGeometry.on_layer(layer, point), layer, kind, folds)
+		laid = _half().lay(BenchGeometry.on_layer(layer, point), layer, kind, folds, left_of(kind))
 	else:
 		var on: BenchGeometry.Layer = BenchGeometry.layer_for(tool, layer)
 		var reach: float = POUR_WIDTH if tool == Catalogue.Tool.POUR else SNAP
 		for slot: Vector3 in BenchGeometry.slots(tool, design.casing, on, ring):
 			if Vector2(slot.x, slot.z).distance_to(point) <= reach:
-				laid += _place(slot, on, kind, folds)
+				laid += _half().lay(slot, on, kind, folds, left_of(kind))
 	refused = Refusal.NONE if laid > 0 else _why_not(kind)
 	if laid > 0:
 		changed.emit()
@@ -121,10 +129,9 @@ func pick_up(layer: BenchGeometry.Layer, point: Vector2, folds: int = 1) -> int:
 		_record()
 	var reach: float = BenchGeometry.spacing(design.casing, layer) * 0.75
 	var middle: Vector3 = BenchGeometry.on_layer(layer, point)
-	var before: int = points().size()
+	var taken: int = 0
 	for fold: int in folds:
-		_remove_near(BenchGeometry.turned(middle, fold, folds), reach)
-	var taken: int = before - points().size()
+		taken += _half().take(BenchGeometry.turned(middle, fold, folds), reach, _kept())
 	if taken > 0:
 		changed.emit()
 	return taken
@@ -132,10 +139,11 @@ func pick_up(layer: BenchGeometry.Layer, point: Vector2, folds: int = 1) -> int:
 
 func clear_half() -> void:
 	var kept: int = _kept()
-	if step != Step.STARS or points().size() <= kept:
+	if step != Step.STARS or (points().size() <= kept and design.inner_at.is_empty()):
 		return
 	_record()
-	_set_half(points().slice(0, kept), kinds().slice(0, kept))
+	design.inner_at.clear()
+	_half().keep_first(kept)
 	changed.emit()
 
 
@@ -145,8 +153,7 @@ func turn_plate() -> bool:
 	if step != Step.CLOSE or old_stars > 0 or not design.has_plate():
 		return false
 	_record()
-	design.lower = _turned_over(design.lower)
-	design.upper = _turned_over(design.upper)
+	design.turn_plate()
 	changed.emit()
 	return true
 
@@ -218,7 +225,7 @@ func can_advance() -> bool:
 		Step.CASING:
 			return stock.casing_count(design.casing) > 0
 		Step.STARS:
-			return not points().is_empty()
+			return not points().is_empty() or not design.inner_at.is_empty()
 		Step.CLOSE, Step.READY:
 			return false
 	return true
@@ -288,23 +295,17 @@ func load_design(source: ShellDesign) -> void:
 	changed.emit()
 
 
-## Opens an old shell. Its casing is given, its stars stay, the gaps are the work.
-func open_old(shell: ShellDesign) -> void:
+## An empty bench for a new shell. Without a choice of casings it starts with the stars. An
+## old shell brings its casing and its stars, and the gaps are the work.
+func open(old: ShellDesign = null) -> void:
 	reset()
-	design = shell.copy()
-	old_stars = design.lower.size()
-	_enter(Step.STARS)
-	changed.emit()
-
-
-## An empty bench for a new shell. Without a choice of casings it starts with the stars.
-func open_new() -> void:
-	reset()
-	if first_step() == Step.CASING:
+	if old != null:
+		design = old.copy()
+		old_stars = design.lower.size()
+	elif first_step() == Step.CASING:
 		return
-	for casing: int in Casings.COUNT:
-		if stock.casing_count(casing) > 0:
-			design.casing = casing
+	else:
+		design.casing = stock.largest_casing()
 	_enter(Step.STARS)
 	changed.emit()
 
@@ -354,51 +355,38 @@ func _used(kind: int) -> int:
 	return design.used().get(kind, 0)
 
 
-func _place(point: Vector3, layer: BenchGeometry.Layer, kind: int, folds: int) -> int:
-	var gap: float = BenchGeometry.spacing(design.casing, layer) * 0.98
-	var copies: int = 2 if design.mirrored and absf(point.y) > ShellDesign.RIM else 1
-	var left: int = left_of(kind)
+func _half() -> OpenHalf:
+	return OpenHalf.new(design, on_upper)
+
+
+func _lay_shells(place: Vector3, folds: int) -> int:
+	if small_shell == null:
+		refused = Refusal.NO_STOCK
+		return 0
+	if design.inner == null or design.inner.fingerprint() != small_shell.fingerprint():
+		design.inner = small_shell.copy()
 	var laid: int = 0
+	var has_casings: bool = true
 	for fold: int in folds:
-		var place: Vector3 = ShellDesign.on_grain(BenchGeometry.turned(point, fold, folds))
-		if room_left() < 1 or left < copies or not _is_free(place, gap):
-			continue
-		if on_upper:
-			design.upper.append(place)
-			design.upper_kinds.append(kind)
-		else:
-			design.lower.append(place)
-			design.lower_kinds.append(kind)
-		left -= copies
-		laid += 1
+		if _half().lay_shell(BenchGeometry.turned(place, fold, folds)):
+			laid += 1
+			has_casings = stock.covers(design)
+			if not has_casings:
+				design.inner_at.remove_at(design.inner_at.size() - 1)
+				laid -= 1
+				break
+	refused = _why_no_shell(has_casings) if laid == 0 else Refusal.NONE
+	if laid > 0:
+		changed.emit()
 	return laid
 
 
-func _is_free(place: Vector3, gap: float) -> bool:
-	for other: Vector3 in points():
-		if other.distance_squared_to(place) < gap * gap:
-			return false
-	return true
-
-
-func _remove_near(middle: Vector3, reach: float) -> void:
-	var keep: PackedVector3Array = PackedVector3Array()
-	var keep_kinds: PackedInt32Array = PackedInt32Array()
-	var all: PackedVector3Array = points()
-	var all_kinds: PackedInt32Array = kinds()
-	for index: int in all.size():
-		if index < _kept() or all[index].distance_to(middle) > reach:
-			keep.append(all[index])
-			keep_kinds.append(all_kinds[index])
-	_set_half(keep, keep_kinds)
-
-
-static func _turned_over(half: PackedVector3Array) -> PackedVector3Array:
-	var result: PackedVector3Array = half.duplicate()
-	for index: int in result.size():
-		if absf(result[index].y) <= ShellDesign.RIM:
-			result[index].x = -result[index].x
-	return result
+func _why_no_shell(has_casings: bool) -> Refusal:
+	if not has_casings:
+		return Refusal.NO_CASING
+	if design.inner_at.size() >= InnerShells.MOST[design.casing]:
+		return Refusal.NO_ROOM_FOR_SHELL
+	return Refusal.TOO_CLOSE
 
 
 ## Stars at the start of the open half that cannot be taken out.
@@ -406,47 +394,17 @@ func _kept() -> int:
 	return 0 if on_upper else old_stars
 
 
-func _set_half(new_points: PackedVector3Array, new_kinds: PackedInt32Array) -> void:
-	if on_upper:
-		design.upper = new_points
-		design.upper_kinds = new_kinds
-	else:
-		design.lower = new_points
-		design.lower_kinds = new_kinds
-
-
-func _snapshot() -> Dictionary:
-	return {
-		"lower": design.lower.duplicate(),
-		"lower_kinds": design.lower_kinds.duplicate(),
-		"upper": design.upper.duplicate(),
-		"upper_kinds": design.upper_kinds.duplicate(),
-		"casing": design.casing,
-		"mirrored": design.mirrored,
-		"charge": design.charge,
-		"wraps": design.wraps,
-		"fuse": design.fuse,
-		"step": step,
-		"on_upper": on_upper,
-	}
-
-
 func _record() -> void:
 	if not _in_stroke:
 		history.record(_snapshot())
 
 
+func _snapshot() -> Dictionary:
+	return {"design": design.to_dict(), "step": step, "on_upper": on_upper}
+
+
 func _restore(past: Dictionary) -> void:
-	design = ShellDesign.new()
-	design.lower = past["lower"]
-	design.lower_kinds = past["lower_kinds"]
-	design.upper = past["upper"]
-	design.upper_kinds = past["upper_kinds"]
-	design.casing = past["casing"]
-	design.mirrored = past["mirrored"]
-	design.charge = past["charge"]
-	design.wraps = past["wraps"]
-	design.fuse = past["fuse"]
+	design = ShellDesign.from_dict(Fields.table(past, "design"))
 	var was: Step = past["step"]
 	_enter(was)
 	on_upper = past["on_upper"]

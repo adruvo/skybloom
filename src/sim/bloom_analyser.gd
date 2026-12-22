@@ -7,6 +7,12 @@ extends RefCounted
 const LOOK_AT: float = 1.0
 ## Stars per square metre of radius in a full shell.
 const FULL_DENSITY: float = 0.0456
+## Shares of the whole burn that count as its beginning and its end.
+const BEGINNING: float = 0.3
+const END: float = 0.7
+const MOMENTS: int = 5
+## The lowest lights: one in so many.
+const LOW_SHARE: int = 24
 ## Below this share of the peak a bloom counts as gone.
 const GONE: float = 0.12
 
@@ -22,9 +28,15 @@ static func measure(bloom: Bloom) -> BloomTraits:
 	traits.shape = BloomShape.best(traits.shape_fits)
 	traits.symmetry = BloomShape.symmetry(points)
 	if traits.shape_fits[BloomShape.Id.FLAT] > 0.0:
-		for letter: int in BloomShape.LETTERS:
-			traits.behind_fits[letter] = BloomShape.fit_from_behind(points, letter as BloomShape.Id)
+		for drawn: int in Figures.STROKES:
+			traits.behind_fits[drawn] = BloomShape.fit_from_behind(points, drawn as BloomShape.Id)
+	for number: int in BloomTraits.MOST_ARMS + 1:
+		traits.arms.append(BloomShape.petals(points, number) if number > 1 else 0.0)
 	traits.lights = bloom.packed_count
+	traits.openings = bloom.openings.size()
+	traits.later = bloom.openings[-1] - bloom.openings[0]
+	traits.lowest = _lowest(bloom)
+	traits.left = _left(bloom, points)
 	traits.height = bloom.burst_point.y
 	traits.moment = bloom.burst_at
 	traits.size = _size(bloom)
@@ -35,18 +47,22 @@ static func measure(bloom: Bloom) -> BloomTraits:
 		float(bloom.packed_count) / (FULL_DENSITY * bloom.radius * bloom.radius), 0.0, 1.0
 	)
 	_read_light(bloom, traits)
+	var length: float = traits.duration
+	traits.early = _palette_between(bloom, 0.0, length * BEGINNING)
+	traits.late = _palette_between(bloom, length * END, length)
 	traits.softness = _softness(bloom)
 	traits.loudness = _loudness(bloom)
 	traits.surprise = _surprise(bloom)
 	return traits
 
 
-## Where the packed stars are when the figure is read, in bench axes, without the common
-## fall of the whole bloom.
+## Where the stars of the big shell are when the figure is read, in bench axes, without the
+## common fall of the whole bloom. A shell that holds only small ones is read from those.
 static func figure(bloom: Bloom) -> PackedVector3Array:
 	var result: PackedVector3Array = PackedVector3Array()
-	for index: int in bloom.packed_count:
-		var place: Vector3 = bloom.position(index, bloom.burst_at + LOOK_AT)
+	var count: int = bloom.figure_count if bloom.figure_count > 0 else bloom.packed_count
+	for index: int in count:
+		var place: Vector3 = bloom.position(index, bloom.births[index] + LOOK_AT)
 		result.append(BloomBuilder.from_sky(place - bloom.burst_point))
 	return result
 
@@ -56,7 +72,7 @@ static func _size(bloom: Bloom) -> float:
 	var places: PackedVector3Array = PackedVector3Array()
 	var middle: Vector3 = Vector3.ZERO
 	for index: int in bloom.packed_count:
-		var place: Vector3 = bloom.position(index, bloom.burst_at + bloom.ends[index] * 0.6)
+		var place: Vector3 = bloom.position(index, bloom.births[index] + bloom.ends[index] * 0.6)
 		places.append(place)
 		middle += place
 	middle /= float(places.size())
@@ -83,6 +99,62 @@ static func _palette(bloom: Bloom, from: float, to: float) -> PackedFloat32Array
 			total += glow
 	for colour: int in result.size():
 		result[colour] /= maxf(total, 0.0001)
+	return result
+
+
+## Share of light by colour while the whole bloom burns, in seconds after its first break.
+static func _palette_between(bloom: Bloom, from: float, to: float) -> PackedFloat32Array:
+	var result: PackedFloat32Array = PackedFloat32Array()
+	result.resize(StarColours.COUNT)
+	var total: float = 0.0
+	# Stars of one kind that were born together burn alike, so one of them speaks for all.
+	var counts: Dictionary[Vector2i, int] = {}
+	var one: Dictionary[Vector2i, int] = {}
+	for index: int in bloom.packed_count:
+		var group: Vector2i = Vector2i(bloom.kinds[index], roundi(bloom.births[index] * 20.0))
+		counts[group] = counts.get(group, 0) + 1
+		one[group] = index
+	for group: Vector2i in counts:
+		var index: int = one[group]
+		var glow: float = StarFamilies.number(StarKind.family(group.x), "glow")
+		for step: int in MOMENTS:
+			var share: float = (float(step) + 0.5) / float(MOMENTS)
+			var at: float = bloom.openings[0] + lerpf(from, to, share)
+			var age: float = at - bloom.births[index]
+			if age < bloom.ignites[index] or age > bloom.ends[index]:
+				continue
+			var light: float = Ballistics.light(bloom.ignites[index], bloom.ends[index], age)
+			light *= glow * float(counts[group])
+			result[bloom.colour(index, at)] += light
+			total += light
+	for colour: int in result.size():
+		result[colour] /= maxf(total, 0.0001)
+	return result
+
+
+## Where the lowest lights are when they go out.
+static func _lowest(bloom: Bloom) -> float:
+	var heights: PackedFloat32Array = PackedFloat32Array()
+	for index: int in bloom.packed_count:
+		heights.append(bloom.position(index, bloom.births[index] + bloom.ends[index] * 0.9).y)
+	heights.sort()
+	return heights[mini(heights.size() / LOW_SHARE, heights.size() - 1)]
+
+
+## A star in the middle counts for both sides.
+static func _left(bloom: Bloom, points: PackedVector3Array) -> PackedFloat32Array:
+	var result: PackedFloat32Array = PackedFloat32Array()
+	var counts: PackedFloat32Array = PackedFloat32Array()
+	result.resize(StarColours.COUNT)
+	counts.resize(StarColours.COUNT)
+	var middle: float = bloom.radius * 0.02
+	for index: int in points.size():
+		var colour: int = StarKind.colour(bloom.kinds[index])
+		var x: float = points[index].x
+		counts[colour] += 1.0
+		result[colour] += 0.5 if absf(x) < middle else float(x < 0.0)
+	for colour: int in result.size():
+		result[colour] /= maxf(counts[colour], 1.0)
 	return result
 
 
@@ -146,6 +218,9 @@ static func _loudness(bloom: Bloom) -> float:
 	var result: float = _bang(bloom) * 0.6
 	for noise: ShellSound in bloom.noises:
 		match noise.kind:
+			ShellSound.Kind.BREAK:
+				if noise.at > bloom.burst_at:
+					result += 0.1 * noise.gain * sqrt(float(noise.count))
 			ShellSound.Kind.CRACKLE:
 				result += 0.45 * noise.gain
 			ShellSound.Kind.WHISTLE:
@@ -171,4 +246,5 @@ static func _surprise(bloom: Bloom) -> float:
 		if StarFamilies.ending(family) != StarFamilies.Ending.FADE:
 			snap += 1.0
 	var count: float = float(bloom.packed_count)
-	return clampf(moved + 0.85 * ghost / count + 0.55 * snap / count, 0.0, 1.0)
+	var again: float = 0.4 if bloom.openings.size() > 1 else 0.0
+	return clampf(moved + again + 0.85 * ghost / count + 0.55 * snap / count, 0.0, 1.0)

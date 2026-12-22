@@ -5,12 +5,27 @@ extends RefCounted
 
 signal moved
 
-enum Phase { PAGE, VISIT, BENCH, REACTION, SHOP, SHOW_PLAN, SHOW_RUN, SHOW_RESULT, WEEK_END }
+enum Phase {
+	PAGE,
+	VISIT,
+	BENCH,
+	REACTION,
+	SHOP,
+	SHOW_PLAN,
+	SHOW_RUN,
+	SHOW_RESULT,
+	WEEK_END,
+	ENDING,
+	CREDITS,
+}
 
 const START_MONEY: int = 80
 ## A show pays this much of its fee whatever happens, and this much more for a full score.
 const LEAST_SHOW_PAY: float = 0.5
 const SCORE_PAY: float = 0.35
+
+## Stars of the plain shell that stands in for an earlier commission nobody answered.
+const FALLBACK_STARS: int = 40
 
 var phase: Phase = Phase.PAGE
 var evening: int = 0
@@ -19,8 +34,15 @@ var visit: int = 0
 var money: int = START_MONEY
 var reputation: int = 0
 var stock: Stock = Stock.new()
-## Names of what was bought to make the workshop comfortable.
-var comforts: PackedStringArray = PackedStringArray()
+## Names of what was bought and stays, see Goods.
+var goods: PackedStringArray = PackedStringArray()
+## What was bought since the door of the store opened. It can be given back until it closes.
+var receipt: Array[Till.Purchase] = []
+## An earlier wish from the nail that is on the bench once more, "" for the one of the visit.
+var again: String = ""
+## What the last delivery brought in.
+var gained_money: int = 0
+var gained_name: int = 0
 var bench: BenchState
 var coach: BenchCoach = BenchCoach.new()
 var recipes: Array[Recipe] = []
@@ -32,10 +54,13 @@ var programme: ShowProgramme
 var by_hand: bool = false
 var show_score: int = 0
 var show_money: int = 0
+## By your hand: shells on time, all shells, crowns for it. Empty when the board fired alone.
+var show_hand: PackedInt32Array = PackedInt32Array()
 ## Score of every show that was played, by id. Left out ones are missing.
 var shows: Dictionary[String, int] = {}
 
 var _town: Array[Recipe] = TownStock.recipes()
+var _wish: Wish
 
 
 func _init() -> void:
@@ -44,10 +69,66 @@ func _init() -> void:
 	programme = Shows.programme("FIRST_LIGHT")
 
 
-## The commission of this visit, or null on an evening without customers.
+## The commission on the bench: the one of this visit or one from the nail. Null on an evening
+## without customers.
 func wish() -> Wish:
 	var ids: PackedStringArray = Calendar.visits(evening)
-	return Wishes.find(ids[visit]) if visit < ids.size() else null
+	var id: String = again
+	if again.is_empty():
+		if visit >= ids.size():
+			return null
+		id = ids[visit]
+	if _wish == null or _wish.id != id:
+		_wish = commission(id)
+	return _wish
+
+
+## A wish as this story knows it: with the shell of an earlier evening when it asks for one.
+func commission(id: String) -> Wish:
+	var result: Wish = Wishes.find(id)
+	if not result.earlier.is_empty():
+		result.answered_with(_shell_for(result.earlier))
+	return result
+
+
+func _shell_for(wish_id: String) -> ShellDesign:
+	for index: int in range(recipes.size() - 1, -1, -1):
+		if recipes[index].wish_id == wish_id:
+			return recipes[index].design
+	return ShellDesign.ball(Casings.Id.THREE, Catalogue.FREE_KINDS[0], FALLBACK_STARS)
+
+
+## Wishes that were not met. They hang on a nail by the hatch and can be made again.
+func nail() -> PackedStringArray:
+	var result: PackedStringArray = PackedStringArray()
+	for id: String in verdicts:
+		if verdicts[id].mood() >= Verdict.Mood.KIND:
+			result.append(id)
+	return result
+
+
+## Takes a slip from the nail before the evening begins.
+func try_again(id: String) -> bool:
+	if phase != Phase.PAGE or not nail().has(id):
+		return false
+	again = id
+	_open_bench()
+	phase = Phase.BENCH
+	moved.emit()
+	return true
+
+
+## Hangs the slip back without another shell.
+func put_back() -> bool:
+	if phase != Phase.BENCH or again.is_empty():
+		return false
+	if wish().old_shell != null:
+		# Its parts were put on the shelf for the repair and leave with the slip.
+		stock.take(wish().old_shell)
+	again = ""
+	phase = Phase.PAGE
+	moved.emit()
+	return true
 
 
 ## Moves from a page, a visit or a result to what comes next.
@@ -61,6 +142,9 @@ func go_on() -> void:
 		Phase.VISIT:
 			_open_bench()
 			phase = Phase.BENCH
+		Phase.REACTION when not again.is_empty():
+			again = ""
+			phase = Phase.PAGE
 		Phase.REACTION:
 			visit += 1
 			var more: bool = visit < Calendar.visits(evening).size()
@@ -73,13 +157,20 @@ func go_on() -> void:
 			phase = Phase.SHOW_RUN
 		Phase.SHOW_RESULT:
 			phase = Phase.WEEK_END
+		Phase.WEEK_END when Calendar.is_last(evening):
+			phase = Phase.ENDING
 		Phase.WEEK_END:
-			if Calendar.is_last(evening):
-				return
 			_next_evening()
+		Phase.ENDING:
+			phase = Phase.CREDITS
 		_:
 			return
 	moved.emit()
+
+
+## The story has been told to its end.
+func is_finished() -> bool:
+	return phase == Phase.CREDITS
 
 
 ## Id of tonight's show, "" on other evenings.
@@ -91,12 +182,39 @@ func show_id() -> String:
 ## town, without those that are too loud for the night. Entries of a programme count in this
 ## list.
 func show_recipes() -> Array[Recipe]:
-	var loudest: float = 1.0 if show_id().is_empty() else Shows.loudest(show_id())
+	var night: String = show_id()
+	if night.is_empty() or not Shows.is_choosy(night):
+		return recipes + _town
+	var loudest: float = Shows.loudest(night)
+	var softest: float = Shows.softest(night)
 	var result: Array[Recipe] = []
 	for recipe: Recipe in recipes + _town:
-		if loudest >= 1.0 or recipe.traits().loudness <= loudest:
+		var loudness: float = recipe.traits().loudness
+		if loudness <= loudest and loudness >= softest:
 			result.append(recipe)
 	return result
+
+
+## The repeats the brass wheel knows.
+func folds() -> PackedInt32Array:
+	var has_disc: bool = helped_by(Keepsakes.Effect.ALL_FOLDS) > 0.0
+	return BenchState.ALL_FOLDS if has_disc else BenchState.FOLDS
+
+
+## Small shells that can go into a big one: those that were made in the smallest casing, the
+## newest first, then the ones of the town.
+func small_shells() -> Array[Recipe]:
+	var result: Array[Recipe] = []
+	if evening < Catalogue.TOOL_EVENING[Catalogue.Tool.SHELL]:
+		return result
+	for recipe: Recipe in recipes:
+		if recipe.design.casing == Casings.Id.THREE:
+			result.push_front(recipe)
+	return result + _town
+
+
+func has(good: Goods.Id) -> bool:
+	return goods.has(Goods.name_of(good))
 
 
 ## Leaves an optional show out. The week ends without it.
@@ -133,18 +251,6 @@ func beat_window() -> float:
 	return ShowRun.WINDOW + helped_by(Keepsakes.Effect.WIDER_BEAT)
 
 
-func price_of_stars(kind: int) -> int:
-	return _reduced(Catalogue.bag_price(kind))
-
-
-func price_of_casing(casing: int) -> int:
-	return _reduced(Casings.price(casing))
-
-
-func price_of_comfort(comfort: int) -> int:
-	return _reduced(Comforts.price(comfort))
-
-
 ## What the wish would make of the shell on the bench. Costs nothing: a test flight over
 ## the bay is part of the craft.
 func try_out() -> Verdict:
@@ -170,13 +276,30 @@ func deliver() -> Verdict:
 	bench.stock.take(recipe.design)
 	bench.stock = stock
 	recipes.append(recipe)
-	verdicts[asked.id] = verdict
-	money += verdict.money
-	reputation += verdict.reputation
+	_settle(asked.id, verdict)
 	learn(asked)
 	phase = Phase.REACTION
 	moved.emit()
 	return verdict
+
+
+## What the last shell was to the one who asked. The best one so far is in verdicts.
+func answer() -> Verdict:
+	return WishJudge.judge(wish(), recipes[-1].traits())
+
+
+## Pays for a wish. For one from the nail only what is better than the first time.
+func _settle(id: String, verdict: Verdict) -> void:
+	gained_money = verdict.money
+	gained_name = verdict.reputation
+	if not again.is_empty():
+		gained_money = maxi(verdict.money - verdicts[id].money, 0)
+		gained_name = maxi(verdict.reputation - verdicts[id].reputation, 0)
+	if again.is_empty() or verdict.total > verdicts[id].total:
+		verdicts[id] = verdict
+	money += gained_money
+	gained_name = maxi(gained_name, -reputation)
+	reputation += gained_name
 
 
 ## Once a shell has flown for somebody, their words make sense.
@@ -187,33 +310,6 @@ func learn(asked: Wish) -> void:
 			notes.append(key)
 
 
-func buy_stars(kind: int) -> bool:
-	var price: int = price_of_stars(kind)
-	if price <= 0 or money < price or not Catalogue.kinds(evening).has(kind):
-		return false
-	money -= price
-	stock.add_stars(kind, Catalogue.BAG)
-	return true
-
-
-func buy_casing(casing: int) -> bool:
-	var price: int = price_of_casing(casing)
-	if money < price or not Catalogue.casings(evening).has(casing):
-		return false
-	money -= price
-	stock.add_casings(casing, 1)
-	return true
-
-
-func buy_comfort(comfort: int) -> bool:
-	var price: int = price_of_comfort(comfort)
-	if money < price or not Comforts.on_sale(evening, comforts).has(comfort):
-		return false
-	money -= price
-	comforts.append(Comforts.name_of(comfort))
-	return true
-
-
 ## The show is over: score from the curve, pay and a bonus for firing by hand.
 func finish_show(run: ShowRun) -> void:
 	if phase != Phase.SHOW_RUN:
@@ -221,9 +317,13 @@ func finish_show(run: ShowRun) -> void:
 	show_score = Excitement.of(programme, show_recipes()).score
 	var share: float = LEAST_SHOW_PAY + float(show_score) / 100.0 * SCORE_PAY
 	var extra: float = helped_by(Keepsakes.Effect.SHOW_PAY)
+	var fee: float = float(Shows.pay(show_id())) * share
+	show_hand.clear()
+	show_money = roundi(fee * (1.0 + extra))
 	if run.by_hand:
-		extra += run.bonus() + helped_by(Keepsakes.Effect.MORE_BONUS) * run.exactness()
-	show_money = roundi(float(Shows.pay(show_id())) * share * (1.0 + extra))
+		var skill: float = run.bonus() + helped_by(Keepsakes.Effect.MORE_BONUS) * run.exactness()
+		show_hand = PackedInt32Array([run.hits(), run.shots.size(), roundi(fee * skill)])
+		show_money += show_hand[2]
 	shows[show_id()] = show_score
 	money += show_money
 	reputation += roundi(float(show_score) / 10.0)
@@ -245,135 +345,66 @@ func plan_again() -> void:
 
 
 func to_dict() -> Dictionary:
-	var kept: Array = []
-	for recipe: Recipe in recipes:
-		kept.append(recipe.to_dict())
-	var judged: Dictionary = {}
-	for id: String in verdicts:
-		judged[id] = verdicts[id].to_dict()
-	return {
-		"phase": phase,
-		"evening": evening,
-		"visit": visit,
-		"money": money,
-		"reputation": reputation,
-		"stock": stock.to_dict(),
-		"comforts": Array(comforts),
-		"bench": bench.to_dict(),
-		"coach": coach.to_dict(),
-		"recipes": kept,
-		"notes": Array(notes),
-		"verdicts": judged,
-		"programme": programme.to_dict(),
-		"show_score": show_score,
-		"show_money": show_money,
-		"shows": shows.duplicate(),
-	}
+	return CampaignSave.write(self)
 
 
 static func from_dict(data: Dictionary) -> Campaign:
-	var result: Campaign = Campaign.new()
-	result.phase = clampi(Fields.whole(data, "phase"), 0, Phase.WEEK_END) as Phase
-	result.evening = clampi(Fields.whole(data, "evening"), 0, Calendar.size() - 1)
-	result.visit = clampi(Fields.whole(data, "visit"), 0, Calendar.visits(result.evening).size())
-	result.money = maxi(Fields.whole(data, "money"), 0)
-	result.reputation = maxi(Fields.whole(data, "reputation"), 0)
-	result.stock = Stock.from_dict(Fields.table(data, "stock"))
-	result.comforts = Fields.words(data, "comforts")
-	result.bench = BenchState.new(result.stock)
-	result.bench.read(Fields.table(data, "bench"))
-	result.coach = BenchCoach.from_dict(Fields.table(data, "coach"))
-	for row: Variant in Fields.list(data, "recipes"):
-		if row is Dictionary:
-			var stored: Dictionary = row
-			result.recipes.append(Recipe.from_dict(stored))
-	result.notes = Fields.words(data, "notes")
-	var judged: Dictionary = Fields.table(data, "verdicts")
-	for id: String in Wishes.ids():
-		if judged.has(id):
-			result.verdicts[id] = Verdict.from_dict(Fields.table(judged, id))
-	var played: Dictionary = Fields.table(data, "shows")
-	for id: String in Shows.TABLE:
-		if played.has(id):
-			result.shows[id] = clampi(Fields.whole(played, id), 0, 100)
-	if result.phase == Phase.BENCH and result.wish() != null and result.wish().tin != null:
-		result.bench.stock = result.wish().tin
-	result.bench.sheets = result._sheets()
-	if not result.show_id().is_empty():
-		result.programme = result._new_programme()
-	result.programme.read(Fields.table(data, "programme"), result.show_recipes().size())
-	result.show_score = Fields.whole(data, "show_score")
-	result.show_money = Fields.whole(data, "show_money")
-	result._repair()
-	return result
-
-
-## A show that was running starts again from its plan; a damaged file never locks the story.
-func _repair() -> void:
-	if phase == Phase.SHOW_RUN:
-		phase = Phase.SHOW_PLAN
-	var has_visits: bool = not Calendar.visits(evening).is_empty()
-	var needs_visit: bool = phase in [Phase.VISIT, Phase.BENCH, Phase.REACTION]
-	if needs_visit and not has_visits:
-		phase = Phase.PAGE
-	elif needs_visit:
-		visit = mini(visit, Calendar.visits(evening).size() - 1)
-	if phase == Phase.REACTION and not verdicts.has(wish().id):
-		phase = Phase.VISIT
-	var at_show: bool = phase in [Phase.SHOW_PLAN, Phase.SHOW_RESULT, Phase.WEEK_END]
-	if at_show and (recipes.is_empty() or show_id().is_empty()):
-		evening = 0
-		visit = 0
-		phase = Phase.PAGE
+	return CampaignSave.read(data)
 
 
 ## The bench is cleared for what this customer brought.
 func _open_bench() -> void:
 	var asked: Wish = wish()
 	bench.stock = stock if asked.tin == null else asked.tin
-	bench.open_new()
-	bench.sheets = _sheets()
+	bench.open()
+	bench.sheets = sheets_at_once()
 	if asked.old_shell != null:
 		# The parts of the old shell go on the shelf and leave again inside it.
 		var parts: Dictionary[int, int] = asked.old_shell.used()
 		for kind: int in parts:
 			stock.add_stars(kind, parts[kind])
 		stock.add_casings(asked.old_shell.casing, 1)
-		bench.open_old(asked.old_shell)
+		bench.open(asked.old_shell)
 
 
 func _open_board() -> void:
-	programme = _new_programme()
+	programme = new_programme()
 	show_score = 0
 	show_money = 0
 	phase = Phase.SHOW_PLAN
 
 
-func _new_programme() -> ShowProgramme:
+## The board of tonight with everything that people have built for it.
+func new_programme() -> ShowProgramme:
 	var result: ShowProgramme = Shows.programme(show_id())
 	result.mortars += roundi(helped_by(Keepsakes.Effect.MORTAR))
+	result.mortars += int(has(Goods.Id.SIXTH_MORTAR)) + int(has(Goods.Id.SEVENTH_MORTAR))
+	result.mortars = mini(result.mortars, Shows.MOST_MORTARS)
+	if result.has_quiet_part():
+		for recipe: Recipe in show_recipes():
+			result.loudness.append(recipe.traits().loudness)
 	result.reload -= helped_by(Keepsakes.Effect.FASTER_RELOAD)
 	return result
 
 
-func _sheets() -> int:
+## Sheets of paper that one turn of the shell takes up.
+func sheets_at_once() -> int:
+	if has(Goods.Id.WINDER):
+		return ShellDesign.MAX_WRAPS
 	return 1 + roundi(helped_by(Keepsakes.Effect.DOUBLE_WRAP))
-
-
-func _reduced(price: int) -> int:
-	return roundi(float(price) * (1.0 - helped_by(Keepsakes.Effect.CHEAPER)))
 
 
 func _next_evening() -> void:
 	evening = mini(evening + 1, Calendar.size() - 1)
 	visit = 0
-	stock.refill()
-	_bring_gifts()
+	programme = Shows.programme("FIRST_LIGHT")
+	stock.refill(Catalogue.free_casings(evening))
+	_bring_supplies()
 	phase = Phase.PAGE
 
 
 ## What comes in every evening because somebody left something here.
-func _bring_gifts() -> void:
+func _bring_supplies() -> void:
 	var more: int = roundi(helped_by(Keepsakes.Effect.FREE_STARS))
 	for kind: int in Catalogue.FREE_KINDS:
 		var level: int = Catalogue.FREE_STARS + more

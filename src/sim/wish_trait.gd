@@ -19,6 +19,13 @@ enum Kind {
 	BEHIND,
 	LIKENESS,
 	MEETING,
+	OPENINGS,
+	LATER,
+	MOMENT,
+	LOWEST,
+	TURNS,
+	HALVES,
+	PETALS,
 }
 enum Grade { HIT, TOO_LITTLE, TOO_MUCH }
 
@@ -39,6 +46,13 @@ const KEYS: PackedStringArray = [
 	"BEHIND",
 	"LIKENESS",
 	"MEETING",
+	"OPENINGS",
+	"LATER",
+	"MOMENT",
+	"LOWEST",
+	"TURNS",
+	"HALVES",
+	"PETALS",
 ]
 const GRADE_KEYS: PackedStringArray = ["HIT", "LESS", "MORE"]
 const HIT_FROM: float = 0.8
@@ -49,9 +63,22 @@ const MARGINS: Dictionary[int, float] = {
 	Kind.DURATION: 2.5,
 	Kind.COUNT: 4.0,
 	Kind.HEIGHT: 35.0,
+	Kind.OPENINGS: 1.5,
+	Kind.LATER: 1.0,
+	Kind.MOMENT: 0.8,
+	Kind.LOWEST: 45.0,
 }
 ## Kinds that are met or not, without a direction to miss in.
-const PLAIN_KINDS: Array[int] = [Kind.COLOURS, Kind.SHAPE, Kind.BEHIND, Kind.LIKENESS, Kind.MEETING]
+const PLAIN_KINDS: Array[int] = [
+	Kind.COLOURS,
+	Kind.SHAPE,
+	Kind.BEHIND,
+	Kind.LIKENESS,
+	Kind.MEETING,
+	Kind.TURNS,
+	Kind.HALVES,
+	Kind.PETALS,
+]
 ## Metres and seconds between two bursts at which nobody would call it a meeting.
 const FAR_APART: float = 40.0
 const FAR_IN_TIME: float = 1.2
@@ -61,6 +88,7 @@ var kind: Kind
 var low: float = -INF
 var high: float = INF
 ## COLOURS: each of them needs at least `low` of the light. More than one: all of them.
+## TURNS: the first at the beginning, the second at the end. HALVES: left and right.
 var colours: PackedInt32Array = PackedInt32Array()
 var shape: BloomShape.Id = BloomShape.Id.FREE
 ## LIKENESS: the bloom on the photograph. MEETING: only its height and moment count.
@@ -103,6 +131,25 @@ static func from_behind(wanted: BloomShape.Id) -> WishTrait:
 	return result
 
 
+## Begins in one colour and ends in another.
+static func turning(from: int, into: int, share: float) -> WishTrait:
+	var result: WishTrait = in_colours([from, into], share)
+	result.kind = Kind.TURNS
+	return result
+
+
+## One colour on the left and one on the right, seen from the shore.
+static func halved(left: int, right: int) -> WishTrait:
+	var result: WishTrait = in_colours([left, right], 0.25)
+	result.kind = Kind.HALVES
+	return result
+
+
+## So many arms round the middle, as of a flower.
+static func with_petals(number: int) -> WishTrait:
+	return ranged(Kind.PETALS, float(number))
+
+
 static func like(other: BloomTraits) -> WishTrait:
 	var result: WishTrait = WishTrait.new()
 	result.kind = Kind.LIKENESS
@@ -118,29 +165,34 @@ static func beside(other: Bloom) -> WishTrait:
 
 ## 0 to 1.
 func score(traits: BloomTraits) -> float:
+	var result: float = 1.0
 	match kind:
 		Kind.COLOURS:
-			var worst: float = 1.0
 			for colour: int in colours:
-				worst = minf(worst, StarColours.share(traits.palette, colour) / low)
-			return worst
+				result = minf(result, StarColours.share(traits.palette, colour) / low)
 		Kind.SHAPE:
-			var fit: float = traits.shape_fits[shape]
-			var reads: float = fit / 0.62
 			var is_named: bool = BloomShape.counts_as(traits.shape, shape)
-			return clampf(reads, 0.0, 1.0) if is_named else minf(reads, 0.6)
+			result = minf(traits.shape_fits[shape] / BloomShape.READ, 1.0 if is_named else 0.6)
 		Kind.BEHIND:
 			var behind: float = traits.behind_fits.get(shape, 0.0)
-			return clampf(behind / 0.62, 0.0, 1.0)
+			result = behind / BloomShape.READ
+		Kind.TURNS:
+			var begins: float = StarColours.share(traits.early, colours[0]) / low
+			result = minf(begins, StarColours.share(traits.late, colours[1]) / low)
+		Kind.HALVES:
+			result = _halves(traits)
+		Kind.PETALS:
+			result = traits.arms[int(low)] / BloomShape.READ if traits.arms.size() > 0 else 0.0
 		Kind.LIKENESS:
-			return _likeness(traits)
+			result = _likeness(traits)
 		Kind.MEETING:
 			var away: float = absf(traits.height - model.height) / FAR_APART
 			var later: float = absf(traits.moment - model.moment) / FAR_IN_TIME
-			return clampf(1.15 - maxf(away, later), 0.0, 1.0)
-	var value: float = measured(traits)
-	var off: float = maxf(low - value, value - high)
-	return clampf(1.0 - maxf(off, 0.0) / margin(), 0.0, 1.0)
+			result = 1.15 - maxf(away, later)
+		_:
+			var value: float = measured(traits)
+			result = 1.0 - maxf(maxf(low - value, value - high), 0.0) / margin()
+	return clampf(result, 0.0, 1.0)
 
 
 func grade(traits: BloomTraits) -> Grade:
@@ -190,7 +242,26 @@ func measured(traits: BloomTraits) -> float:
 			result = float(traits.lights)
 		Kind.HEIGHT:
 			result = traits.height
+		Kind.OPENINGS:
+			result = float(traits.openings)
+		Kind.LATER:
+			result = traits.later
+		Kind.MOMENT:
+			result = traits.moment
+		Kind.LOWEST:
+			result = traits.lowest
 	return result
+
+
+## Both colours are there, each on its own side.
+func _halves(traits: BloomTraits) -> float:
+	if traits.left.is_empty():
+		return 0.0
+	var there: float = 1.0
+	for colour: int in colours:
+		there = minf(there, StarColours.share(traits.palette, colour) / low)
+	var apart: float = minf(traits.left[colours[0]], 1.0 - traits.left[colours[1]])
+	return there * clampf((apart - 0.5) / 0.38, 0.0, 1.0)
 
 
 ## Colour counts most, then the figure, then how wide, how long and how it ends.

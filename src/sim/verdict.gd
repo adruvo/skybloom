@@ -7,9 +7,12 @@ enum Mood { MOVED, HAPPY, KIND, PUZZLED }
 const MOVED_FROM: float = 0.88
 const HAPPY_FROM: float = 0.68
 const KIND_FROM: float = 0.42
-const LEAST_PAY: float = 0.7
+## A wish that nobody recognises pays for the paper. The rest is on the nail.
+const LEAST_PAY: float = 0.5
 const MOST_PAY: float = 1.05
 const MOST_REPUTATION: float = 4.0
+## What a shell costs in good name when the customer was only puzzled.
+const LOST_NAME: int = 2
 
 var scores: PackedFloat32Array = PackedFloat32Array()
 var grades: Array[WishTrait.Grade] = []

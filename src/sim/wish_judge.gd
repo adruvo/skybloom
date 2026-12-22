@@ -13,4 +13,6 @@ static func judge(wish: Wish, traits: BloomTraits) -> Verdict:
 	var share: float = lerpf(Verdict.LEAST_PAY, Verdict.MOST_PAY, verdict.total)
 	verdict.money = roundi(float(wish.pay) * share)
 	verdict.reputation = roundi(Verdict.MOST_REPUTATION * verdict.total)
+	if verdict.mood() == Verdict.Mood.PUZZLED:
+		verdict.reputation = -Verdict.LOST_NAME
 	return verdict

@@ -9,7 +9,9 @@ extends Node
 
 const OUT_DIR: String = "res://out/autoplay"
 ## Seconds after which a stuck run ends itself.
+## Seconds until the bot gives up: with a graphics card, and without one.
 const LONGEST: float = 1500.0
+const LONGEST_ON_PROCESSOR: float = 20000.0
 ## Longest wait for a screen; software rendering draws about one picture a second.
 const PATIENCE: float = 30.0
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
@@ -34,11 +36,16 @@ func _ready() -> void:
 			DirAccess.remove_absolute(path)
 	Settings.use_path(SETTINGS_PATH)
 	Settings.set_language("en")
+	# Build servers draw on the processor, where a frame at high quality takes seconds.
+	var longest: float = LONGEST
+	if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_CPU:
+		Settings.set_quality(FireworkSky.Quality.LOW)
+		longest = LONGEST_ON_PROCESSOR
 	Save.use_path(SAVE_PATH)
 	# The menu was built with the save of this machine; it has to look again.
 	SceneRouter.go_to_menu()
 	add_child(_hands)
-	get_tree().create_timer(LONGEST).timeout.connect(_give_up)
+	get_tree().create_timer(longest).timeout.connect(_give_up)
 	await _menu()
 	if _failed:
 		get_tree().quit(1)
@@ -57,13 +64,17 @@ func _ready() -> void:
 
 
 func _give_up() -> void:
-	_fail("still running after %d seconds" % int(LONGEST))
+	_fail("still running, gave up")
 	get_tree().quit(2)
 
 
 func _menu() -> void:
-	await _hands.wait(5.2)
+	await _hands.wait(1.5)
 	await _expect_scene("MainMenu")
+	await _expect_node("ConfirmDialog")
+	await _shot("light_notice")
+	await _hands.key(KEY_ENTER)
+	await _hands.wait(2.0)
 	await _shot("menu")
 	await _hands.key(KEY_DOWN)
 	await _hands.pad(JOY_BUTTON_DPAD_DOWN)
@@ -73,12 +84,12 @@ func _menu() -> void:
 	await _hands.wait(0.5)
 	await _expect_node("SettingsScreen")
 	await _shot("settings")
-	for step: int in 12:
-		await _hands.key(KEY_DOWN)
-	await _shot("settings_accessibility")
-	for step: int in 12:
-		await _hands.key(KEY_DOWN)
-	await _shot("settings_controls")
+	# Every key press is two frames, and without a graphics card a frame takes seconds.
+	if argument == "week":
+		for part: String in ["accessibility", "controls"]:
+			for step: int in 12:
+				await _hands.key(KEY_DOWN)
+			await _shot("settings_" + part)
 	await _hands.key(KEY_ESCAPE)
 	await _hands.wait(0.5)
 	await _hands.key(KEY_UP)

@@ -13,25 +13,16 @@ const SPAN: float = 5.0
 static func sample(
 	family: int, casing: int = Casings.Id.SIX, colour: int = -1, stars: int = 0
 ) -> ShellDesign:
-	var design: ShellDesign = ShellDesign.new()
-	design.casing = casing
-	design.charge = 0.5
-	design.wraps = ShellDesign.MAX_WRAPS
 	var second: int = StarColours.Id.PINK if family == StarFamilies.Id.CHANGING else StarKind.SAME
 	var few: bool = family in [StarFamilies.Id.COMET, StarFamilies.Id.CROSSETTE]
-	var count: int = design.half_capacity()
+	@warning_ignore("integer_division")
+	var count: int = Casings.capacity(casing) / 2
 	if stars > 0:
 		count = stars
 	elif few:
 		count = 30
 	var kind: int = StarKind.pack(family, COLOURS[family] if colour < 0 else colour, second)
-	for index: int in count:
-		var down: float = -(float(index) + 0.5) / float(count)
-		var turn: float = float(index) * 2.399963
-		var flat: float = sqrt(1.0 - down * down)
-		design.lower.append(Vector3(cos(turn) * flat, down, sin(turn) * flat) * 0.94)
-		design.lower_kinds.append(kind)
-	return design
+	return ShellDesign.ball(casing, kind, count)
 
 
 ## Launches count twelve inch and smaller shells so all burn together, together the sixty

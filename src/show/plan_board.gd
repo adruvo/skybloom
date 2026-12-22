@@ -2,6 +2,7 @@ class_name PlanBoard
 extends Control
 ## The line of time: one row per mortar, shells as small pictures at the moment they burst,
 ## the curve of excitement above. A mouse drags; keys and stick move a cursor and pick up.
+## The wheel or a key changes how many shells of one design go up together.
 
 signal changed
 signal chosen_changed
@@ -9,9 +10,11 @@ signal chosen_changed
 const CURVE_SHARE: float = 0.4
 const CHIP: float = 56.0
 const GRAB_SECONDS: float = 1.1
-const NO_CUE: int = -1
+const BADGE: int = 22
 
 var chosen: int = 0
+## Shells that go up together in the next entry.
+var volley: int = 1
 ## Cursor of the keys and start of a preview.
 var time: float = 4.0
 var mortar: int = 1
@@ -22,6 +25,7 @@ var play_head: float = -1.0:
 		queue_redraw()
 
 var _campaign: Campaign
+var _recipes: Array[Recipe] = []
 var _excitement: Excitement
 var _held: ShowProgramme.Cue
 var _held_from: Vector2 = Vector2.ZERO
@@ -29,6 +33,7 @@ var _held_from: Vector2 = Vector2.ZERO
 
 func _init(campaign: Campaign) -> void:
 	_campaign = campaign
+	_recipes = campaign.show_recipes()
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(600.0, 390.0)
 	focus_entered.connect(queue_redraw)
@@ -44,7 +49,7 @@ static func rule_colour(rule: int) -> Color:
 
 
 func choose(recipe: int) -> void:
-	chosen = clampi(recipe, 0, _campaign.recipes.size() - 1)
+	chosen = clampi(recipe, 0, _recipes.size() - 1)
 	chosen_changed.emit()
 	queue_redraw()
 
@@ -67,10 +72,25 @@ func use_cursor() -> void:
 		_held = _campaign.programme.nearest(time, mortar, GRAB_SECONDS)
 		if _held != null:
 			time = _held.at
-		elif _campaign.programme.add(chosen, time, mortar) == null:
+		elif _campaign.programme.add(chosen, time, mortar, volley) == null:
 			Audio.play_ui(&"ui_error")
 			return
 	Audio.play_sfx(&"wood_tap", 0.08)
+	changed.emit()
+
+
+## More or fewer shells together: in the entry under the cursor, and in the next ones.
+func step_volley(way: int) -> void:
+	var cue: ShowProgramme.Cue = _held
+	if cue == null:
+		cue = _campaign.programme.nearest(time, mortar, GRAB_SECONDS)
+	volley = ShowProgramme.next_volley(volley if cue == null else cue.volley, way)
+	if cue != null and not _campaign.programme.set_volley(cue, volley):
+		volley = cue.volley
+		Audio.play_ui(&"ui_error")
+		return
+	Audio.play_sfx(&"wood_tap", 0.08)
+	chosen_changed.emit()
 	changed.emit()
 
 
@@ -101,9 +121,13 @@ func _gui_input(event: InputEvent) -> void:
 		var button: InputEventMouseButton = event
 		_click(button)
 	elif event.is_action_pressed(&"star_next", true):
-		choose(posmod(chosen + 1, _campaign.recipes.size()))
+		choose(posmod(chosen + 1, _recipes.size()))
 	elif event.is_action_pressed(&"star_prev", true):
-		choose(posmod(chosen - 1, _campaign.recipes.size()))
+		choose(posmod(chosen - 1, _recipes.size()))
+	elif event.is_action_pressed(&"symmetry_next"):
+		step_volley(1)
+	elif event.is_action_pressed(&"symmetry_prev"):
+		step_volley(-1)
 	elif event.is_action_pressed(&"use"):
 		use_cursor()
 	elif event.is_action_pressed(&"erase"):
@@ -151,6 +175,10 @@ func _click(button: InputEventMouseButton) -> void:
 			_held = null
 	elif button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
 		erase_at_cursor()
+	elif button.button_index == MOUSE_BUTTON_WHEEL_UP and button.pressed:
+		step_volley(1)
+	elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN and button.pressed:
+		step_volley(-1)
 
 
 func _point(at: Vector2) -> void:
@@ -250,9 +278,26 @@ func _draw_cue(cue: ShowProgramme.Cue) -> void:
 		CHIP, (size.y * (1.0 - CURVE_SHARE)) / float(_campaign.programme.mortars) - 4.0
 	)
 	var area: Rect2 = Rect2(middle - Vector2(side, side) * 0.5, Vector2(side, side))
-	BloomPicture.draw_picture(self, _campaign.recipes[cue.recipe].bloom(), area)
+	BloomPicture.draw_picture(self, _recipes[cue.recipe].bloom(), area)
 	var ring: Color = Palette.ACCENT_BRIGHT if cue == _held else Palette.OUTLINE_BRIGHT
 	draw_arc(middle, side * 0.5, 0.0, TAU, 40, ring, 4.0 if cue == _held else 2.0, true)
+	if cue.volley > 1:
+		draw_volley(self, middle + Vector2(side, side) * 0.3, cue.volley)
+
+
+## The small number on the picture of a volley.
+static func draw_volley(canvas: Control, at: Vector2, volley: int) -> void:
+	canvas.draw_circle(at, BADGE * 0.62, Palette.ACCENT, true, -1.0, true)
+	var font: Font = canvas.get_theme_font(&"font", &"AccentLabel")
+	canvas.draw_string(
+		font,
+		at + Vector2(-BADGE, BADGE * 0.36),
+		str(volley),
+		HORIZONTAL_ALIGNMENT_CENTER,
+		BADGE * 2.0,
+		BADGE,
+		Palette.ACCENT_TEXT
+	)
 
 
 func _draw_cursor() -> void:

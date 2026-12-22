@@ -83,6 +83,12 @@ func launch(bloom: Bloom, mortar: Vector3, later: float = 0.0) -> float:
 	return later + bloom.burst_at
 
 
+## The same shell several times, side by side.
+func launch_volley(bloom: Bloom, mortar: int, mortars: int, count: int) -> void:
+	for index: int in count:
+		launch(bloom, Bay.volley_place(mortar, mortars, index), Bay.volley_delay(index))
+
+
 func welcome(id: String) -> void:
 	if customer != null and customer.id == id:
 		customer.stand_at_hatch()

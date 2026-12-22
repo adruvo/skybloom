@@ -25,11 +25,15 @@ var by_hand: bool = false
 var show_score: int = 0
 var show_money: int = 0
 
+var _town: Array[Recipe] = TownStock.recipes()
+
 
 func _init() -> void:
 	stock.refill()
 	bench = BenchState.new(stock)
-	programme = ShowProgramme.new(Week.SHOW_SECONDS, Week.SHOW_MORTARS, Week.SHOW_SHELLS)
+	programme = ShowProgramme.new(
+		Week.SHOW_SECONDS, Week.SHOW_MORTARS, Week.SHOW_CUES, Week.SHOW_SHELLS
+	)
 
 
 ## The commission of this visit, or null on an evening without customers.
@@ -61,6 +65,14 @@ func go_on() -> void:
 		_:
 			return
 	moved.emit()
+
+
+## What can go into a show: every shell that was delivered, then the stock of the town.
+## Entries of a programme count in this list.
+func show_recipes() -> Array[Recipe]:
+	var result: Array[Recipe] = recipes.duplicate()
+	result.append_array(_town)
+	return result
 
 
 ## What the wish would make of the shell on the bench. Costs nothing: a test flight over
@@ -124,7 +136,7 @@ func buy_casing(casing: int) -> bool:
 func finish_show(run: ShowRun) -> void:
 	if phase != Phase.SHOW_RUN:
 		return
-	show_score = Excitement.of(programme, recipes).score
+	show_score = Excitement.of(programme, show_recipes()).score
 	var share: float = 0.4 + float(show_score) / 100.0
 	show_money = roundi(float(Week.SHOW_PAY) * share * (1.0 + run.bonus()))
 	money += show_money
@@ -188,7 +200,7 @@ static func from_dict(data: Dictionary) -> Campaign:
 	for id: String in Wishes.IDS:
 		if judged.has(id):
 			result.verdicts[id] = Verdict.from_dict(Fields.table(judged, id))
-	result.programme.read(Fields.table(data, "programme"), result.recipes.size())
+	result.programme.read(Fields.table(data, "programme"), result.show_recipes().size())
 	result.show_score = Fields.whole(data, "show_score")
 	result.show_money = Fields.whole(data, "show_money")
 	result._repair()

@@ -41,7 +41,12 @@ func _ready() -> void:
 	_world.go("menu", true)
 	for row: Array in SHELLS:
 		_blooms.append(BloomBuilder.build(_design(row)))
-	# The menu opens while the first shell is opening.
+	set_process(false)
+
+
+## Starts the rehearsal. The first shell is already opening.
+func begin() -> void:
+	set_process(true)
 	_launch(-_blooms[0].burst_at)
 
 

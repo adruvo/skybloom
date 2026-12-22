@@ -183,3 +183,57 @@ func test_a_crowded_sky_adds_no_more_points_than_the_card_can_draw() -> void:
 		assert_int(sky.flights().size()).is_less(2000)
 	assert_int(sky.launch(bloom, Vector3.ZERO, 0.0).lights).is_less(first.lights)
 	assert_int(sky.launch(bloom, Vector3.ZERO, 500.0).lights).is_equal(first.lights)
+
+
+func test_all_shells_share_one_buffer_and_leave_it_when_they_are_over() -> void:
+	var sky: FireworkSky = auto_free(FireworkSky.new())
+	add_child(sky)
+	var star: int = Shells.kind(StarFamilies.Id.PEONY)
+	var bloom: Bloom = BloomBuilder.build(Shells.design(Shells.plan(star)))
+	var first: Flight = sky.launch(bloom, Vector3(10.0, 0.0, 0.0), 0.0)
+	var second: Flight = sky.launch(bloom, Vector3.ZERO, 6.0)
+	sky.set_time(0.1)
+	var pools: Array[Node] = sky.find_children("*", "ShellPool", true, false)
+	var stars: ShellPool = pools[1]
+	assert_int(stars.count()).is_equal(first.lights + second.lights)
+	sky.set_time(first.stars_end_at() + 0.1)
+	assert_int(stars.count()).is_equal(second.lights)
+	assert_int(sky.flights().size()).is_equal(2)
+	sky.set_time(second.ends_at() + 0.1)
+	assert_int(stars.count()).is_equal(0)
+	assert_bool(stars.visible).is_false()
+	assert_array(sky.flights()).is_empty()
+
+
+func test_place_and_time_of_the_launch_are_in_the_numbers() -> void:
+	var star: int = Shells.kind(StarFamilies.Id.PEONY)
+	var bloom: Bloom = BloomBuilder.build(Shells.design(Shells.plan(star)))
+	var here: PackedFloat32Array = BloomBuffer.pack(bloom)
+	var there: PackedFloat32Array = BloomBuffer.pack(bloom, 1.0, Vector3(3.0, 5.0, 7.0), 11.0)
+	var moved: Dictionary[int, float] = {1: 3.0, 2: 11.0, 5: 5.0, 9: 7.0}
+	for index: int in BloomBuffer.STRIDE * 2:
+		var by: float = moved.get(index % BloomBuffer.STRIDE, 0.0)
+		assert_float(there[index]).is_equal_approx(here[index] + by, 0.001)
+
+
+func test_many_copies_of_a_mesh_become_one_crowd() -> void:
+	var root: Node3D = auto_free(Node3D.new())
+	var tree: BoxMesh = BoxMesh.new()
+	for index: int in MeshCrowd.FEW:
+		var copy: MeshInstance3D = MeshInstance3D.new()
+		copy.mesh = tree
+		copy.position = Vector3(float(index), 2.0, 3.0)
+		root.add_child(copy)
+	var single: MeshInstance3D = MeshInstance3D.new()
+	single.mesh = SphereMesh.new()
+	root.add_child(single)
+	var inner: Node3D = Node3D.new()
+	inner.position = Vector3(0.0, 0.0, 4.0)
+	single.add_child(inner)
+	single.position = Vector3(1.0, 0.0, 0.0)
+	assert_vector(MeshCrowd.place_in(root, inner).origin).is_equal(Vector3(1.0, 0.0, 4.0))
+	assert_int(MeshCrowd.gather(root)).is_equal(MeshCrowd.FEW)
+	assert_int(root.get_child_count()).is_equal(2)
+	var crowds: Array[Node] = root.find_children("*", "MultiMeshInstance3D", true, false)
+	var crowd: MultiMeshInstance3D = crowds[0]
+	assert_int(crowd.multimesh.instance_count).is_equal(MeshCrowd.FEW)

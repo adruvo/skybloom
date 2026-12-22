@@ -29,3 +29,22 @@ func test_unknown_versions_are_rejected() -> void:
 	assert_dict(SaveMigrations.migrate({"version": 0})).is_empty()
 	assert_dict(SaveMigrations.migrate({"story": {}})).is_empty()
 	assert_bool(SaveMigrations.can_migrate({"version": 99})).is_false()
+
+
+func test_v1_shows_become_single_shells() -> void:
+	var show: Dictionary = {"cues": [[0, 8.0, 1], [2, 9.5, 0]]}
+	var old: Dictionary = {"version": 1, "story": {"programme": show}}
+	var story: Dictionary = Fields.table(SaveMigrations.migrate(old), "story")
+	var programme: ShowProgramme = ShowProgramme.new(60.0, 3, 10, 10)
+	programme.read(Fields.table(story, "programme"), 3)
+	assert_int(programme.cues.size()).is_equal(2)
+	assert_int(programme.shells()).is_equal(2)
+	assert_str(str(show)).is_equal(str({"cues": [[0, 8.0, 1], [2, 9.5, 0]]}))
+
+
+func test_v2_keeps_its_volleys() -> void:
+	var text: String = FileAccess.get_file_as_string("res://test/fixtures/saves/v2.json")
+	var stored: Dictionary = JSON.parse_string(text)
+	var story: Campaign = Campaign.from_dict(Fields.table(SaveMigrations.migrate(stored), "story"))
+	assert_int(story.programme.cues.size()).is_equal(3)
+	assert_int(story.programme.shells()).is_equal(9)

@@ -60,6 +60,10 @@ SETTINGS_QUALITY,Picture quality,Kvalita obrazu
 SETTINGS_QUALITY_LOW,Low,Nízka
 SETTINGS_QUALITY_MEDIUM,Medium,Stredná
 SETTINGS_QUALITY_HIGH,High,Vysoká
+LIGHT_TITLE,Before the first shell,Pred prvou guľou
+LIGHT_TEXT,"This game is full of bright bursts, and some of them flash quickly. Flashing light can cause seizures in some people. Softer light dims the bursts and lets them swell instead of flash. It lowers the risk, it does not remove it. You can change this at any time in the settings.","Táto hra je plná jasných výbuchov a niektoré rýchlo blikajú. Blikajúce svetlo môže u niektorých ľudí vyvolať záchvat. Mäkšie svetlo výbuchy stlmí a nechá ich pomaly silnieť, namiesto toho aby blikli. Riziko znižuje, ale neodstraňuje. Zmeniť to môžeš kedykoľvek v nastaveniach."
+LIGHT_NORMAL,Normal light,Bežné svetlo
+LIGHT_SOFTER,Softer light,Mäkšie svetlo
 SETTINGS_PHOTOSENSITIVE,"Photosensitive mode (softer light, fewer flashes)","Pre citlivých na svetlo (mäkšie svetlo, menej zábleskov)"
 SETTINGS_STAR_MARKS,Patterns on stars,Vzory na hviezdach
 SETTINGS_EASY_FONT,Easy to read letters,Ľahko čitateľné písmo
@@ -95,7 +99,7 @@ HINT_TOOL,Tool,Nástroj
 HINT_BOOK,Notebook,Zápisník
 HINT_PLACE,Place or pick up,Položiť alebo zdvihnúť
 HINT_SHELL,Shell,Guľa
-HINT_PREVIEW,Try from here,Skúsiť odtiaľto
+HINT_VOLLEY,Together,Naraz
 HINT_FIRE,Fire,Odpáliť
 HINT_CAMERA,Change place,Zmeniť miesto
 HINT_STEP_CASING,Choose,Vybrať
@@ -161,6 +165,8 @@ PLAN_SCORE,the town: %d of 100,mesto: %d zo 100
 PLAN_PREVIEW,Try from here,Skúsiť odtiaľto
 PLAN_STOP,Stop,Zastaviť
 PLAN_CLEAR,Empty,Vyprázdniť
+PLAN_VOLLEY,Together: %d,Naraz: %d
+PLAN_SHELLS,%d of %d shells,%d z %d gúľ
 PLAN_WATCH,Sit with the crowd,Sadnúť si medzi ľudí
 PLAN_FIRE,Fire by hand,Odpaľovať rukou
 RULE_CONTRAST,contrast,kontrast
@@ -170,6 +176,7 @@ RULE_THEME,colour theme,farebná téma
 RULE_WASHED_OUT,too much at once,priveľa naraz
 RULE_FINALE,a real finale,poriadne finále
 RULE_WEAK_END,a tired end,unavený koniec
+RULE_FULL_SKY,a full sky,plná obloha
 RULE_CONTRAST_TEXT,"Neighbours that differed, and each looked better for it.","Susedia, ktorí sa líšili, a každý preto vyzeral lepšie."
 RULE_REPETITION_TEXT,The same shell twice in a row. People started talking.,Tá istá guľa dvakrát po sebe. Ľudia sa začali rozprávať.
 RULE_SILENCE_TEXT,"A pause long enough to hear the water, then the break.","Pauza, v ktorej bolo počuť vodu, a potom rana."
@@ -177,6 +184,7 @@ RULE_THEME_TEXT,A colour that stayed until everybody had noticed.,"Farba, ktorá
 RULE_WASHED_OUT_TEXT,So much light that nobody saw any of it.,"Toľko svetla, že z neho nikto nič nevidel."
 RULE_FINALE_TEXT,The end was bigger than everything before it.,Koniec bol väčší než všetko pred ním.
 RULE_WEAK_END_TEXT,The best was over before the end.,"To najlepšie bolo preč skôr, než prišiel koniec."
+RULE_FULL_SKY_TEXT,"For the last ten seconds there was no dark left, only sky.","Posledných desať sekúnd už nebola tma, iba obloha."
 RESULT_TITLE,The smoke drifts off,Dym odpláva
 RESULT_TOWN_0,They clapped because they are polite. Marta says the first loaf is always for the birds.,"Tlieskali, lebo sú slušní. Marta vraví, že prvý bochník je vždy pre vtáky."
 RESULT_TOWN_1,"They clapped, and a few stayed on the pier, looking up, in case there was more.","Tlieskali a pár ľudí zostalo na móle a pozeralo hore, či nepríde ešte niečo."

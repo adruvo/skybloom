@@ -287,48 +287,34 @@ func _show() -> void:
 	await _shot.call("week_end")
 
 
-## Clicks a programme onto the board: slow start, two themes, a pause, a finale.
+## Clicks FirstShow onto the board.
 func _compose(board: PlanBoard) -> void:
-	var rows: Array[Array] = [
-		[4.0, 0],
-		[8.5, 3],
-		[13.0, 1],
-		[17.0, 4],
-		[21.0, 2],
-		[25.0, 5],
-		[29.0, 0],
-		[33.0, 3],
-		[37.0, 1],
-		[41.0, 5],
-		[49.0, 4],
-		[51.0, 2],
-		[52.5, 5],
-		[54.0, 4],
-		[55.0, 2],
-		[56.0, 5],
-		[57.0, 4],
-		[57.5, 2],
-		[58.0, 3],
-	]
-	var mortar: int = 0
-	for row: Array in rows:
+	var canvas: Transform2D = board.get_viewport().get_screen_transform()
+	for row: Array in FirstShow.ROWS:
 		var at: float = row[0]
 		var recipe: int = row[1]
-		for turn: int in 8:
+		var mortar: int = row[2]
+		var volley: int = row[3]
+		for turn: int in 9:
 			if board.chosen == recipe:
 				break
 			await _hands.key(KEY_C)
-		var screen: Transform2D = board.get_viewport().get_screen_transform()
-		var spot: Vector2 = board.spot(at, mortar % 3)
-		await _hands.click(screen * board.get_global_transform_with_canvas() * spot)
-		mortar += 1
-	print("PLANNED %d shells" % _campaign().programme.cues.size())
+		var spot: Vector2 = board.spot(at, mortar)
+		await _hands.click(canvas * board.get_global_transform_with_canvas() * spot)
+		for turn: int in 3:
+			if board.volley == volley:
+				break
+			await _hands.key(KEY_E)
+	var programme: ShowProgramme = _campaign().programme
+	print("PLANNED %d shells in %d entries" % [programme.shells(), programme.cues.size()])
+	if programme.cues.size() != FirstShow.ROWS.size():
+		_fail("the board did not take the whole programme")
 
 
 ## Presses the button when a shell reaches the mark.
 func _fire() -> void:
 	var stage: ShowStage = _game().stage
-	var pictures: Array[float] = [10.5, 26.5, 42.2, 53.5, 56.5, 58.4, 59.4]
+	var pictures: Array[float] = [10.5, 30.2, 42.2, 53.5, 56.5, 58.4, 59.9]
 	while _campaign().phase == Campaign.Phase.SHOW_RUN:
 		var next: ShowRun.Shot = stage.run.next()
 		if next != null and stage.run.time >= next.due - 0.03:

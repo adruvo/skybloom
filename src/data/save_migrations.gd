@@ -6,8 +6,9 @@ extends RefCounted
 ## add test/fixtures/saves/vN+1.json and a test. Never edit an old step.
 ##
 ## v1: {version, story: Campaign.to_dict(), empty before the first evening}
+## v2: every row of story.programme.cues got a fourth number, the size of the volley
 
-const CURRENT_VERSION: int = 1
+const CURRENT_VERSION: int = 2
 
 
 static func defaults() -> Dictionary:
@@ -38,7 +39,18 @@ static func migrate(data: Dictionary) -> Dictionary:
 	if not can_migrate(data):
 		return {}
 	var result: Dictionary = data.duplicate(true)
+	if version_of(result) < 2:
+		_v1_to_v2(result)
 	return _fill_missing(result, defaults())
+
+
+static func _v1_to_v2(data: Dictionary) -> void:
+	var programme: Dictionary = Fields.table(Fields.table(data, "story"), "programme")
+	for row: Variant in Fields.list(programme, "cues"):
+		if row is Array:
+			var numbers: Array = row
+			numbers.append(1)
+	data["version"] = 2
 
 
 ## Adds keys that exist in the template but not in the data. Keeps everything else.

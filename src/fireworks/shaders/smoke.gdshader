@@ -13,8 +13,6 @@ uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform vec3 burst_place[8];
 uniform vec3 burst_light[8];
 uniform vec3 night : source_color = vec3(0.020, 0.036, 0.050);
-instance uniform vec3 mortar = vec3(0.0);
-instance uniform float launched = 0.0;
 
 varying flat vec4 puff;
 // Light that reaches the puff from everywhere, and the part that has a direction (in view
@@ -25,13 +23,13 @@ varying flat vec3 side_from;
 varying vec2 across;
 
 void vertex() {
-	float age = sky_time - launched - MODEL_MATRIX[2].x;
+	float age = sky_time - MODEL_MATRIX[2].x;
 	float seed = MODEL_MATRIX[3].x;
 	float life = MODEL_MATRIX[3].y;
 	if (age < 0.0 || age > life) {
 		POSITION = vec4(0.0, 0.0, -2.0, 1.0);
 	} else {
-		vec3 place = mortar + MODEL_MATRIX[1].xyz;
+		vec3 place = MODEL_MATRIX[1].xyz;
 		place += MODEL_MATRIX[0].xyz * (1.0 - exp(-1.7 * age));
 		place += WIND * age + vec3(0.0, 0.5, 0.0) * age;
 		float size = MODEL_MATRIX[2].y * (0.45 + 0.55 * (1.0 - exp(-2.2 * age)) + 0.055 * age);

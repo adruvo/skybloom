@@ -1,7 +1,7 @@
 extends Node
 ## Renders fireworks at chosen moments for looking at: one sheet per star family, frame
 ## sequences, any colour. Run: godot --path . --resolution 1280x720 -- --lab=families
-##   finale     sixty shells                          show    the end of a small show
+##   finale     sixty shells                          show    the first show, most of all its end
 ##   calm       the finale in photosensitivity mode
 ##   single     small shells as the game frames them
 ##   families   every star family at its best moment      sequence:FAMILY  12 frames of one
@@ -158,25 +158,12 @@ func _show() -> void:
 	world.gather_crowd(12)
 	world.go("crowd", true)
 	_bay = world.bay
-	var cues: Array[Array] = [
-		[4.0, StarFamilies.Id.WILLOW, 3, 1, 1],
-		[6.4, StarFamilies.Id.PEONY, 0, 0, 1],
-		[7.0, StarFamilies.Id.CHRYSANTHEMUM, 6, 2, 1],
-		[7.6, StarFamilies.Id.CRACKLE, 4, 1, 1],
-		[8.2, StarFamilies.Id.PEONY, 9, 0, 0],
-		[8.6, StarFamilies.Id.GLITTER, 3, 2, 1],
-		[9.0, StarFamilies.Id.PEONY, 7, 1, 2]
-	]
-	for cue: Array in cues:
-		var burst: float = cue[0]
-		var family: int = cue[1]
-		var colour: int = cue[2]
-		var mortar: int = cue[3]
-		var casing: int = cue[4]
-		var bloom: Bloom = BloomBuilder.build(Finale.sample(family, casing, colour))
-		_bay.sky.launch(bloom, Bay.mortar(mortar, 3), burst - bloom.burst_at)
-	for frame: int in 8:
-		await _shot(4.8 + 0.8 * float(frame), "show_%02d" % frame)
+	FirstShow.launch(_bay.sky)
+	for frame: int in 12:
+		await _shot(
+			29.0 + 8.4 * float(frame) if frame < 2 else 49.0 + 1.1 * float(frame),
+			"show_%02d" % frame
+		)
 
 
 ## Sixty shells in the last twelve seconds.

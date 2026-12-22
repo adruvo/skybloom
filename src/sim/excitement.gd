@@ -3,7 +3,7 @@ extends RefCounted
 ## What the crowd feels during a show, second by second, from the rules in the design
 ## document. The planner shows the curve live, the result screen names the rules.
 
-enum Rule { CONTRAST, REPETITION, SILENCE, THEME, WASHED_OUT, FINALE, WEAK_END }
+enum Rule { CONTRAST, REPETITION, SILENCE, THEME, WASHED_OUT, FINALE, WEAK_END, FULL_SKY }
 
 const RULE_KEYS: PackedStringArray = [
 	"RULE_CONTRAST",
@@ -13,10 +13,16 @@ const RULE_KEYS: PackedStringArray = [
 	"RULE_WASHED_OUT",
 	"RULE_FINALE",
 	"RULE_WEAK_END",
+	"RULE_FULL_SKY",
 ]
 const STEP: float = 0.5
 ## Light the eye can take before colours drown.
 const BRIGHTNESS_BUDGET: float = 2.6
+## In the finale a full sky is what they came for.
+const FINALE_BUDGET: float = 9.0
+## The last seconds, and the shells that fill the sky in them.
+const LAST_SECONDS: float = 10.0
+const FULL_SKY: int = 36
 const QUIET: float = 3.0
 ## Strength compared with the strongest shell of the night that makes a big break.
 const BIG_SHARE: float = 0.7
@@ -84,6 +90,11 @@ static func power(traits: BloomTraits) -> float:
 	)
 
 
+## Several of one shell together are more, but not as much more as they are many.
+static func volley_power(single: float, volley: int) -> float:
+	return 1.0 - pow(1.0 - single, sqrt(float(volley)))
+
+
 ## How different two shells look, 0 to 1.
 static func difference(a: BloomTraits, b: BloomTraits) -> float:
 	var colours: float = 0.0
@@ -103,12 +114,13 @@ func _run(programme: ShowProgramme, recipes: Array[Recipe]) -> void:
 		return
 	var strongest: float = 0.0
 	for cue: ShowProgramme.Cue in programme.cues:
-		strongest = maxf(strongest, power(recipes[cue.recipe].traits()))
+		var alone: float = power(recipes[cue.recipe].traits())
+		strongest = maxf(strongest, volley_power(alone, cue.volley))
 	var theme: int = 0
 	for index: int in programme.cues.size():
 		var cue: ShowProgramme.Cue = programme.cues[index]
 		var traits: BloomTraits = recipes[cue.recipe].traits()
-		var strength: float = power(traits)
+		var strength: float = volley_power(power(traits), cue.volley)
 		if index > 0:
 			var before: ShowProgramme.Cue = programme.cues[index - 1]
 			var last: BloomTraits = recipes[before.recipe].traits()
@@ -159,11 +171,13 @@ func _clear_sky(programme: ShowProgramme, recipes: Array[Recipe], index: int) ->
 		var traits: BloomTraits = recipes[other.recipe].traits()
 		var since: float = cue.at - other.at
 		if since >= 0.0 and since < traits.duration:
-			light += traits.brightness * (1.0 - since / traits.duration)
-	if light <= BRIGHTNESS_BUDGET:
+			light += traits.brightness * sqrt(other.volley) * (1.0 - since / traits.duration)
+	var is_finale: bool = cue.at >= programme.seconds * (1.0 - FINALE_SHARE)
+	var budget: float = FINALE_BUDGET if is_finale else BRIGHTNESS_BUDGET
+	if light <= budget:
 		return 1.0
 	notes.append(Note.new(cue.at, Rule.WASHED_OUT))
-	return maxf(BRIGHTNESS_BUDGET / light, 0.4)
+	return maxf(budget / light, 0.4)
 
 
 ## A burst lifts the crowd at once and lets it down over its life; bursts add up softly.
@@ -191,10 +205,13 @@ func _judge(programme: ShowProgramme) -> void:
 	notes.append(Note.new(programme.seconds, Rule.FINALE if tops else Rule.WEAK_END))
 	var peak: float = maxf(before, end)
 	var finale: float = clampf(end / maxf(before, 0.2) - 0.35, 0.0, 1.0)
+	var last: int = programme.shells_between(programme.seconds - LAST_SECONDS, programme.seconds)
+	var fullness: float = clampf(float(last) / float(FULL_SKY), 0.0, 1.0)
+	if tops and last >= FULL_SKY:
+		notes.append(Note.new(programme.seconds, Rule.FULL_SKY))
 	var kinds: Dictionary[int, bool] = {}
 	for cue: ShowProgramme.Cue in programme.cues:
 		kinds[cue.recipe] = true
 	var variety: float = clampf(float(kinds.size()) / 4.0, 0.0, 1.0)
-	score = clampi(
-		roundi(100.0 * (0.45 * mean + 0.22 * peak + 0.2 * finale + 0.13 * variety)), 0, 100
-	)
+	var sum: float = 0.4 * mean + 0.18 * peak + 0.17 * finale + 0.12 * variety + 0.13 * fullness
+	score = clampi(roundi(100.0 * sum), 0, 100)

@@ -40,11 +40,19 @@ func _money(data: Dictionary) -> int:
 func test_fixture_v1_is_a_whole_campaign() -> void:
 	var store: SaveStore = _store_with("v1.json")
 	var data: Dictionary = store.load_data()
-	assert_int(store.last_status).is_equal(SaveStore.Status.OK)
+	assert_int(store.last_status).is_equal(SaveStore.Status.MIGRATED)
 	var campaign: Campaign = Campaign.from_dict(Fields.table(data, "story"))
 	assert_int(campaign.evening).is_equal(1)
 	assert_int(campaign.recipes.size()).is_equal(2)
 	assert_int(campaign.verdicts.size()).is_equal(2)
+
+
+func test_the_current_fixture_loads_without_a_change() -> void:
+	var store: SaveStore = _store_with("v%d.json" % SaveMigrations.CURRENT_VERSION)
+	var data: Dictionary = store.load_data()
+	assert_int(store.last_status).is_equal(SaveStore.Status.OK)
+	var campaign: Campaign = Campaign.from_dict(Fields.table(data, "story"))
+	assert_int(campaign.programme.cues.size()).is_equal(3)
 
 
 func test_every_version_has_a_fixture() -> void:

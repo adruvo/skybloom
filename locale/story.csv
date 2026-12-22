@@ -44,9 +44,13 @@ PAGE_4_TEXT,"A show is a conversation. Do not shout the whole time.
 
 Put two shells that differ next to each other and each looks better. Wait before the big one; the wait is half of it. Keep one colour until they are used to it, then take it away. And save something for the end, because the end is what they carry home.
 
+And if you want the sky full, send five of the same up together. The shed behind the chandlery holds the small ones, red, silver and gold. Nobody counts them. I did: a hundred and twenty for one night.
+
 Three mortars are on the barge. The town has already brought chairs. They say they were only passing.","Predstavenie je rozhovor. Nekrič celý čas.
 
 Polož vedľa seba dve rôzne rakety a obe budú krajšie. Pred veľkou počkaj; to čakanie je polovica z nej. Drž jednu farbu, kým si na ňu nezvyknú, a potom ju vezmi. A niečo si nechaj na koniec, lebo koniec si odnesú domov.
+
+A keď chceš plnú oblohu, pošli päť rovnakých naraz. V kôlni za obchodom s lanami sú tie malé, červené, strieborné a zlaté. Nikto ich nepočíta. Ja áno: sto dvadsať na jednu noc.
 
 Na člne stoja tri mažiare. Mesto si už prinieslo stoličky. Vraj išli len okolo."
 WEEK_END_TITLE,The morning after,Ráno potom
@@ -183,3 +187,6 @@ WISH_INES_FERRY_CONTRAST_NOTE,"""Never at the same table"": two strong colours f
 WISH_INES_FERRY_SIZE_HIT,Big enough for both banks and the gulls.,Dosť veľké pre oba brehy aj pre čajky.
 WISH_INES_FERRY_SIZE_LESS,They will have to pass it round on the far side. It was small.,Na druhej strane si to budú musieť podávať. Bolo to malé.
 WISH_INES_FERRY_SIZE_NOTE,"""Both sides of the bay"": a wide bloom. More charge helps even a small casing.","""Obe strany zálivu"": široký kvet. Viac náplne pomôže aj malému obalu."
+WISH_TOWN_RED_SHELL,Town red,Mestská červená
+WISH_TOWN_SILVER_SHELL,Town silver,Mestská strieborná
+WISH_TOWN_GOLD_SHELL,Town gold,Mestská zlatá

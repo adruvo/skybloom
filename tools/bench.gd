@@ -11,7 +11,7 @@ const FROM: float = 7.0
 const UNTIL: float = 17.0
 const STEP: float = 1.0 / 60.0
 const WARMUP: int = 40
-const HOLD: int = 400
+const HOLD: int = 700
 
 var argument: String = ""
 
@@ -38,7 +38,7 @@ func _ready() -> void:
 	rig.cut_to("pier")
 	rig.camera.make_current()
 	rig.camera.fov = 74.0
-	_stars = Finale.launch(_bay.sky, 60)
+	_stars = Finale.launch(_bay.sky, 0 if argument == "empty" else 60)
 	_leave_out()
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	for mirror: Node in _bay.find_children("*", "SubViewport", true, false):
@@ -78,13 +78,11 @@ func _process(_delta: float) -> void:
 	_cpu.append(cpu)
 
 
-## Switches parts off by name (--bench=mirror,smoke,stars,msaa) to see what each costs.
+## Switches parts off by name (--bench=mirror,smoke,stars,halo,msaa) to see what each costs;
+## "empty" is the bay without a single shell.
 func _leave_out() -> void:
-	var layers: Dictionary[String, int] = {"stars": 0, "smoke": 1, "halo": 2}
-	for part: String in layers:
-		if argument.contains(part):
-			for flight: Flight in _bay.sky.flights():
-				flight.nodes[layers[part]].layers = 0
+	for part: StringName in [&"stars", &"smoke", &"halo"]:
+		_bay.sky.set_part(part, not argument.contains(part))
 	if argument.contains("msaa"):
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	if argument.contains("mirror"):
@@ -99,8 +97,7 @@ func _alive() -> int:
 	for flight: Flight in _bay.sky.flights():
 		var since: float = _time - flight.launched
 		if since > flight.bloom.burst_at and since < flight.bloom.duration:
-			var stars: MultiMeshInstance3D = flight.nodes[0]
-			count += stars.multimesh.instance_count
+			count += flight.lights
 	return count
 
 

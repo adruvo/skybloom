@@ -10,7 +10,12 @@ const PIER_LAMPS: Array[Vector3] = [Vector3(4.9, 4.6, -4.0), Vector3(4.9, 4.6, -
 
 const MORTARS: Vector3 = Vector3(0.0, 1.6, -330.0)
 const MORTAR_GAP: float = 62.0
+## From one shell of a volley to the next. A little nearer too, so they do not hide each other.
+const IN_A_ROW: Vector3 = Vector3(39.0, 0.0, 14.0)
+const RIPPLE: float = 0.13
 const ADAPT: float = 0.3
+## Low quality draws the world smaller; words and buttons stay sharp.
+const LOW_SCALE: float = 0.7
 
 var sky: FireworkSky
 
@@ -47,6 +52,7 @@ func _ready() -> void:
 func _add_town() -> void:
 	var town: Node3D = TOWN.instantiate()
 	Materials.dress(town)
+	MeshCrowd.gather(town)
 	add_child(town)
 	for place: Vector3 in PIER_LAMPS:
 		var lamp: OmniLight3D = OmniLight3D.new()
@@ -64,12 +70,27 @@ func set_quality(level: int) -> void:
 	_lights.set_shadows(level > 0)
 	var viewport: Viewport = get_viewport()
 	viewport.msaa_3d = Viewport.MSAA_2X if level > 1 else Viewport.MSAA_DISABLED
+	viewport.scaling_3d_scale = LOW_SCALE if level == 0 else 1.0
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 
 
 ## Mortar place by index around the middle one.
 static func mortar(index: int, count: int) -> Vector3:
 	return MORTARS + Vector3((float(index) - float(count - 1) * 0.5) * MORTAR_GAP, 0.0, 0.0)
+
+
+## Place of one shell of a volley: the first in the middle, the others by turns to both sides.
+static func volley_place(battery: int, count: int, index: int) -> Vector3:
+	return mortar(battery, count) + IN_A_ROW * float(_side(index))
+
+
+## The middle one leads, the others follow in a quick ripple.
+static func volley_delay(index: int) -> float:
+	return RIPPLE * float(absi(_side(index)))
+
+
+static func _side(index: int) -> int:
+	return ceili(float(index) / 2.0) * (1 if index % 2 == 1 else -1)
 
 
 ## The mirror costs a second look at the bay; indoors nobody sees it.

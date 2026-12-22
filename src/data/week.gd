@@ -12,7 +12,9 @@ const SHOW_EVENING: int = 3
 const START_MONEY: int = 60
 const SHOW_SECONDS: float = 60.0
 const SHOW_MORTARS: int = 3
-const SHOW_SHELLS: int = 24
+## Entries on the line of time, and shells in all of them together.
+const SHOW_CUES: int = 44
+const SHOW_SHELLS: int = 120
 const SHOW_PAY: int = 220
 
 

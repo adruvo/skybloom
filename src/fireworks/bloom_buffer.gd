@@ -1,6 +1,7 @@
 class_name BloomBuffer
 extends RefCounted
-## Packs a Bloom into the instance buffer star.gdshader reads. One upload per shell.
+## Packs a Bloom into the instance numbers star.gdshader reads. Place and time of the launch are
+## already in them, so the shells of a whole show share one buffer.
 ##
 ## A star laid by hand is a lump that breaks into several points of light, as in a real
 ## shell. They stay within half the way to its neighbours, so the figure is still exactly the
@@ -15,7 +16,9 @@ const DEPTH: float = 0.07
 
 
 ## share: 1 for all points, less for slow machines and crowded skies.
-static func pack(bloom: Bloom, share: float = 1.0) -> PackedFloat32Array:
+static func pack(
+	bloom: Bloom, share: float = 1.0, mortar: Vector3 = Vector3.ZERO, launched: float = 0.0
+) -> PackedFloat32Array:
 	var data: PackedFloat32Array = PackedFloat32Array()
 	var rng: SimRng = SimRng.new(bloom.size() + int(bloom.radius * 1000.0))
 	for index: int in bloom.size():
@@ -38,6 +41,11 @@ static func pack(bloom: Bloom, share: float = 1.0) -> PackedFloat32Array:
 				rng.range_float(0.72, 1.12)
 			)
 			data[-13] = rng.next_float()
+	for start: int in range(0, data.size(), STRIDE):
+		data[start + 1] += mortar.x
+		data[start + 2] += launched
+		data[start + 5] += mortar.y
+		data[start + 9] += mortar.z
 	return data
 
 

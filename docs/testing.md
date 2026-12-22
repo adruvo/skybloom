@@ -148,9 +148,9 @@ Results are kept in [plan.md](plan.md).
 
 ## Flashes
 
-`tools\flash_check.cmd calm` (or `normal`) plays the same finale frame by frame and
-counts flashes in a grid of 48 x 27 cells with the definition of WCAG 2.3.1. `calm` fails when
-more than 2.8 percent of the picture flashes more than three times within a second.
+`tools\flash_check.cmd calm` (or `normal`) plays the same finale frame by frame, `calm:show` the
+end of the first show as the crowd sees it, and counts flashes in a grid of 48 x 27 cells with the definition of WCAG 2.3.1. `calm` fails when
+any place flashes more than three times within a second; `normal` only reports.
 
 ## CI
 
@@ -162,4 +162,8 @@ more than 2.8 percent of the picture flashes more than three times within a seco
 3. upload of reports and builds.
 
 The second job plays the smoke scenario at 1280x800 under `xvfb` with Forward+ on Mesa's
-software Vulkan driver and uploads the pictures.
+software Vulkan driver and uploads the pictures. Without a graphics card a frame at high quality
+takes seconds, so the bot switches to low quality there by itself and `smoke` visits only the
+screens that show whether a build works: light notice, menu, settings, page, visit, bench, pause.
+The whole week can be started by hand on GitHub (Actions, CI, Run workflow, `week`); the usual
+place for it is a machine with a graphics card, at high quality.

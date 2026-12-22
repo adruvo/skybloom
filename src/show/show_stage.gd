@@ -18,8 +18,8 @@ func _begin() -> void:
 	world.gather_crowd(World.CROWD.size())
 	world.go("crowd")
 	world.crowd_feels(Verdict.Mood.KIND)
-	run = ShowRun.new(campaign.programme, campaign.recipes, campaign.by_hand)
-	_excitement = Excitement.of(campaign.programme, campaign.recipes)
+	run = ShowRun.new(campaign.programme, campaign.show_recipes(), campaign.by_hand)
+	_excitement = Excitement.of(campaign.programme, campaign.show_recipes())
 	_rail = FiringRail.new(run, campaign, _excitement)
 	add_child(_rail)
 	var hints: HintBar = HintBar.new()
@@ -63,5 +63,5 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _send(shot: ShowRun.Shot) -> void:
-	var recipe: Recipe = campaign.recipes[shot.cue.recipe]
-	world.launch(recipe.bloom(), Bay.mortar(shot.cue.mortar, campaign.programme.mortars))
+	var bloom: Bloom = campaign.show_recipes()[shot.cue.recipe].bloom()
+	world.launch_volley(bloom, shot.cue.mortar, campaign.programme.mortars, shot.cue.volley)

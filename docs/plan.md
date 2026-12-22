@@ -25,31 +25,41 @@ Milestone 1 (the first week) is what this repository is about right now.
 - Open Bay: free mode, all parts, weekly theme. The demo gets free mode with three families.
 
 ### Speed
-Measured on an RTX 3070 Ti at 1920x1080, quality high, with `tools\bench.cmd`: 60 shells, up to
-65,050 points of light at once, whole bay with its mirror. The card was idle apart from the bench
-(under 20 percent use before the run).
+Measured on an RTX 3070 Ti at 1920x1080, quality high, with `tools\bench.cmd`: 60 shells, 64,202
+points of light at once, whole bay with its mirror. The card was idle before the runs.
 
-| | Budget | Measured |
-|---|---|---|
-| GPU, average | 6 ms | 5.9 ms |
-| GPU, 95th percentile | 6 ms | 7.2 to 7.5 ms |
-| GPU, fullest moment held still | 6 ms | 7.2 ms |
-| CPU, render setup | 1 ms together with script | 2.6 to 3.1 ms |
-| CPU, script | | 0.5 ms |
+| | Budget | Measured | Before the shared buffers |
+|---|---|---|---|
+| GPU, average | 6 ms | 6.2 to 6.4 ms | 5.9 ms |
+| GPU, fullest moment held still | 6 ms | 7.6 ms | 7.2 ms |
+| CPU, render setup | 1 ms together with script | 1.2 to 1.5 ms | 2.6 to 3.1 ms |
+| CPU, script | | 0.3 ms | 0.5 ms |
 
-- The average is within the budget, the fullest moment and the CPU are not. The stars cost about
-  3 ms of the GPU time, the mirror about 1 ms, antialiasing about 0.5 ms.
-- The render setup draws every shell as its own nodes in two views. Candidate: one shared
-  buffer for all shells.
+- All shells share three buffers and the 1500 trees are a few MultiMeshes. The CPU cost is half of
+  what it was and still about 1.5 to 1.8 ms instead of 1 ms.
+- What is left is the bay, not the fireworks: without a single shell the render setup already takes
+  about 1.1 ms. Candidates: houses with 8 or 9 materials each on one shared material, the mirror
+  every second frame.
+- The GPU budget is missed by a little: every star in the buffer now passes the vertex shader, also
+  before its launch and after its end. Candidate: shorter tails in the mirror.
 - Medium quality on Steam Deck class hardware is not measured.
 
 ### Flashes
-`tools\flash_check.cmd` over the finale, limit 2.8 percent of the picture:
+`tools\flash_check.cmd`, limits: 2.8 percent of the picture with more than 3 flashes a second, and
+in photosensitivity mode no place at all with more than 3.
 
-- Photosensitivity mode: 1.16 percent, up to 6 flashes a second in single places. Passes, but it
-  is not free of flashes and the setting does not say so.
-- Normal mode: 3.09 percent, over the limit. Open: a warning with the switch before the first
-  start.
+| | Finale of the bench | End of the first show |
+|---|---|---|
+| Photosensitivity mode | nowhere more than 2 | nowhere more than 3 |
+| Normal light | 3.3 percent, up to 7 | 2.5 percent, up to 6 |
+
+Normal light is over the limit in the finale of sixty big shells. No show of the first week can be
+that dense, but later ones can. The first start asks about light before anything flashes. The
+check is our own measurement, not a certified test (for example Harding), which is open for 1.0.
+
+### Sharper finds
+- The programme board lists nine shells and shows five and a half at once.
+- One warning at exit: four resources still in use.
 
 ### Release (needs the owner)
 - Steamworks partner account, app ids, depots, store page, capsule art.

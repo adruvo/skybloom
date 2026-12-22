@@ -13,7 +13,7 @@ uniform float calm = 1.0;
 varying vec3 place;
 
 vec3 wave_normal(vec2 at, float away) {
-	float t = TIME;
+	float t = sky_time;
 	vec3 a = texture(waves, at * 0.115 + vec2(0.021, 0.013) * t).xyz * 2.0 - 1.0;
 	vec3 b = texture(waves, at * 0.043 - vec2(0.010, 0.008) * t).xyz * 2.0 - 1.0;
 	vec3 c = texture(waves, at * 0.0125 + vec2(-0.0035, 0.0042) * t).xyz * 2.0 - 1.0;

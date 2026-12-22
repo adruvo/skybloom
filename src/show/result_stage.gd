@@ -8,7 +8,7 @@ func _begin() -> void:
 	world.crowd_feels(Verdict.Mood.HAPPY)
 	world.go("crowd")
 	Audio.play_sfx(&"coins")
-	var excitement: Excitement = Excitement.of(campaign.programme, campaign.recipes)
+	var excitement: Excitement = Excitement.of(campaign.programme, campaign.show_recipes())
 	var stars: int = excitement.stars()
 	var column: VBoxContainer = Ui.column(16)
 	column.custom_minimum_size = Vector2(760.0, 0.0)

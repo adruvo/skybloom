@@ -4,6 +4,8 @@ extends Control
 
 const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_screen.tscn")
 
+var _sky: MenuSky = MenuSky.new()
+
 @onready var _content: MarginContainer = %Content
 @onready var _continue: Button = %Continue
 @onready var _new: Button = %New
@@ -15,7 +17,7 @@ const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_scre
 
 
 func _ready() -> void:
-	add_child(MenuSky.new())
+	add_child(_sky)
 	_add_shade()
 	_continue.visible = has_story()
 	_continue.pressed.connect(_on_continue)
@@ -30,6 +32,24 @@ func _ready() -> void:
 	Juice.slide_in(_content, Vector2(-60.0, 0.0), 0.4)
 	Audio.play_music(&"music_menu")
 	Audio.play_ambience(&"bay")
+	if Settings.data.light_notice_seen:
+		_sky.begin()
+	else:
+		_ask_about_light()
+
+
+## Nothing flashes before the player has said how much light is fine.
+func _ask_about_light() -> void:
+	var dialog: ConfirmDialog = ConfirmDialog.create(
+		"LIGHT_TITLE", "LIGHT_TEXT", "LIGHT_SOFTER", "LIGHT_NORMAL"
+	)
+	UiOverlay.open(_content, dialog, self)
+	dialog.finished.connect(_on_light_answer)
+
+
+func _on_light_answer(softer: bool) -> void:
+	Settings.answer_light_notice(softer)
+	_sky.begin()
 
 
 ## Darkens the side the words stand on.

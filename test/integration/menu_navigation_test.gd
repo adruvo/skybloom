@@ -16,6 +16,7 @@ func before_test() -> void:
 		DirAccess.remove_absolute(settings_path)
 	Settings.use_path(settings_path)
 	Settings.set_language("en")
+	Settings.answer_light_notice(false)
 	Settings.set_reduced_motion(true)
 	Save.use_path(_dir.path_join("save.json"))
 	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
@@ -193,3 +194,20 @@ func test_a_saved_story_offers_to_continue() -> void:
 	await _key(runner, KEY_ENTER)
 	assert_object(runner.find_child("ConfirmDialog")).is_not_null()
 	Save.data = SaveMigrations.defaults()
+
+
+func test_the_first_start_asks_about_light_before_anything_flashes() -> void:
+	Settings.data.light_notice_seen = false
+	var runner: GdUnitSceneRunner = scene_runner(MENU)
+	await runner.simulate_frames(3)
+	var skies: Array[Node] = runner.scene().find_children("*", "FireworkSky", true, false)
+	var sky: FireworkSky = skies[0]
+	assert_array(sky.flights()).is_empty()
+	await _key(runner, KEY_RIGHT)
+	await _key(runner, KEY_ENTER)
+	assert_bool(Settings.data.photosensitive).is_true()
+	assert_bool(Settings.data.light_notice_seen).is_true()
+	assert_bool(sky.calm).is_true()
+	assert_array(sky.flights()).is_not_empty()
+	assert_str(_focused()).is_equal("New")
+	Settings.set_photosensitive(false)

@@ -39,12 +39,15 @@ func _init(programme: ShowProgramme, recipes: Array[Recipe], hand: bool) -> void
 	shots.sort_custom(_sooner)
 
 
-## Begins in the middle, for a rehearsal. Shells that would have left before stay down.
+## Begins in the middle, for a rehearsal: early enough that every shell which bursts from
+## this moment on can still leave its mortar. Earlier ones stay down.
 func start_at(moment: float) -> void:
 	time = moment
 	for shot: Shot in shots:
-		if shot.due < moment:
+		if shot.cue.at < moment:
 			shot.fired_at = -INF
+		else:
+			time = minf(time, shot.due)
 
 
 ## Moves time on and returns the shells that leave now.

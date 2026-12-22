@@ -25,6 +25,8 @@ var language: String = ""
 var reduced_motion: bool = false
 ## Calm flashes, no strobe.
 var photosensitive: bool = false
+## The question about flashing light was answered. Not a setting, so reset() leaves it.
+var light_notice_seen: bool = false
 ## Pattern on every star, so colours are never told apart by hue alone.
 var star_marks: bool = true
 ## Simpler letter shapes everywhere.
@@ -82,6 +84,7 @@ func read_config(config: ConfigFile) -> void:
 	language = str(stored_language) if stored_language is String else ""
 	reduced_motion = _bool(config.get_value(SECTION_GAME, "reduced_motion", false), false)
 	photosensitive = _bool(config.get_value(SECTION_GAME, "photosensitive", false), false)
+	light_notice_seen = _bool(config.get_value(SECTION_GAME, "light_notice_seen", false), false)
 	star_marks = _bool(config.get_value(SECTION_GAME, "star_marks", true), true)
 	easy_font = _bool(config.get_value(SECTION_GAME, "easy_font", false), false)
 	toggle_holds = _bool(config.get_value(SECTION_GAME, "toggle_holds", false), false)
@@ -105,6 +108,7 @@ func to_config() -> ConfigFile:
 	config.set_value(SECTION_GAME, "language", language)
 	config.set_value(SECTION_GAME, "reduced_motion", reduced_motion)
 	config.set_value(SECTION_GAME, "photosensitive", photosensitive)
+	config.set_value(SECTION_GAME, "light_notice_seen", light_notice_seen)
 	config.set_value(SECTION_GAME, "star_marks", star_marks)
 	config.set_value(SECTION_GAME, "easy_font", easy_font)
 	config.set_value(SECTION_GAME, "toggle_holds", toggle_holds)

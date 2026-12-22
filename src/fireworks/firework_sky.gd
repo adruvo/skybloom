@@ -3,8 +3,8 @@ extends Node3D
 ## Draws blooms. The owner sets time; everything seen follows from it, so the sky can be
 ## played, paused, scrubbed backwards or jumped to any moment.
 ##
-## launch() uploads a shell once. A flight that is over is freed unless keep_flights is on
-## (a show keeps them so it can be scrubbed).
+## launch() adds a shell to the shared buffers once. A flight that is over is taken out unless
+## keep_flights is on (then the time can also be turned back).
 
 signal heard(noise: ShellSound, place: Vector3)
 
@@ -19,6 +19,7 @@ const SEGMENTS: Array[int] = [7, 11, 16]
 const CROWD_SEGMENTS: Array[int] = [5, 6, 7]
 ## From this many shells on, tails are drawn with fewer pieces: nobody can tell any more.
 const CROWD: int = 16
+const HALO_REACH: float = 2.6
 const POINTS: Array[float] = [0.35, 0.7, 1.0]
 ## Points of light that may burn at once. Laid stars are always drawn, only what BloomBuffer
 ## adds to them gives way.
@@ -37,10 +38,10 @@ var keep_flights: bool = false
 var calm: bool = false
 
 var _quality: Quality = Quality.HIGH
-var _star_mesh: ArrayMesh
-var _crowd_mesh: ArrayMesh
-var _quad: QuadMesh
-var _star_material: ShaderMaterial
+var _stars: ShellPool
+var _crowd_stars: ShellPool
+var _smoke: ShellPool
+var _halos: MultiMeshInstance3D
 var _smoke_material: ShaderMaterial
 var _halo_material: ShaderMaterial
 var _flights: Array[Flight] = []
@@ -49,19 +50,37 @@ var _total: float = 0.0
 
 
 func _init() -> void:
-	_star_material = _material(STAR_SHADER, 2)
+	var star_material: ShaderMaterial = _material(STAR_SHADER, 2)
 	_smoke_material = _material(SMOKE_SHADER, 0)
 	_halo_material = _material(HALO_SHADER, 1)
-	_quad = QuadMesh.new()
-	_quad.size = Vector2(2.0, 2.0)
 	_smoke_material.set_shader_parameter(&"noise", _cloud_noise())
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = Vector2(2.0, 2.0)
+	_stars = ShellPool.new(null, star_material, SKY_LAYER, BloomBuffer.STRIDE)
+	_crowd_stars = ShellPool.new(null, star_material, SKY_LAYER, BloomBuffer.STRIDE)
+	_smoke = ShellPool.new(quad, _smoke_material, SMOKE_LAYER, SmokePuffs.STRIDE)
+	_halos = _make_halos(quad)
+	for node: Node3D in [_smoke, _halos, _stars, _crowd_stars]:
+		add_child(node)
 	set_quality(Quality.HIGH)
 
 
 func set_quality(quality: Quality) -> void:
 	_quality = quality
-	_star_mesh = BloomBuffer.star_mesh(SEGMENTS[quality])
-	_crowd_mesh = BloomBuffer.star_mesh(CROWD_SEGMENTS[quality])
+	_stars.multimesh.mesh = BloomBuffer.star_mesh(SEGMENTS[quality])
+	_crowd_stars.multimesh.mesh = BloomBuffer.star_mesh(CROWD_SEGMENTS[quality])
+
+
+## Switches one part of the picture off or on, to measure what it costs.
+func set_part(part: StringName, on: bool) -> void:
+	match part:
+		&"stars":
+			_stars.layers = SKY_LAYER if on else 0
+			_crowd_stars.layers = _stars.layers
+		&"smoke":
+			_smoke.layers = SMOKE_LAYER if on else 0
+		&"halo":
+			_halos.layers = SKY_LAYER if on else 0
 
 
 func flights() -> Array[Flight]:
@@ -70,42 +89,47 @@ func flights() -> Array[Flight]:
 
 func launch(bloom: Bloom, mortar: Vector3, at: float) -> Flight:
 	var flight: Flight = Flight.new(bloom, mortar, at)
-	var mesh: ArrayMesh = _star_mesh if _flights.size() < CROWD else _crowd_mesh
-	var stars: PackedFloat32Array = BloomBuffer.pack(bloom, _points(flight))
-	flight.lights = roundi(float(stars.size()) / float(BloomBuffer.STRIDE))
-	_add_layer(flight, mesh, _star_material, stars, true)
-	var smoke: PackedFloat32Array = SmokePuffs.pack(bloom, _puffs())
-	_add_layer(flight, _quad, _smoke_material, smoke, false)
-	_add_halo(flight)
+	var company: Array[Flight] = _company(flight)
+	var stars: PackedFloat32Array = BloomBuffer.pack(bloom, _points(flight, company), mortar, at)
+	@warning_ignore("integer_division")
+	flight.lights = stars.size() / BloomBuffer.STRIDE
+	var pool: ShellPool = _stars if company.size() < CROWD else _crowd_stars
+	pool.add(flight, stars)
+	_smoke.add(flight, SmokePuffs.pack(bloom, _puffs(company.size()), mortar, at))
 	_flights.append(flight)
-	_show(flight)
 	return flight
 
 
-## Share of the added points. A crowded sky is full with fewer from each shell.
-func _points(flight: Flight) -> float:
-	var burning: int = 0
-	var shells: int = 0
+## Shells that burn at the same time as this one.
+func _company(flight: Flight) -> Array[Flight]:
+	var result: Array[Flight] = []
 	for other: Flight in _flights:
 		if other.burns_with(flight):
-			burning += other.lights
-			shells += 1
+			result.append(other)
+	return result
+
+
+## Share of the added points. A crowded sky is full with fewer from each shell.
+func _points(flight: Flight, company: Array[Flight]) -> float:
+	var burning: int = 0
+	for other: Flight in company:
+		burning += other.lights
 	var laid: int = flight.bloom.size()
 	var room: float = float(MOST_LIGHTS[_quality] - burning - laid)
 	var wanted: float = float(BloomBuffer.count(flight.bloom) - laid)
-	var share: float = POINTS[_quality] / (1.0 + float(shells) / 16.0)
+	var share: float = POINTS[_quality] / (1.0 + float(company.size()) / 16.0)
 	return clampf(room / maxf(wanted, 1.0), 0.0, share)
 
 
 ## A crowded sky needs less smoke from each shell.
-func _puffs() -> int:
-	return maxi(roundi(float(PUFFS[_quality]) / (1.0 + float(_flights.size()) / 14.0)), 3)
+func _puffs(company: int) -> int:
+	return maxi(roundi(float(PUFFS[_quality]) / (1.0 + float(company) / 14.0)), 3)
 
 
 func clear() -> void:
-	for flight: Flight in _flights:
-		flight.free_nodes()
 	_flights.clear()
+	for pool: ShellPool in [_stars, _crowd_stars, _smoke]:
+		pool.clear()
 
 
 ## Jumps to a moment. Sounds are only made when time moves forward by less than half a
@@ -119,13 +143,23 @@ func set_time(value: float) -> void:
 		var flight: Flight = _flights[index]
 		if plays:
 			_let_hear(flight, before)
-		if not keep_flights and time > flight.ends_at():
-			flight.free_nodes()
-			_flights.remove_at(index)
-			continue
-		_show(flight)
+		if not keep_flights:
+			_let_go(flight)
+			if time > flight.ends_at():
+				_flights.remove_at(index)
+	for pool: ShellPool in [_stars, _crowd_stars, _smoke]:
+		pool.upload()
 	_measure()
-	_light_smoke()
+	_light_air()
+
+
+## Takes the numbers of a shell off the card as soon as nothing of them is seen.
+func _let_go(flight: Flight) -> void:
+	if time > flight.stars_end_at():
+		_stars.drop(flight)
+		_crowd_stars.drop(flight)
+	if time > flight.ends_at():
+		_smoke.drop(flight)
 
 
 ## The brightest breaks right now, brightest first. For lamps and smoke.
@@ -150,19 +184,11 @@ func _let_hear(flight: Flight, before: float) -> void:
 			heard.emit(noise, flight.mortar if from_mortar else flight.burst_place())
 
 
-func _show(flight: Flight) -> void:
-	var seen: bool = flight.is_seen_at(time)
-	for node: GeometryInstance3D in flight.nodes:
-		node.visible = seen
-
-
-## Adds up the light and picks the brightest bursts. Only those light smoke and air, and
-## they share the glow of the air between them.
+## Adds up the light and picks the brightest bursts. Only those light smoke and air.
 func _measure() -> void:
 	_total = 0.0
 	_bright.clear()
 	for flight: Flight in _flights:
-		flight.halo.visible = false
 		if not flight.is_seen_at(time):
 			continue
 		flight.measure(time, calm)
@@ -172,63 +198,48 @@ func _measure() -> void:
 	_bright.sort_custom(_brighter)
 	if _bright.size() > LIGHTS:
 		_bright.resize(LIGHTS)
-	for flight: Flight in _bright:
-		var glow: Color = flight.light * HALO_LIGHT / (1.0 + 0.35 * _total)
-		flight.halo.visible = true
-		flight.halo.set_instance_shader_parameter(&"light", Vector3(glow.r, glow.g, glow.b))
 
 
-func _light_smoke() -> void:
+func _light_air() -> void:
 	var places: PackedVector3Array = PackedVector3Array()
 	var lights: PackedVector3Array = PackedVector3Array()
+	var glows: PackedVector3Array = PackedVector3Array()
+	var radii: PackedFloat32Array = PackedFloat32Array()
 	places.resize(LIGHTS)
 	lights.resize(LIGHTS)
+	glows.resize(LIGHTS)
+	radii.resize(LIGHTS)
+	var share: float = HALO_LIGHT / (1.0 + 0.35 * _total)
 	for index: int in _bright.size():
-		var light: Color = _bright[index].light * SMOKE_LIGHT
-		places[index] = _bright[index].burst_place()
-		lights[index] = Vector3(light.r, light.g, light.b)
+		var flight: Flight = _bright[index]
+		var light: Vector3 = Vector3(flight.light.r, flight.light.g, flight.light.b)
+		places[index] = flight.burst_place()
+		lights[index] = light * SMOKE_LIGHT
+		glows[index] = light * share
+		radii[index] = flight.bloom.radius * HALO_REACH
 	_smoke_material.set_shader_parameter(&"burst_place", places)
 	_smoke_material.set_shader_parameter(&"burst_light", lights)
+	_halo_material.set_shader_parameter(&"burst_place", places)
+	_halo_material.set_shader_parameter(&"burst_glow", glows)
+	_halo_material.set_shader_parameter(&"burst_radius", radii)
+	_halos.visible = not _bright.is_empty()
+	_halos.multimesh.visible_instance_count = _bright.size()
 
 
-func _add_layer(
-	flight: Flight, mesh: Mesh, material: ShaderMaterial, data: PackedFloat32Array, colours: bool
-) -> void:
-	var multi: MultiMesh = MultiMesh.new()
-	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.use_colors = colours
-	multi.mesh = mesh
-	@warning_ignore("integer_division")
-	multi.instance_count = data.size() / (BloomBuffer.STRIDE if colours else SmokePuffs.STRIDE)
-	multi.buffer = data
+## One soft disc for each of the brightest bursts. The shader knows their places.
+func _make_halos(quad: QuadMesh) -> MultiMeshInstance3D:
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	node.multimesh = multi
-	_place(flight, node, material)
-
-
-func _add_halo(flight: Flight) -> void:
-	var node: MeshInstance3D = MeshInstance3D.new()
-	node.mesh = _quad
-	flight.halo = node
-	_place(flight, node, _halo_material)
-	node.set_instance_shader_parameter(&"middle", flight.burst_place())
-	node.set_instance_shader_parameter(&"radius", flight.bloom.radius * 2.6)
-
-
-func _place(flight: Flight, node: GeometryInstance3D, material: ShaderMaterial) -> void:
-	var reach: float = flight.bloom.radius * 2.5
-	var from: Vector3 = flight.mortar - Vector3(reach, 40.0, reach)
-	var height: float = flight.bloom.burst_point.y + reach
-	node.custom_aabb = AABB(from, Vector3(reach * 2.0 + 60.0, height + 40.0, reach * 2.0))
-	node.material_override = material
+	node.multimesh = MultiMesh.new()
+	node.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	node.multimesh.mesh = quad
+	node.multimesh.custom_aabb = ShellPool.REACH
+	node.multimesh.instance_count = LIGHTS
+	node.custom_aabb = ShellPool.REACH
+	node.material_override = _halo_material
+	node.layers = SKY_LAYER
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	node.layers = SMOKE_LAYER if material == _smoke_material else SKY_LAYER
-	add_child(node)
-	if material != _halo_material:
-		node.set_instance_shader_parameter(&"mortar", flight.mortar)
-		node.set_instance_shader_parameter(&"launched", flight.launched)
-	flight.nodes.append(node)
+	return node
 
 
 static func _material(shader: Shader, priority: int) -> ShaderMaterial:

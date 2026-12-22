@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled, skip_vertex_transform;
-// Every star of a shell as one instance: a trail ribbon and a head. Nothing moves on the CPU.
+// Every star of every shell as one instance: a trail ribbon and a head. Nothing moves on the CPU.
 // The vertex shader places each point of the trail from the time alone.
 //
 // Instance data (see BloomBuffer): matrix column 0 velocity, column 1 origin,
@@ -11,8 +11,6 @@ render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabl
 global uniform float sky_time;
 // 1 normal, 0 photosensitivity mode: no strobe, soft break flash.
 global uniform float flash_limit;
-instance uniform vec3 mortar = vec3(0.0);
-instance uniform float launched = 0.0;
 
 const float SMALLEST_PIXELS = 1.25;
 const float HEAD_REACH = 2.6;
@@ -56,7 +54,7 @@ vec3 shed_grain(vec3 origin, vec3 velocity, float drag, float t, float age, vec4
 
 void vertex() {
 	vec3 velocity = MODEL_MATRIX[0].xyz;
-	vec3 origin = MODEL_MATRIX[1].xyz + mortar;
+	vec3 origin = MODEL_MATRIX[1].xyz;
 	float birth = MODEL_MATRIX[2].x;
 	float end = MODEL_MATRIX[2].y;
 	float drag = MODEL_MATRIX[2].z;
@@ -70,7 +68,7 @@ void vertex() {
 	shape = FAMILY_0[family];
 	grains = FAMILY_1[family];
 	vec4 fall = FAMILY_2[family];
-	float age = sky_time - launched - birth;
+	float age = sky_time - birth;
 	life = vec4(ignite, end, age, strength);
 	float linger = grains.x > 0.0 ? shape.x : 0.12;
 
@@ -133,11 +131,13 @@ float grain_light(float rate, float salt) {
 	if (family == GLITTER) {
 		float delay = 0.25 + 1.0 * random.y;
 		float since = (trail.y - delay) / 0.09;
-		bright = 7.0 * exp(-since * since) + 0.12 * exp(-trail.y * 3.0);
+		// Calm: the same grains glow and fade, without the spark.
+		float spark = mix(0.0, 7.0 * exp(-since * since), flash_limit);
+		bright = spark + mix(0.8, 0.12, flash_limit) * exp(-trail.y * 3.0);
 	} else {
 		float keeps = grains.z * (0.35 + 1.1 * random.y);
 		bright = exp(-trail.y / keeps) * (0.55 + 0.9 * random.z);
-		bright *= 0.75 + 0.25 * sin(trail.y * (30.0 + 40.0 * random.x));
+		bright *= 0.75 + 0.25 * flash_limit * sin(trail.y * (30.0 + 40.0 * random.x));
 	}
 	return spot * bright;
 }
@@ -148,8 +148,9 @@ float strobe_level(float hz) {
 	return mix(0.28, hard, flash_limit);
 }
 
-const float CALM_SWELL = 0.7;
-const float CALM_LIGHT = 0.5;
+const float CALM_SWELL = 1.6;
+const float CALM_HEAD = 0.32;
+const float CALM_LIGHT = 0.21;
 
 // Burning is never even: two slow waves, a quick one, and a star about to die sputters.
 float flicker(float t) {
@@ -166,7 +167,7 @@ vec3 head() {
 	if (family == FLASH) {
 		vec3 burst = mix(vec3(1.0, 0.93, 0.80), colour_a, 0.35);
 		vec3 light = burst * (3.0 * exp(-d * 60.0) + 0.55 * exp(-d * 9.0) + 0.10 * edge) * edge;
-		return light * shape.z * head_level * life.w * mix(0.12, 1.0, flash_limit);
+		return light * shape.z * head_level * life.w * mix(0.012, 1.0, flash_limit);
 	}
 	float core = exp(-d * 85.0);
 	float corona = exp(-d * 22.0);
@@ -174,14 +175,16 @@ vec3 head() {
 	vec3 colour = stage_colour(life.z);
 	float along = (life.z - life.x) / (life.y - life.x);
 	// White hot when it lights, its own colour for most of its life, ember red at the end.
-	float hot = mix(0.70, 0.12, smoothstep(0.0, 0.3, along));
+	float hot = mix(0.70 * flash_limit, 0.12, smoothstep(0.0, 0.3, along));
 	colour = mix(colour, colour * vec3(1.0, 0.55, 0.32), smoothstep(0.72, 1.0, along) * 0.8);
 	vec3 light = mix(colour, vec3(1.0, 0.97, 0.90), hot) * core * 4.2;
 	light += colour * (corona * 0.8 + halo * 0.05);
-	light *= flicker(life.z) * mix(1.5, 0.75, smoothstep(0.0, 0.7, along));
+	light *= flicker(life.z) * mix(mix(0.75, 1.5, flash_limit), 0.75, smoothstep(0.0, 0.7, along));
 	if (family == CRACKLE_BIT) {
-		light *= mix(0.3, 1.0, flash_limit);
+		light *= mix(0.12, 1.0, flash_limit);
 	}
+	// Calm: many heads crossing one place blink there, however steady each of them is.
+	light *= mix(CALM_HEAD, 1.0, flash_limit);
 	return light * edge * shape.z * head_level * life.w;
 }
 
@@ -207,7 +210,8 @@ vec3 tail() {
 // Photosensitivity mode: a hundred stars leaving one point are a flash even when each is
 // steady, so there they swell slowly and stay dimmer.
 float calm_level() {
-	float swell = smoothstep(0.0, CALM_SWELL, life.z - life.x);
+	float slow = min(CALM_SWELL, 0.45 * (life.y - life.x));
+	float swell = smoothstep(0.0, slow, life.z - life.x);
 	return mix(CALM_LIGHT * swell, 1.0, flash_limit);
 }
 

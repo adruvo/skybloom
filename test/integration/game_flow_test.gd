@@ -191,3 +191,32 @@ func test_pouring_can_be_switched_on_and_off_instead_of_held() -> void:
 	var poured: float = bench.design.charge
 	await runner.simulate_frames(20)
 	assert_float(bench.design.charge).is_equal(poured)
+
+
+func test_volleys_are_composed_with_keys_and_fly_together() -> void:
+	var story: Campaign = Campaign.new()
+	story.recipes = Shells.recipes(6)
+	story.phase = Campaign.Phase.SHOW_PLAN
+	Save.data["story"] = story.to_dict()
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	var game: Game = _game(runner)
+	await _key(runner, KEY_SPACE)
+	await _key(runner, KEY_SPACE)
+	var programme: ShowProgramme = game.campaign.programme
+	assert_int(programme.shells()).is_equal(1)
+	await _key(runner, KEY_E)
+	await _key(runner, KEY_E)
+	assert_int(programme.shells()).is_equal(5)
+	await _key(runner, KEY_C)
+	assert_int((game.stage as PlanStage).board.chosen).is_equal(1)
+	await _key(runner, KEY_ENTER)
+	var deadline: int = Time.get_ticks_msec() + 8000
+	while game.world.bay.sky.flights().is_empty() and Time.get_ticks_msec() < deadline:
+		await runner.simulate_frames(1)
+	assert_int(game.world.bay.sky.flights().size()).is_equal(5)
+	for button: Node in game.stage.find_children("*", "Button", true, false):
+		var control: Button = button
+		if not (control.get_parent() is VBoxContainer):
+			var right: float = control.get_global_rect().end.x
+			assert_float(right).is_less_equal(game.stage.get_viewport_rect().size.x)

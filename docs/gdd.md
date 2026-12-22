@@ -105,13 +105,20 @@ actually feels, shown live as one curve of excitement:
 - silence before a big break counts,
 - a colour theme held for a passage, then broken, counts,
 - the finale must top the peak so far,
-- overlapping too much washes out (brightness budget).
+- overlapping too much washes out (brightness budget); in the finale the budget is more than
+  three times as large, because a full sky is what the town came for,
+- a full sky counts: at least 36 shells bursting in the last ten seconds.
 
 Two ways to run it: sit with the crowd and watch, or stand at the board and fire by hand on the
 beat for a bonus. Replay with free camera, photo mode, share code.
 
-The first show is 60 seconds long with 3 mortars and at most 24 shells. A mortar needs 1.5 s to
-reload. Firing by hand has a wide window and missing costs nothing: the fuse lights by itself.
+The first show is 60 seconds long with 3 mortar batteries. An entry on the line of time is one
+shell or a volley of 3 or 5 of the same design side by side. Up to 44 entries and 120 shells fit
+in one night. Besides the shells of the week the town lends three small plain ones (red, silver,
+gold). A battery needs 1.5 s to reload. Reason for volleys and town stock: with 24 single shells
+at most three burned at once and the first show was no high point. Everything is still placed by
+the player; one press fires a whole volley. Firing by hand has a wide window and missing costs
+nothing: the fuse lights by itself.
 
 ## People and story
 
@@ -141,7 +148,8 @@ abstract upgrade list.
 
 ## Accessibility
 
-Photosensitivity mode (caps flash brightness and frequency, no strobe), reduced motion, colour
+Photosensitivity mode (softer light that swells instead of flashing, no strobe, nowhere more than
+3 flashes a second), asked about before the first firework of the first start, reduced motion, colour
 names and patterns on all stars for colour-blind play, UI scale, full rebinding, hold or toggle,
 no timed input required anywhere, full controller play on the bench, dyslexia-friendly text option.
 

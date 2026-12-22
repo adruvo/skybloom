@@ -128,6 +128,12 @@ func set_reduced_motion(enabled: bool) -> void:
 	_changed(&"reduced_motion")
 
 
+## The answer to the question before the first firework.
+func answer_light_notice(softer: bool) -> void:
+	data.light_notice_seen = true
+	set_photosensitive(softer)
+
+
 func set_photosensitive(enabled: bool) -> void:
 	data.photosensitive = enabled
 	_apply_flash_limit()

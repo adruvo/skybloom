@@ -26,6 +26,22 @@ var wraps: int = 0
 var fuse: float = FUSE_AT_TOP
 
 
+## A closed ball of one kind, its stars spread evenly and well wrapped, as a machine would
+## pack it. in_half: stars laid in the lower half.
+static func ball(size: int, kind: int, in_half: int) -> ShellDesign:
+	var result: ShellDesign = ShellDesign.new()
+	result.casing = size
+	result.charge = 0.5
+	result.wraps = MAX_WRAPS
+	for index: int in in_half:
+		var down: float = -(float(index) + 0.5) / float(in_half)
+		var turn: float = float(index) * PI * (3.0 - sqrt(5.0))
+		var flat: float = sqrt(1.0 - down * down)
+		result.lower.append(Vector3(cos(turn) * flat, down, sin(turn) * flat) * 0.94)
+		result.lower_kinds.append(kind)
+	return result
+
+
 ## Places in one half.
 func half_capacity() -> int:
 	@warning_ignore("integer_division")

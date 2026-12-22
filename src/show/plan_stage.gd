@@ -3,11 +3,10 @@ extends Stage
 ## Compose the programme: shells on a line of time under the real sky, with the town's
 ## excitement drawn above it. Any passage can be tried out at once.
 
-const PREVIEW_AHEAD: float = 1.0
-
 var board: PlanBoard
 
 var _list: VBoxContainer = Ui.column(6)
+var _scroll: ScrollContainer
 var _choices: Array[Button] = []
 var _score: Label = Ui.plain("", &"AccentLabel")
 var _notes: HFlowContainer = HFlowContainer.new()
@@ -16,6 +15,8 @@ var _titles: Array[Label] = []
 var _preview: ShowRun
 var _preview_until: float = 0.0
 var _preview_button: Button
+var _volley_button: Button
+var _stock: Label = Ui.plain("", &"DimLabel")
 
 
 func _begin() -> void:
@@ -32,6 +33,11 @@ func _begin() -> void:
 	_notes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_notes.add_theme_constant_override("h_separation", 18)
 	top.add_child(_notes)
+	_volley_button = Ui.button("", _on_volley, &"SmallButton")
+	_volley_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_volley_button)
+	_stock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_stock)
 	column.add_child(top)
 	var middle: HBoxContainer = Ui.row(20)
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -78,8 +84,9 @@ func _process(delta: float) -> void:
 
 
 func _make_list() -> Control:
-	for index: int in campaign.recipes.size():
-		var recipe: Recipe = campaign.recipes[index]
+	var recipes: Array[Recipe] = campaign.show_recipes()
+	for index: int in recipes.size():
+		var recipe: Recipe = recipes[index]
 		var button: Button = Ui.button("", _choose.bind(index), &"SmallButton")
 		button.toggle_mode = true
 		button.custom_minimum_size = Vector2(330.0, 62.0)
@@ -95,17 +102,17 @@ func _make_list() -> Control:
 		_list.add_child(button)
 		_choices.append(button)
 		_titles.append(title)
-	var list: ScrollContainer = Ui.scroll(_list)
-	list.custom_minimum_size = Vector2(350.0, 0.0)
-	return list
+	_scroll = Ui.scroll(_list)
+	_scroll.custom_minimum_size = Vector2(350.0, 0.0)
+	return _scroll
 
 
 func _make_buttons() -> Control:
 	var row: HBoxContainer = Ui.row(14)
 	var hints: HintBar = HintBar.new()
 	hints.set_hints(
-		[&"use", &"erase", &"star_next", &"advance"],
-		["HINT_PLACE", "HINT_ERASE", "HINT_SHELL", "HINT_PREVIEW"]
+		[&"use", &"erase", &"star_next", &"symmetry_next"],
+		["HINT_PLACE", "HINT_ERASE", "HINT_SHELL", "HINT_VOLLEY"]
 	)
 	hints.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(hints)
@@ -132,7 +139,14 @@ func _choose(index: int) -> void:
 	UiOverlay.focus(board)
 
 
+func _on_volley() -> void:
+	board.step_volley(1)
+	UiOverlay.focus(board)
+
+
 func _show_chosen() -> void:
+	_volley_button.text = tr("PLAN_VOLLEY") % board.volley
+	_scroll.ensure_control_visible(_choices[board.chosen])
 	for index: int in _choices.size():
 		var is_chosen: bool = index == board.chosen
 		_choices[index].set_pressed_no_signal(is_chosen)
@@ -144,13 +158,15 @@ func _show_chosen() -> void:
 
 func _on_changed() -> void:
 	_stop_preview()
-	var excitement: Excitement = Excitement.of(campaign.programme, campaign.recipes)
+	var excitement: Excitement = Excitement.of(campaign.programme, campaign.show_recipes())
 	board.show_excitement(excitement)
 	var empty: bool = campaign.programme.cues.is_empty()
 	_score.text = "" if empty else tr("PLAN_SCORE") % excitement.score
 	for button: Button in _start_buttons:
 		button.disabled = empty
 	_preview_button.disabled = empty
+	var programme: ShowProgramme = campaign.programme
+	_stock.text = tr("PLAN_SHELLS") % [programme.shells(), programme.most_shells]
 	Ui.clear(_notes)
 	for rule: int in Excitement.RULE_KEYS.size():
 		var count: int = excitement.count(rule)
@@ -167,8 +183,8 @@ func _toggle_preview() -> void:
 		return
 	if campaign.programme.cues.is_empty():
 		return
-	_preview = ShowRun.new(campaign.programme, campaign.recipes, false)
-	_preview.start_at(board.time - PREVIEW_AHEAD)
+	_preview = ShowRun.new(campaign.programme, campaign.show_recipes(), false)
+	_preview.start_at(board.time)
 	_preview_until = campaign.programme.seconds + ShowRun.TAIL
 	_preview_button.text = "PLAN_STOP"
 
@@ -184,8 +200,8 @@ func _stop_preview() -> void:
 
 
 func _send(shot: ShowRun.Shot) -> void:
-	var recipe: Recipe = campaign.recipes[shot.cue.recipe]
-	world.launch(recipe.bloom(), Bay.mortar(shot.cue.mortar, campaign.programme.mortars))
+	var bloom: Bloom = campaign.show_recipes()[shot.cue.recipe].bloom()
+	world.launch_volley(bloom, shot.cue.mortar, campaign.programme.mortars, shot.cue.volley)
 
 
 func _start(by_hand: bool) -> void:

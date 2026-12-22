@@ -48,6 +48,7 @@ func test_round_trip_of_every_value() -> void:
 	data.reduced_motion = true
 	data.quality = 0
 	data.photosensitive = true
+	data.light_notice_seen = true
 	data.star_marks = false
 	data.easy_font = true
 	data.toggle_holds = true
@@ -64,6 +65,7 @@ func test_round_trip_of_every_value() -> void:
 	assert_bool(loaded.reduced_motion).is_true()
 	assert_int(loaded.quality).is_equal(0)
 	assert_bool(loaded.photosensitive).is_true()
+	assert_bool(loaded.light_notice_seen).is_true()
 	assert_bool(loaded.star_marks).is_false()
 	assert_bool(loaded.easy_font).is_true()
 	assert_bool(loaded.toggle_holds).is_true()

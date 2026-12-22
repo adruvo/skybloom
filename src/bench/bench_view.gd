@@ -110,6 +110,11 @@ func refresh() -> void:
 	hand_changed.emit()
 
 
+## In the open bay nothing runs out, and the notebook of the story is closed.
+func needs_store() -> bool:
+	return not _campaign.is_open_bay()
+
+
 ## Something was bought: more in the case, and the step looks at the shelf again.
 func restock() -> void:
 	kinds = _campaign.bench_kinds()

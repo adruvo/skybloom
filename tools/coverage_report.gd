@@ -10,6 +10,7 @@ const SRC: String = "res://src"
 const TESTS: String = "res://test"
 ## Folders that only hold views (scenes and their scripts).
 const VIEW_FOLDERS: PackedStringArray = [
+	"res://src/bay/",
 	"res://src/bench/",
 	"res://src/fireworks/",
 	"res://src/game/",

@@ -251,6 +251,7 @@ static func _paper(theme: Theme, body: Font, medium: Font, title: Font, hand: Fo
 	_variation(theme, "SlipPanel", slip)
 	_label(theme, "InkLabel", body, 34, Palette.INK)
 	_label(theme, "InkDimLabel", body, FONT_SIZE_SMALL, Palette.INK_DIM)
+	_label(theme, "CorkLabel", body, FONT_SIZE_SMALL, Palette.PAPER)
 	_label(theme, "InkNameLabel", title, 38, Palette.INK_RED)
 	_label(theme, "InkHeaderLabel", title, 50, Palette.INK)
 	_label(theme, "InkHandLabel", hand, 42, Palette.INK)

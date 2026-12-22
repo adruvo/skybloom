@@ -161,17 +161,17 @@ expand_margin_bottom = 2.0
 anti_aliasing_size = 1.5
 
 [sub_resource type="FontVariation" id="FontVariation_7exnw"]
+base_font = ExtResource("3_8e2tn")
+metadata/own_font = "res://assets/fonts/AlegreyaSans-Regular.ttf"
+metadata/own_weight = 0
+
+[sub_resource type="FontVariation" id="FontVariation_gbusa"]
 base_font = ExtResource("2_176f8")
 variation_opentype = {
 2003265652: 560
 }
 metadata/own_font = "res://assets/fonts/Fraunces-Variable.ttf"
 metadata/own_weight = 560
-
-[sub_resource type="FontVariation" id="FontVariation_gbusa"]
-base_font = ExtResource("3_8e2tn")
-metadata/own_font = "res://assets/fonts/AlegreyaSans-Regular.ttf"
-metadata/own_weight = 0
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_b0ehn"]
 color = Color(0.16862746, 0.3529412, 0.40784314, 1)
@@ -768,7 +768,7 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [resource]
-default_font = SubResource("FontVariation_gbusa")
+default_font = SubResource("FontVariation_7exnw")
 default_font_size = 32
 AccentLabel/base_type = &"Label"
 AccentLabel/colors/font_color = Color(0.9607843, 0.6627451, 0.2901961, 1)
@@ -803,18 +803,22 @@ CheckButton/styles/hover = SubResource("StyleBoxEmpty_on4f7")
 CheckButton/styles/hover_pressed = SubResource("StyleBoxEmpty_on4f7")
 CheckButton/styles/normal = SubResource("StyleBoxEmpty_on4f7")
 CheckButton/styles/pressed = SubResource("StyleBoxEmpty_on4f7")
+CorkLabel/base_type = &"Label"
+CorkLabel/colors/font_color = Color(0.9372549, 0.8862745, 0.7764706, 1)
+CorkLabel/font_sizes/font_size = 28
+CorkLabel/fonts/font = SubResource("FontVariation_7exnw")
 CountLabel/base_type = &"Label"
 CountLabel/colors/font_color = Color(0.95686275, 0.9254902, 0.8509804, 1)
 CountLabel/colors/font_shadow_color = Color(0, 0, 0, 0.55)
 CountLabel/constants/shadow_offset_y = 2
 CountLabel/font_sizes/font_size = 36
-CountLabel/fonts/font = SubResource("FontVariation_7exnw")
+CountLabel/fonts/font = SubResource("FontVariation_gbusa")
 DimLabel/base_type = &"Label"
 DimLabel/colors/font_color = Color(0.6627451, 0.7372549, 0.7411765, 1)
 DimLabel/colors/font_shadow_color = Color(0, 0, 0, 0.55)
 DimLabel/constants/shadow_offset_y = 2
 DimLabel/font_sizes/font_size = 28
-DimLabel/fonts/font = SubResource("FontVariation_gbusa")
+DimLabel/fonts/font = SubResource("FontVariation_7exnw")
 HBoxContainer/constants/separation = 16
 HSeparator/constants/separation = 24
 HSeparator/styles/separator = SubResource("StyleBoxLine_b0ehn")
@@ -833,13 +837,13 @@ HandLabel/fonts/font = SubResource("FontVariation_avhae")
 HeaderLabel/base_type = &"Label"
 HeaderLabel/colors/font_color = Color(0.95686275, 0.9254902, 0.8509804, 1)
 HeaderLabel/font_sizes/font_size = 58
-HeaderLabel/fonts/font = SubResource("FontVariation_7exnw")
+HeaderLabel/fonts/font = SubResource("FontVariation_gbusa")
 HudPanel/base_type = &"PanelContainer"
 HudPanel/styles/panel = SubResource("StyleBoxFlat_atnm2")
 InkDimLabel/base_type = &"Label"
 InkDimLabel/colors/font_color = Color(0.4, 0.32156864, 0.2509804, 1)
 InkDimLabel/font_sizes/font_size = 28
-InkDimLabel/fonts/font = SubResource("FontVariation_gbusa")
+InkDimLabel/fonts/font = SubResource("FontVariation_7exnw")
 InkHandLabel/base_type = &"Label"
 InkHandLabel/colors/font_color = Color(0.16470589, 0.1254902, 0.09803922, 1)
 InkHandLabel/font_sizes/font_size = 42
@@ -847,15 +851,15 @@ InkHandLabel/fonts/font = SubResource("FontVariation_avhae")
 InkHeaderLabel/base_type = &"Label"
 InkHeaderLabel/colors/font_color = Color(0.16470589, 0.1254902, 0.09803922, 1)
 InkHeaderLabel/font_sizes/font_size = 50
-InkHeaderLabel/fonts/font = SubResource("FontVariation_7exnw")
+InkHeaderLabel/fonts/font = SubResource("FontVariation_gbusa")
 InkLabel/base_type = &"Label"
 InkLabel/colors/font_color = Color(0.16470589, 0.1254902, 0.09803922, 1)
 InkLabel/font_sizes/font_size = 34
-InkLabel/fonts/font = SubResource("FontVariation_gbusa")
+InkLabel/fonts/font = SubResource("FontVariation_7exnw")
 InkNameLabel/base_type = &"Label"
 InkNameLabel/colors/font_color = Color(0.5764706, 0.21568628, 0.12156863, 1)
 InkNameLabel/font_sizes/font_size = 38
-InkNameLabel/fonts/font = SubResource("FontVariation_7exnw")
+InkNameLabel/fonts/font = SubResource("FontVariation_gbusa")
 KeycapLabel/base_type = &"Label"
 KeycapLabel/colors/font_color = Color(0.95686275, 0.9254902, 0.8509804, 1)
 KeycapLabel/font_sizes/font_size = 24
@@ -893,7 +897,7 @@ PlainButton/colors/font_hover_color = Color(1, 0.78431374, 0.49019608, 1)
 PlainButton/colors/font_hover_pressed_color = Color(1, 0.78431374, 0.49019608, 1)
 PlainButton/colors/font_pressed_color = Color(1, 0.78431374, 0.49019608, 1)
 PlainButton/font_sizes/font_size = 46
-PlainButton/fonts/font = SubResource("FontVariation_7exnw")
+PlainButton/fonts/font = SubResource("FontVariation_gbusa")
 PlainButton/styles/focus = SubResource("StyleBoxFlat_s673q")
 PlainButton/styles/hover = SubResource("StyleBoxFlat_s673q")
 PlainButton/styles/normal = SubResource("StyleBoxFlat_xhy52")
@@ -927,7 +931,7 @@ SmallButton/styles/pressed = SubResource("StyleBoxFlat_smm7w")
 TitleLabel/base_type = &"Label"
 TitleLabel/colors/font_color = Color(0.95686275, 0.9254902, 0.8509804, 1)
 TitleLabel/font_sizes/font_size = 168
-TitleLabel/fonts/font = SubResource("FontVariation_7exnw")
+TitleLabel/fonts/font = SubResource("FontVariation_gbusa")
 ToastPanel/base_type = &"PanelContainer"
 ToastPanel/styles/panel = SubResource("StyleBoxFlat_gibhk")
 TrailButton/base_type = &"Button"

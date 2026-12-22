@@ -23,7 +23,7 @@ var _score: Label = Ui.plain("", &"InkNameLabel")
 var _notes: HFlowContainer = HFlowContainer.new()
 var _start_buttons: Array[Button] = []
 var _portrait: ShellPortrait = ShellPortrait.new()
-var _page: Label = Ui.plain("", &"InkDimLabel")
+var _page: Label = Ui.plain("", &"CorkLabel")
 var _pager: HBoxContainer = Ui.row(8)
 var _cork: CorkBoard
 ## In front of the sky while a passage is tried out: the board is folded away.
@@ -36,7 +36,7 @@ var _stock: Label = Ui.plain("", &"InkDimLabel")
 
 func _begin() -> void:
 	world.send_home()
-	world.travel(Shows.place(campaign.show_id()))
+	world.travel(campaign.show_place())
 	world.gather_crowd(4)
 	world.go("pier")
 	add_status()
@@ -88,8 +88,8 @@ func _share_the_sky(cork: Control) -> void:
 
 ## What this night is and from where it is fired.
 func _add_letter() -> void:
-	var words: VBoxContainer = Ui.column(4)
 	var show: String = campaign.show_id()
+	var words: VBoxContainer = Ui.column(4)
 	words.add_child(Ui.label(Shows.text_key(show, "TITLE"), &"InkNameLabel"))
 	_letter_text = Ui.label(Shows.text_key(show, "TEXT"), &"InkHandLabel", true)
 	_letter_text.add_theme_font_size_override("font_size", LETTER_TEXT)
@@ -144,7 +144,7 @@ func music() -> StringName:
 
 
 func allows_notebook() -> bool:
-	return true
+	return not campaign.is_open_bay()
 
 
 func _exit_tree() -> void:
@@ -175,8 +175,9 @@ func _make_buttons() -> Control:
 	_preview_button = Ui.button("PLAN_PREVIEW", _toggle_preview, &"PaperButton")
 	row.add_child(_preview_button)
 	row.add_child(Ui.button("PLAN_CLEAR", board.clear, &"PaperButton"))
-	if Shows.is_optional(campaign.show_id()):
-		row.add_child(Ui.button("PLAN_SKIP", _skip, &"PaperButton"))
+	if campaign.can_skip_show():
+		var leave: String = "BAY_BACK" if campaign.is_open_bay() else "PLAN_SKIP"
+		row.add_child(Ui.button(leave, _skip, &"PaperButton"))
 	_start_buttons = [
 		Ui.button("PLAN_WATCH", _start.bind(false), &"PaperButton"),
 		Ui.button("PLAN_FIRE", _start.bind(true), &"PrimaryButton"),

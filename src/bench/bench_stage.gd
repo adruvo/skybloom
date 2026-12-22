@@ -22,7 +22,7 @@ func _begin() -> void:
 	view = BenchView.new(campaign, world.workshop)
 	view.step_changed.connect(_on_step_changed)
 	view.store_wanted.connect(_on_store)
-	view.notebook_wanted.connect(func() -> void: overlay_wanted.emit(Notebook.new(campaign)))
+	view.notebook_wanted.connect(_on_notebook)
 	world.workshop.add_child(view)
 	hud = BenchHud.new(campaign, view)
 	hud.test_requested.connect(test_flight)
@@ -45,7 +45,7 @@ func _exit_tree() -> void:
 
 
 func allows_notebook() -> bool:
-	return _flying <= 0.0
+	return _flying <= 0.0 and not campaign.is_open_bay()
 
 
 ## Sends a copy of the finished shell up. Nothing is used up.
@@ -106,7 +106,14 @@ func _on_step_changed(_step: BenchState.Step) -> void:
 	world.go(view.current().shot())
 
 
+func _on_notebook() -> void:
+	if allows_notebook():
+		overlay_wanted.emit(Notebook.new(campaign))
+
+
 func _on_store() -> void:
+	if campaign.is_open_bay():
+		return
 	if campaign.wish().tin != null:
 		Audio.play_ui(&"ui_error")
 		Events.toast_requested.emit("BENCH_ONLY_TIN")

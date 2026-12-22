@@ -35,6 +35,13 @@ func set_options(options: PackedStringArray, current: int) -> void:
 	_refresh()
 
 
+## Dark letters, for a sheet of paper.
+func use_ink() -> void:
+	_label.theme_type_variation = &"InkLabel"
+	for arrow: Button in [_previous, _next]:
+		arrow.theme_type_variation = &"PaperSmallButton"
+
+
 func current_text() -> String:
 	return _label.text
 

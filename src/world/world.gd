@@ -99,6 +99,21 @@ func set_morning(on: bool) -> void:
 	workshop.set_dawn(on)
 
 
+## Somebody else turns the time now, also while the game stands still. Off: the sky is empty and
+## time goes by itself again.
+func hold_sky(on: bool) -> void:
+	bay.sky.clear()
+	sound.silence()
+	bay.sky.keep_flights = on
+	pace = 0.0 if on else 1.0
+	process_mode = Node.PROCESS_MODE_ALWAYS if on else Node.PROCESS_MODE_INHERIT
+
+
+func turn_time(to: float) -> void:
+	_time = to
+	bay.set_time(_time)
+
+
 func now() -> float:
 	return _time
 
@@ -154,6 +169,14 @@ func launch_volley(bloom: Bloom, mortar: int, mortars: int, count: int) -> void:
 	for index: int in count:
 		var from: Vector3 = Bay.volley_place(mortar, mortars, index, bay.place)
 		launch(bloom, from, Bay.volley_delay(index))
+
+
+## One shell over tonight's launch place, in the part of the picture that is free.
+## covered: share of the picture from the left that a board hides.
+func launch_beside(bloom: Bloom, covered: float) -> void:
+	var from: Vector3 = Bay.mortar(0, 1, bay.place)
+	rig.frame([CameraRig.Target.new(from, bloom)], false, covered)
+	launch(bloom, from)
 
 
 func welcome(id: String, other: String = "") -> void:

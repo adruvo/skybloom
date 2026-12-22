@@ -22,6 +22,8 @@ func reads() -> String:
 	var casing: int = view.state.design.casing
 	var name: String = view.tr(Casings.name_key(casing))
 	var holds: String = view.tr("SHOP_CASING_HOLDS") % Casings.capacity(casing)
+	if not view.needs_store():
+		return "%s: %s" % [name, holds]
 	var owned: String = view.tr("SHOP_HAVE") % view.state.stock.casing_count(casing)
 	return "%s: %s, %s" % [name, holds, owned]
 

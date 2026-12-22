@@ -136,6 +136,13 @@ func _puffs(company: int) -> int:
 	return maxi(roundi(float(PUFFS[_quality]) / (1.0 + float(company) / 14.0)), 3)
 
 
+## Takes one shell out of the sky, whatever it is doing.
+func take_out(flight: Flight) -> void:
+	_flights.erase(flight)
+	for pool: ShellPool in [_stars, _crowd_stars, _smoke]:
+		pool.drop(flight)
+
+
 func clear() -> void:
 	_flights.clear()
 	for pool: ShellPool in [_stars, _crowd_stars, _smoke]:

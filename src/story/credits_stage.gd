@@ -82,6 +82,7 @@ func _close() -> void:
 	var column: VBoxContainer = Ui.column(18)
 	column.add_child(_centred(Ui.plain("Skybloom", &"TitleLabel")))
 	column.add_child(_centred(Ui.label("ENDING_THANKS", &"HeaderLabel")))
+	column.add_child(_centred(Ui.label("ENDING_BAY", &"AccentLabel")))
 	var leave: Button = Ui.button("PAUSE_TO_MENU", SceneRouter.go_to_menu, &"PrimaryButton")
 	leave.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(leave)

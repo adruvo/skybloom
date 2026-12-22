@@ -29,7 +29,8 @@ func _ready() -> void:
 	column.add_child(_seen)
 	_test = Ui.button("READY_TEST", test_requested.emit, &"PaperButton")
 	column.add_child(_test)
-	column.add_child(Ui.button("READY_DELIVER", deliver_requested.emit, &"PaperButton"))
+	var ready: String = "BAY_READY" if _campaign.is_open_bay() else "READY_DELIVER"
+	column.add_child(Ui.button(ready, deliver_requested.emit, &"PaperButton"))
 	column.add_child(Ui.label("READY_CHANGE", &"InkDimLabel"))
 	for step: int in CHANGES:
 		var key: String = BenchState.STEP_KEYS[step]

@@ -50,7 +50,7 @@ func handle(event: InputEvent) -> bool:
 		_on_redo()
 	elif event.is_action_pressed(&"erase") and _is_at_start():
 		_on_put_back()
-	elif event.is_action_pressed(&"store"):
+	elif event.is_action_pressed(&"store") and not _campaign.is_open_bay():
 		store_requested.emit()
 	elif event.is_action_pressed(&"tool_next") and _campaign.bench.step == BenchState.Step.CLOSE:
 		_on_turn()
@@ -70,7 +70,7 @@ func refresh() -> void:
 	var is_ready: bool = bench.step == BenchState.Step.READY
 	_cursor.visible = not is_ready
 	_ready_card.set_open(is_ready)
-	_back.visible = not _campaign.again.is_empty()
+	_back.visible = _campaign.can_put_back()
 	_undo.visible = bench.history.can_undo()
 	_redo.visible = bench.history.can_redo()
 	_next.disabled = not bench.can_advance()
@@ -85,7 +85,7 @@ func refresh() -> void:
 
 ## A slip from the nail lies on the bench and nothing has been done for it yet.
 func _is_at_start() -> bool:
-	return not _campaign.again.is_empty() and _campaign.bench.step == BenchState.Step.CASING
+	return _campaign.can_put_back() and _campaign.bench.step == BenchState.Step.CASING
 
 
 ## What the sky showed in the last test.
@@ -96,7 +96,8 @@ func show_flight(traits: BloomTraits) -> void:
 ## The way of the shell with the hint above it in the middle, undo on the left, what comes
 ## next on the right.
 func _add_bottom() -> void:
-	_back = _quiet_button("NAIL_BACK", _on_put_back)
+	var leave: String = "BAY_BACK" if _campaign.is_open_bay() else "NAIL_BACK"
+	_back = _quiet_button(leave, _on_put_back)
 	_undo = _quiet_button("BENCH_UNDO", _on_undo)
 	_redo = _quiet_button("BENCH_REDO", _on_redo)
 	_other = _quiet_button("BENCH_OTHER_HALF", _on_other)

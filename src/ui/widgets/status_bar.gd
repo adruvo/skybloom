@@ -16,5 +16,6 @@ func _init() -> void:
 
 
 func show_campaign(campaign: Campaign) -> void:
+	visible = not campaign.is_open_bay()
 	_evening.text = Calendar.title("STATUS_EVENING", campaign.evening)
 	_text.text = tr("STATUS_MONEY") % [campaign.money, campaign.reputation]

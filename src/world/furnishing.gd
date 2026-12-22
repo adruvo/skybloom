@@ -57,7 +57,7 @@ func show_story(story: Campaign) -> void:
 	for piece: Node in get_children():
 		remove_child(piece)
 		piece.queue_free()
-	var owned: PackedStringArray = story.keepsakes()
+	var owned: PackedStringArray = Keepsakes.owned(story.verdicts)
 	for row: Array in Keepsakes.TABLE:
 		var id: String = row[0]
 		_room.part("Keep_" + id).visible = owned.has(id)

@@ -17,13 +17,13 @@ var _from_tip: bool = false
 
 func _begin() -> void:
 	world.send_home()
-	world.travel(Shows.place(campaign.show_id()))
+	world.travel(campaign.show_place())
 	world.gather_crowd(World.CROWD.size())
 	world.go("crowd")
 	world.frame_show(campaign.programme, campaign.show_recipes())
 	world.crowd_feels(Verdict.Mood.KIND)
 	run = ShowRun.new(campaign.programme, campaign.show_recipes(), campaign.by_hand)
-	run.window = campaign.beat_window()
+	run.window = ShowRun.WINDOW + campaign.helped_by(Keepsakes.Effect.WIDER_BEAT)
 	_excitement = Excitement.of(campaign.programme, campaign.show_recipes())
 	_music = ShowMusic.new(run.last_burst(), run.time)
 	_rail = FiringRail.new(run, campaign, _excitement)

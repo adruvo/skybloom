@@ -3,7 +3,7 @@ extends Node3D
 ## The running story: owns the campaign and the world, shows the stage for the current
 ## phase, saves after every change and hosts pause and notebook.
 
-## Seconds after the last change on the bench until it is written down.
+## Seconds after the last change until it is written down.
 const SAVE_AFTER: float = 1.2
 
 var campaign: Campaign
@@ -22,9 +22,10 @@ var _stages: Dictionary[Campaign.Phase, GDScript] = {
 	Campaign.Phase.WEEK_END: WeekEndStage,
 	Campaign.Phase.ENDING: EndingStage,
 	Campaign.Phase.CREDITS: CreditsStage,
+	Campaign.Phase.BAY: BayStage,
 }
 var _root: Control
-var _bench_changed: bool = false
+var _is_changed: bool = false
 var _since_change: float = 0.0
 
 
@@ -37,16 +38,28 @@ func _ready() -> void:
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_root)
-	var story: Dictionary = Fields.table(Save.data, "story")
-	campaign = Campaign.new() if story.is_empty() else Campaign.from_dict(story)
+	campaign = _open_bay() if SceneRouter.to_bay else _open_story()
 	campaign.moved.connect(_on_moved)
-	campaign.bench.changed.connect(_on_bench_changed)
+	campaign.touched.connect(_on_touched)
+	campaign.bench.changed.connect(_on_touched)
 	Audio.play_ambience(&"bay")
 	_show_stage()
 
 
+func _open_story() -> Campaign:
+	var story: Dictionary = Fields.table(Save.data, "story")
+	return Campaign.new() if story.is_empty() else Campaign.from_dict(story)
+
+
+func _open_bay() -> Campaign:
+	var kept: Dictionary = Fields.table(Save.data, "bay")
+	var bay: OpenBay = OpenBay.open(kept, Platform.entitlements.is_demo())
+	bay.week = Themes.week_of(int(Time.get_unix_time_from_system()))
+	return bay
+
+
 func _process(delta: float) -> void:
-	if not _bench_changed:
+	if not _is_changed:
 		return
 	_since_change += delta
 	if _since_change >= SAVE_AFTER:
@@ -72,9 +85,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Writes the story to disk.
 func store() -> void:
-	_bench_changed = false
+	_is_changed = false
 	_since_change = 0.0
-	Save.data["story"] = campaign.to_dict()
+	Save.data["bay" if campaign.is_open_bay() else "story"] = campaign.to_dict()
 	Save.save_game()
 
 
@@ -110,12 +123,14 @@ func _to_menu() -> void:
 
 
 func _on_moved() -> void:
+	if campaign.phase == Campaign.Phase.CREDITS:
+		Save.data["bay"] = OpenBay.opened_by(campaign, Fields.table(Save.data, "bay"))
 	store()
 	_show_stage()
 
 
-func _on_bench_changed() -> void:
-	_bench_changed = true
+func _on_touched() -> void:
+	_is_changed = true
 	_since_change = 0.0
 
 

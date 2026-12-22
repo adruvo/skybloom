@@ -27,6 +27,12 @@ func current_text() -> String:
 	return _label.text if _panel.visible else ""
 
 
+func dismiss() -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_panel.hide()
+
+
 ## text is a translation key or plain text.
 func show_message(text: String) -> void:
 	_label.text = text

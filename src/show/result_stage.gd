@@ -6,7 +6,7 @@ const HAND_PARTS: int = 3
 
 
 func _begin() -> void:
-	world.travel(Shows.place(campaign.show_id()))
+	world.travel(campaign.show_place())
 	world.gather_crowd(World.CROWD.size())
 	world.crowd_feels(Verdict.Mood.HAPPY)
 	world.go("crowd")
@@ -24,11 +24,22 @@ func _begin() -> void:
 			column.add_child(_rule_row(rule, count))
 	if campaign.show_hand.size() == HAND_PARTS:
 		column.add_child(_hand_row())
-	column.add_child(Ui.plain(tr("RESULT_PAY") % campaign.show_money, &"InkNameLabel"))
-	var row: HBoxContainer = Ui.row(14)
-	row.alignment = BoxContainer.ALIGNMENT_END
-	row.add_child(Ui.button("RESULT_AGAIN", campaign.plan_again, &"PaperButton"))
 	var go_on: Button = Ui.button("RESULT_NEXT", campaign.go_on, &"PaperButton")
+	var row: HFlowContainer = HFlowContainer.new()
+	row.alignment = FlowContainer.ALIGNMENT_END
+	row.add_theme_constant_override("h_separation", 14)
+	row.add_theme_constant_override("v_separation", 10)
+	row.add_child(Ui.button("RESULT_AGAIN", campaign.plan_again, &"PaperButton"))
+	row.add_child(Ui.button("RESULT_REPLAY", _replay, &"PaperButton"))
+	if campaign.is_open_bay():
+		go_on.text = "BAY_BACK"
+		var keep: Button = Button.new()
+		keep.text = "BAY_KEEP"
+		keep.theme_type_variation = &"PaperButton"
+		keep.pressed.connect(_keep.bind(keep))
+		row.add_child(keep)
+	else:
+		column.add_child(Ui.plain(tr("RESULT_PAY") % campaign.show_money, &"InkNameLabel"))
 	row.add_child(go_on)
 	column.add_child(row)
 	var paper: PanelContainer = Ui.panel(&"PaperPanel", column)
@@ -36,6 +47,17 @@ func _begin() -> void:
 	Juice.fade_in(paper, 0.4)
 	UiOverlay.focus(go_on)
 	Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_SHOW)
+
+
+func _replay() -> void:
+	overlay_wanted.emit(Replay.new(world, ShowTape.of_tonight(campaign)))
+
+
+func _keep(button: Button) -> void:
+	var bay: OpenBay = campaign
+	button.disabled = bay.keep_night()
+	Events.toast_requested.emit("BAY_KEPT" if button.disabled else "BAY_FULL")
+	bay.touched.emit()
 
 
 func music() -> StringName:

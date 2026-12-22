@@ -14,6 +14,7 @@ var _sky: MenuSky = MenuSky.new()
 @onready var _title: Label = %Title
 @onready var _continue: Button = %Continue
 @onready var _new: Button = %New
+@onready var _bay: Button = %Bay
 @onready var _settings: Button = %Settings
 @onready var _quit: Button = %Quit
 @onready var _demo_badge: PanelContainer = %DemoBadge
@@ -26,7 +27,9 @@ func _ready() -> void:
 	_fit()
 	add_child(_sky)
 	_add_shade()
-	_continue.visible = has_story()
+	_continue.visible = has_story() and not has_ended()
+	_bay.visible = has_bay()
+	_bay.pressed.connect(_on_bay)
 	_continue.pressed.connect(_on_continue)
 	_new.pressed.connect(_on_new)
 	_settings.pressed.connect(_on_settings)
@@ -35,7 +38,8 @@ func _ready() -> void:
 	_version.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_version.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", ""))
 	_hints.set_hints([&"ui_accept", &"ui_cancel"], ["HINT_SELECT", "HINT_QUIT"])
-	UiOverlay.focus(_continue if _continue.visible else _new)
+	var first: Button = _bay if _bay.visible else _new
+	UiOverlay.focus(_continue if _continue.visible else first)
 	Juice.slide_in(_content, Vector2(-60.0, 0.0), 0.4)
 	Audio.play_music(&"music_menu")
 	Audio.play_ambience(&"bay")
@@ -87,6 +91,15 @@ static func has_story() -> bool:
 	return not Fields.table(Save.data, "story").is_empty()
 
 
+## The last page has been read. The story has nothing left to go on with.
+static func has_ended() -> bool:
+	return Fields.whole(Fields.table(Save.data, "story"), "phase") == Campaign.Phase.CREDITS
+
+
+static func has_bay() -> bool:
+	return has_ended() or not Fields.table(Save.data, "bay").is_empty()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _is_blocked():
 		return
@@ -105,7 +118,7 @@ func _on_continue() -> void:
 
 
 func _on_new() -> void:
-	if not has_story():
+	if not has_story() or has_ended():
 		_start_new(true)
 		return
 	_ask("MENU_NEW_TITLE", "MENU_NEW_TEXT", "MENU_NEW_CONFIRM", _start_new)
@@ -113,8 +126,23 @@ func _on_new() -> void:
 
 func _start_new(confirmed: bool) -> void:
 	if confirmed:
-		Save.data = SaveMigrations.defaults()
+		_open_bay_for_good()
+		Save.data["story"] = {}
 		_on_continue()
+
+
+func _on_bay() -> void:
+	_open_bay_for_good()
+	Audio.play_ui(&"ui_confirm")
+	SceneRouter.go_to_bay()
+
+
+## A story from before the bay existed opens it here. After that a new story takes nothing away.
+func _open_bay_for_good() -> void:
+	var before: Dictionary = Fields.table(Save.data, "bay")
+	if before.is_empty() and has_ended():
+		var story: Campaign = Campaign.from_dict(Fields.table(Save.data, "story"))
+		Save.data["bay"] = OpenBay.opened_by(story, before)
 
 
 func _on_settings() -> void:

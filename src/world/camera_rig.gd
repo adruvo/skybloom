@@ -97,7 +97,8 @@ func _ready() -> void:
 
 ## Turns up to where shells will open, close enough that they fill the picture and the shore
 ## still shows at the bottom.
-func frame(seen: Array[Target]) -> void:
+## covered: share of the picture from the left that something else hides.
+func frame(seen: Array[Target], cut: bool = false, covered: float = 0.0) -> void:
 	var from: Vector3 = place(shot).origin
 	var top: float = 0.0
 	var sides: Vector2 = Vector2(INF, -INF)
@@ -109,13 +110,31 @@ func frame(seen: Array[Target]) -> void:
 		top = maxf(top, rad_to_deg(atan((way.y + target.bloom.radius) / away)) + SKY_OVER)
 		sides = Vector2(minf(sides.x, turn - half), maxf(sides.y, turn + half))
 	var under: float = clampf(top * WATER_SHARE, WATER_LEAST, WATER_MOST)
+	var view: float = maxf(top + under, _view_for((sides.y - sides.x) / (1.0 - covered)))
+	view = clampf(view, NARROWEST, WIDEST)
 	var goal: Transform3D = Transform3D(Basis.IDENTITY, from)
 	goal.basis = (
-		Basis(Vector3.UP, deg_to_rad((sides.x + sides.y) * 0.5))
+		Basis(Vector3.UP, deg_to_rad((sides.x + sides.y) * 0.5) + _aside(view, covered))
 		* Basis(Vector3.RIGHT, deg_to_rad((top - under) * 0.5))
 	)
-	var view: float = maxf(top + under, _view_for(sides.y - sides.x))
-	_glide(goal, clampf(view, NARROWEST, WIDEST))
+	if cut:
+		hold(goal, view)
+	else:
+		_glide(goal, view)
+
+
+## Stands exactly here, at once.
+func hold(goal: Transform3D, view: float) -> void:
+	if _tween != null:
+		_tween.kill()
+	global_transform = goal
+	camera.fov = view
+
+
+## How far to turn so that what was in the middle stands in the middle of what is left.
+func _aside(view: float, covered: float) -> float:
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	return atan(tan(deg_to_rad(view) * 0.5) * screen.x / screen.y * covered)
 
 
 ## Vertical angle with room for so many degrees from left to right.

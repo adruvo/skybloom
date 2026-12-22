@@ -38,6 +38,9 @@ func _ready() -> void:
 		_language = "sk"
 		argument = argument.trim_suffix(SLOVAK)
 	var stages: StageLab = StageLab.new()
+	if BayLab.LABS.has(argument):
+		stages.free()
+		stages = BayLab.new()
 	add_child(stages)
 	stages.language = _language
 	if stages.has(argument):

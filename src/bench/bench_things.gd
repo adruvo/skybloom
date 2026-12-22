@@ -31,12 +31,16 @@ func _ready() -> void:
 	_tin = _view.workshop.copy_of("Tin")
 	_tin.position = TIN
 	add_child(_tin)
-	_items = [
-		ShelfItem.new(PHONE, 0.075, phone, _say.bind("BENCH_STORE"), _view.store_wanted.emit),
-		ShelfItem.new(book_at, 0.1, book, _say.bind("HINT_BOOK"), _view.notebook_wanted.emit),
-		ShelfItem.new(TIN, 0.06, _tin, _say.bind("BENCH_CLEAR"), _empty),
-	]
-	_items[1].base = book.position.y
+	_items = [ShelfItem.new(TIN, 0.06, _tin, _say.bind("BENCH_CLEAR"), _empty)]
+	if _view.needs_store():
+		var note: ShelfItem = ShelfItem.new(
+			book_at, 0.1, book, _say.bind("HINT_BOOK"), _view.notebook_wanted.emit
+		)
+		note.base = book.position.y
+		_items.append(note)
+		_items.append(
+			ShelfItem.new(PHONE, 0.075, phone, _say.bind("BENCH_STORE"), _view.store_wanted.emit)
+		)
 
 
 func refresh() -> void:

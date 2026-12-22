@@ -10,6 +10,8 @@ const FADE_SECONDS: float = 0.22
 const OVERLAY_LAYER: int = 100
 
 var is_transitioning: bool = false
+## What the game scene opens: the story, or the bay after it.
+var to_bay: bool = false
 
 var _layer: CanvasLayer
 var _fade: ColorRect
@@ -38,6 +40,12 @@ func go_to_menu() -> void:
 
 
 func go_to_game() -> void:
+	to_bay = false
+	go_to(GAME)
+
+
+func go_to_bay() -> void:
+	to_bay = true
 	go_to(GAME)
 
 
@@ -65,6 +73,10 @@ func go_to(path: String) -> void:
 ## Text of the toast on screen, "" when none is shown.
 func toast_text() -> String:
 	return _toast.current_text()
+
+
+func hide_toast() -> void:
+	_toast.dismiss()
 
 
 func quit_game() -> void:

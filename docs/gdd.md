@@ -104,6 +104,9 @@ sky. They are measured from the bloom in the same way.
 A ball inside a ball counts as one from about one star in twenty-four inside the outer one, whoever
 was laid first. It is still round, so it also answers a wish for a ball.
 
+How long a shell stays is read from the light of all its stars together, with their average burn:
+two shells that look alike get the same words, also when one has a grain more charge.
+
 The analyser works on the simulated bloom, not on the recipe, so any road to the result counts.
 After the launch the customer reacts trait by trait in plain words. The notebook records what
 each word meant once it was discovered ("quiet" = no crackle, no whistle, low charge).

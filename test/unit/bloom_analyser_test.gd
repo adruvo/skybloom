@@ -117,6 +117,21 @@ func test_crackle_is_louder_and_willow_softer_and_longer_than_peony() -> void:
 	assert_float(willow.duration).is_greater(peony.duration)
 
 
+## Every star burns a little longer or shorter than the next. Two shells that only a scale could
+## tell apart have to last equally long for the crowd.
+func test_a_hair_of_charge_does_not_change_how_long_a_shell_stays() -> void:
+	for family: int in [StarFamilies.Id.WILLOW, StarFamilies.Id.STROBE, StarFamilies.Id.RAIN]:
+		var shortest: float = INF
+		var longest: float = 0.0
+		for step: int in 8:
+			var plan: SolverBot.Plan = Shells.plan(Shells.kind(family))
+			plan.charge = 0.42 + 0.003 * float(step)
+			var lasts: float = Shells.traits(plan).duration
+			shortest = minf(shortest, lasts)
+			longest = maxf(longest, lasts)
+		assert_float(longest - shortest).is_less(0.21)
+
+
 func test_colour_and_warmth_come_from_the_light() -> void:
 	var red: BloomTraits = Shells.traits(
 		Shells.plan(Shells.kind(StarFamilies.Id.PEONY, StarColours.Id.RED))

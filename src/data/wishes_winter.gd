@@ -152,7 +152,7 @@ static func _rasmus_name() -> Wish:
 ## Edvin wants it to last, Ines wants it to bang. They have been waiting for the ice together.
 static func _edvin_salt() -> Wish:
 	var wanted: Array[WishTrait] = [
-		WishTrait.ranged(WishTrait.Kind.DURATION, 4.2),
+		WishTrait.ranged(WishTrait.Kind.DURATION, 3.8),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, 0.5),
 		WishTrait.in_colours([StarColours.Id.WHITE], 0.3),
 	]

@@ -52,8 +52,8 @@ in photosensitivity mode no place at all with more than 3.
 
 | | Finale of the bench | End of the first show | Finale over snow | Show over snow |
 |---|---|---|---|---|
-| Photosensitivity mode | nowhere more than 2 | nowhere more than 2 | nowhere more than 3 | nowhere more than 3 |
-| Normal light | 1.9 percent, up to 6 | 1.9 percent, up to 7 | 1.9 percent, up to 6 | 2.6 percent, up to 6 |
+| Photosensitivity mode | nowhere more than 2 | nowhere more than 3 | nowhere more than 3 | nowhere more than 3 |
+| Normal light | 1.9 percent, up to 7 | 2.2 percent, up to 6 | 1.9 percent, up to 6 | 2.4 percent, up to 6 |
 
 In a crowded sky strobes glimmer instead of blinking and breaks rise in a third of a second. The
 Snow throws every burst back; in photosensitivity mode it does so about half as much. The

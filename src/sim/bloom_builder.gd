@@ -168,35 +168,42 @@ static func _noise_of(
 
 
 ## Adds up the light of all stars. Stars of one kind born together burn alike, so one of
-## them stands for all; that keeps a thousand star shell cheap.
+## them stands for all; that keeps a thousand star shell cheap. It burns as long as they do on
+## average: no single star may decide how long people say the shell stayed.
 static func _light_curve(bloom: Bloom) -> void:
 	var share: Dictionary[int, float] = {}
+	var burnt: Dictionary[int, float] = {}
 	var sample: Dictionary[int, int] = {}
 	for index: int in bloom.size():
 		var born: int = roundi(bloom.births[index] / Bloom.LIGHT_STEP)
 		var group: int = bloom.kinds[index] | (born << 20)
-		var sum: float = share.get(group, 0.0)
-		share[group] = sum + bloom.strengths[index]
+		var strength: float = bloom.strengths[index]
+		var light: float = share.get(group, 0.0)
+		var time: float = burnt.get(group, 0.0)
+		share[group] = light + strength
+		burnt[group] = time + strength * bloom.ends[index]
 		if not sample.has(group):
 			sample[group] = index
 	bloom.light.resize(ceili(bloom.duration / Bloom.LIGHT_STEP) + 2)
 	bloom.light.fill(Color(0.0, 0.0, 0.0))
 	for group: int in share:
-		_add_light(bloom, sample[group], share[group])
+		_add_light(bloom, sample[group], share[group], burnt[group] / maxf(share[group], 0.0001))
 
 
-static func _add_light(bloom: Bloom, index: int, count: float) -> void:
+static func _add_light(bloom: Bloom, index: int, count: float, end: float) -> void:
 	var family: int = StarKind.family(bloom.kinds[index])
 	var glow: float = StarFamilies.number(family, "glow") * StarFamilies.number(family, "head")
 	var first: int = floori(bloom.births[index] / Bloom.LIGHT_STEP)
-	var last: int = ceili((bloom.births[index] + bloom.ends[index]) / Bloom.LIGHT_STEP)
+	var last: int = ceili((bloom.births[index] + end) / Bloom.LIGHT_STEP)
 	for step: int in range(first, mini(last + 1, bloom.light.size())):
 		var time: float = float(step) * Bloom.LIGHT_STEP
-		var level: float = Ballistics.light(
-			bloom.ignites[index], bloom.ends[index], time - bloom.births[index]
-		)
+		var level: float = Ballistics.light(bloom.ignites[index], end, time - bloom.births[index])
 		var weight: float = level * count * glow * LIGHT_PER_STAR
-		bloom.light[step] += StarColours.light(bloom.colour(index, time)) * weight
+		# The colour of a changing star follows the share of its own burn.
+		var own: float = (
+			bloom.births[index] + (time - bloom.births[index]) * bloom.ends[index] / end
+		)
+		bloom.light[step] += StarColours.light(bloom.colour(index, own)) * weight
 
 
 ## Roughly bell shaped noise with spread 1, never beyond 3.

@@ -107,6 +107,9 @@ func _build_rows() -> void:
 	_section("SETTINGS_CONTROLS")
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
 		_binding(action)
+	_section("SETTINGS_CONTROLS_REPLAY")
+	for action: StringName in Settings.REPLAY_ACTIONS:
+		_binding(action)
 	var reset_controls: Button = Button.new()
 	reset_controls.theme_type_variation = &"SmallButton"
 	reset_controls.text = "SETTINGS_RESET_CONTROLS"

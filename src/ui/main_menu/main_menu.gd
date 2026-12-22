@@ -97,7 +97,8 @@ static func has_ended() -> bool:
 
 
 static func has_bay() -> bool:
-	return has_ended() or not Fields.table(Save.data, "bay").is_empty()
+	var kept: Dictionary = Fields.table(Save.data, "bay")
+	return has_ended() or OpenBay.is_open(kept, Platform.entitlements.is_demo())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -140,7 +141,7 @@ func _on_bay() -> void:
 ## A story from before the bay existed opens it here. After that a new story takes nothing away.
 func _open_bay_for_good() -> void:
 	var before: Dictionary = Fields.table(Save.data, "bay")
-	if before.is_empty() and has_ended():
+	if has_ended() and not OpenBay.is_open(before, Platform.entitlements.is_demo()):
 		var story: Campaign = Campaign.from_dict(Fields.table(Save.data, "story"))
 		Save.data["bay"] = OpenBay.opened_by(story, before)
 

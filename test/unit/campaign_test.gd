@@ -45,12 +45,14 @@ func test_the_story_runs_to_its_end_and_survives_every_reload() -> void:
 	assert_int(story.verdicts.size()).is_equal(Wishes.ids().size())
 	assert_int(story.shows.size()).is_equal(Shows.TABLE.size())
 	assert_int(Keepsakes.owned(story.verdicts).size()).is_equal(Keepsakes.TABLE.size())
-	assert_array(seen).contains_exactly_in_any_order(range(Campaign.Phase.size()).filter(_is_saved))
+	assert_array(seen).contains_exactly_in_any_order(
+		range(Campaign.Phase.size()).filter(_is_of_the_story)
+	)
 
 
-## A running show is saved as its plan.
-func _is_saved(phase: int) -> bool:
-	return phase != Campaign.Phase.SHOW_RUN
+## A running show is saved as its plan, and the bay is no evening of the story.
+func _is_of_the_story(phase: int) -> bool:
+	return phase != Campaign.Phase.SHOW_RUN and phase != Campaign.Phase.BAY
 
 
 func _play(story: Campaign) -> void:

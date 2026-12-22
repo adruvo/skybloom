@@ -19,12 +19,14 @@ src/bench/      The craft bench: one class per step, the hand, what lies about t
                 bloom (`PictureSlate`), one hint at a time (`BenchHint`, chosen by `BenchCoach`).
 src/story/      Page, visit, reaction, looking around in the store, notebook, end of the week.
 src/show/       Planning, running and judging the show night on screen.
+src/bay/        The open bay: box of shells, kept shows, theme of the week.
+src/replay/     A show again from anywhere: time line, free camera, photographs.
 src/ui/         Theme, menu, settings, dialogs, widgets.
 src/game/       Game: shows one Stage per phase of the campaign and saves.
 ```
 
 Direction of dependencies: `sim` uses only `sim` and the tables in `data`. `fireworks` and
-`world` read `sim` and never change it. `bench`, `story` and `show` are stages: they turn input
+`world` read `sim` and never change it. `bench`, `story`, `show` and `bay` are stages: they turn input
 into calls of `Campaign` and draw the answer. Nothing outside `src/platform/steam_backend.gd`
 calls Steam (`tools/steam_check.gd` checks that adapter).
 
@@ -119,6 +121,29 @@ in both languages, and the buttons of every phase at 150 percent against the edg
 
 The programme hangs on a `CorkBoard`: `PlanBoard` takes the input, `PlanSheet` draws the paper,
 the strings and the curve, `PlanCards` shows every shell of the night at once.
+
+## The open bay
+
+`OpenBay` is a `Campaign` that answers the same questions differently: everything is on the shelf,
+the wish is the theme of the week, a finished shell goes into the box and not to a customer. Bench,
+board, show and result work in it without knowing more than `is_open_bay()`. Its hub is the phase
+`BAY` (`BayStage`). It is saved under its own key next to the story. An `OpenNight` is a show with
+its place, length, season and the shells it needs, so it can be sent away whole; `NightBook` keeps
+them.
+
+A `ShowTape` is what flew in a show: bloom, mortar, second. `ReplaySky` keeps only the shells near
+the moment on the graphics card, launching and removing them when time is turned either way.
+`LongExposure` adds pictures of the screen up on the card, brightest light wins.
+
+### Share codes
+
+`SKY1S-` or `SKY1P-` and base64url of: FNV-1a check sum, unpacked size, deflated body.
+`ShareWriter` stores places on the grain of 0.0001 as whole numbers and heights as the difference to
+the bowl they lie on, worked out in whole numbers so that every computer agrees. `ShareReader`
+trusts nothing: the size is bounded before anything is unpacked, no count is believed before there
+are bytes for it, every number has a range, cues are laid with the rules of the board, and one
+broken value refuses the whole code. `share_code_test.gd` feeds it 4000 damaged bodies with a
+correct check sum. A new format gets a new number after `SKY`; old ones stay readable.
 
 ## Autoloads
 

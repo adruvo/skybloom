@@ -3,7 +3,7 @@ extends StageLab
 ## The open bay after a whole story, for looking at. Started by the look lab.
 ##   freebay    box, shows, bench, board, result and the menu       replay    replay and photographs
 
-const LABS: PackedStringArray = ["freebay", "replay"]
+const LABS: PackedStringArray = ["freebay", "replay", "demo"]
 const POSES: Array[Array] = [
 	["shore", Vector3(3.0, 2.2, -21.0), 0.0, 18.0, 62.0],
 	["water", Vector3(-70.0, 3.0, -150.0), -28.0, 27.0, 70.0],
@@ -23,10 +23,13 @@ func run(lab: String) -> void:
 	Save.data["bay"] = OpenBay.opened_by(Campaign.from_dict(Fields.table(Save.data, "story")), {})
 	SceneRouter.to_bay = true
 	PhotoAlbum.root = ProjectSettings.globalize_path(StageLab.OUT)
-	if lab == "freebay":
-		await _bay()
-	else:
-		await _replay()
+	match lab:
+		"freebay":
+			await _bay()
+		"replay":
+			await _replay()
+		"demo":
+			await _demo()
 	SceneRouter.to_bay = false
 
 
@@ -78,6 +81,33 @@ func _bay() -> void:
 	await _wait(3.0)
 	await _screen("bay_menu")
 	menu.free()
+
+
+## The last page of the demo and its small bay.
+func _demo() -> void:
+	Platform.entitlements = Entitlements.new(Platform.backend, true, {})
+	SceneRouter.to_bay = false
+	var story: Campaign = Campaign.from_dict(Fields.table(Save.data, "story"))
+	story.recipes.resize(6)
+	story.evening = OpenBay.DEMO_EVENING + 1
+	story.phase = Campaign.Phase.PAGE
+	Save.data["story"] = story.to_dict()
+	Save.data["bay"] = OpenBay.opened_by(story, {}, true)
+	var room: Game = await _open()
+	await _wait(3.0)
+	await _screen("demo_end")
+	room.free()
+	SceneRouter.to_bay = true
+	room = await _open()
+	await _wait(1.6)
+	await _screen("demo_bay")
+	var bay: OpenBay = room.campaign
+	bay.make_shell()
+	bay.bench.choose_casing(Casings.Id.SIX)
+	bay.bench.advance()
+	await _wait(2.0)
+	await _screen("demo_bench")
+	room.free()
 
 
 func _compose(bay: OpenBay) -> void:

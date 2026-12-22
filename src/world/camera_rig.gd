@@ -97,7 +97,7 @@ func _ready() -> void:
 
 ## Turns up to where shells will open, close enough that they fill the picture and the shore
 ## still shows at the bottom.
-## covered: share of the picture from the left that something else hides.
+## covered: share of the picture from the left that something else hides, below 0 from the right.
 func frame(seen: Array[Target], cut: bool = false, covered: float = 0.0) -> void:
 	var from: Vector3 = place(shot).origin
 	var top: float = 0.0
@@ -110,7 +110,7 @@ func frame(seen: Array[Target], cut: bool = false, covered: float = 0.0) -> void
 		top = maxf(top, rad_to_deg(atan((way.y + target.bloom.radius) / away)) + SKY_OVER)
 		sides = Vector2(minf(sides.x, turn - half), maxf(sides.y, turn + half))
 	var under: float = clampf(top * WATER_SHARE, WATER_LEAST, WATER_MOST)
-	var view: float = maxf(top + under, _view_for((sides.y - sides.x) / (1.0 - covered)))
+	var view: float = maxf(top + under, _view_for((sides.y - sides.x) / (1.0 - absf(covered))))
 	view = clampf(view, NARROWEST, WIDEST)
 	var goal: Transform3D = Transform3D(Basis.IDENTITY, from)
 	goal.basis = (

@@ -2,15 +2,10 @@
 
 What is open up to 1.0. Something that is not finished is not in the build.
 All four seasons with their ending are in the build: 78 commissions, 12 shows, every casing up to
-12 inch, shells in shells, seven mortars and shows of 120 seconds.
+12 inch, shells in shells, seven mortars and shows of 120 seconds. So are the open bay with its
+weekly themes, replay, photographs and share codes, and the demo with its small bay.
 
 ## Open for 1.0
-
-### The show
-- Free camera replay, photo mode, share codes.
-
-### After the story
-- Open Bay: free mode, all parts, weekly theme. The demo gets free mode with three families.
 
 ### Speed
 Measured on an RTX 3070 Ti at 1920x1080, quality high, with `tools\bench.cmd`: 60 shells, 64,202

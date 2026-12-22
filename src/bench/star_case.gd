@@ -96,7 +96,7 @@ func refresh() -> void:
 	var has_shells: bool = _view.holds_shells()
 	for index: int in PAGE:
 		_balls[index].visible = has_shells and index < shown.size()
-		_counts[index].visible = index < shown.size()
+		_counts[index].visible = index < shown.size() and _view.needs_store()
 		if index >= shown.size():
 			continue
 		var kind: int = shown[index]

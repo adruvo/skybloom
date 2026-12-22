@@ -30,6 +30,24 @@ const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"notebook",
 	&"pause",
 ]
+## Used only while a show is seen again, so they may share keys with the ones above.
+const REPLAY_ACTIONS: Array[StringName] = [
+	&"look_left",
+	&"look_right",
+	&"look_up",
+	&"look_down",
+	&"rise",
+	&"sink",
+	&"zoom_in",
+	&"zoom_out",
+	&"seek_back",
+	&"seek_on",
+	&"replay_pause",
+	&"replay_photo",
+	&"replay_long",
+	&"replay_hide",
+	&"replay_speed",
+]
 
 var data: SettingsData = SettingsData.new()
 
@@ -38,7 +56,7 @@ var _default_bindings: Dictionary[StringName, Array] = {}
 
 
 func _ready() -> void:
-	for action: StringName in REMAPPABLE_ACTIONS:
+	for action: StringName in REMAPPABLE_ACTIONS + REPLAY_ACTIONS:
 		if InputMap.has_action(action):
 			_default_bindings[action] = InputMap.action_get_events(action)
 	if data.load_from(_path) != OK:

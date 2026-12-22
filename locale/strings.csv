@@ -471,3 +471,19 @@ HINT_SEEK,Turn time,Posúvať čas
 HINT_ZOOM,Closer,Priblížiť
 HINT_RISE,Up and down,Hore a dolu
 ENDING_BAY,The bay is yours now. You will find it in the menu.,Zátoka je teraz tvoja. Nájdeš ju v menu.
+SETTINGS_CONTROLS_REPLAY,Controls of the replay,Ovládanie záznamu
+ACTION_LOOK_LEFT,Look left,Pohľad vľavo
+ACTION_LOOK_RIGHT,Look right,Pohľad vpravo
+ACTION_LOOK_UP,Look up,Pohľad hore
+ACTION_LOOK_DOWN,Look down,Pohľad dolu
+ACTION_RISE,Rise,Stúpať
+ACTION_SINK,Sink,Klesať
+ACTION_ZOOM_IN,Closer,Priblížiť
+ACTION_ZOOM_OUT,Farther,Oddialiť
+ACTION_SEEK_BACK,Time back,Čas späť
+ACTION_SEEK_ON,Time on,Čas dopredu
+ACTION_REPLAY_PAUSE,Pause the replay,Zastaviť záznam
+ACTION_REPLAY_PHOTO,Take a photo,Odfotiť
+ACTION_REPLAY_LONG,Long exposure,Dlhá expozícia
+ACTION_REPLAY_HIDE,Only the picture,Len obraz
+ACTION_REPLAY_SPEED,Speed,Rýchlosť

@@ -172,7 +172,7 @@ func launch_volley(bloom: Bloom, mortar: int, mortars: int, count: int) -> void:
 
 
 ## One shell over tonight's launch place, in the part of the picture that is free.
-## covered: share of the picture from the left that a board hides.
+## covered: as in CameraRig.frame().
 func launch_beside(bloom: Bloom, covered: float) -> void:
 	var from: Vector3 = Bay.mortar(0, 1, bay.place)
 	rig.frame([CameraRig.Target.new(from, bloom)], false, covered)

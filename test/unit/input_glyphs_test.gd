@@ -70,7 +70,7 @@ func test_action_text_by_device() -> void:
 
 
 func test_every_gameplay_action_has_keyboard_and_gamepad_binding() -> void:
-	for action: StringName in Settings.REMAPPABLE_ACTIONS:
+	for action: StringName in Settings.REMAPPABLE_ACTIONS + Settings.REPLAY_ACTIONS:
 		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.KEYBOARD)).is_not_empty()
 		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.GAMEPAD)).is_not_empty()
 
@@ -109,7 +109,7 @@ func test_the_mouse_has_its_own_signs() -> void:
 
 func test_every_binding_can_be_drawn() -> void:
 	var drawn: int = 0
-	for action: StringName in Settings.REMAPPABLE_ACTIONS:
+	for action: StringName in Settings.REMAPPABLE_ACTIONS + Settings.REPLAY_ACTIONS:
 		for event: InputEvent in InputMap.action_get_events(action):
 			for pad: int in InputGlyphs.Pad.size():
 				var icon: GlyphIcon = GlyphIcon.new(event, pad as InputGlyphs.Pad)

@@ -37,8 +37,8 @@ Steam only (Windows, Linux, Steam Deck). Single player. Target price 11.99 USD, 
 - Season (4 of them, about 2 to 2.5 h each): new star families, bigger casings, a story chapter,
   and a festival. The last one is the Midsummer Festival that stopped twelve years ago.
 
-Length: 8 to 10 h story, then Open Bay (free mode, all parts, share codes, weekly theme). What
-seasons one and two take is in [Length and money](#length-and-money).
+After the last morning the bay is open, see [Open Bay](#open-bay). What the seasons take is in
+[Length and money](#length-and-money).
 
 ## The shell
 
@@ -136,8 +136,8 @@ actually feels, shown live as one curve of excitement:
 - a full sky counts: at least 36 shells bursting in the last ten seconds.
 
 Two ways to run it: sit with the crowd and watch, or stand at the board and fire by hand on the
-beat for a bonus. An optional show can be left out; the week goes on. Replay with free camera, photo
-mode and share code are open.
+beat for a bonus. An optional show can be left out; the week goes on. After it
+the night can be seen again from anywhere, see [Replay](#replay).
 
 The first show is 60 seconds long with 3 mortar batteries. An entry on the line of time is one
 shell or a volley of 3 or 5 of the same design side by side. Up to 44 entries and 120 shells fit
@@ -146,6 +146,31 @@ gold) and two in colours nobody else has (teal, violet). A battery needs 1.5 s t
 at most three burned at once and the first show was no high point. Everything is still placed by
 the player; one press fires a whole volley. Firing by hand has a wide window and missing costs
 nothing: the fuse lights by itself.
+
+### Replay
+
+Every show can be seen again right after it, and every kept one at any time: stop, turn time back
+and forth, four speeds down to a tenth, and a camera that flies over the bay (keys, mouse, pad),
+from the water up to 170 metres. Two kinds of photographs, saved as PNG in the pictures folder:
+what is on the screen, and a long exposure of 2.6 seconds in which every spark draws its whole way.
+Fired by hand, the replay keeps what the hand did early or late.
+
+## Open Bay
+
+The menu offers it once the story has ended, and a new story takes nothing away from it. Nobody
+waits, nothing runs out, nobody pays.
+
+- **The box** holds every shell of the story and up to 120 own ones. Picking a photograph sends the
+  shell up beside the board. A shell can go back on the bench, get another of 60 names, be thrown
+  away, or become a code.
+- **Shows**: six launch places, 30 to 120 seconds, 3 to 7 mortars, four seasons. Up to 40 are kept.
+- **Theme of the week**: 26 of them, spoken by the people of the town, one for each week of the
+  real calendar and the same for everybody. Meeting it is said in a line. Nothing is lost by
+  leaving it alone.
+- **Codes**: one line of text for a shell (under 4000 letters even when it is full) or a whole show
+  with its shells. The friend sees the same bloom, spark by spark. Codes go through the clipboard,
+  no account and no server. A code is checked as if an enemy had written it
+  ([architecture](architecture.md#share-codes)).
 
 ## People and story
 
@@ -251,5 +276,9 @@ and under 1 ms CPU.
 Week one: evening 1 Marta (baker) and the twins, evening 2 Edvin (fisher) and Ada (teacher),
 evening 3 Anselm (widower) and Ines (ferry captain), evening 4 the show.
 
-First week complete (6 commissions, first show), about 60 minutes, free mode with 3 star
-families. Progress carries over to the full game.
+First week complete (6 commissions, first show), about 60 minutes. Then a letter says that the
+demo ends here and how it goes on, while the shells of the week go up once more. The open bay is
+there with three star families (peony, chrysanthemum, willow) and the tools of the first week, five
+themes, and codes from friends work, whatever is in them. The story is saved at the next evening,
+so the full game goes on exactly there; its own open bay waits for the end of its story, and what
+was made in the demo is then in the box.

@@ -23,6 +23,9 @@ var week: int = 0:
 	set(value):
 		week = value
 		_wish = null
+## True when only the demo has opened it so far. The full game keeps what is in it and opens it
+## again after its own story.
+var is_foretaste: bool = false
 ## True in the demo: fewer parts.
 var is_small: bool = false
 ## What the last shell was to the theme of the week. Null when none was made since the door opened.
@@ -48,14 +51,20 @@ func _init(in_demo: bool = false) -> void:
 
 ## What the save file needs so that the bay is open from now on: the shells of the story that
 ## has just ended, and the workshop as it looks by now. Own shells and shows stay.
-static func opened_by(story: Campaign, before: Dictionary) -> Dictionary:
+static func opened_by(story: Campaign, before: Dictionary, in_demo: bool = false) -> Dictionary:
 	var result: Dictionary = before.duplicate()
 	var whole: Dictionary = story.to_dict()
 	var kept: Dictionary = {}
 	for key: String in ["recipes", "verdicts", "comforts"]:
 		kept[key] = whole[key]
 	result["story"] = kept
+	result["foretaste"] = in_demo and (before.is_empty() or Fields.flag(before, "foretaste"))
 	return result
+
+
+## Whether a save file lets the player in.
+static func is_open(data: Dictionary, in_demo: bool) -> bool:
+	return not data.is_empty() and (in_demo or not Fields.flag(data, "foretaste"))
 
 
 ## Lets the shells of a story into the box and hangs its keepsakes on the wall.
@@ -317,6 +326,7 @@ func to_dict() -> Dictionary:
 		"nights": book.to_codes(),
 		"met": met,
 		"story": _story,
+		"foretaste": is_foretaste,
 	}
 
 
@@ -324,6 +334,7 @@ func to_dict() -> Dictionary:
 static func open(data: Dictionary, in_demo: bool) -> OpenBay:
 	var result: OpenBay = OpenBay.new(in_demo)
 	result._invite(Fields.table(data, "story"))
+	result.is_foretaste = Fields.flag(data, "foretaste")
 	for row: Variant in Fields.list(data, "shells"):
 		if row is Dictionary and result.recipes.size() < MOST_SHELLS:
 			var stored: Dictionary = row

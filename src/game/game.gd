@@ -123,8 +123,9 @@ func _to_menu() -> void:
 
 
 func _on_moved() -> void:
-	if campaign.phase == Campaign.Phase.CREDITS:
-		Save.data["bay"] = OpenBay.opened_by(campaign, Fields.table(Save.data, "bay"))
+	if campaign.phase == Campaign.Phase.CREDITS or _is_demo_over():
+		var before: Dictionary = Fields.table(Save.data, "bay")
+		Save.data["bay"] = OpenBay.opened_by(campaign, before, Platform.entitlements.is_demo())
 	store()
 	_show_stage()
 
@@ -134,6 +135,14 @@ func _on_touched() -> void:
 	_since_change = 0.0
 
 
+## The demo ends with its first show. The story itself already stands at the next evening, so the
+## full game goes on from there.
+func _is_demo_over() -> bool:
+	if not Platform.entitlements.is_demo() or campaign.is_open_bay():
+		return false
+	return campaign.evening > OpenBay.DEMO_EVENING
+
+
 func _show_stage() -> void:
 	if stage != null:
 		stage.queue_free()
@@ -141,7 +150,8 @@ func _show_stage() -> void:
 	world.workshop.furnishing.show_story(campaign)
 	world.bay.set_gifts(campaign.goods)
 	world.bay.set_season(Season.snow(campaign), Season.ice(campaign))
-	stage = _stages[campaign.phase].new(world, campaign)
+	var next: GDScript = DemoEndStage if _is_demo_over() else _stages[campaign.phase]
+	stage = next.new(world, campaign)
 	stage.set_meta(&"phase", campaign.phase)
 	stage.overlay_wanted.connect(open_overlay)
 	_root.add_child(stage)

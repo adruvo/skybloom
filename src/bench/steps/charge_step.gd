@@ -25,7 +25,7 @@ func enter() -> void:
 	view.put("Scoop", Vector3(0.2, 0.42, 0.0))
 	view.draw_stars()
 	_fill = MeshInstance3D.new()
-	_fill.mesh = _heap()
+	_fill.mesh = heap()
 	_fill.material_override = Materials.named("hull")
 	view.add_child(_fill)
 	_grains = _stream()
@@ -98,7 +98,7 @@ func _stop() -> void:
 
 
 ## A slightly domed disc with a rough top.
-func _heap() -> ArrayMesh:
+static func heap() -> ArrayMesh:
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings: int = 14
@@ -118,7 +118,7 @@ func _heap() -> ArrayMesh:
 			var inner: int = ring * sides
 			var outer: int = (ring + 1) * sides
 			for corner: int in [
-				inner + side, outer + next, outer + side, inner + side, inner + next, outer + next
+				inner + side, outer + side, outer + next, inner + side, outer + next, inner + next
 			]:
 				tool.add_index(corner)
 	tool.generate_normals()

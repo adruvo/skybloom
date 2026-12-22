@@ -2,6 +2,9 @@ class_name CasingStep
 extends BenchStep
 ## Pick the size: the halves stand in a row, the chosen one moves to the middle.
 
+## Height above the bench at which the hand points at a casing.
+const POINTED: float = 0.1
+
 var _row: Array[int] = []
 var _models: Array[MeshInstance3D] = []
 
@@ -48,7 +51,7 @@ func hover(delta: float) -> void:
 
 
 func press() -> void:
-	var at: Vector3 = view.on_plane(0.1)
+	var at: Vector3 = view.on_plane(POINTED)
 	var best: int = -1
 	var nearest: float = 0.24
 	for index: int in _models.size():
@@ -72,8 +75,16 @@ func handle(event: InputEvent) -> bool:
 			var index: int = posmod(_row.find(view.state.design.casing) + way, _row.size())
 			if view.state.choose_casing(_row[index]):
 				Audio.play_sfx(&"wood_tap", 0.06)
+				_point_at(index)
 			return true
 	return false
+
+
+## The hand goes along with the keys, so that the next press means the casing that was lifted.
+func _point_at(index: int) -> void:
+	var camera: Camera3D = view.get_viewport().get_camera_3d()
+	var middle: Vector3 = _place(index) + Vector3(0.0, POINTED, 0.0)
+	view.pointer.place(camera.unproject_position(view.to_global(middle)))
 
 
 func _place(index: int) -> Vector3:

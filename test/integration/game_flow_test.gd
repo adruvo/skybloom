@@ -124,6 +124,23 @@ func test_the_same_key_goes_round_all_casings() -> void:
 	assert_int(bench.design.casing).is_equal(first)
 
 
+## What was lifted with a key or the D-pad is what the next press takes, wherever the hand was.
+func test_the_lifted_casing_is_the_one_that_is_used() -> void:
+	var story: Campaign = Campaign.new()
+	story.go_on()
+	story.go_on()
+	story.stock.add_casings(Casings.Id.FOUR, 1)
+	Save.data["story"] = story.to_dict()
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	var bench: BenchState = _game(runner).campaign.bench
+	await _key(runner, KEY_C)
+	assert_int(bench.design.casing).is_equal(Casings.Id.FOUR)
+	await _key(runner, KEY_SPACE)
+	assert_int(bench.design.casing).is_equal(Casings.Id.FOUR)
+	assert_int(bench.step).is_equal(BenchState.Step.STARS)
+
+
 func _key(runner: GdUnitSceneRunner, key: Key) -> void:
 	runner.simulate_key_pressed(key)
 	await runner.await_input_processed()

@@ -1,29 +1,13 @@
 # Plan
 
 What is open up to 1.0. Something that is not finished is not in the build.
-Milestones 1 (the first week) and 2, first half (seasons one and two), are in the build.
+All four seasons with their ending are in the build: 76 commissions, 12 shows, every casing up to
+12 inch, shells in shells, seven mortars and shows of 120 seconds.
 
 ## Open for 1.0
 
-### The craft
-- The 12 inch casing and shells in shells (secondary breaks). The table holds the numbers of the
-  casing; nobody sells it.
-- Symmetry disc and more mortars than the fifth one as things to buy.
-- Something to save for from the fifth week on: a good player has bought every comfort by then and
-  ends season two with 1800 crowns ([curve](gdd.md#length-and-money)).
-
-### The story
-- Seasons three and four: about 40 more commissions, 3 more people, one more story show, five
-  more optional ones, the rest of Ilse's pages. What happens in them is written in
-  [story.md](story.md).
-- Places to launch from: hill, lighthouse, castle ruin.
-
 ### The show
-- Shows of up to 120 seconds with up to 7 mortars, free camera replay, photo mode, share codes.
-
-### Look and sound
-The [art bible](art-bible.md#gaps-found) says where to look for each of these.
-- The shelves of the store repeat the same few goods past the star jars.
+- Free camera replay, photo mode, share codes.
 
 ### After the story
 - Open Bay: free mode, all parts, weekly theme. The demo gets free mode with three families.

@@ -15,7 +15,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
 from furniture import barrel, coil, crate, rack  # noqa: E402
 
-WIDE = 4.6  # goods stand between 0 and here
+BAYS = 10
+WIDE = 7.827  # goods stand between 0 and here
 EDGE = 1.7  # wall beyond both ends
 WALL = 1.0
 LEVELS = (0.86, 1.24, 1.56, 1.88)
@@ -34,17 +35,17 @@ def build_room():
     part.box((long, 4.2, 0.08), (middle, -0.9, 2.74), "dark_oak", 0.01)
     for x in (left - 0.05, right + 0.05):
         part.box((0.1, 4.2, 2.8), (x, -0.9, 1.4), "whitewash", 0.01)
-    for index in range(7):
-        x = -0.12 + index * (WIDE + 0.24) / 6
+    for index in range(BAYS + 1):
+        x = -0.12 + index * (WIDE + 0.24) / BAYS
         part.box((0.055, 0.3, 2.35), (x, WALL - 0.15, 1.175), "dark_oak", 0.01)
         part.box((0.11, 4.0, 0.14), (x, -0.9, 2.63), "dark_oak", 0.015)
     part.box((WIDE + 0.5, 0.36, 0.09), (WIDE / 2, WALL - 0.18, 2.36), "dark_oak", 0.02)
     rack(part, (WIDE / 2, WALL, 0), WIDE + 0.24, LEVELS, 0.27)
     # Drawers under the lowest board.
-    for index in range(12):
-        x = 0.06 + index * (WIDE - 0.12) / 11
+    for index in range(BAYS * 2):
+        x = 0.06 + index * (WIDE - 0.12) / (BAYS * 2 - 1)
         for z in (0.25, 0.62):
-            part.box((WIDE / 12 - 0.03, 0.04, 0.3), (x, WALL - 0.25, z), "oak", 0.01)
+            part.box((WIDE / (BAYS * 2) - 0.03, 0.04, 0.3), (x, WALL - 0.25, z), "oak", 0.01)
             part.lathe([(0, 0), (0.012, 0.002), (0.016, 0.014), (0.01, 0.022), (0, 0.024)], (x, WALL - 0.27, z), "brass", 12, (90, 0, 0))
     part.done()
 
@@ -55,8 +56,8 @@ def build_counter():
     middle, long = (left + right) / 2, right - left
     part.box((long, 0.5, 0.055), (middle, -0.18, COUNTER - 0.028), "bench", 0.012)
     part.box((long, 0.04, COUNTER - 0.06), (middle, -0.38, (COUNTER - 0.06) / 2), "paint_green", 0.008)
-    for index in range(13):
-        part.box((0.06, 0.055, COUNTER - 0.06), (left + 0.1 + index * (long - 0.2) / 12, -0.385, (COUNTER - 0.06) / 2), "dark_oak", 0.01)
+    for index in range(21):
+        part.box((0.06, 0.055, COUNTER - 0.06), (left + 0.1 + index * (long - 0.2) / 20, -0.385, (COUNTER - 0.06) / 2), "dark_oak", 0.01)
     part.done()
 
 
@@ -154,7 +155,7 @@ def build_moving():
         box.tube([(x - c, y - s, 0.02), (x, y, rng.uniform(0.035, 0.055)), (x + c, y + s, 0.02)], 0.0016, "rope", 4)
     box.done()
     tag = kit.Part("StoreTag")
-    tag.box((0.085, 0.003, 0.04), (0, 0, 0), "paper", 0.0008, (-14, 0, 0), 1)
+    tag.box((0.092, 0.003, 0.05), (0, 0, 0), "paper", 0.0008, (-14, 0, 0), 1)
     tag.done()
 
 

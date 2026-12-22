@@ -18,6 +18,8 @@ from bench_life import build_life  # noqa: E402
 from bench_tools import build_choices, build_tools  # noqa: E402
 from comforts import build_comforts  # noqa: E402
 from early_days import build_leftovers, build_old_things  # noqa: E402
+from late_keepsakes import build_late_keepsakes  # noqa: E402
+from machines import build_machines  # noqa: E402
 from furniture import barrel, build_jar, coil, crate, rack  # noqa: E402
 from shell_parts import build_pellets, build_shell  # noqa: E402
 
@@ -186,7 +188,9 @@ def main():
     build_shelves(rng)
     build_jar()
     build_keepsakes()
+    build_late_keepsakes()
     build_comforts()
+    build_machines()
     build_life(rng)
     build_shell()
     build_pellets()

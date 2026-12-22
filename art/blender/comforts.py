@@ -1,5 +1,5 @@
 """Things for the workshop that can be bought: they stand on the shelf of the store first and
-in the workshop later. The names end in the ids of src/data/comforts.gd. Every origin is the
+in the workshop later. The names end in the ids of src/data/goods.gd. Every origin is the
 middle of the bottom, so the game can put them on any board."""
 
 import math

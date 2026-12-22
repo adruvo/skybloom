@@ -21,6 +21,9 @@ func play() -> void:
 	await _hands.wait(1.2)
 	await _shoot("empty")
 	var stage: PlanStage = _eyes.game().stage
+	# A run that goes on where another one stopped finds its half of the programme.
+	if not _eyes.campaign().programme.cues.is_empty():
+		await _hands.click_button(_eyes.game(), "PLAN_CLEAR")
 	await _compose(stage)
 	await _shoot("plan")
 	await _hands.key(KEY_HOME)
@@ -44,6 +47,19 @@ func _shoot(what: String) -> void:
 	await _eyes.shot.call("%s_%s" % [_name, what])
 
 
+## Turns the wheel to the board with this photograph on it and picks it.
+func _take_card(cards: PlanCards, recipe: int) -> void:
+	for button: MouseButton in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		for turn: int in cards.pages():
+			if cards.on_page().has(recipe):
+				break
+			var over: Vector2 = _eyes.on_control(cards, cards.size * 0.5)
+			await _hands.mouse(over, true, button)
+			await _hands.mouse(over, false, button)
+	var place: int = cards.on_page().find(recipe)
+	await _hands.click(_eyes.on_control(cards, cards.place_of(maxi(place, 0)).get_center()))
+
+
 func _compose(stage: PlanStage) -> void:
 	var story: Campaign = _eyes.campaign()
 	var goal: ShowProgramme = story.new_programme()
@@ -51,8 +67,7 @@ func _compose(stage: PlanStage) -> void:
 	var board: PlanBoard = stage.board
 	for cue: ShowProgramme.Cue in goal.cues:
 		if board.chosen != cue.recipe:
-			var card: Vector2 = stage.cards.place_of(cue.recipe).get_center()
-			await _hands.click(_eyes.on_control(stage.cards, card))
+			await _take_card(stage.cards, cue.recipe)
 		await _hands.click(_eyes.on_control(board, board.spot(cue.at, cue.mortar)))
 		for turn: int in ShowProgramme.VOLLEYS.size():
 			if board.volley == cue.volley:

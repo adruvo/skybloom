@@ -54,7 +54,8 @@ func _evening(evening: int) -> void:
 		await eyes.shot.call("page_%d" % (evening + 1))
 		await _hands.key(KEY_ENTER)
 	if not Calendar.show_of(evening).is_empty():
-		await _show.play()
+		if eyes.campaign().phase != Campaign.Phase.WEEK_END:
+			await _show.play()
 		return
 	if eyes.campaign().phase != Campaign.Phase.SHOP:
 		for visit: int in range(eyes.campaign().visit, Calendar.visits(evening).size()):

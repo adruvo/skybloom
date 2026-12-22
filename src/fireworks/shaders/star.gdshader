@@ -17,6 +17,8 @@ global uniform float flash_limit;
 uniform float crowd = 0.0;
 // Light of a head compared with one star that flies alone; tails follow it part of the way.
 uniform float heads = 1.0;
+// 1 when far more shells burn than any eye can tell apart. Only calm mode gives way to it.
+uniform float flood = 0.0;
 
 const float SMALLEST_PIXELS = 1.25;
 const float HEAD_REACH = 2.6;
@@ -179,6 +181,7 @@ const float CROWD_RISE = 0.35;
 const float CALM_SWELL = 1.6;
 const float CALM_HEAD = 0.32;
 const float CALM_LIGHT = 0.21;
+const float CALM_FLOOD = 0.6;
 
 // Burning is never even: two slow waves, a quick one, and a star about to die sputters.
 float flicker(float t) {
@@ -247,7 +250,7 @@ vec3 tail() {
 float calm_level() {
 	float slow = min(CALM_SWELL, 0.45 * (life.y - life.x));
 	float swell = smoothstep(0.0, slow, life.z - life.x);
-	return mix(CALM_LIGHT * swell, 1.0, flash_limit);
+	return mix(CALM_LIGHT * swell * mix(1.0, CALM_FLOOD, flood), 1.0, flash_limit);
 }
 
 void fragment() {

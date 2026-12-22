@@ -3,6 +3,7 @@ extends Node
 ## sequences, any colour. Run: godot --path . --resolution 1280x720 -- --lab=families
 ##   finale     sixty shells                          show    the first show, most of all its end
 ##   calm       the finale in photosensitivity mode
+##   midsummer  the end of the last show, then the same in photosensitivity mode
 ##   single     small shells as the game frames them
 ##   bay        the bay from every place outside     and those of the stage lab
 ##   seasons    the bay in autumn, snow and ice, and the three views of a reaction
@@ -63,6 +64,8 @@ func _ready() -> void:
 		await _seasons()
 	elif argument == "finale":
 		await _finale("finale")
+	elif argument == "midsummer":
+		await _midsummer()
 	elif argument == "calm":
 		Settings.use_path("user://look_lab.cfg")
 		Settings.set_photosensitive(true)
@@ -207,6 +210,19 @@ func _finale(label: String) -> void:
 	Finale.launch(_bay.sky, 60)
 	for frame: int in 8:
 		await _shot(4.0 + 1.7 * float(frame), "%s_%02d" % [label, frame])
+
+
+## Two hundred shells in ten seconds: what the player is saving for.
+func _midsummer() -> void:
+	Settings.use_path("user://look_lab.cfg")
+	_rig.cut_to("crowd")
+	LastShow.launch(_bay.sky)
+	for calm: bool in [false, true]:
+		Settings.set_photosensitive(calm)
+		_bay.sky.calm = calm
+		for frame: int in 6:
+			var label: String = "midsummer_calm" if calm else "midsummer"
+			await _shot(LastShow.FINALE.x + 2.2 * float(frame + 1), "%s_%d" % [label, frame])
 
 
 func _shot(time: float, label: String) -> void:

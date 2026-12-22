@@ -27,6 +27,8 @@ const FULL: float = 16.0
 const CROSSING: float = 5.0
 const PACKED: float = 20.0
 const DIMMEST: float = 0.34
+## From so many shells to so many the tails cross each other everywhere, too.
+const FLOOD: Vector2 = Vector2(36.0, 80.0)
 const HALO_REACH: float = 2.6
 const POINTS: Array[float] = [0.35, 0.7, 1.0]
 ## Points of light that may burn at once. Laid stars are always drawn, only what BloomBuffer
@@ -38,6 +40,8 @@ const SKY_LAYER: int = 1 << 1
 const SMOKE_LAYER: int = 1 << 3
 const HALO_LIGHT: float = 0.02
 const SMOKE_LIGHT: float = 0.75
+## Stars are dimmer in calm mode; smoke as bright as ever would lie over them as grey haze.
+const CALM_SMOKE_LIGHT: float = 0.34
 
 var time: float = 0.0:
 	set = set_time
@@ -165,7 +169,9 @@ func set_time(value: float) -> void:
 			if time > flight.ends_at():
 				_flights.remove_at(index)
 	_star_material.set_shader_parameter(&"crowd", crowding())
-	_star_material.set_shader_parameter(&"heads", _head_light())
+	var burning: float = float(_burning())
+	_star_material.set_shader_parameter(&"heads", _head_light(burning))
+	_star_material.set_shader_parameter(&"flood", smoothstep(FLOOD.x, FLOOD.y, burning))
 	for pool: ShellPool in [_stars, _crowd_stars, _smoke]:
 		pool.upload()
 	_measure()
@@ -221,8 +227,8 @@ func _burning() -> int:
 	return burning
 
 
-func _head_light() -> float:
-	return lerpf(1.0, DIMMEST, smoothstep(CROSSING, PACKED, float(_burning())))
+static func _head_light(burning: float) -> float:
+	return lerpf(1.0, DIMMEST, smoothstep(CROSSING, PACKED, burning))
 
 
 ## Adds up the light and picks the brightest bursts. Only those light smoke and air.
@@ -257,7 +263,7 @@ func _light_air() -> void:
 		var flight: Flight = _bright[index]
 		var light: Vector3 = Vector3(flight.light.r, flight.light.g, flight.light.b)
 		places[index] = flight.burst_place()
-		lights[index] = light * SMOKE_LIGHT
+		lights[index] = light * (CALM_SMOKE_LIGHT if calm else SMOKE_LIGHT)
 		glows[index] = light * share
 		radii[index] = flight.bloom.radius * HALO_REACH
 	_smoke_material.set_shader_parameter(&"burst_place", places)

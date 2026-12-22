@@ -13,6 +13,8 @@ var lights: int = 0
 ## Light it gives at the time the sky shows, and how bright that looks. Set by FireworkSky.
 var light: Color = Color(0.0, 0.0, 0.0)
 var brightness: float = 0.0
+## The same without the flash, as an eye gets used to it.
+var steady: float = 0.0
 
 
 func _init(shell: Bloom, place: Vector3, at: float) -> void:
@@ -45,8 +47,10 @@ func is_seen_at(time: float) -> bool:
 ## calm is the photosensitivity mode: the light swells instead of flashing.
 func measure(time: float, calm: bool) -> void:
 	var since: float = time - launched
-	light = bloom.soft_light_at(since) if calm else bloom.light_at(since)
+	var soft: Color = bloom.soft_light_at(since)
+	light = soft if calm else bloom.light_at(since)
 	brightness = light.get_luminance()
+	steady = soft.get_luminance()
 
 
 ## When the last spark is out. The smoke stays longer.

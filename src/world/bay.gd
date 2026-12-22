@@ -181,7 +181,7 @@ func set_time(time: float) -> void:
 	_lights.follow(sky)
 	_carousel.rotation.y = fmod(time / CAROUSEL_TURN, 1.0) * TAU
 	# The eye closes a little when the sky gets bright, so a finale keeps its colours.
-	_world.environment.tonemap_exposure = Night.EXPOSURE * adaptation(sky.total_light())
+	_world.environment.tonemap_exposure = Night.EXPOSURE * adaptation(sky.steady_light())
 
 
 ## Share of the normal exposure for the light in the sky (1 is one full six inch shell).

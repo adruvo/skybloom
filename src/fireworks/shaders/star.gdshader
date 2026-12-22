@@ -15,6 +15,8 @@ global uniform float flash_limit;
 // 0 a few shells, 1 a sky full of them. Then everything that nobody can tell apart any more
 // gives way: the second layer of sparks, the outer glow of the heads, long tails of faint stars.
 uniform float crowd = 0.0;
+// Light of a head compared with one star that flies alone; tails follow it part of the way.
+uniform float heads = 1.0;
 
 const float SMALLEST_PIXELS = 1.25;
 const float HEAD_REACH = 2.6;
@@ -172,7 +174,6 @@ float strobe_level(float hz) {
 
 // Share of the break flash that is left when the sky is full: sixty of them would be a strobe.
 const float CROWD_FLASH = 0.15;
-const float CROWD_HEAD = 0.78;
 // Seconds a break needs to reach full light in a full sky.
 const float CROWD_RISE = 0.35;
 const float CALM_SWELL = 1.6;
@@ -214,7 +215,7 @@ vec3 head() {
 		light *= mix(0.12, 1.0, flash_limit);
 	}
 	// Calm: many heads crossing one place blink there, however steady each of them is.
-	light *= mix(CALM_HEAD, mix(1.0, CROWD_HEAD, crowd), flash_limit);
+	light *= mix(CALM_HEAD, heads, flash_limit);
 	return light * edge * shape.z * head_level * life.w;
 }
 
@@ -238,7 +239,7 @@ vec3 tail() {
 		vec3 grain = mix(mix(colour, HOT_GRAIN, 0.22), mix(colour, vec3(1.0), 0.12) * COLD_GRAIN, cold);
 		light += grain * sum * smoothstep(0.0, 0.25, fresh) * 1.35;
 	}
-	return light * lit * head_level * life.w;
+	return light * lit * head_level * life.w * mix(1.0, heads, 0.6 * flash_limit);
 }
 
 // Photosensitivity mode: a hundred stars leaving one point are a flash even when each is

@@ -22,6 +22,11 @@ const CROWD: int = 16
 ## So many shells burning at one moment begin to fill the sky, and so many fill it.
 const FILLING: float = 7.0
 const FULL: float = 16.0
+## Many heads crossing one place blink there. So many shells begin to dim them, so many dim them
+## all the way, down to this share.
+const CROSSING: float = 5.0
+const PACKED: float = 20.0
+const DIMMEST: float = 0.34
 const HALO_REACH: float = 2.6
 const POINTS: Array[float] = [0.35, 0.7, 1.0]
 ## Points of light that may burn at once. Laid stars are always drawn, only what BloomBuffer
@@ -51,6 +56,7 @@ var _halo_material: ShaderMaterial
 var _flights: Array[Flight] = []
 var _bright: Array[Flight] = []
 var _total: float = 0.0
+var _steady: float = 0.0
 
 
 func _init() -> void:
@@ -152,6 +158,7 @@ func set_time(value: float) -> void:
 			if time > flight.ends_at():
 				_flights.remove_at(index)
 	_star_material.set_shader_parameter(&"crowd", crowding())
+	_star_material.set_shader_parameter(&"heads", _head_light())
 	for pool: ShellPool in [_stars, _crowd_stars, _smoke]:
 		pool.upload()
 	_measure()
@@ -177,6 +184,11 @@ func total_light() -> float:
 	return _total
 
 
+## The same as an eye gets used to it: without the flash of every break.
+func steady_light() -> float:
+	return _steady
+
+
 func _brighter(a: Flight, b: Flight) -> bool:
 	return a.brightness > b.brightness
 
@@ -191,22 +203,32 @@ func _let_hear(flight: Flight, before: float) -> void:
 
 ## 0 for a few shells, 1 for a sky full of them.
 func crowding() -> float:
+	return smoothstep(FILLING, FULL, float(_burning()))
+
+
+func _burning() -> int:
 	var burning: int = 0
 	for flight: Flight in _flights:
 		if time >= flight.burst_time() and time <= flight.stars_end_at():
 			burning += 1
-	return smoothstep(FILLING, FULL, float(burning))
+	return burning
+
+
+func _head_light() -> float:
+	return lerpf(1.0, DIMMEST, smoothstep(CROSSING, PACKED, float(_burning())))
 
 
 ## Adds up the light and picks the brightest bursts. Only those light smoke and air.
 func _measure() -> void:
 	_total = 0.0
+	_steady = 0.0
 	_bright.clear()
 	for flight: Flight in _flights:
 		if not flight.is_seen_at(time):
 			continue
 		flight.measure(time, calm)
 		_total += flight.brightness
+		_steady += flight.steady
 		if flight.brightness > 0.0005:
 			_bright.append(flight)
 	_bright.sort_custom(_brighter)

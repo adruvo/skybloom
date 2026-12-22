@@ -13,8 +13,10 @@ const OUT_DIR: String = "res://out/autoplay"
 const LONGEST: float = 1500.0
 const LONGEST_ON_PROCESSOR: float = 20000.0
 const LONGEST_STORY: float = 14000.0
-## Longest wait for a screen; software rendering draws about one picture a second.
+## Longest wait for a screen. Without a graphics card one picture takes a second, and the first
+## one of a new place much longer.
 const PATIENCE: float = 30.0
+const PATIENCE_ON_PROCESSOR: float = 300.0
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
 
@@ -23,6 +25,7 @@ var argument: String = "week"
 
 var _hands: PlayerHands = PlayerHands.new()
 var _shot_index: int = 0
+var _patience: float = PATIENCE
 var _failed: bool = false
 
 
@@ -48,6 +51,7 @@ func _ready() -> void:
 	if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_CPU:
 		Settings.set_quality(FireworkSky.Quality.LOW)
 		longest = LONGEST_ON_PROCESSOR
+		_patience = PATIENCE_ON_PROCESSOR
 	Save.use_path(SAVE_PATH)
 	# The menu was built with the save of this machine; it has to look again.
 	SceneRouter.go_to_menu()
@@ -173,7 +177,7 @@ func _expect_scene(scene_name: String) -> void:
 	var there: Callable = func() -> bool:
 		var scene: Node = get_tree().current_scene
 		return scene != null and scene.name == scene_name and not SceneRouter.is_transitioning
-	if not await _hands.until(there, PATIENCE):
+	if not await _hands.until(there, _patience):
 		_fail("expected scene %s" % scene_name)
 
 
@@ -181,7 +185,7 @@ func _expect_node(node_name: String) -> void:
 	var there: Callable = func() -> bool:
 		var scene: Node = get_tree().current_scene
 		return scene != null and scene.find_child(node_name, true, false) != null
-	if not await _hands.until(there, PATIENCE):
+	if not await _hands.until(there, _patience):
 		_fail("expected node %s on screen" % node_name)
 
 
@@ -190,7 +194,7 @@ func _expect_rest() -> void:
 	var still: Callable = func() -> bool:
 		var game: Game = get_tree().current_scene as Game
 		return game != null and not game.world.rig.is_gliding()
-	if not await _hands.until(still, PATIENCE):
+	if not await _hands.until(still, _patience):
 		_fail("the camera never came to rest")
 
 

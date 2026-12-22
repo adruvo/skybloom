@@ -57,9 +57,10 @@ in photosensitivity mode no place at all with more than 3.
 | | Finale of the bench | End of the first show | Finale over snow | Show over snow |
 |---|---|---|---|---|
 | Photosensitivity mode | nowhere more than 2 | nowhere more than 3 | nowhere more than 3 | nowhere more than 3 |
-| Normal light | 1.9 percent, up to 7 | 2.2 percent, up to 6 | 1.9 percent, up to 6 | 2.4 percent, up to 6 |
+| Normal light | 1.7 percent, up to 6 | 2.2 percent, up to 7 | 1.7 percent, up to 6 | 2.2 percent, up to 7 |
 
-In a crowded sky strobes glimmer instead of blinking and breaks rise in a third of a second. Snow
+In a crowded sky strobes glimmer instead of blinking, breaks rise in a third of a second and heads
+give way (`FireworkSky`): brighter shells of the bench had brought the show to 3.9 percent. Snow
 throws every burst back; in photosensitivity mode it does so about half as much. The check is our
 own measurement, not a certified test (for example Harding), which is open for 1.0.
 

@@ -231,7 +231,8 @@ The sky is a pure function of time (`FireworkSky.set_time`), drawn by
 - Smoke (`smoke.gdshader`): noise-shaped puffs, 5 / 9 / 14 per shell by quality, dense enough to see, lit by the 8
   brightest bursts, so old smoke glows in the colour of the next shell; dark `#05090D` otherwise.
 - Crowding: `crowd` 0 to 1 (7 shells start to fill the sky, 16 fill it) shortens faint tails,
-  narrows tails to 80 %, cuts the break flash to 15 % and the outer head reach to 60 %.
+  narrows tails to 80 %, cuts the break flash to 15 % and the outer head reach to 60 %;
+  from 5 to 20 burning shells heads dim to 34 %, tails to 60 % (`FireworkSky._head_light`).
 - Flash limit: global `flash_limit` 1 normal, 0 in photosensitivity mode. Calm mode: no strobe,
   break flash at 1.2 %, heads at 32 %, stars swell over up to 1.6 s to 21 % light, glitter without
   the spark, scene lights swell instead of flashing; snow and ice throw back 55 %.

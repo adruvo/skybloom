@@ -83,7 +83,7 @@ static func first_shell() -> ShellDesign:
 ## Handfuls of everything she ever scraped out of the oven.
 static func bakery_drawer() -> Stock:
 	return tin(
-		Casings.Id.SIX,
+		Casings.Id.EIGHT,
 		{
 			star(StarFamilies.Id.PEONY, StarColours.Id.AMBER): 52,
 			star(StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.ORANGE): 52,

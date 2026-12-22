@@ -103,7 +103,8 @@ func _is_on_stars(place: Vector3) -> bool:
 
 
 func _is_free(place: Vector3, gap: float) -> bool:
-	if InnerShells.covers(_design, place):
+	# The hand passes most places again and again, and the engine is quicker at finding equals.
+	if points().has(place) or InnerShells.covers(_design, place):
 		return false
 	for other: Vector3 in points():
 		if other.distance_squared_to(place) < gap * gap:

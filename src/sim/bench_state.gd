@@ -107,14 +107,20 @@ func lay(
 	if tool == Catalogue.Tool.SHELL:
 		return _lay_shells(BenchGeometry.on_layer(BenchGeometry.Layer.PLATE, point), folds)
 	var laid: int = 0
+	# Counting what is used means looking at every star, so it is only done when one was laid.
+	var left: int = left_of(kind)
+	var half: OpenHalf = _half()
 	if tool == Catalogue.Tool.HAND:
-		laid = _half().lay(BenchGeometry.on_layer(layer, point), layer, kind, folds, left_of(kind))
+		laid = half.lay(BenchGeometry.on_layer(layer, point), layer, kind, folds, left)
 	else:
 		var on: BenchGeometry.Layer = BenchGeometry.layer_for(tool, layer)
 		var reach: float = POUR_WIDTH if tool == Catalogue.Tool.POUR else SNAP
 		for slot: Vector3 in BenchGeometry.slots(tool, design.casing, on, ring):
 			if Vector2(slot.x, slot.z).distance_to(point) <= reach:
-				laid += _half().lay(slot, on, kind, folds, left_of(kind))
+				var more: int = half.lay(slot, on, kind, folds, left)
+				if more > 0:
+					laid += more
+					left = left_of(kind)
 	refused = Refusal.NONE if laid > 0 else _why_not(kind)
 	if laid > 0:
 		changed.emit()

@@ -63,6 +63,10 @@ How the bench is built (decided while building milestone 1):
   a price on looking would teach people to stop. Stock is used when the shell is handed over.
 - Amber and white peony stars and 3 inch casings are topped up every evening, so nobody can
   run out of money and be stuck (pillar 4).
+- Stars lie in trays, tools on a leather roll, layers on a brass gauge that shows the shell cut
+  open, repeats on a wheel with beads. The hand takes them from the bench with mouse, stick or
+  keys. A small panel with arrows does the same without aiming. Reason: two columns of buttons
+  made the craft feel like a form.
 - The store can be called from the bench. Reason: wishes name colours the shelf does not have
   yet, and walking back an evening would be a punishment.
 

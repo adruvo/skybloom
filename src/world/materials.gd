@@ -67,7 +67,7 @@ const TABLE: Dictionary[String, Array] = {
 	"oilskin": [NO_TEXTURE, Color("d29a22"), 1.0, 0.0, 0.0],
 	"book_blue": ["kraft", Color("33597a"), 0.3, 0.0, 0.0],
 	"book_red": ["kraft", Color("8a3226"), 0.3, 0.0, 0.0],
-	"crust": ["kraft", Color(1.5, 1.35, 1.1), 0.18, 0.0, 0.0],
+	"crust": ["kraft", Color(1.25, 1.12, 0.92), 0.18, 0.0, 0.0],
 	"hair_grey": ["cloth", Color("8d8680"), 0.06, 0.0, 0.0],
 	"hair_white": ["cloth", Color("dcd7cc"), 0.06, 0.0, 0.0],
 	"hair_copper": ["cloth", Color("a9502a"), 0.06, 0.0, 0.0],
@@ -96,6 +96,8 @@ const TABLE: Dictionary[String, Array] = {
 	"window_dark": [NO_TEXTURE, Color(0.05, 0.08, 0.1), 1.0, 0.0, 0.0],
 	"lamp": [NO_TEXTURE, Color(1.0, 0.68, 0.32), 1.0, 0.0, 7.0],
 	"paper_lamp": [NO_TEXTURE, Color(1.0, 0.56, 0.26), 1.0, 0.0, 3.2],
+	"chosen": [NO_TEXTURE, Color(1.0, 0.7, 0.32, 0.42), 1.0, 0.0, 1.1],
+	"chosen_bead": [NO_TEXTURE, Color(1.0, 0.62, 0.24), 1.0, 0.0, 1.6],
 	"beacon": [NO_TEXTURE, Color(1.0, 0.9, 0.7), 1.0, 0.0, 12.0],
 }
 

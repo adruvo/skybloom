@@ -104,3 +104,33 @@ func _key(runner: GdUnitSceneRunner, key: Key) -> void:
 	runner.simulate_key_pressed(key)
 	await runner.await_input_processed()
 	await runner.simulate_frames(2)
+
+
+func test_stars_and_tools_are_taken_from_the_bench_itself() -> void:
+	var story: Campaign = Campaign.new()
+	story.evening = 1
+	story.phase = Campaign.Phase.BENCH
+	Save.data["story"] = story.to_dict()
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	var view: BenchView = (_game(runner).stage as BenchStage).view
+	assert_bool(view.shelf.visible).is_false()
+	view.state.advance()
+	await runner.simulate_frames(3)
+	assert_bool(view.shelf.visible).is_true()
+	assert_int(view.shelf.items().size()).is_greater(view.kinds.size() + view.tools.size())
+	for kind: int in view.kinds:
+		view.shelf.hover(view.shelf.place_of_kind(kind), 0.1)
+		assert_str(view.shelf.title()).is_equal(Ui.star_name(kind))
+		assert_bool(view.shelf.take()).is_true()
+		assert_int(view.kind).is_equal(kind)
+	for tool: int in view.tools:
+		view.shelf.hover(view.shelf.place_of_tool(tool as Catalogue.Tool), 0.1)
+		assert_bool(view.shelf.take()).is_true()
+		assert_int(view.tool).is_equal(tool)
+	view.shelf.hover(view.centre(), 0.1)
+	assert_bool(view.shelf.take()).is_false()
+	view.next_folds()
+	assert_int(view.folds).is_equal(BenchState.FOLDS[1])
+	view.step_folds(-1)
+	assert_int(view.folds).is_equal(BenchState.FOLDS[0])

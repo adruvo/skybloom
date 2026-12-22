@@ -4,8 +4,8 @@ extends Node3D
 ## looks over the pier to the bay, so everything outside is the real world.
 
 const MODEL: PackedScene = preload("res://assets/models/workshop.glb")
-## Where the workshop stands in the bay.
 const MOON_COLOUR: Color = Color(0.5, 0.72, 0.95)
+## Where the workshop stands in the bay.
 const PLACE: Vector3 = Vector3(0.0, 1.62, 24.0)
 const BENCH_TOP: Vector3 = Vector3(0.0, 0.95, 0.0)
 ## Things the bench brings out only when a step needs them.
@@ -23,6 +23,17 @@ const TOOLS: PackedStringArray = [
 	"Brush",
 	"MouldHeart",
 	"MouldStar",
+	"Template",
+	"CutterHeart",
+	"CutterStar",
+	"Tray",
+	"ToolRoll",
+	"Gauge",
+	"GaugeOuter",
+	"GaugeMiddle",
+	"GaugeCore",
+	"GaugePlate",
+	"Wheel",
 ]
 const LAMP_COLOUR: Color = Color(1.0, 0.76, 0.5)
 

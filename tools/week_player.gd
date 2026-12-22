@@ -81,7 +81,7 @@ func _pack(evening: int, name: String) -> void:
 	await _shot.call(name + "_casing")
 	await _hands.key(KEY_ENTER)
 	await _hands.wait(0.5)
-	await _choose(plan)
+	await _choose(plan, evening)
 	await _sweep(plan, name)
 	await _hands.key(KEY_ENTER)
 	await _step(BenchState.Step.CHARGE)
@@ -119,8 +119,17 @@ func _pack(evening: int, name: String) -> void:
 		_fail("no way to hand the shell over")
 
 
-## Tool, star and layer through the keys.
-func _choose(plan: SolverBot.Plan) -> void:
+## Picks tool and star up from the bench with the mouse on odd evenings, by keys on the others.
+func _choose(plan: SolverBot.Plan, evening: int) -> void:
+	if evening % 2 == 1:
+		var shelf: BenchShelf = _view().shelf
+		for place: Vector3 in [shelf.place_of_tool(plan.tool), shelf.place_of_kind(plan.kind)]:
+			await _hands.move_to(_seen_at(place))
+			await _hands.wait(0.2)
+			await _hands.click(_seen_at(place))
+		if _view().tool != plan.tool or _view().kind != plan.kind:
+			_fail("the shelf did not give what the hand took")
+			return
 	for turn: int in 40:
 		if _view().tool == plan.tool:
 			break
@@ -359,7 +368,12 @@ func _window_middle() -> Vector2:
 ## Window pixel over a place in the open bowl.
 func _on_screen(layer: BenchGeometry.Layer, point: Vector2) -> Vector2:
 	var view: BenchView = _view()
-	var place: Vector3 = view.centre() + BenchGeometry.on_layer(layer, point) * view.bowl()
+	return _seen_at(view.centre() + BenchGeometry.on_layer(layer, point) * view.bowl())
+
+
+## A place on the bench in window pixels.
+func _seen_at(place: Vector3) -> Vector2:
+	var view: BenchView = _view()
 	var at: Vector2 = view.get_viewport().get_camera_3d().unproject_position(view.to_global(place))
 	return view.get_viewport().get_screen_transform() * at
 

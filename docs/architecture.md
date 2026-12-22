@@ -14,7 +14,8 @@ src/store/      Entitlements: full game, demo, DLC.
 src/autoload/   Thin singletons that connect the layers to the engine.
 src/fireworks/  Draws blooms: star, smoke and halo shaders, light on the surroundings, sound delay.
 src/world/      Lantern Bay: town, water, workshop, people, the one camera.
-src/bench/      The craft bench: one class per step, the hand, the panels.
+src/bench/      The craft bench: one class per step, the hand, what lies about to
+                be taken (`BenchShelf`), the short panel (`BenchPanel`).
 src/story/      Page, visit, reaction, shop, notebook, end of the week.
 src/show/       Planning, running and judging the show night on screen.
 src/ui/         Theme, menu, settings, dialogs, widgets.

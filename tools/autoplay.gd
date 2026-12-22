@@ -35,9 +35,14 @@ func _ready() -> void:
 	Settings.use_path(SETTINGS_PATH)
 	Settings.set_language("en")
 	Save.use_path(SAVE_PATH)
+	# The menu was built with the save of this machine; it has to look again.
+	SceneRouter.go_to_menu()
 	add_child(_hands)
 	get_tree().create_timer(LONGEST).timeout.connect(_give_up)
 	await _menu()
+	if _failed:
+		get_tree().quit(1)
+		return
 	if argument == "smoke":
 		await _first_minutes()
 	else:

@@ -1,6 +1,6 @@
 class_name BenchHud
 extends Control
-## Everything around the bench: the wish on a slip, the steps, stars and tools, and the
+## Everything around the bench: the wish on a slip, the steps, what the hand holds, and the
 ## buttons that move the work on.
 
 signal test_requested
@@ -12,8 +12,7 @@ var _view: BenchView
 var _steps: HBoxContainer = Ui.row(8)
 var _help: Label = Ui.label("", &"", true)
 var _hints: HintBar = HintBar.new()
-var _palette: StarPalette
-var _tools: ToolPanel
+var _panel: BenchPanel
 var _cursor: BenchCursor
 var _undo: Button
 var _redo: Button
@@ -34,14 +33,10 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_cursor = BenchCursor.new(_view)
 	add_child(_cursor)
-	_palette = StarPalette.new(_campaign, _view)
-	var left: VBoxContainer = Ui.column(16)
-	left.add_child(_make_wish())
-	left.add_child(_palette)
-	Ui.place(self, left, Ui.START, Ui.START, 26)
+	Ui.place(self, _make_wish(), Ui.START, Ui.START, 26)
 	Ui.place(self, _make_top(), Ui.MIDDLE, Ui.START, 26)
-	_tools = ToolPanel.new(_campaign, _view)
-	Ui.place(self, _tools, Ui.END, Ui.START, 26)
+	_panel = BenchPanel.new(_view)
+	Ui.place(self, _panel, Ui.END, Ui.START, 26)
 	_ready_card = ReadyCard.new(_campaign)
 	_ready_card.test_requested.connect(test_requested.emit)
 	_ready_card.deliver_requested.connect(deliver_requested.emit)
@@ -64,7 +59,7 @@ func handle(event: InputEvent) -> bool:
 	elif event.is_action_pressed(&"ui_cancel") and not event is InputEventKey:
 		_on_back()
 	elif _campaign.bench.step == BenchState.Step.STARS:
-		return _palette.handle(event) or _tools.handle(event)
+		return _panel.handle(event)
 	else:
 		return false
 	return true
@@ -72,13 +67,9 @@ func handle(event: InputEvent) -> bool:
 
 func refresh() -> void:
 	var bench: BenchState = _campaign.bench
-	var is_stars: bool = bench.step == BenchState.Step.STARS
 	var is_ready: bool = bench.step == BenchState.Step.READY
-	_palette.visible = is_stars
-	_tools.visible = is_stars
+	_panel.visible = bench.step == BenchState.Step.STARS
 	_cursor.visible = not is_ready
-	_palette.refresh()
-	_tools.refresh()
 	_ready_card.set_open(is_ready)
 	_undo.disabled = not bench.can_undo()
 	_redo.disabled = not bench.can_redo()

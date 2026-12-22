@@ -31,16 +31,28 @@ func _init(mesh: Mesh, ghosts: bool) -> void:
 func show_stars(
 	points: PackedVector3Array, kinds: PackedInt32Array, sizes: PackedFloat32Array, bowl: float
 ) -> void:
+	var places: PackedVector3Array = PackedVector3Array()
+	var widths: PackedFloat32Array = PackedFloat32Array()
+	for index: int in points.size():
+		# Stars lie against the wall, they do not poke through it.
+		var inside: float = (WALL - sizes[index]) / BenchGeometry.RADIUS[BenchGeometry.Layer.OUTER]
+		places.append(points[index] * bowl * inside)
+		widths.append(sizes[index] * bowl)
+	show_loose(places, kinds, widths)
+
+
+## Stars lying about at places in metres, with their radius.
+func show_loose(
+	places: PackedVector3Array, kinds: PackedInt32Array, widths: PackedFloat32Array
+) -> void:
 	_material.set_shader_parameter(&"show_marks", 1.0 if Settings.data.star_marks else 0.0)
-	var count: int = mini(points.size(), MOST)
+	var count: int = mini(places.size(), MOST)
 	multimesh.visible_instance_count = count
 	for index: int in count:
 		var kind: int = kinds[index]
 		var colour: int = StarKind.colour(kind)
-		var form: Basis = Basis.from_scale(Vector3.ONE * sizes[index] * bowl)
-		# Stars lie against the wall, they do not poke through it.
-		var inside: float = (WALL - sizes[index]) / BenchGeometry.RADIUS[BenchGeometry.Layer.OUTER]
-		multimesh.set_instance_transform(index, Transform3D(form, points[index] * bowl * inside))
+		var form: Basis = Basis.from_scale(Vector3.ONE * widths[index])
+		multimesh.set_instance_transform(index, Transform3D(form, places[index]))
 		multimesh.set_instance_color(index, StarColours.PAINT[colour].srgb_to_linear())
 		var mark: float = float(StarColours.mark(colour)) + 1.0
 		var second: Color = Color(0.0, 0.0, 0.0)

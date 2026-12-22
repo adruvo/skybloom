@@ -15,8 +15,7 @@ var _flight_bar: HintBar
 func _begin() -> void:
 	world.welcome(campaign.wish().person)
 	world.customer.relax()
-	view = BenchView.new(campaign.bench, world.workshop)
-	view.kind = Catalogue.kinds(campaign.evening)[0]
+	view = BenchView.new(campaign.bench, world.workshop, campaign.evening)
 	view.step_changed.connect(_on_step_changed)
 	world.workshop.add_child(view)
 	hud = BenchHud.new(campaign, view)

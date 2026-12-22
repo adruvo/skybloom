@@ -249,6 +249,58 @@ def build_tools():
     book.done((-0.72, -0.2, TOP), (0, 0, 17))
 
 
+def build_choices():
+    """What the hand chooses from while it lays stars. Origins in the middle, on the bench."""
+    tray = kit.Part("Tray")
+    tray.box((0.07, 0.074, 0.004), (0, 0, 0.002), "dark_oak", 0.001, segments=1)
+    for x in (-0.0335, 0.0335):
+        tray.box((0.004, 0.074, 0.02), (x, 0, 0.01), "oak", 0.001, segments=1)
+    for y in (-0.022, 0.0355):
+        tray.box((0.07, 0.004, 0.02), (0, y, 0.01), "oak", 0.001, segments=1)
+    tray.box((0.064, 0.0185, 0.0015), (0, -0.0325, 0.0102), "paper", 0.0003, (36, 0, 0), 1)
+    tray.done()
+    template = kit.Part("Template")
+    template.lathe([(0.03, 0), (0.034, 0), (0.034, 0.003), (0.03, 0.003), (0.03, 0)], (0, 0.03, 0), "brass", 40)
+    for turn in range(8):
+        a = turn * math.pi / 4
+        template.lathe([(0.0, 0.0), (0.0042, 0.0), (0.0042, 0.0042), (0, 0.0042)], (math.cos(a) * 0.032, 0.03 + math.sin(a) * 0.032, 0), "brass", 10)
+    template.tube([(0, -0.004, 0.0015), (0, -0.03, 0.003)], 0.003, "brass", 8)
+    template.lathe([(0, 0), (0.0055, 0.002), (0.008, 0.02), (0.0065, 0.06), (0.0075, 0.072), (0, 0.076)], (0, -0.026, 0.005), "oak", 14, (90, 0, 0))
+    template.done()
+    for name, shape in (("CutterHeart", heart), ("CutterStar", star_shape)):
+        cutter = kit.Part(name)
+        points = [tuple(v * 0.036 for v in shape(s / 60)) for s in range(61)]
+        cutter.sheet([[(x, y, z) for x, y in points] for z in (0.0, 0.016)], "brass")
+        cutter.sheet([[(x, y, z) for x, y in points[::-1]] for z in (0.0, 0.016)], "brass")
+        cutter.tube([(x, y, 0.016) for x, y in points], 0.0026, "brass", 8)
+        cutter.done()
+    leather = kit.Part("ToolRoll")
+    leather.box((0.27, 0.215, 0.004), (0, 0, 0.002), "leather", 0.0015, segments=1)
+    leather.box((0.27, 0.02, 0.005), (0, -0.04, 0.0065), "leather", 0.002, segments=1)
+    leather.lathe([(0, 0), (0.014, 0), (0.015, 0.01), (0.015, 0.205), (0.014, 0.215), (0, 0.215)], (0.143, 0.1075, 0.014), "leather", 18, (90, 0, 0))
+    leather.tube([(0.128, 0.05, 0.004), (0.138, 0.05, 0.03), (0.158, 0.05, 0.016), (0.146, 0.05, 0.001)], 0.0022, "rope", 6)
+    leather.done()
+    gauge = kit.Part("Gauge")
+    gauge.box((0.168, 0.12, 0.008), (0, -0.022, 0.004), "dark_oak", 0.002)
+    gauge.done()
+    for name, r in (("GaugeOuter", 0.066), ("GaugeMiddle", 0.041)):
+        arc = kit.Part(name)
+        arc.tube([(math.cos(a) * r, -math.sin(a) * r, 0.0085) for a in (math.pi * s / 28 for s in range(29))], 0.0042, "brass", 8)
+        arc.done()
+    core = kit.Part("GaugeCore")
+    core.lathe([(0, 0.0), (0.0135, 0.0), (0.012, 0.005), (0, 0.007)], (0, -0.012, 0.008), "brass", 20)
+    core.done()
+    plate = kit.Part("GaugePlate")
+    plate.box((0.15, 0.006, 0.005), (0, 0.018, 0.0095), "brass", 0.0012)
+    plate.done()
+    wheel = kit.Part("Wheel")
+    wheel.lathe([(0, 0), (0.05, 0), (0.052, 0.003), (0.05, 0.008), (0.045, 0.009), (0.043, 0.0065), (0.022, 0.0065), (0.02, 0.01), (0, 0.01)], (0, 0, 0), "brass", 48)
+    for turn in range(24):
+        a = turn * math.pi / 12
+        wheel.box((0.005, 0.003, 0.006), (math.cos(a) * 0.0525, math.sin(a) * 0.0525, 0.004), "brass", 0.0008, (0, 0, turn * 15), 1)
+    wheel.done()
+
+
 def heart(along):
     t = along * 2 * math.pi
     up = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
@@ -279,6 +331,7 @@ def main():
     build_clutter(rng)
     build_shell()
     build_tools()
+    build_choices()
     kit.export("workshop")
 
 

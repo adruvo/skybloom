@@ -4,6 +4,8 @@ extends Node3D
 ## Every step is its own small class in steps/; this node owns the shared pieces.
 
 signal step_changed(step: BenchState.Step)
+## The hand holds another star or tool, or works on another layer.
+signal hand_changed
 
 ## Radius of the open half on the bench, by casing. Not to scale: small shells would be
 ## hard to work in.
@@ -13,7 +15,10 @@ const STAND: float = 0.052
 var state: BenchState
 var workshop: Workshop
 var pointer: Pointer = Pointer.new()
-## What the hand holds: chosen in the HUD, used by the star step.
+## Stars and tools that can be used this evening.
+var kinds: Array[int] = []
+var tools: Array[int] = []
+## What the hand holds: taken from the shelf or the panel, used by the star step.
 var tool: Catalogue.Tool = Catalogue.Tool.HAND
 var layer: BenchGeometry.Layer = BenchGeometry.Layer.OUTER
 var folds: int = 1
@@ -21,6 +26,7 @@ var kind: int = 0
 
 var stars: BenchStars
 var ghosts: BenchStars
+var shelf: BenchShelf
 
 var _steps: Dictionary[BenchState.Step, BenchStep] = {}
 var _current: BenchStep
@@ -28,12 +34,16 @@ var _shown: int = -1
 var _holding: bool = false
 
 
-func _init(bench: BenchState, room: Workshop) -> void:
+func _init(bench: BenchState, room: Workshop, evening: int) -> void:
 	state = bench
 	workshop = room
+	kinds = Catalogue.kinds(evening)
+	tools = Catalogue.tools(evening)
+	kind = kinds[0]
 	position = Workshop.BENCH_TOP
 	stars = BenchStars.new(room.part("Star").mesh, false)
 	ghosts = BenchStars.new(room.part("Star").mesh, true)
+	shelf = BenchShelf.new(self)
 	_steps = {
 		BenchState.Step.CASING: CasingStep.new(self),
 		BenchState.Step.STARS: StarsStep.new(self),
@@ -48,6 +58,7 @@ func _init(bench: BenchState, room: Workshop) -> void:
 func _ready() -> void:
 	add_child(stars)
 	add_child(ghosts)
+	add_child(shelf)
 	pointer.place(get_viewport().get_visible_rect().size * Vector2(0.5, 0.5))
 	state.changed.connect(refresh)
 	refresh()
@@ -75,8 +86,10 @@ func refresh() -> void:
 		_holding = false
 		_current = _steps[state.step]
 		_current.enter()
+		shelf.set_open(state.step == BenchState.Step.STARS)
 		step_changed.emit(state.step)
 	_current.refresh()
+	hand_changed.emit()
 
 
 ## The shelf changed: the step looks at it again.
@@ -84,6 +97,46 @@ func restart_step() -> void:
 	_current.leave()
 	_current.enter()
 	_current.refresh()
+
+
+func choose_kind(id: int) -> void:
+	kind = id
+	hand_changed.emit()
+
+
+func choose_tool(id: int) -> void:
+	tool = id as Catalogue.Tool
+	_current.refresh()
+	hand_changed.emit()
+
+
+func choose_layer(id: int) -> void:
+	layer = id as BenchGeometry.Layer
+	hand_changed.emit()
+
+
+func step_kind(way: int) -> void:
+	choose_kind(kinds[posmod(kinds.find(kind) + way, kinds.size())])
+
+
+func step_tool(way: int) -> void:
+	choose_tool(tools[posmod(tools.find(tool) + way, tools.size())])
+
+
+func step_layer(way: int) -> void:
+	choose_layer(posmod(layer + way, BenchGeometry.LAYERS))
+
+
+func step_folds(way: int) -> void:
+	var index: int = BenchState.FOLDS.find(folds) + way
+	folds = BenchState.FOLDS[clampi(index, 0, BenchState.FOLDS.size() - 1)]
+	hand_changed.emit()
+
+
+## The wheel only turns one way and starts again after the last mark.
+func next_folds() -> void:
+	folds = BenchState.FOLDS[posmod(BenchState.FOLDS.find(folds) + 1, BenchState.FOLDS.size())]
+	hand_changed.emit()
 
 
 func bowl() -> float:
@@ -173,6 +226,8 @@ func _process(delta: float) -> void:
 		&"cursor_left", &"cursor_right", &"cursor_up", &"cursor_down"
 	)
 	pointer.push(direction, delta, get_viewport().get_visible_rect().size)
+	if shelf.visible:
+		shelf.hover(on_plane(0.012), delta)
 	_current.hover(delta)
 	if _holding:
 		_current.hold(delta)
@@ -186,6 +241,8 @@ func handle(event: InputEvent) -> bool:
 	if event.is_action_pressed(&"use"):
 		if Settings.data.toggle_holds and _holding and _current.is_held():
 			_release()
+			return true
+		if shelf.take():
 			return true
 		_holding = true
 		_current.press()

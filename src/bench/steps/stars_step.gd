@@ -4,11 +4,13 @@ extends BenchStep
 
 const STRIDE: float = 0.06
 const MOST_STEPS: int = 24
+## What the hand carries for each tool; moulds are filled with the tweezers.
+const HANDS: PackedStringArray = ["Tweezers", "Template", "Scoop", "Tweezers", "Tweezers"]
 
 var _ring: float = 0.8
 var _erasing: bool = false
 var _last: Vector2 = Vector2.ZERO
-var _tools: MeshInstance3D
+var _hand: MeshInstance3D
 
 
 func help_key() -> String:
@@ -21,19 +23,20 @@ func is_held() -> bool:
 
 func enter() -> void:
 	view.put("BowlLower", view.centre(), view.bowl())
-	_tools = view.put("Tweezers", Vector3.ZERO)
+	_take_tool()
 	view.ghosts.visible = true
 
 
 func leave() -> void:
 	view.ghosts.visible = false
-	for part: String in ["Tweezers", "Plate", "MouldHeart", "MouldStar"]:
+	for part: String in ["Tweezers", "Template", "Scoop", "Plate", "MouldHeart", "MouldStar"]:
 		view.hide_part(part)
 
 
 func refresh() -> void:
 	view.put("BowlLower", view.centre(), view.bowl())
 	view.draw_stars()
+	_take_tool()
 	_show_plate()
 
 
@@ -45,7 +48,7 @@ func hover(delta: float) -> void:
 	else:
 		_show_ghosts(layer, point)
 	_show_plate()
-	_move_tweezers(layer, point, delta)
+	_move_hand(layer, point, delta)
 	if Input.is_action_pressed(&"erase") and _erasing:
 		if view.state.pick_up(layer, point, view.folds) > 0:
 			Audio.play_sfx(&"star_pick", 0.12)
@@ -156,10 +159,18 @@ func _show_plate() -> void:
 			view.hide_part(part)
 
 
-func _move_tweezers(layer: BenchGeometry.Layer, point: Vector2, delta: float) -> void:
+func _take_tool() -> void:
+	var from: Vector3 = _hand.position if _hand != null else Workshop.BENCH_TOP
+	for part: String in HANDS:
+		view.hide_part(part)
+	_hand = view.put(HANDS[view.tool], Vector3.ZERO)
+	_hand.position = from
+
+
+func _move_hand(layer: BenchGeometry.Layer, point: Vector2, delta: float) -> void:
 	var tip: Vector3 = view.on_plane(view.centre().y + 0.02)
 	if _in_reach(point):
 		tip = view.centre() + BenchGeometry.on_layer(layer, point) * view.bowl()
 	var goal: Vector3 = Workshop.BENCH_TOP + tip + Vector3(0.0, 0.012, 0.0)
-	_tools.position = _tools.position.lerp(goal, 1.0 - exp(-delta * 26.0))
-	_tools.rotation = Vector3(0.42, 0.35, -0.42)
+	_hand.position = _hand.position.lerp(goal, 1.0 - exp(-delta * 26.0))
+	_hand.rotation = Vector3(0.42, 0.35, -0.42)

@@ -38,6 +38,8 @@ func _ready() -> void:
 		await _show()
 	elif argument == "single":
 		await _single()
+	elif argument == "bench":
+		await _bench()
 	elif argument == "finale":
 		await _finale()
 	else:
@@ -122,6 +124,23 @@ func _single() -> void:
 		await get_tree().create_timer(CameraRig.SECONDS + 0.1).timeout
 		for later: float in [0.15, 0.7, 1.5]:
 			await _shot(bloom.burst_at + later, "single_%d_%d" % [index, roundi(later * 10.0)])
+
+
+## The bench with everything the last evening before the show brings.
+func _bench() -> void:
+	var story: Campaign = Campaign.new()
+	story.evening = 2
+	story.phase = Campaign.Phase.BENCH
+	Save.use_path("user://look_lab_save.json")
+	Settings.set_language("en")
+	Save.data["story"] = story.to_dict()
+	var game: PackedScene = load("res://src/game/game.tscn")
+	var room: Game = game.instantiate()
+	add_child(room)
+	await get_tree().create_timer(1.0).timeout
+	room.campaign.bench.advance()
+	await get_tree().create_timer(1.6).timeout
+	await _shot(1.0, "bench_stars")
 
 
 ## The end of a first week show as the crowd sees it: small casings, as many stars as fit.

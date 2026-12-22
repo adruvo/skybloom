@@ -139,7 +139,12 @@ jobs:
           include-templates: false
 
       - name: Install virtual display
-        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
+        # A package server that hangs is asked again instead of eating the time of the job.
+        run: |
+          printf 'Acquire::Retries "4";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' \
+            | sudo tee /etc/apt/apt.conf.d/99-patience
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools
 
       - name: Fetch GodotSteam binaries (not in git, see docs/steam-integration.md)
         run: sh tools/fetch_godotsteam.sh

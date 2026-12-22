@@ -150,6 +150,14 @@ def cloth(rng, base, thread):
     return colour, weave * 0.4 + folds * 0.3, 0.9 + 0 * weave, 1.6
 
 
+def hair(rng, dark, light):
+    """Strands run along x."""
+    strands = fractal(rng, 2, 90, 3, 0.6)
+    fine = fractal(rng, 3, 220, 2, 0.6)
+    height = strands * 0.6 + fine * 0.4
+    return mix(dark, light, height), height, 0.5 + 0.25 * (1 - height), 2.4
+
+
 def ground(rng, dark, light):
     large, small = fractal(rng, 6, 6, 6), fractal(rng, 60, 60, 4)
     return mix(dark, light, large * 0.7 + small * 0.4), small * 0.7 + large * 0.3, 0.95 + 0 * large, 4.0
@@ -171,6 +179,7 @@ RECIPES = {
     "paper": lambda rng: paper(rng, hexa("d8c39a"), hexa("a8875a")),
     "kraft": lambda rng: paper(rng, hexa("b58d5d"), hexa("7c5a36")),
     "cloth": lambda rng: cloth(rng, hexa("b8b8b8"), hexa("f4f4f4")),
+    "hair": lambda rng: hair(rng, hexa("7c7c7c"), hexa("ffffff")),
     "ground": lambda rng: ground(rng, hexa("10201c"), hexa("2c4034")),
 }
 

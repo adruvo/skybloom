@@ -186,7 +186,7 @@ def roll(part, material, centre, around, thick, waves=0.0, turns=1, seed=0.0):
                 size = thick * (1 + 0.16 * math.sin(a * 9 + b * 2 + seed) * (1 if waves else 0))
                 out = math.cos(b) * size
                 row.append((x + math.cos(a) * (around[0] + out), y + math.sin(a) * (around[1] + out), z + turn * thick * 1.45 + wave + math.sin(b) * size * 1.15))
-            rows.append(row)
+            rows.append(row[::-1])
         part.sheet(rows, material)
 
 

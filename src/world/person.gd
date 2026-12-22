@@ -4,7 +4,19 @@ extends Node3D
 ## shows what a bloom did to them.
 
 const MODEL: PackedScene = preload("res://assets/models/people.glb")
-const IDS: PackedStringArray = ["marta", "twins", "edvin", "ada", "anselm", "ines"]
+const IDS: PackedStringArray = [
+	"marta",
+	"twins",
+	"edvin",
+	"ada",
+	"anselm",
+	"ines",
+	"signe",
+	"holm",
+	"rasmus",
+	"birgit",
+	"casimir",
+]
 ## Behind the counter on the step, in workshop space. Children stand on crates.
 const AT_HATCH: Vector3 = Vector3(0.0, 0.1, -1.2)
 const CRATE: float = 0.4
@@ -21,14 +33,27 @@ const BREATHING: PackedStringArray = [
 	"Shirt",
 	"Cardigan"
 ]
-## Turn of the upper lids.
-const LIDS_OPEN: float = -0.6
-const LIDS_SHUT: float = 0.62
+## Eyes jump from one thing to the next and rest in between.
+const GLANCE_SECONDS: Vector2 = Vector2(0.7, 2.6)
+const GLANCE_TURN: Vector2 = Vector2(0.24, 0.1)
 ## Everyone stands so that their face is near this height in the hatch; differences stay.
 const FACE_HEIGHT: float = 1.4
 ## What people hold, and what townspeople in other clothes leave at home.
 const PROPS: PackedStringArray = [
-	"Loaf", "Flag", "ToyBoat", "Lantern", "Books", "Watch", "Binoculars"
+	"Loaf",
+	"Flag",
+	"ToyBoat",
+	"Lantern",
+	"Books",
+	"Watch",
+	"Binoculars",
+	"Crate",
+	"Level",
+	"Minutes",
+	"Cane",
+	"Cat",
+	"CatFace",
+	"Chain",
 ]
 ## Clothes and hair for the crowd, so that nobody meets their own double.
 const WARDROBE: PackedStringArray = [
@@ -42,8 +67,13 @@ const TALK_PACE: float = 11.0
 class Face:
 	extends RefCounted
 	var head: Node3D
-	var mouth: MeshInstance3D
-	var lids: Array[Node3D] = []
+	## The skin: its shape keys are the expressions.
+	var skin: MeshInstance3D
+	var keys: Dictionary[StringName, int] = {}
+	var eyes: Array[Node3D] = []
+	var gaze: Vector2 = Vector2.ZERO
+	var glance: Vector2 = Vector2.ZERO
+	var next_glance: float = 0.0
 	var brows: Array[Node3D] = []
 	var brow_rest: Array[float] = []
 	var arm: Node3D
@@ -58,6 +88,9 @@ class Face:
 	var next_blink: float = 1.0
 	var blinking: float = 0.0
 	var offset: float = 0.0
+
+	func press(key: StringName, amount: float) -> void:
+		skin.set_blend_shape_value(keys[key], amount)
 
 
 var id: String
@@ -122,6 +155,12 @@ func stand_at_hatch() -> void:
 	rotation.y = 0.0
 
 
+## True for a line that begins with the name of this person, like "Holm: I have made a hook."
+func says(line: String) -> bool:
+	var speaker: String = line.get_slice(":", 0)
+	return speaker != line and tr("PERSON_%s" % id.to_upper()).contains(speaker)
+
+
 func talk(on: bool) -> void:
 	_talking = on
 
@@ -180,6 +219,7 @@ func _act(face: Face, delta: float) -> void:
 	)
 	_open_mouth(face, time)
 	_blink(face, time, delta)
+	_look(face, time, delta)
 	for index: int in face.brows.size():
 		var side: float = -1.0 if index == 0 else 1.0
 		face.brows[index].position.y = face.brow_rest[index] + _lift * 0.007 + _sad * 0.003
@@ -208,12 +248,16 @@ func _move_arm(face: Face, time: float, still: float) -> void:
 
 func _open_mouth(face: Face, time: float) -> void:
 	var open: float = 0.0
+	var round_lips: float = 0.0
 	if _talking:
 		var wave: float = sin(time * TALK_PACE) * 0.5 + sin(time * TALK_PACE * 1.71) * 0.35
 		open = clampf(wave + 0.35, 0.0, 1.0)
-	face.mouth.set_blend_shape_value(0, _smile)
-	face.mouth.set_blend_shape_value(1, maxf(open, _up * 0.45 * _wanted[&"up"]))
-	face.mouth.set_blend_shape_value(2, _sad)
+		round_lips = clampf(sin(time * TALK_PACE * 0.43 + 0.8) * 1.4 - 0.5, 0.0, 0.8)
+	var amazed: float = _up * 0.45 * _wanted[&"up"]
+	face.press(&"Smile", _smile * (1.0 - open * 0.45))
+	face.press(&"Open", maxf(open * (1.0 - round_lips), amazed))
+	face.press(&"Round", round_lips * minf(open * 1.5, 1.0))
+	face.press(&"Sad", _sad)
 
 
 func _blink(face: Face, time: float, delta: float) -> void:
@@ -221,10 +265,26 @@ func _blink(face: Face, time: float, delta: float) -> void:
 		face.next_blink = time + 2.2 + fposmod(sin(time * 91.7) * 43.0, 3.4)
 		face.blinking = 1.0
 	face.blinking = maxf(face.blinking - delta * 7.0, 0.0)
-	var closed: float = sin(face.blinking * PI)
-	var rest: float = LIDS_OPEN - _lift * 0.14 + _smile * 0.1 + _sad * 0.12
-	for lid: Node3D in face.lids:
-		lid.rotation.x = lerpf(rest, LIDS_SHUT, closed)
+	face.press(&"Blink", clampf(sin(face.blinking * PI) + _sad * 0.16, 0.0, 1.0))
+	face.press(&"Wide", clampf(_lift * 0.7 + _up * 0.5, 0.0, 1.0))
+
+
+## Looks at whoever stands at the counter, away for a moment, back again. A jump, then rest.
+func _look(face: Face, time: float, delta: float) -> void:
+	if time > face.next_glance:
+		var chance: float = fposmod(sin(time * 57.3) * 917.0, 1.0)
+		var wait: float = lerpf(GLANCE_SECONDS.x, GLANCE_SECONDS.y, chance)
+		face.next_glance = time + wait
+		var away: Vector2 = Vector2(sin(chance * 41.0), cos(chance * 67.0)) * GLANCE_TURN
+		face.glance = Vector2.ZERO if chance > 0.45 else away
+	face.gaze = face.gaze.lerp(face.glance, 1.0 - exp(-delta * 28.0))
+	var level: Vector3 = face.head.rotation
+	var turn: float = clampf(face.gaze.x - level.y * (1.0 - _up), -0.42, 0.42)
+	var rise: float = clampf(
+		face.gaze.y + level.x * (1.0 - _up) + _up * 0.3 - _sad * 0.16, -0.3, 0.34
+	)
+	for eye: Node3D in face.eyes:
+		eye.rotation = Vector3(-rise, turn, 0.0)
 
 
 func _add_face(root: Node, offset: float) -> void:
@@ -239,11 +299,13 @@ func _add_face(root: Node, offset: float) -> void:
 	if hand.get_child_count() > 0:
 		face.carrying = hand
 		face.carry_rest = hand.rotation
-	face.mouth = _part(face.head, "Mouth")
+	face.skin = face.head
+	var mesh: ArrayMesh = face.skin.mesh
+	for key: int in mesh.get_blend_shape_count():
+		face.keys[mesh.get_blend_shape_name(key)] = key
 	for side: String in ["R", "L"]:
-		var lid: Node3D = _part(face.head, "Lid" + side)
+		face.eyes.append(_part(face.head, "Eye" + side))
 		var brow: Node3D = _part(face.head, "Brow" + side)
-		face.lids.append(lid)
 		face.brows.append(brow)
 		face.brow_rest.append(brow.position.y)
 	for child: Node in root.get_children():

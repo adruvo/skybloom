@@ -32,8 +32,11 @@ are unlocked at that moment; a solver bot proves it).
 `art/blender/*.py` build the models in Blender in background mode and export GLB to
 `assets/models/`. Scripts and GLB are both committed. No hand-edited binary without a source.
 People are built from `art/blender/figures/`: clothes are surfaces with folds, collars and
-pockets laid on them, heads and hands are melted clay, contact shadow and blush are baked into
-vertex colours. The game finds the parts it moves by name (`Head`, `LidL`, `ArmFree`, `Fore`).
+pockets laid on them. A head is one clean surface with loops around the eyes and the mouth
+(`form.py`, `face.py`); brows, lids, smile, sadness and the shapes of speech are shape keys, the
+eyes are balls that turn to what they look at, and hair is laid in locks (`hair.py`). Heads of
+melted clay were tried first and thrown away: close up they were lumpy, and nothing on them could
+move. The game finds the parts it moves by the name of the person and the part.
 
 ## 5. Desktop only
 Mobile code of the shared template (Android, iOS, Play Billing, safe areas, haptics) is removed,

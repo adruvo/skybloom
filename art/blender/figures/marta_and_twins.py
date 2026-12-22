@@ -8,9 +8,11 @@ import kit
 from figures import props
 from figures.arms import arm
 from figures.body import bust, finish, legs, person, scarf
-from figures.clay import ball, bow, clay, limb, lock, shade
+from figures.clay import ball, bow, limb, lock, shade
 from figures.cloth import Garment, collar, drape, roll
-from figures.face import Head
+from figures.face import Head, Look
+from figures.hair import brows
+from figures.styles import braids, bun_and_band, spikes
 
 
 def marta():
@@ -33,20 +35,11 @@ def marta():
         dress.lay(apron, "cloth_cream", tall - 0.115, tall + 0.02, lambda z, s=side: s * 38 - 9, lambda z, s=side: s * 38 + 9, 0.011, 0.008)
     dress.pocket(apron, "cloth_cream", 0.0, 0.8, 0.2, 0.14, 0.0, 0.016)
     finish(apron, root)
-    at = (0, -0.03, tall + 0.185)
-    head = Head(root, at, 1.12, "skin_rosy", (0, -0.012, tall), 0.095, 0.104, 0.0215, 0.012, 0.043, 0.056, 0.92, 0.5)
-    head.eyes("iris_brown", "hair_grey", 0.019, 0.038, 0.012, 0.08, 0.0075, -0.002)
-    head.mouth("lip_rose", -0.056, 0.032, 0.0985)
-    # Hair combed back into a bun, held by a red kerchief with a knot above the forehead.
-    hair = [ball((0, 0.035, 0.05), (0.098, 0.1, 0.09))]
-    for index in range(13):
-        a = math.radians(-96 + index * 16)
-        hair += lock(bow((math.sin(a) * 0.088, -0.02 - math.cos(a) * 0.066, 0.08 - abs(math.sin(a)) * 0.066), (math.sin(a) * 0.092, 0.03, 0.125 - abs(math.sin(a)) * 0.06), (0, 0.095, 0.135)), 0.0155, 0.012)
-    hair.append(ball((0, 0.112, 0.152), (0.05, 0.038, 0.047)))
-    for index in range(9):
-        a = 2 * math.pi * index / 9
-        hair += lock(bow((math.cos(a) * 0.045, 0.1 + math.sin(a) * 0.02, 0.15 + math.sin(a) * 0.036), (math.cos(a + 0.7) * 0.05, 0.125, 0.152 + math.sin(a + 0.7) * 0.042), (math.cos(a + 1.5) * 0.016, 0.145, 0.153 + math.sin(a + 1.5) * 0.016)), 0.018, 0.012)
-    head.clay("Hair", hair, "hair_grey", 2)
+    look = Look(wide=0.096, high=0.098, jaw=0.068, cheek=0.036, cheek_at=(0.043, -0.055, -0.028), chin=0.018, nose=0.0128, nose_wide=0.008, nose_out=0.0135, nose_tip=-0.024, eye=0.0245, open_up=0.0138, open_low=0.0112, eye_wide=0.021, mouth=0.0255, age=0.55, rest_smile=0.4)
+    head = Head(root, (0, -0.03, tall + 0.185), 1.12, "skin_rosy", (0, -0.012, tall), look, "lip_rose", "iris_brown", 0.056)
+    brows(head, "hair_grey", 0.0046, 0.0165, 0.0, 0.004)
+    # Combed back into a bun, held by a red kerchief with a knot above the forehead.
+    bun_and_band(head, "hair_grey")
     band = []
     for index in range(15):
         a, b = (math.radians(-105 + 210 * k / 15) for k in (index, index + 1))
@@ -54,7 +47,7 @@ def marta():
         band.append(limb(place(a), place(b), 0.0165, 0.0165))
     band += [ball((0, -0.105, 0.105), (0.019, 0.015, 0.017))]
     band += lock(bow((0.008, -0.106, 0.11), (0.03, -0.112, 0.136), (0.055, -0.1, 0.139)), 0.012, 0.007) + lock(bow((-0.008, -0.106, 0.11), (-0.026, -0.112, 0.14), (-0.05, -0.1, 0.15)), 0.012, 0.007)
-    head.clay("Kerchief", band, "cloth_red", 2)
+    head.clay("Kerchief", band, "cloth_red")
     hold = arm("ArmHold", root, (0.205, -0.01, tall - 0.055), (0.05, -0.29, tall - 0.215), (0.8, 0.3, -1), 0.235, (0.066, 0.06, 0.056), "cloth_rust", "skin_rosy", {"ahead": (-0.95, -0.3, 0.12), "palm": (0, 0.75, 0.55), "thumb": -1, "curl": 0.3}, True, seed=2)
     bread = props.loaf(hold, (0.12, -0.235, tall - 0.125), (62, 0, 20))
     arm("ArmFree", root, (-0.205, -0.01, tall - 0.055), (-0.2, -0.27, tall - 0.2), (-0.8, 0.3, -1), 0.235, (0.066, 0.06, 0.056), "cloth_rust", "skin_rosy", {"ahead": (0.25, -0.7, 0.55), "palm": (0.75, 0.1, 0.5), "thumb": 1, "curl": 0.28}, True, seed=4)
@@ -84,21 +77,9 @@ def pim():
     finish(overalls, root)
     legs(root, 0.5, "cloth_denim", 0.07, 0.075, 0.82)
     scarf(root, "cloth_mustard", tall, (0.063, 0.06), 0.023, (-0.045, -0.105, 0.17), 1.0)
-    head = Head(root, (0, -0.012, tall + 0.165), 1.05, "skin_fair", (0, 0, tall), 0.096, 0.1, 0.0135, 0.0, 0.039, 0.038, 0.9)
-    head.eyes("iris_green", "hair_copper", 0.0225, 0.04, 0.002, 0.079, 0.0055, 0.002)
-    head.mouth("lip_rose", -0.054, 0.03, 0.0955, 0.8)
-    hair = [ball((0, 0.022, 0.05), (0.101, 0.106, 0.09))]
-    for ring, (count, up, out, long) in enumerate(((13, 0.055, 0.092, 0.05), (10, 0.105, 0.07, 0.056), (6, 0.135, 0.035, 0.05))):
-        for index in range(count):
-            a = 2 * math.pi * (index + ring * 0.5) / count
-            sway = 0.45 * math.sin(index * 2.7 + ring)
-            start = Vector((math.sin(a) * out, 0.02 - math.cos(a) * out * 1.05, up))
-            way = Vector((math.sin(a + sway), -math.cos(a + sway), (0.2, 0.55, 1.2)[ring]))
-            if ring == 0 and math.cos(a) > 0.2:
-                way = Vector((math.sin(a + sway) * 0.7, -0.55, -0.35))
-                start.z = 0.088
-            hair += lock(bow(start - way * 0.02, start + way * long * 0.5, start + way * long + Vector((0, 0, -0.008))), 0.021, 0.0055)
-    head.clay("Hair", hair, "hair_copper", 1)
+    head = Head(root, (0, -0.012, tall + 0.165), 1.05, "skin_fair", (0, 0, tall), child_look(eye_tilt=0.0, ear=1.15, ear_out=14), "lip_rose", "iris_green", 0.038)
+    brows(head, "hair_copper", 0.0042, 0.0155, 0.003, 0.0045, -0.0012, 0.0012)
+    spikes(head, "hair_copper")
     freckles(head)
     cuff = [(0.012, "cloth_red", 0.03)]
     arm("ArmHold", root, (0.132, -0.004, tall - 0.045), (0.12, -0.2, tall - 0.2), (0.7, 0.3, -1), 0.17, (0.046, 0.042, 0.034), "cloth_red", "skin_fair", {"ahead": (-0.8, -0.35, 0.3), "palm": (-0.1, 0.8, 0.3), "thumb": 1, "curl": 0.5, "size": 0.8}, cuff=cuff, seed=1)
@@ -132,30 +113,12 @@ def tove():
     part.sheet([[(x * 0.86, y * 0.86, z + 0.004) for x, y, z in row] for row in hood], "oilskin")
     finish(part, root)
     legs(root, 0.5, "cloth_navy", 0.068, 0.066, 0.86)
-    head = Head(root, (0, -0.012, tall + 0.17), 1.05, "skin_fair", (0, 0, tall), 0.094, 0.1, 0.013, 0.0, 0.037, 0.036, 0.88)
-    head.eyes("iris_green", "hair_copper", 0.0225, 0.0395, 0.002, 0.078, 0.005, 0.0, 0.0021)
-    head.mouth("lip_rose", -0.054, 0.028, 0.0935, 0.85)
-    hair = [ball((0, 0.034, 0.044), (0.092, 0.094, 0.078))]
-    for side in (-1, 1):
-        for index in range(7):
-            t = index / 6
-            start = (side * 0.003, -0.082 + 0.15 * t, 0.104 + 0.036 * math.sin(math.pi * (t * 0.8 + 0.2)))
-            hair += lock(bow(start, (side * 0.077, -0.07 + 0.12 * t, 0.084 - 0.004 * t), (side * 0.099, 0.002 + 0.045 * t, 0.012 - 0.03 * t)), 0.0128, 0.0105)
-        for index in range(5):
-            t = index / 4
-            start = (side * (0.008 + 0.05 * t), -0.075 + 0.012 * t, 0.112 - 0.008 * t)
-            hair += lock(bow(start, (side * (0.012 + 0.066 * t), -0.106 + 0.02 * t, 0.088), (side * (0.014 + 0.074 * t), -0.1035 + 0.034 * t, 0.055 - 0.014 * t)), 0.0135, 0.0065)
-        for index in range(9):
-            for half in (0, 1):
-                bend_out = 0.011 * (1 if (index + half) % 2 else -1)
-                z = -0.02 - index * 0.024 - half * 0.01
-                hair.append(ball((side * (0.113 + 0.0035 * index) + bend_out, 0.016 - 0.0065 * index, z), (0.0165, 0.017, 0.019), (0, bend_out * 2600, 0)))
-        end = (side * 0.148, -0.045, -0.245)
-        hair += lock([end, (end[0] + side * 0.004, end[1] - 0.004, end[2] - 0.045)], 0.013, 0.005)
-    head.clay("Hair", hair, "hair_copper", 1)
+    head = Head(root, (0, -0.012, tall + 0.17), 1.05, "skin_fair", (0, 0, tall), child_look(lash=0.0016, eye_tilt=0.0025, jaw=0.054), "lip_rose", "iris_green", 0.036)
+    brows(head, "hair_copper", 0.0034, 0.015, 0.002, 0.005)
+    braids(head, "hair_copper")
     bands = kit.Part("Ribbons")
     for side in (-1, 1):
-        roll(bands, "cloth_red", (side * 0.147, -0.043, -0.236), (0.011, 0.011), 0.0055)
+        roll(bands, "cloth_red", (side * 0.13, -0.034, -0.25), (0.0085, 0.0085), 0.005)
     head.part(bands)
     freckles(head)
     hold = arm("ArmHold", root, (0.14, -0.004, tall - 0.045), (0.055, -0.205, tall - 0.175), (0.8, 0.2, -1), 0.17, (0.052, 0.048, 0.043), "oilskin", "skin_fair", {"ahead": (-0.85, -0.45, 0.1), "palm": (0, 0.1, 1), "thumb": -1, "curl": 0.3, "size": 0.8}, seed=6)
@@ -172,9 +135,15 @@ def twins():
         one.parent = root
 
 
+def child_look(**more):
+    """Round, big eyes, hardly a nose."""
+    measures = dict(wide=0.094, high=0.098, jaw=0.057, jaw_low=-0.034, chin=0.013, chin_at=(-0.061, -0.072), cheek=0.032, cheek_at=(0.043, -0.055, -0.026), nose=0.0092, nose_wide=0.0055, nose_out=0.0095, nose_tip=-0.0235, bridge=0.0045, brow_bone=0.0, eye=0.029, eye_at=(0.0395, -0.002), open_up=0.0182, open_low=0.0145, eye_wide=0.0238, mouth=0.0205, mouth_at=-0.0505, lip_up=0.0038, lip_low=0.005, lip_out=0.0028, rest_smile=0.25)
+    return Look(**{**measures, **more})
+
+
 def freckles(head):
     for index in range(16):
         side = 1 if index % 2 else -1
-        x = side * (0.016 + 0.0042 * (index // 2))
-        z = -0.014 - 0.011 * math.sin(index * 2.1)
-        head.blushes.append((head.spot((x, -0.092 + abs(x) * 0.28, z)), 0.0095, (0.72, 0.42, 0.3), 0.75))
+        x = side * (0.017 + 0.0045 * (index // 2))
+        z = -0.024 - 0.0085 * math.sin(index * 2.1)
+        head.blushes.append((head.spot(head.before(x, z)), 0.0072, (0.7, 0.4, 0.28), 0.8))

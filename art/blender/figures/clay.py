@@ -11,6 +11,8 @@ import kit
 
 SHADE_REACH = 0.13
 SHADE_RAYS = 40
+# Hair is thousands of small faces close together: fewer rays do.
+HAIR_RAYS = 12
 CLOTH_SHADE = (0.16, 0.13, 0.2)
 # Vertex colours only darken, so a surface with pale marks is tinted here and the marks lift it.
 TINTED = {"crust": (0.6, 0.36, 0.17)}
@@ -119,14 +121,21 @@ def shade(root, blushes=()):
         points += [item.matrix_world @ v.co for v in item.data.vertices]
         faces += [[first + i for i in p.vertices] for p in item.data.polygons]
     tree = BVHTree.FromPolygons(points, faces)
+    many, few = _rays(SHADE_RAYS), _rays(HAIR_RAYS)
+    for item in pieces:
+        is_hair = item.data.materials[0].name.startswith("hair_")
+        _shade_piece(item, tree, few if is_hair else many, blushes)
+
+
+def _rays(count):
+    """Directions over a half ball."""
     rays = []
-    for index in range(SHADE_RAYS):
-        up = 1 - (index + 0.5) / SHADE_RAYS
+    for index in range(count):
+        up = 1 - (index + 0.5) / count
         turn = index * 2.399963
         flat = math.sqrt(1 - up * up)
         rays.append(Vector((math.cos(turn) * flat, math.sin(turn) * flat, up)))
-    for item in pieces:
-        _shade_piece(item, tree, rays, blushes)
+    return rays
 
 
 def _shade_piece(item, tree, rays, blushes):

@@ -8,9 +8,11 @@ import kit
 from figures import props
 from figures.arms import arm
 from figures.body import bust, finish, legs, person
-from figures.clay import ball, bow, limb, lock, shade
+from figures.clay import shade
 from figures.cloth import Garment, collar, drape, lapel, roll
-from figures.face import Head
+from figures.face import Head, Look
+from figures.hair import brows
+from figures.styles import bob, curls, sea_beard, tufts
 
 
 def edvin():
@@ -39,22 +41,10 @@ def edvin():
     collar(part, "cloth_navy", (0, -0.018, tall + 0.022), (0.1, 0.098), 0.05, 0.055, 42, 0.03, 0.05)
     finish(part, root)
     legs(root, 0.72, "cloth_grey", 0.11, 0.105, 1.15)
-    head = Head(root, (0, -0.035, tall + 0.2), 1.12, "skin_tan", (0, -0.02, tall), 0.095, 0.112, 0.0255, 0.05, 0.036, 0.064, 0.95, 0.7)
-    head.eyes("iris_blue", "hair_white", 0.0172, 0.0375, 0.012, 0.084, 0.0115, -0.004)
-    head.mouth("lip_dark", -0.065, 0.027, 0.103)
-    beard = []
-    for index in range(15):
-        a = math.radians(-105 + index * 15)
-        start = (math.sin(a) * 0.09, -0.012 - math.cos(a) * 0.07, -0.028 - 0.055 * max(math.cos(a), 0) ** 0.6)
-        end = (math.sin(a) * 0.052, -0.05 - math.cos(a) * 0.052, -0.135 - 0.045 * max(math.cos(a), 0))
-        middle = (math.sin(a) * 0.092, -0.035 - math.cos(a) * 0.074, -0.095 - 0.02 * max(math.cos(a), 0))
-        beard += lock(bow(start, middle, end), 0.0185, 0.009)
-    beard.append(ball((0, -0.045, -0.115), (0.064, 0.05, 0.045)))
-    for side in (-1, 1):
-        beard += lock(bow((side * 0.003, -0.114, -0.042), (side * 0.028, -0.117, -0.048), (side * 0.056, -0.09, -0.074)), 0.0135, 0.006)
-        beard += lock(bow((side * 0.094, 0.0, 0.05), (side * 0.099, -0.004, 0.005), (side * 0.09, -0.016, -0.05)), 0.014, 0.017)
-    head.clay("Beard", beard, "hair_white", 1)
-    head.clay("Hair", [ball((0, 0.05, 0.0), (0.095, 0.075, 0.075))] + [part for i in range(9) for part in lock([(0.085 * math.sin(math.radians(100 + i * 20)), 0.03 - 0.09 * math.cos(math.radians(100 + i * 20)), 0.0), (0.088 * math.sin(math.radians(100 + i * 20)), 0.034 - 0.094 * math.cos(math.radians(100 + i * 20)), -0.07)], 0.018, 0.009)], "hair_white", 1)
+    look = Look(wide=0.093, high=0.104, jaw=0.074, jaw_low=-0.044, chin=0.024, chin_at=(-0.07, -0.088), cheek=0.032, nose=0.0158, nose_wide=0.0105, nose_out=0.021, nose_tip=-0.024, bridge=0.0085, brow_bone=0.007, eye=0.0222, eye_at=(0.0365, 0.002), open_up=0.0112, open_low=0.0092, eye_wide=0.0195, eye_tilt=-0.001, mouth=0.025, mouth_at=-0.06, lip_up=0.0036, lip_low=0.0055, age=0.75)
+    head = Head(root, (0, -0.035, tall + 0.2), 1.12, "skin_tan", (0, -0.02, tall), look, "lip_dark", "iris_blue", 0.064)
+    brows(head, "hair_white", 0.0066, 0.0185, 0.0005, 0.002, -0.001, 0.0025)
+    sea_beard(head, "hair_white")
     cap = kit.Part("Cap")
     crown = Garment([(0.06, 0.102, 0.114, 0.014, 2.0), (0.1, 0.106, 0.118, 0.016, 2.0), (0.145, 0.084, 0.094, 0.022, 2.0), (0.172, 0.045, 0.05, 0.028, 2.0), (0.18, 0.004, 0.004, 0.03, 2.0)])
     crown.lay(cap, "cloth_rust", lift=lambda a, z: 0.0022 * math.sin(math.radians(a * 34)), thick=0.004, grain=2.0)
@@ -87,26 +77,16 @@ def ada():
     dress.lay(shawl, "cloth_mustard", 0.78, tall + 0.034, front, lambda z: 360 - front(z), wool, 0.012, 1.6)
     finish(shawl, root)
     legs(root, 0.5, "cloth_navy", 0.07, 0.06, 0.95)
-    head = Head(root, (0, -0.012, tall + 0.205), 1.1, "skin_deep", (0, -0.002, tall), 0.089, 0.108, 0.0195, 0.015, 0.032, 0.042, 0.88)
-    head.eyes("iris_brown", "hair_black", 0.0205, 0.0375, 0.01, 0.0765, 0.006, 0.001, 0.0022)
-    head.mouth("lip_plum", -0.057, 0.03, 0.0935, 1.35)
-    hair = [ball((0, 0.045, 0.075), (0.112, 0.108, 0.1))]
-    for index in range(150):
-        up = 1 - 1.55 * (index + 0.5) / 150
-        a = index * 2.399963
-        flat = math.sqrt(max(1 - up * up, 0))
-        way = Vector((math.cos(a) * flat, math.sin(a) * flat, up))
-        spot = Vector((way.x * 0.138, 0.05 + way.y * 0.128, 0.085 + way.z * 0.122))
-        if spot.y < -0.045 and spot.z < 0.098:
-            continue
-        hair.append(ball(spot, 0.0225 + 0.006 * math.sin(index * 1.9)))
-    head.clay("Hair", hair, "hair_black", 0)
+    look = Look(wide=0.087, high=0.104, jaw=0.054, chin=0.0145, chin_at=(-0.067, -0.083), cheek=0.0275, cheek_at=(0.043, -0.056, -0.02), nose=0.0112, nose_wide=0.009, nose_out=0.0125, bridge=0.0055, eye=0.0265, eye_at=(0.038, 0.0), open_up=0.0158, open_low=0.0118, eye_wide=0.0228, eye_tilt=0.003, mouth=0.0245, lip_up=0.0066, lip_low=0.0082, lip_out=0.0052, lash=0.0018, rest_smile=0.2)
+    head = Head(root, (0, -0.012, tall + 0.205), 1.1, "skin_deep", (0, -0.002, tall), look, "lip_plum", "iris_brown", 0.041)
+    brows(head, "hair_black", 0.0036, 0.0175, 0.003, 0.0055)
+    curls(head, "hair_black")
     glasses = kit.Part("Glasses")
     for side in (-1, 1):
-        rim = [(side * 0.039 + math.cos(a) * 0.029, -0.1065 + 0.3 * (side * 0.039 + math.cos(a) * 0.029) ** 2 / 0.06, 0.007 + math.sin(a) * 0.027) for a in (2 * math.pi * s / 28 for s in range(29))]
+        rim = [(side * 0.0405 + math.cos(a) * 0.0315, -0.116 + 0.36 * (side * 0.0405 + math.cos(a) * 0.0315) ** 2 / 0.06, -0.001 + math.sin(a) * 0.0295) for a in (2 * math.pi * s / 28 for s in range(29))]
         glasses.tube(rim, 0.0025, "brass", 7)
-        glasses.tube([(side * 0.067, -0.084, 0.012), (side * 0.09, -0.03, 0.014), (side * 0.094, 0.012, 0.01)], 0.0021, "brass", 6)
-    glasses.tube([(-0.0105, -0.106, 0.011), (0, -0.109, 0.0145), (0.0105, -0.106, 0.011)], 0.0025, "brass", 6)
+        glasses.tube([(side * 0.0715, -0.085, 0.004), (side * 0.092, -0.03, 0.008), (side * 0.095, 0.012, 0.008)], 0.0021, "brass", 6)
+    glasses.tube([(-0.0098, -0.1155, 0.004), (0, -0.1185, 0.0075), (0.0098, -0.1155, 0.004)], 0.0025, "brass", 6)
     head.part(glasses)
     drops = kit.Part("Earrings")
     for side in (-1, 1):
@@ -163,25 +143,16 @@ def anselm():
     tie.box((0.014, 0.013, 0.018), (0, -bend - 0.093, tall + 0.012), "cloth_red", 0.004)
     finish(tie, root)
     legs(root, 0.68, "cloth_grey", 0.082, 0.075, 1.0)
-    head = Head(root, (0, -bend - 0.05, tall + 0.18), 1.1, "skin_pale", (0, -bend, tall), 0.087, 0.116, 0.0255, 0.03, 0.025, 0.042, 0.82, 0.85)
-    head.eyes("iris_blue", "hair_white", 0.0175, 0.0355, 0.014, 0.077, 0.0095, 0.003)
-    head.mouth("lip_dark", -0.063, 0.027, 0.093, 0.7)
-    hair = []
-    for side in (-1, 1):
-        for index in range(9):
-            a = math.radians(74 + index * 13)
-            start = Vector((side * math.sin(a) * 0.088, 0.012 - math.cos(a) * 0.1, 0.058 - 0.004 * index))
-            out = Vector((side * math.sin(a), -math.cos(a) * 0.6, 0.0))
-            hair += lock(bow(start, start + out * 0.022 + Vector((0, 0.008, -0.02)), start + out * (0.024 + 0.008 * (index % 3)) + Vector((0, 0.03, -0.052 + 0.02 * (index % 2)))), 0.0165, 0.006)
-        hair += lock(bow((side * 0.003, -0.108, -0.042), (side * 0.022, -0.106, -0.044), (side * 0.045, -0.083, -0.05)), 0.0085, 0.0035)
-    hair.append(ball((0, 0.075, 0.015), (0.08, 0.045, 0.062)))
-    head.clay("Hair", hair, "hair_white", 1)
+    look = Look(wide=0.085, high=0.11, jaw=0.053, jaw_low=-0.046, chin=0.0185, chin_at=(-0.07, -0.094), cheek=0.0235, cheek_at=(0.043, -0.055, -0.024), nose=0.0128, nose_wide=0.0075, nose_out=0.027, nose_tip=-0.03, bridge=0.0072, brow_bone=0.005, eye=0.0232, eye_at=(0.036, 0.002), open_up=0.0128, open_low=0.0102, eye_wide=0.0202, eye_tilt=-0.0022, mouth=0.022, mouth_at=-0.0625, lip_up=0.0032, lip_low=0.0046, ear=1.3, ear_out=10, age=0.95, rest_smile=0.15)
+    head = Head(root, (0, -bend - 0.05, tall + 0.18), 1.1, "skin_pale", (0, -bend, tall), look, "lip_dark", "iris_blue", 0.04)
+    brows(head, "hair_white", 0.0055, 0.0165, 0.004, 0.0045, 0.002, 0.003)
+    tufts(head, "hair_white")
     glasses = kit.Part("Glasses")
     for side in (-1, 1):
-        rim = [(side * 0.034 + math.cos(a) * 0.022, -0.113 + 0.3 * (side * 0.034 + math.cos(a) * 0.022) ** 2 / 0.06, -0.012 + math.sin(a) * (0.013 if math.sin(a) < 0 else 0.007)) for a in (2 * math.pi * s / 24 for s in range(25))]
+        rim = [(side * 0.035 + math.cos(a) * 0.022, -0.1225 + 0.36 * (side * 0.035 + math.cos(a) * 0.022) ** 2 / 0.06, -0.0215 + math.sin(a) * (0.013 if math.sin(a) < 0 else 0.007)) for a in (2 * math.pi * s / 24 for s in range(25))]
         glasses.tube(rim, 0.0019, "brass", 6)
-        glasses.tube([(side * 0.056, -0.098, -0.009), (side * 0.085, -0.03, 0.006), (side * 0.092, 0.01, 0.012)], 0.0016, "brass", 6)
-    glasses.tube([(-0.012, -0.1125, -0.009), (0, -0.1155, -0.006), (0.012, -0.1125, -0.009)], 0.0019, "brass", 6)
+        glasses.tube([(side * 0.057, -0.1025, -0.0185), (side * 0.086, -0.03, 0.002), (side * 0.093, 0.01, 0.01)], 0.0016, "brass", 6)
+    glasses.tube([(-0.0132, -0.1218, -0.0185), (0, -0.1245, -0.0155), (0.0132, -0.1218, -0.0185)], 0.0019, "brass", 6)
     head.part(glasses)
     cuff = [(0.0, "cloth_white", 0.02), (0.022, "tweed", 0.03)]
     hold = arm("ArmHold", root, (0.165, -0.04, tall - 0.06), (0.105, -0.285, tall - 0.185), (0.8, 0.3, -1), 0.235, (0.062, 0.054, 0.043), "tweed", "skin_pale", {"ahead": (-0.75, -0.5, 0.05), "palm": (0.05, 0.25, 1.0), "thumb": -1, "curl": 0.3}, cuff=cuff, seed=2)
@@ -224,17 +195,10 @@ def ines():
     collar(part, "cloth_captain", (0, 0, tall + 0.016), (0.082, 0.08), 0.042, 0.048, 38, 0.02, 0.04)
     finish(part, root)
     legs(root, 0.68, "cloth_navy", 0.085, 0.078, 1.0)
-    head = Head(root, (0, -0.012, tall + 0.205), 1.1, "skin_olive", (0, 0, tall), 0.09, 0.11, 0.0205, 0.035, 0.033, 0.045, 0.9, 0.35)
-    head.eyes("iris_brown", "hair_silver", 0.0188, 0.0375, 0.01, 0.079, 0.007, -0.003, 0.002)
-    head.mouth("lip_rose", -0.06, 0.032, 0.0965)
-    hair = [ball((0, 0.045, 0.03), (0.095, 0.08, 0.09))]
-    for side in (-1, 1):
-        for index in range(8):
-            t = index / 7
-            start = (side * (0.055 + 0.035 * t), -0.078 + 0.12 * t, 0.082 - 0.01 * t)
-            hair += lock(bow(start, (side * 0.106, -0.045 + 0.1 * t, 0.02), (side * (0.082 - 0.02 * t), 0.0 + 0.075 * t, -0.072 - 0.012 * math.sin(index * 2))), 0.0165, 0.0085)
-    hair += [part for i in range(5) for part in lock(bow(((i - 2) * 0.03, 0.09, 0.06), ((i - 2) * 0.034, 0.128, 0.0), ((i - 2) * 0.026, 0.1, -0.08)), 0.02, 0.01)]
-    head.clay("Hair", hair, "hair_silver", 1)
+    look = Look(wide=0.088, high=0.102, jaw=0.062, chin=0.0185, chin_at=(-0.069, -0.086), cheek=0.0275, cheek_at=(0.0455, -0.054, -0.018), nose=0.0112, nose_wide=0.007, nose_out=0.0195, nose_tip=-0.026, bridge=0.0072, brow_bone=0.004, eye=0.024, eye_at=(0.0372, 0.0), open_up=0.0128, open_low=0.0102, eye_wide=0.0215, eye_tilt=0.0035, mouth=0.0265, mouth_at=-0.0575, lash=0.0015, age=0.45, rest_smile=0.1)
+    head = Head(root, (0, -0.012, tall + 0.205), 1.1, "skin_olive", (0, 0, tall), look, "lip_rose", "iris_brown", 0.044)
+    brows(head, "hair_silver", 0.0042, 0.0178, 0.0, 0.004, 0.001)
+    bob(head, "hair_silver")
     cap = kit.Part("Cap")
     band = Garment([(0.07, 0.1, 0.113, 0.012, 2.0), (0.112, 0.102, 0.115, 0.012, 2.0)])
     band.lay(cap, "cloth_navy", thick=0.01)

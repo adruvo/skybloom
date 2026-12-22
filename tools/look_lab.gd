@@ -2,6 +2,7 @@ extends Node
 ## Renders fireworks at chosen moments for looking at: one sheet per star family, frame
 ## sequences, any colour. Run: godot --path . --resolution 1280x720 -- --lab=families
 ##   finale     sixty shells                          show    the end of a small show
+##   calm       the finale in photosensitivity mode
 ##   single     small shells as the game frames them
 ##   families   every star family at its best moment      sequence:FAMILY  12 frames of one
 
@@ -41,7 +42,12 @@ func _ready() -> void:
 	elif argument == "bench":
 		await _bench()
 	elif argument == "finale":
-		await _finale()
+		await _finale("finale")
+	elif argument == "calm":
+		Settings.use_path("user://look_lab.cfg")
+		Settings.set_photosensitive(true)
+		_bay.sky.calm = true
+		await _finale("calm")
 	else:
 		await _families()
 	get_tree().quit()
@@ -174,10 +180,10 @@ func _show() -> void:
 
 
 ## Sixty shells in the last twelve seconds.
-func _finale() -> void:
+func _finale(label: String) -> void:
 	Finale.launch(_bay.sky, 60)
 	for frame: int in 8:
-		await _shot(4.0 + 1.7 * float(frame), "finale_%02d" % frame)
+		await _shot(4.0 + 1.7 * float(frame), "%s_%02d" % [label, frame])
 
 
 func _shot(time: float, label: String) -> void:

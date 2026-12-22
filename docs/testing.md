@@ -135,8 +135,8 @@ The pictures are for looking at: nothing clipped or overlapping at 1280x800, foc
 hints match the device. `python tools/contact_sheet.py out/sheet.png 5 510 out/autoplay/*.png`
 puts them on one sheet (needs Pillow).
 
-`-- --lab=families`, `finale`, `show`, `single`, `workshop`, `bench`, `people` and
-`sequence:FAMILY` photograph one part of the look, the last one as a row of moments.
+`-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`,
+`people` and `sequence:FAMILY` photograph one part of the look, the last one as a row of moments.
 
 ## Performance bench
 

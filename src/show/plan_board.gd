@@ -6,14 +6,24 @@ extends Control
 
 signal changed
 signal chosen_changed
+## The next or the previous shell of those that lie on the board.
+signal walk_wanted(way: int)
 
 const GRAB_SECONDS: float = 1.1
+## A preview shows a little of what comes before.
+const BEFORE: float = 2.0
 
 var chosen: int = 0
 ## Shells that go up together in the next entry.
 var volley: int = 1
-## Cursor of the keys and start of a preview.
+## Cursor of the hand.
 var time: float = 4.0
+## Where a preview begins: the place that was last worked on, or a click on the line of time.
+## It does not follow the mouse, which has to travel to the button.
+var start: float = 0.0:
+	set(value):
+		start = value
+		queue_redraw()
 var mortar: int = 1
 ## Second of the running preview, below 0 when nothing runs.
 var play_head: float = -1.0:
@@ -71,6 +81,7 @@ func use_cursor() -> void:
 		elif _campaign.programme.add(chosen, time, mortar, volley) == null:
 			Audio.play_ui(&"ui_error")
 			return
+	start = maxf(time - BEFORE, 0.0)
 	Audio.play_sfx(&"wood_tap", 0.08)
 	changed.emit()
 
@@ -121,9 +132,9 @@ func _gui_input(event: InputEvent) -> void:
 		var button: InputEventMouseButton = event
 		_click(button)
 	elif event.is_action_pressed(&"star_next", true):
-		choose(posmod(chosen + 1, _recipes.size()))
+		walk_wanted.emit(1)
 	elif event.is_action_pressed(&"star_prev", true):
-		choose(posmod(chosen - 1, _recipes.size()))
+		walk_wanted.emit(-1)
 	elif event.is_action_pressed(&"symmetry_next"):
 		step_volley(1)
 	elif event.is_action_pressed(&"symmetry_prev"):
@@ -156,6 +167,7 @@ func _steer(event: InputEvent) -> bool:
 	mortar = row
 	var next: float = time + float(step.x) * ShowProgramme.GRID * 2.0
 	time = clampf(ShowProgramme.snapped_time(next), 0.0, _campaign.programme.seconds)
+	start = maxf(time - BEFORE, 0.0)
 	if _held != null:
 		_drag()
 	queue_redraw()
@@ -166,6 +178,11 @@ func _click(button: InputEventMouseButton) -> void:
 	_point(button.position)
 	if button.button_index == MOUSE_BUTTON_LEFT:
 		grab_focus()
+		if button.position.y < size.y * PlanSheet.CURVE_SHARE and _held == null:
+			if button.pressed:
+				start = time
+				Audio.play_sfx(&"wood_tap", 0.05)
+			return
 		if button.pressed:
 			_held = _campaign.programme.nearest(time, mortar, GRAB_SECONDS)
 			if _held == null:

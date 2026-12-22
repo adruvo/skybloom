@@ -100,6 +100,9 @@ func _sequence(key: String) -> void:
 ## The bay without a shell, from every place outside the workshop.
 func _outside() -> void:
 	for shot: String in CameraRig.OUTSIDE:
+		for place: int in range(1, CameraRig.SITES.size()):
+			if shot.ends_with(CameraRig.SITES[place]):
+				_bay.set_place(place as Shows.Place)
 		_rig.cut_to(shot)
 		await _shot(3.0, "bay_%s" % shot)
 

@@ -2,6 +2,9 @@ class_name VisitStage
 extends Stage
 ## Somebody at the hatch tells what they wish for.
 
+const LINES: PackedStringArray = ["L1", "L2", "L3", "ASK"]
+
+var _said: int = 0
 var _speech: SpeechBox
 
 
@@ -10,7 +13,7 @@ func _begin() -> void:
 	world.disperse_crowd()
 	world.welcome(wish.person, wish.guest)
 	world.customer.relax()
-	world.go("hatch")
+	world.receive(campaign.recipes.size())
 	Audio.play_sfx(&"door_bell")
 	add_status()
 	_speech = SpeechBox.new()
@@ -19,7 +22,7 @@ func _begin() -> void:
 	_speech.finished.connect(campaign.go_on)
 	Ui.place(self, _speech, Ui.MIDDLE, Ui.END, 44)
 	var lines: PackedStringArray = PackedStringArray()
-	for part: String in ["L1", "L2", "L3", "ASK"]:
+	for part: String in LINES:
 		lines.append(wish.text_key(part))
 	_speech.say(person_key(wish.person), lines)
 	Juice.fade_in(_speech, 0.4)
@@ -31,6 +34,9 @@ func _begin() -> void:
 
 
 func _on_line_started() -> void:
+	_said += 1
+	if _said == LINES.size():
+		world.go("hatch_near")
 	world.let_talk(tr(_speech.current_line()))
 
 

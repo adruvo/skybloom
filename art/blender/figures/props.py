@@ -251,3 +251,45 @@ def tabby(item):
     for side in (-1, 1):
         marks.append((base + turn @ Vector((-0.142 + side * 0.012, -0.094, 0.036)), 0.024, (1.3, 1.55, 2.0), 0.9, "cat"))
     return marks
+
+
+def soup(hand, at, turn):
+    """A blue bowl, too full, with the spoon in it. Fish, potatoes, dill."""
+    part = kit.Part("Soup")
+    part.lathe([(0, -0.045), (0.034, -0.045), (0.038, -0.038), (0.062, -0.018), (0.078, 0.012), (0.082, 0.026), (0.077, 0.026), (0.07, 0.01), (0.05, -0.012)], (0, 0, 0), "enamel_blue", 28)
+    part.lathe([(0, 0.0135), (0.04, 0.013), (0.0735, 0.0125)][::-1], (0, 0, 0), "broth", 24)
+    for index in range(7):
+        a = index * 2.4
+        reach = 0.014 + 0.007 * index
+        name = "crockery" if index % 2 else "crust"
+        part.box((0.021, 0.018, 0.014), (math.cos(a) * reach, math.sin(a) * reach, 0.014), name, 0.004, (8 * index, 14, 40 * index), 2)
+    for index in range(16):
+        a = index * 1.9
+        reach = 0.012 + 0.0036 * index
+        part.box((0.006, 0.0014, 0.0014), (math.cos(a) * reach, math.sin(a) * reach, 0.0175), "leaf", 0, (0, 0, 57 * index), 1)
+    part.tube([(0.02, -0.01, 0.012), (0.055, -0.018, 0.034), (0.108, -0.03, 0.068)], 0.0034, "steel", 7)
+    return give(part, hand, at, turn)
+
+
+def gauge(hand, at, turn):
+    """A caliper with a clock on it. It has never been wrong and it is a little lonely."""
+    part = kit.Part("Gauge")
+    part.box((0.2, 0.006, 0.018), (0, 0, 0), "steel", 0.001, segments=1)
+    part.prism([(-0.1, 0.009), (-0.084, 0.009), (-0.084, -0.03), (-0.1, -0.052)], 0.006, (0, 0, 0), "steel")
+    part.prism([(-0.052, 0.012), (-0.02, 0.012), (-0.02, -0.02), (-0.036, -0.03), (-0.036, -0.05), (-0.052, -0.03)], 0.008, (0, 0, 0), "steel")
+    part.lathe([(0, 0.0), (0.021, 0.0), (0.024, 0.004), (0.022, 0.009), (0.018, 0.009)], (-0.03, -0.004, 0.004), "brass", 22, (90, 0, 0))
+    part.lathe([(0, 0.0072), (0.019, 0.0072)][::-1], (-0.03, -0.004, 0.004), "enamel", 22, (90, 0, 0))
+    part.box((0.0018, 0.001, 0.016), (-0.026, -0.0122, 0.01), "paint_red", 0, (0, 28, 0), 1)
+    for index in range(17):
+        part.box((0.0008, 0.001, 0.007 if index % 4 else 0.011), (0.006 + index * 0.0053, -0.0034, 0.004), "ink", 0, segments=1)
+    return give(part, hand, at, turn)
+
+
+def trumpet(hand, at, turn):
+    """An ear trumpet, brass, dented on the side that has met Torvald."""
+    part = kit.Part("Trumpet")
+    part.lathe([(0.004, 0.0), (0.0075, 0.0), (0.009, 0.01), (0.009, 0.05), (0.0125, 0.09), (0.021, 0.13), (0.037, 0.165), (0.06, 0.188), (0.066, 0.192), (0.062, 0.189), (0.036, 0.168), (0.018, 0.13)], (0, 0, -0.05), "brass", 26)
+    for along in (0.012, 0.055, 0.1):
+        part.lathe([(0.009, -0.003), (0.0145 if along < 0.09 else 0.0175, 0), (0.009, 0.003)], (0, 0, -0.05 + along), "dark_oak", 18)
+    part.lathe([(0.0, -0.012), (0.0095, -0.01), (0.011, -0.003), (0.0075, 0.002)], (0, 0, -0.05), "ink", 14)
+    return give(part, hand, at, turn)

@@ -6,7 +6,7 @@ extends RefCounted
 ## [wrist from the neck, elbow leans to, sway of the hand, pace, head nods, head tilts]
 const WAYS: Dictionary[String, Array] = {
 	# The hand on the cheek.
-	"marta": [Vector3(-0.15, 0.04, 0.14), Vector3(-1.0, -0.6, 0.1), 0.02, 2.2, 0.0, 0.12],
+	"marta": [Vector3(-0.185, 0.0, 0.16), Vector3(-1.0, -0.6, 0.1), 0.02, 2.2, 0.0, 0.12],
 	# Both arms in the air, more than once.
 	"twins": [Vector3(-0.29, 0.1, 0.08), Vector3(-1.0, -0.2, -0.2), 0.05, 9.0, -0.12, 0.0],
 	# The hand goes to the chest and stays there. That is all.
@@ -27,6 +27,12 @@ const WAYS: Dictionary[String, Array] = {
 	"birgit": [Vector3(-0.31, 0.27, 0.06), Vector3(-1.0, -0.6, 0.0), 0.0, 1.0, -0.05, 0.0],
 	# The hand on the heart and a small bow.
 	"casimir": [Vector3(-0.01, -0.13, 0.2), Vector3(-1.0, -0.2, 0.2), 0.0, 1.0, 0.17, -0.08],
+	# The hat goes down over the eyes.
+	"torvald": [Vector3(-0.25, 0.13, 0.2), Vector3(-1.0, 0.0, 0.1), 0.012, 3.0, 0.16, 0.0],
+	# Counts something off on the fingers, and stops counting.
+	"lene": [Vector3(-0.21, 0.0, 0.24), Vector3(-1.0, -0.8, 0.0), 0.03, 6.0, 0.05, 0.08],
+	# Both feet on the ground, one arm at the sky.
+	"oda": [Vector3(-0.33, 0.3, 0.12), Vector3(-1.0, -0.4, 0.0), 0.03, 3.0, -0.12, 0.0],
 }
 
 var nod: float

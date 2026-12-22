@@ -6,7 +6,8 @@ extends RefCounted
 ## Usual window around a cue, and the part of it that counts as exact.
 const WINDOW: float = 0.7
 const EXACT: float = 0.12
-const TAIL: float = 5.0
+## The last sparks are out, one more breath, then the crowd is heard.
+const BREATH: float = 1.2
 const LEAD_IN: float = 6.0
 const MOST_BONUS: float = 0.25
 
@@ -30,14 +31,17 @@ var by_hand: bool = false
 var window: float = WINDOW
 var time: float = -LEAD_IN
 var shots: Array[Shot] = []
-var _length: float
+var _dark_at: float = 0.0
+var _last_burst: float = 0.0
 
 
 func _init(programme: ShowProgramme, recipes: Array[Recipe], hand: bool) -> void:
 	by_hand = hand
-	_length = programme.seconds
 	for cue: ShowProgramme.Cue in programme.cues:
-		shots.append(Shot.new(cue, cue.at - recipes[cue.recipe].bloom().burst_at))
+		var bloom: Bloom = recipes[cue.recipe].bloom()
+		shots.append(Shot.new(cue, cue.at - bloom.burst_at))
+		_last_burst = maxf(_last_burst, cue.at)
+		_dark_at = maxf(_dark_at, cue.at + bloom.duration)
 	shots.sort_custom(_sooner)
 
 
@@ -92,7 +96,12 @@ func next() -> Shot:
 
 
 func is_over() -> bool:
-	return time > _length + TAIL and next() == null
+	return time > _dark_at + BREATH and next() == null
+
+
+## Show time at which the last shell opens when everybody is on time.
+func last_burst() -> float:
+	return _last_burst
 
 
 ## 0 to MOST_BONUS on top of the pay.

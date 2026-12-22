@@ -4,7 +4,8 @@ import math
 
 from mathutils import Vector
 
-from figures.clay import ball, clay, limb
+import kit
+from figures.clay import attach, ball, clay, limb
 from figures.cloth import sleeve
 
 FINE = 0.0042
@@ -27,13 +28,25 @@ def arm(name, body, shoulder, wrist, elbow_to, length, radii, material, skin, ha
     shoulder, wrist = Vector(shoulder), Vector(wrist)
     r0, r1, r2 = radii
     over = (elbow - shoulder).normalized() * r1 * 0.45
-    upper = sleeve(name, [shoulder, shoulder.lerp(elbow, 0.5), elbow + over], [r0, (r0 + r1) / 2 + 0.003, r1, r1 * 0.72], material, body, seed, cuff=[(0.05, material, 0.045)] if bare else None)
+    upper = sleeve(name, [shoulder, shoulder.lerp(elbow, 0.5), elbow + over], [r0, (r0 + r1) / 2 + 0.003, r1, r1 * (0.95 if bare else 0.72)], material, body, seed, dome=bare)
     if bare:
         lower = clay("Fore" + name[3:], [limb(elbow, elbow.lerp(wrist, 0.35), 0.04, 0.042), limb(elbow.lerp(wrist, 0.35), wrist, 0.042, 0.027)], skin, 0.007, 6, elbow, upper)
+        _pushed_up("Cuff" + name[3:], lower, elbow, wrist, material, r1)
     else:
         back = (wrist - elbow).normalized() * r1 * 0.5
         lower = sleeve("Fore" + name[3:], [elbow - back, elbow.lerp(wrist, 0.5), wrist], [r1, r1 * 0.98, r2], material, upper, seed + 5, cuff=cuff)
     return make_hand(name + "Hand", lower, wrist, skin=skin, **hand)
+
+
+def _pushed_up(name, fore, elbow, wrist, material, thick):
+    """The rolled edge of a sleeve. It sits on the forearm and turns with it."""
+    ahead = (wrist - elbow).normalized()
+    turn = [math.degrees(v) for v in ahead.to_track_quat("Z", "Y").to_euler()]
+    part = kit.Part(name)
+    for step, (wide, along) in enumerate(((0.95, 0.02), (0.92, 0.042), (0.87, 0.064))):
+        r = thick * wide
+        part.lathe([(r * 0.7, -0.014), (r * 0.98, -0.012), (r * 1.06, 0.0), (r * 0.98, 0.012), (r * 0.7, 0.014)], ahead * along, material, 26, [turn[0] + 3 * step - 3, turn[1], turn[2]])
+    attach(name, part.mesh_data(), elbow, fore)
 
 
 def make_hand(name, parent, wrist, ahead, palm, thumb, curl=0.4, skin="skin_fair", size=1.0, spread=1.0):

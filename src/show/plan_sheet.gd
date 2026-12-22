@@ -4,7 +4,7 @@ extends RefCounted
 ## the shells pinned to it, and the excitement of the town as a red string above.
 
 const CURVE_SHARE: float = 0.4
-const CURVE_TOP: float = 40.0
+const CURVE_TOP: float = 60.0
 const CHIP: float = 58.0
 ## In a crowded finale the pictures get smaller, but not smaller than this.
 const LEAST_CHIP: float = 36.0
@@ -14,6 +14,7 @@ const RED_STRING: Color = Color(0.76, 0.2, 0.14)
 ## Words are shown for what happens this close to the cursor.
 const NEAR_SECONDS: float = 2.5
 const TEXT_SIZE: int = 22
+const START_FLAG: Vector2 = Vector2(24.0, 22.0)
 const FLAG: Vector2 = Vector2(17.0, 13.0)
 
 var _board: PlanBoard
@@ -46,6 +47,7 @@ func draw(
 			_draw_cue(cue, recipes, _side_of(cue, programme))
 	if held != null:
 		_draw_cue(held, recipes, CHIP * 1.1, true)
+	_draw_start()
 	_draw_cursor()
 	if _board.play_head >= 0.0:
 		var x: float = _board.spot(_board.play_head, 0).x
@@ -76,16 +78,12 @@ func _height(share: float) -> float:
 
 
 func _draw_seconds(programme: ShowProgramme) -> void:
-	var words: String = _board.tr("PLAN_CURVE")
-	var title: float = (
-		_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x + 16.0
-	)
 	for second: int in range(5, int(programme.seconds), 5):
 		var x: float = _board.spot(float(second), 0).x
 		var strong: bool = second % 10 == 0
 		var ink: Color = Color(Palette.INK_DIM, 0.42 if strong else 0.16)
 		_board.draw_line(Vector2(x, 6.0), Vector2(x, _board.size.y - 6.0), ink, 1.5)
-		if strong and x > title:
+		if strong:
 			_write(Vector2(x + 6.0, 26.0), "%d s" % second, Palette.INK_DIM)
 	var line: float = _board.size.y * CURVE_SHARE
 	_board.draw_dashed_line(
@@ -98,7 +96,7 @@ func _draw_seconds(programme: ShowProgramme) -> void:
 
 
 func _draw_curve(excitement: Excitement) -> void:
-	_write(Vector2(12.0, 26.0), _board.tr("PLAN_CURVE"), Palette.INK_RED)
+	_write(Vector2(12.0, 52.0), _board.tr("PLAN_CURVE"), Palette.INK_RED)
 	if excitement == null or excitement.curve.size() < 2:
 		return
 	var line: PackedVector2Array = PackedVector2Array()
@@ -181,6 +179,20 @@ func _draw_cue(
 	BloomPicture.draw_picture(_board, recipes[cue.recipe].bloom(), area)
 	if cue.volley > 1:
 		draw_volley(_board, middle + Vector2(side, side) * 0.32, cue.volley)
+
+
+## A small pennant on the line of time: from here a passage is tried out.
+func _draw_start() -> void:
+	var x: float = _board.spot(_board.start, 0).x
+	_board.draw_line(Vector2(x, 0.0), Vector2(x, _curve_line()), Palette.TEAL_INK, 3.0)
+	_board.draw_colored_polygon(
+		[Vector2(x, 0.0), Vector2(x + START_FLAG.x, START_FLAG.y * 0.5), Vector2(x, START_FLAG.y)],
+		Palette.TEAL_INK
+	)
+
+
+func _curve_line() -> float:
+	return _board.size.y * CURVE_SHARE
 
 
 func _draw_cursor() -> void:

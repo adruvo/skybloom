@@ -10,6 +10,7 @@ var run: ShowRun
 var _rail: FiringRail
 var _feeling: float = 0.0
 var _excitement: Excitement
+var _music: ShowMusic
 var _over: bool = false
 var _from_pier: bool = false
 
@@ -23,6 +24,7 @@ func _begin() -> void:
 	run = ShowRun.new(campaign.programme, campaign.show_recipes(), campaign.by_hand)
 	run.window = campaign.beat_window()
 	_excitement = Excitement.of(campaign.programme, campaign.show_recipes())
+	_music = ShowMusic.new(run.last_burst(), run.time)
 	_rail = FiringRail.new(run, campaign, _excitement)
 	add_child(_rail)
 	var hints: HintBar = HintBar.new()
@@ -33,8 +35,9 @@ func _begin() -> void:
 	Ui.place(self, hints, Ui.END, Ui.END, 26)
 
 
+## The show brings its own, see ShowMusic.
 func music() -> StringName:
-	return &"music_show"
+	return &""
 
 
 func _process(delta: float) -> void:
@@ -42,6 +45,7 @@ func _process(delta: float) -> void:
 		return
 	for shot: ShowRun.Shot in run.step(delta):
 		_send(shot)
+	_music.follow(_felt_now(), run.time, delta)
 	_feeling += delta
 	if _feeling > 1.0:
 		_feeling = 0.0
@@ -51,6 +55,11 @@ func _process(delta: float) -> void:
 		_over = true
 		Audio.play_sfx(&"applause")
 		campaign.finish_show(run)
+
+
+## What the crowd feels, a little ahead, so that the music rises with the burst and not after it.
+func _felt_now() -> float:
+	return _excitement.value_at(maxf(run.time, 0.0) + 0.3)
 
 
 func _unhandled_input(event: InputEvent) -> void:

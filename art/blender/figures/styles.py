@@ -123,7 +123,7 @@ def curls(head, surface):
         if abs(turn) < 72 and up < 45 - abs(turn) * 0.2 or abs(turn) < 100 and up < 12:
             continue
         long = 0.05 + sway(index, 0.007) + 0.012 * max(up, 0) / 90
-        hair.curl((turn, up, -0.002), (turn + sway(index, 9), up - 9 + sway(index + 5, 6), long), 0.0105, 0.0135, 1.5, index * 1.7)
+        hair.curl((turn, up, -0.002), (turn + sway(index, 9), up - 9 + sway(index + 5, 6), long), 0.0062, 0.0165, 1.6, index * 1.7)
     hair.done()
 
 
@@ -247,3 +247,66 @@ def city_beard(head, surface):
             start = head.before(side * (0.002 + index * 0.004), k.nose_tip - 0.0145, 0.002)
             hair.lock([start, head.before(side * (0.019 + index * 0.004), k.mouth_at + 0.008 - index * 0.0015, 0.008), head.before(side * 0.037, k.mouth_at + 0.009, 0.007), head.before(side * 0.043, k.mouth_at + 0.019, 0.006)], 0.0052, 0.0042, root=0.7)
     hair.done()
+
+
+def stubble_beard(head, surface):
+    """Cut with whatever was in the boat: short, uneven, with a chin that got away."""
+    beard = Hair(head, "Beard", surface)
+    count = 0
+    for low, wide, long in ((-56, 70, 0.034), (-46, 84, 0.034), (-36, 94, 0.031), (-26, 98, 0.027)):
+        for index in range(19):
+            count += 1
+            turn = -wide + 2 * wide * index / 18
+            if low > -40 and abs(turn) < 25:
+                continue
+            up = low + 22 * (abs(turn) / 98) ** 1.8
+            start = head.on_skin(turn, up, -0.001)
+            out = Vector((start.x, start.y - 0.01, 0)).normalized()
+            drop = long * (1 + sway(count, 0.3)) * (1.35 if abs(turn) < 22 else 1.0)
+            beard.lock([start, start + out * 0.009 + Vector((0, 0, -drop * 0.45)), start + out * 0.006 + Vector((sway(count, 0.006), 0.003, -drop))], 0.0118, 0.0052, root=0.75, tip=0.1)
+    k = head.look
+    for side in (-1, 1):
+        for index in range(4):
+            start = head.before(side * (0.002 + index * 0.0045), k.nose_tip - 0.0145, 0.002)
+            end = head.before(side * (0.026 + index * 0.005), k.mouth_at + 0.001 - index * 0.003, 0.005)
+            middle = (start + end) / 2 + Vector((0, -0.005, 0.0015))
+            beard.lock([start, middle, end], 0.0066, 0.0042, root=0.7)
+    beard.done()
+    hair = Hair(head, "Hair", surface)
+    hair.cap(lambda t: 30 if abs(t) < 72 else -24)
+    for index in range(23):
+        turn = 80 + index * 9.1
+        hair.lock([(turn, 20, 0.006), (turn, -10, 0.013), (turn + sway(index, 9), -38 + sway(index, 7), 0.018)], 0.0148, 0.006, root=0.9)
+    hair.done()
+
+
+def long_braid(head, surface):
+    """White, combed back, one braid over the shoulder that was started in another century."""
+    hair = Hair(head, "Hair", surface)
+    hair.cap(lambda t: 47 - abs(t) * 0.22 if abs(t) < 100 else -26, 0.004)
+    for side in (-1, 1):
+        for index in range(13):
+            turn = side * (4 + index * 8.6)
+            up = 46 - abs(turn) * 0.21
+            hair.lock([(turn, up, 0.003), (turn + side * 26, up + 14 - index * 1.5, 0.015), (side * (132 + index * 2), 16 - index * 3, 0.016), (side * 172, -22, 0.013)], 0.0135, 0.006, root=0.85, tip=0.3, steps=10)
+    path = [Vector((0.02, 0.09, -0.075)), Vector((0.085, 0.045, -0.12)), Vector((0.112, -0.045, -0.165)), Vector((0.104, -0.088, -0.235)), Vector((0.098, -0.105, -0.32)), Vector((0.094, -0.11, -0.4))]
+    for strand in range(3):
+        for link in range(15):
+            t = (link + strand / 3) / 15.6
+            at = _along(path, t)
+            ahead = (_along(path, min(t + 0.06, 1.0)) - at).normalized()
+            across = ahead.cross(Vector((0.3, -1, 0))).normalized()
+            swing = (-1 if (link + strand) % 2 else 1) * (0.0135 - 0.004 * t)
+            hair.lock([at + across * swing - ahead * 0.014, at - across * swing * 0.4 + Vector((0.002, -0.009, 0)), at - across * swing + ahead * 0.02], 0.0115 - 0.003 * t, 0.0075, root=0.6, tip=0.35, steps=5)
+    end = path[-1]
+    for index in range(7):
+        a = index * 0.9
+        hair.lock([end, end + Vector((math.cos(a) * 0.008, math.sin(a) * 0.006, -0.026)), end + Vector((math.cos(a) * 0.012, math.sin(a) * 0.008, -0.056))], 0.0062, 0.0042, root=0.8)
+    hair.done()
+
+
+def _along(path, t):
+    """A place on a line of points, t from 0 to 1."""
+    spot = min(max(t, 0.0), 1.0) * (len(path) - 1)
+    index = min(int(spot), len(path) - 2)
+    return path[index].lerp(path[index + 1], spot - index)

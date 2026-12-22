@@ -174,7 +174,7 @@ def skin(rng, pale, warm):
     patches = fractal(rng, 4, 4, 5)
     veins = fractal(rng, 9, 9, 3)
     marks = spots(rng, 16, 0.004, 0.01)
-    colour = mix(pale, warm, np.clip(patches * 1.9 - 0.45, 0, 1) * 0.8 + pores * 0.18)
+    colour = mix(pale, warm, np.clip(patches * 2.4 - 0.7, 0, 1) * 0.8 + pores * 0.18)
     colour *= (1 - np.clip(veins * 1.6 - 0.75, 0, 1) * 0.1)[..., None] * np.array([1.0, 1.02, 1.04])
     colour *= mix(np.ones(3), hexa("d6a184"), marks * 0.5)
     height = np.clip(creases * 2.4, 0, 1) * 0.35 - pores * 0.65 + patches * 0.15
@@ -263,7 +263,7 @@ RECIPES = {
     "paper": lambda rng: paper(rng, hexa("d8c39a"), hexa("a8875a")),
     "kraft": lambda rng: paper(rng, hexa("b58d5d"), hexa("7c5a36")),
     "cloth": lambda rng: cloth(rng, hexa("b8b8b8"), hexa("f4f4f4")),
-    "skin": lambda rng: skin(rng, hexa("fff3e6"), hexa("f3c3ae")),
+    "skin": lambda rng: skin(rng, hexa("fff3e6"), hexa("e9a48c")),
     "lips": lambda rng: lips(rng, hexa("ffffff"), hexa("b98a80")),
     "knit": lambda rng: knit(rng, hexa("767676"), hexa("ffffff")),
     "twill": lambda rng: twill(rng, hexa("9a9a9a"), hexa("fafafa")),

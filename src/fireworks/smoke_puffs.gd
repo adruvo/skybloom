@@ -15,7 +15,7 @@ static func pack(
 		var way: Vector3 = _direction(rng)
 		var reach: float = bloom.radius * rng.range_float(0.25, 0.95)
 		var size: float = bloom.radius * rng.range_float(0.26, 0.55)
-		var density: float = rng.range_float(0.06, 0.3)
+		var density: float = rng.range_float(0.14, 0.5)
 		var life: float = rng.range_float(8.0, 13.0)
 		var place: Vector3 = mortar + bloom.burst_point
 		var birth: float = launched + bloom.burst_at + 0.02

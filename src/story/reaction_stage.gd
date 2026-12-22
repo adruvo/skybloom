@@ -3,10 +3,12 @@ extends Stage
 ## The shell flies for the one who asked. Then they turn round and say, part by part, what
 ## it was to them.
 
-enum Beat { FLIGHT, WORDS, LEAVING }
+enum Beat { FLIGHT, AWE, WORDS, LEAVING }
 
 const LOOK_SECONDS: float = 1.0
-const LONGEST_LOOK: float = 7.0
+const LONGEST_LOOK: float = 5.5
+## How long we look at the face before it turns round to us.
+const AWE_SECONDS: float = 2.8
 
 var _beat: Beat = Beat.FLIGHT
 var _wait: float = 0.0
@@ -28,7 +30,7 @@ func _begin() -> void:
 	var recipe: Recipe = campaign.recipes[-1]
 	Audio.play_sfx(&"match")
 	var burst: float = world.launch_wish(_wish, recipe.bloom(), LOOK_SECONDS)
-	_wait = burst + clampf(recipe.bloom().duration * 0.75, 2.5, LONGEST_LOOK)
+	_wait = burst + clampf(recipe.bloom().duration * 0.62, 2.2, LONGEST_LOOK)
 	_skip = HintBar.new()
 	_skip.set_hints([&"advance"], ["HINT_SKIP"])
 	Ui.place(self, _skip, Ui.END, Ui.END)
@@ -39,15 +41,22 @@ func music() -> StringName:
 
 
 func _process(delta: float) -> void:
-	if _beat != Beat.FLIGHT:
+	if _beat > Beat.AWE:
 		return
 	_wait -= delta
-	if _wait <= 0.0:
+	if _wait > 0.0:
+		return
+	if _beat == Beat.FLIGHT:
+		_beat = Beat.AWE
+		_wait = AWE_SECONDS
+		world.show_awe(campaign.recipes[-1].bloom())
+		world.customers_feel(_verdict.mood())
+	else:
 		_speak()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _beat == Beat.FLIGHT and event.is_action_pressed(&"advance"):
+	if _beat <= Beat.AWE and event.is_action_pressed(&"advance"):
 		get_viewport().set_input_as_handled()
 		_speak()
 

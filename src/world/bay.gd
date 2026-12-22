@@ -8,13 +8,25 @@ const LAMP_COLOUR: Color = Color(1.0, 0.66, 0.34)
 ## Pier lamps that really light the crowd; the many small ones only glow.
 const PIER_LAMPS: Array[Vector3] = [Vector3(4.9, 4.6, -4.0), Vector3(4.9, 4.6, -19.0)]
 
-## Where the mortars stand, by Shows.Place: the raft off the pier, the beach, the ferry.
+## Where the mortars stand, by Shows.Place: the raft off the pier, the beach, the ferry, the
+## breakwater, the castle rock and the hill over the town.
 const MORTARS: PackedVector3Array = [
-	Vector3(0.0, 1.6, -330.0), Vector3(-52.0, 3.0, -236.0), Vector3(0.0, 3.6, -285.0)
+	Vector3(0.0, 1.6, -330.0),
+	Vector3(-52.0, 3.0, -236.0),
+	Vector3(0.0, 3.6, -285.0),
+	Vector3(66.0, 4.4, -240.0),
+	Vector3(-84.0, 29.0, -415.0),
+	Vector3(-215.0, 64.0, -330.0),
 ]
-const MORTAR_GAPS: PackedFloat32Array = [62.0, 44.0, 46.0]
+const MORTAR_GAPS: PackedFloat32Array = [62.0, 44.0, 46.0, 38.0, 30.0, 30.0]
 ## The part of the town model that is there only on such a night.
-const SITE_PARTS: PackedStringArray = ["Barge", "PlaceBeach", "PlaceBoat"]
+const SITE_PARTS: PackedStringArray = [
+	"Barge", "PlaceBeach", "PlaceBoat", "PlaceMole", "PlaceCastle", "PlaceHill"
+]
+## Parts of the town that are only there once somebody paid for them.
+const GIFT_PREFIX: String = "Gift_"
+## Seconds the carousel takes to go round once.
+const CAROUSEL_TURN: float = 16.0
 ## The fires on the beach as in art/blender/town.py; they light the sand and who stands there.
 const BEACH_FIRES: PackedVector3Array = [
 	Vector3(-128.0, 4.5, -217.0),
@@ -40,6 +52,8 @@ var _water: WaterMirror
 var _world: WorldEnvironment
 var _moon: DirectionalLight3D
 var _sites: Array[Node3D] = []
+var _gifts: Array[Node3D] = []
+var _carousel: Node3D
 var _snowfall: Snowfall
 
 
@@ -77,7 +91,11 @@ func _add_town() -> void:
 	for node: Node in town.get_children():
 		var part: GeometryInstance3D = node
 		part.material_override = OneSurface.material()
+		if part.name.begins_with(GIFT_PREFIX):
+			_gifts.append(part)
+	_carousel = town.get_node(GIFT_PREFIX + "CAROUSEL_Ride")
 	add_child(town)
+	set_gifts([])
 	for part_name: String in SITE_PARTS:
 		_sites.append(town.get_node(part_name))
 	set_place(place)
@@ -104,13 +122,23 @@ func set_quality(level: int) -> void:
 	var viewport: Viewport = get_viewport()
 	viewport.msaa_3d = Viewport.MSAA_2X if level > 1 else Viewport.MSAA_DISABLED
 	viewport.scaling_3d_scale = LOW_SCALE if level == 0 else 1.0
-	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
+	viewport.screen_space_aa = (
+		Viewport.SCREEN_SPACE_AA_SMAA if level > 0 else Viewport.SCREEN_SPACE_AA_FXAA
+	)
+	_moon.shadow_enabled = level > 0
 
 
 func set_place(next: Shows.Place) -> void:
 	place = next
 	for index: int in _sites.size():
 		_sites[index].visible = index == next
+
+
+## What the town owns by now, by the names of the parts in the model.
+func set_gifts(owned: PackedStringArray) -> void:
+	for gift: Node3D in _gifts:
+		var id: String = String(gift.name).trim_prefix(GIFT_PREFIX).trim_suffix("_Ride")
+		gift.visible = owned.has(id)
 
 
 ## snow and ice from 0 to 1, see Season.
@@ -151,6 +179,7 @@ func set_mirror(on: bool) -> void:
 func set_time(time: float) -> void:
 	sky.time = time
 	_lights.follow(sky)
+	_carousel.rotation.y = fmod(time / CAROUSEL_TURN, 1.0) * TAU
 	# The eye closes a little when the sky gets bright, so a finale keeps its colours.
 	_world.environment.tonemap_exposure = Night.EXPOSURE * adaptation(sky.total_light())
 

@@ -13,6 +13,9 @@ var _viewport: SubViewport
 var _camera: Camera3D
 var _material: ShaderMaterial
 var _scale: float = SCALES[2]
+var _active: bool = true
+## Low quality: the water keeps each picture for two frames. The waves hide it.
+var _every_second: bool = false
 
 
 func _init() -> void:
@@ -22,7 +25,6 @@ func _init() -> void:
 	_viewport.positional_shadow_atlas_size = 0
 	_viewport.use_hdr_2d = true
 	_camera = Camera3D.new()
-	_camera.cull_mask = 0xFFFFF & ~WATER_LAYER & ~FireworkSky.SMOKE_LAYER
 	_viewport.add_child(_camera)
 	add_child(_viewport)
 	_material = ShaderMaterial.new()
@@ -46,6 +48,11 @@ func _ready() -> void:
 
 func set_quality(level: int) -> void:
 	_scale = SCALES[level]
+	_every_second = level == 0
+	_camera.cull_mask = 0xFFFFF & ~WATER_LAYER
+	if level == 0:
+		_camera.cull_mask &= ~FireworkSky.SMOKE_LAYER
+	set_active(_active)
 
 
 func set_ice(share: float) -> void:
@@ -58,9 +65,10 @@ func set_environment(environment: Environment) -> void:
 
 
 func set_active(on: bool) -> void:
-	var mode: SubViewport.UpdateMode = (
-		SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
-	)
+	_active = on
+	var mode: SubViewport.UpdateMode = SubViewport.UPDATE_DISABLED
+	if on and not _every_second:
+		mode = SubViewport.UPDATE_ALWAYS
 	_viewport.render_target_update_mode = mode
 	set_process(on)
 
@@ -69,6 +77,10 @@ func _process(_delta: float) -> void:
 	var eye: Camera3D = get_viewport().get_camera_3d()
 	if eye == null:
 		return
+	if _every_second:
+		if Engine.get_process_frames() % 2 == 1:
+			return
+		_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var wanted: Vector2i = Vector2i(get_viewport().get_visible_rect().size * _scale)
 	var texture_size: Vector2i = Vector2i(get_viewport().get_texture().get_size() * _scale)
 	if texture_size.x > 0:

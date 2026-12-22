@@ -127,4 +127,5 @@ func _show_stage() -> void:
 	stage.set_meta(&"phase", campaign.phase)
 	stage.overlay_wanted.connect(open_overlay)
 	_root.add_child(stage)
-	Audio.play_music(stage.music())
+	if not stage.music().is_empty():
+		Audio.play_music(stage.music())

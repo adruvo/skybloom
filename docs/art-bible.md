@@ -33,12 +33,12 @@ Colours are as authored in the files (sRGB hex unless marked linear). Shader uni
 | Sky middle band | `#06121B` | same, `middle` |
 | Sky horizon | `#132A30` (dark teal) | same, `horizon` |
 | Afterglow low on one side | `#C75C38` at strength 0.30 | same, `afterglow`, `glow_strength` |
-| Moon disc | linear (0.95, 0.93, 0.84) | same, `sky()` |
+| Moon, gibbous, with dark plains | linear (0.95, 0.93, 0.84) | same, `sky()` |
 | Sky stars | tint between linear (0.75, 0.86, 1.0) and (1.0, 0.88, 0.7) | same, `stars()` |
 | Clear colour | linear (0.016, 0.043, 0.067) | `project.godot` `default_clear_color` |
 | Fog | `#1A3038` energy 0.55, density 0.0005 | `src/world/night.gd` |
-| Water deep | `#020608` | `src/world/shaders/water.gdshader` `deep` |
-| Water shallow | `#030E10` | same, `shallow` |
+| Water deep | `#051B25` | `src/world/shaders/water.gdshader` `deep` |
+| Water shallow | `#0D3941` | same, `shallow` |
 | Bare ice | linear (0.24, 0.34, 0.41) | same, `BARE_ICE` |
 | Snow on ice / ground | linear (0.50, 0.57, 0.66) / (0.52, 0.59, 0.68) | `water.gdshader`, `one_surface.gdshader` |
 | Smoke in the dark | `#05090D` | `src/fireworks/shaders/smoke.gdshader` `night` |
@@ -171,11 +171,11 @@ Lights:
   for customers 1.5, moon rim 2.6 in moon blue, pier rim 1.6, two side glows 0.45.
 - Fireworks (`src/fireworks/burst_lights.gd`): one directional key with 2 split shadows to
   160 m that follows the weighted middle of the brightest bursts (energy 1.9, angular size 3),
-  and three omni lamps at the three brightest bursts (energy 11, range 520 m). Colour pushed 25 %
-  more saturated (`RICHNESS 1.25`) so the town answers the sky. Energy eases off with total
+  and three omni lamps at the three brightest bursts (energy 11, range 520 m). Colour pushed 12 %
+  more saturated (`RICHNESS 1.12`) so the town answers the sky. Energy eases off with total
   light so ten bursts do not light the town ten times as bright.
 
-Anti-aliasing: SMAA always; MSAA 2x in 3D only at High (`bay.gd` `set_quality`).
+Anti-aliasing: SMAA, FXAA at Low; MSAA 2x in 3D only at High (`bay.gd` `set_quality`).
 
 ## Materials
 
@@ -191,13 +191,15 @@ Anti-aliasing: SMAA always; MSAA 2x in 3D only at High (`bay.gd` `set_quality`).
   in arrays, layer, tint and glow written into vertices at import. Snow lies on what faces up
   (`snow` uniform), with drifts from the ground texture and a trodden lane in the middle of the
   pier.
-- People: skin is untextured with roughness 0.64 and subsurface scattering 0.35 (skin mode);
+- People: skin has a painted texture (pores, freckles, a flush, fine normal map) and subsurface
+  scattering 0.35 (skin mode); knit, linen, twill and creases are textures of their own, drawn by
+  `cloth.gdshader` with a little fuzz at the edge so cloth never looks like rubber;
   hair textured with anisotropy 0.65; contact shadows and blush baked into vertex colours
   (`figures/clay.py`, `SKIN_SHADE`, `CLOTH_SHADE`). Eyes use `src/world/shaders/eye.gdshader`.
 - Water (`water.gdshader`): three scrolling normal layers from one 512 px noise, Fresnel 0.03 to
   0.92, a mirrored camera at 25 / 33 / 45 % resolution by quality, smeared vertically in six
   taps like real water stretching lights. Ice plates (Voronoi, 7.5 m) close in from both sides
-  of a 36 m channel in winter. The mirror leaves out smoke.
+  of a 36 m channel in winter. The mirror shows the smoke except at Low.
 - Bench pellets (`bench_star.gdshader`, `Pellets`): charcoal pressed with metal salt, dark, rough
   0.96 and only tinted with the colour they burn in, single bright grains, metal glints by family.
   Nine forms for fourteen families. The clean colour is on the seal of the label in the star case.
@@ -226,7 +228,7 @@ The sky is a pure function of time (`FireworkSky.set_time`), drawn by
   changing (up to three colours), ghost, leaves, crossette, whistle, rain, ember, flash,
   crackle bit, split, rising.
 - Halo (`halo.gdshader`): one soft disc of lit damp air for each of up to 8 brightest bursts.
-- Smoke (`smoke.gdshader`): noise-shaped puffs, 5 / 9 / 14 per shell by quality, lit by the 8
+- Smoke (`smoke.gdshader`): noise-shaped puffs, 5 / 9 / 14 per shell by quality, dense enough to see, lit by the 8
   brightest bursts, so old smoke glows in the colour of the next shell; dark `#05090D` otherwise.
 - Crowding: `crowd` 0 to 1 (7 shells start to fill the sky, 16 fill it) shortens faint tails,
   narrows tails to 80 %, cuts the break flash to 15 % and the outer head reach to 60 %.
@@ -243,8 +245,8 @@ reflections stretched in the water below.
 
 ## Characters
 
-Eleven people from `art/blender/people.py`: Marta (baker), the twins Pim and Tove, Edvin,
-Ada, Anselm, Ines, Signe, Holm, Rasmus, Birgit, Casimir.
+Fifteen people from `art/blender/people.py`: Marta (baker), the twins Pim and Tove, Edvin,
+Ada, Anselm, Ines, Signe, Holm, Rasmus, Birgit, Casimir, and from spring on Torvald, Lene and Oda.
 
 - Proportions as built: adult shoulders (`tall`) at 1.17 to 1.43 m, a head about 0.27 to
   0.28 m high (`Head` size 1.05 to 1.12 on a 0.25 m base), so adults are about 5.5 to 6.5 heads
@@ -259,15 +261,18 @@ Ada, Anselm, Ines, Signe, Holm, Rasmus, Birgit, Casimir.
   person holds their thing (Marta a loaf, Ines binoculars, Edvin a lantern).
 - Acting (`src/world/person.gd`, `gesture.gd`): breath, blinks, mouth, mood; one gesture row per
   person drives wrist, elbow and nod.
-- Framing: customers stand at the hatch, seen at 27 degrees FOV from the bench or at 36 degrees
-  on the pier ("face" shots in `src/world/camera_rig.gd`).
+- Framing (`src/world/camera_rig.gd`): three views of the hatch take turns and one comes closer. On
+  the pier we first see the face that looks up, lit in the colour of the shell ("awe"), then who
+  turns round: at 28 degrees alone, at 36 when two came, before the bay, the town or the lighthouse.
 
 ## Environment set
 
 - Lantern Bay (`art/blender/town.py`, `src/world/bay.gd`): hills with snow-ready ground,
   houses on the slopes with lit windows, a pier with railings, lamp posts and festoons of paper
   lanterns, boats, a lighthouse, the barge 330 m out. Launch places: barge off the pier, beach
-  with four fires, ferry; only one is shown at a time.
+  with four fires, ferry, breakwater, castle ruin, bald hill (`art/blender/places.py`); only the one of
+  tonight has mortars and people. What the workshop gives the town (`gifts.py`: lamps on the water,
+  fleet, bandstand, carousel) is there from the evening it was paid for.
 - Workshop (`art/blender/workshop.py`, `src/world/workshop.gd`): plaster walls and dark beams,
   a hatch onto the pier, the bench with bowl, plate, ball, gauge, wheel, tool roll, star case, picture slate, phone, papers,
   moulds and cutters that appear only for the step that needs them; jars, casings, keepsakes
@@ -333,8 +338,10 @@ Everything is synthesised by `art/audio/build_audio.py` (numpy, scipy), no recor
   `applause`; `bay` ambience. Bangs arrive by distance at 343 m/s, pitch falls with size.
 - UI: short tones, hover 720 Hz, click 480 Hz, confirm 590 Hz, back 330 Hz, error 170 Hz.
 - Music: synthetic piano and string pad with a generated room tail. `music_menu` 66 bpm
-  sparse drops over a pad; `music_workshop` D major, six in a bar, 92 bpm; `music_show` a
-  64 bpm piece of about 64 s that starts with one note and ends with all of them. Buses
+  sparse drops over a pad; `music_workshop` D major, six in a bar, 92 bpm; the show has one
+  piece at 72 bpm in four layers (`show_air`, `show_steps`, `show_drums`, `show_full`) that open and
+  close with the curve of the crowd (`src/show/show_music.gd`), and `show_end`, a close of its own
+  whose great chord falls on the last break. Buses
   Music, SFX and UI (`src/autoload/audio.gd`), music crossfades on stage change.
 
 ## Quality levels
@@ -347,9 +354,10 @@ Everything is synthesised by `art/audio/build_audio.py` (numpy, scipy), no recor
 | --- | --- | --- | --- |
 | 3D resolution | 70 % | 100 % | 100 % |
 | MSAA 3D | off | off | 2x |
-| SMAA | on | on | on |
+| Edge smoothing | FXAA | SMAA | SMAA |
 | SSAO | off | on | on |
-| Glow | on | on | on |
+| Glow | three narrow bands | on | on |
+| Water picture | every second frame, no smoke | every frame | every frame |
 | Workshop and burst light shadows | off | on | on |
 | Water mirror size | 25 % | 33 % | 45 % |
 | Trail segments (crowded) | 7 (4) | 8 (5) | 10 (5) |
@@ -409,29 +417,7 @@ commit that touched `src/`).
 
 ## Gaps found
 
-1. Skin is a flat colour. `src/world/materials.gd` gives every `skin_*`, `lip_*` and `iris_*`
-   no texture; only vertex shading and SSS. Close-ups at 27 to 36 degrees FOV read as smooth
-   plastic, against "painted textures" in the GDD.
-2. Water is black, not "deep blue-green". `water.gdshader` `deep` `#020608` and `shallow`
-   `#030E10` are near black; away from reflections the bay reads as a black plane in
-   `out/final/19_marta_oven_flight.png` and `out/lab/bay_face.png`.
-3. Hills turn brown. In test flights (`out/final/17_marta_oven_test.png`,
-   `out/autoplay/17_marta_oven_flight.png`) the gold bursts plus `RICHNESS 1.25` in
-   `burst_lights.gd` and the grey-green `ground` tint make the hills look like sand dunes;
-   the blue-green night the GDD describes survives only at the edges of the frame.
-4. Music does not answer the show. GDD: "music ... that answers the show". `show_stage.gd`
-   only returns `&"music_show"`, a fixed 64 s piece looped by `audio.gd`; nothing follows the
-   programme, the excitement curve or the finale.
-8. Glow never scales down. `night.gd` turns glow on at every quality; Low saves on SSAO and
-    resolution only. On Low the 70 % resolution with full glow gives soft, smeared bursts.
-9. Calm mode looks like haze. `out/lab/calm_03.png`: dimmed heads (32 %), 21 % swell and the
-    same tails and grains make a finale a green-grey fog with few readable bursts. The rule
-    is met, the picture is weak.
-10. Smoke is hard to see. `smoke.gdshader` paints puffs `#05090D` unless lit; in the show shots
-    (`out/final/106_show_42.png`, `109_show_58.png`) smoke lit by the next shell, a GDD headline,
-    is not visible. The water mirror also excludes the smoke layer (`water_mirror.gd`
-    `cull_mask`).
-11. The store shelves repeat. The store is now a place (`src/story/store_view.gd`,
+1. The store shelves repeat. The store is now a place (`src/story/store_view.gd`,
     `out/autoplay/21_twins_race_store.png`), but past the star jars every column repeats the
     same sack, lantern, ring stack, tin pair and green box in the same order; at 1280x800 the
     tiling is obvious. The older list panel still appears in `out/final/23_store_twins_race.png`

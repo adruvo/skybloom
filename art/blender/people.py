@@ -16,6 +16,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
 from figures.harbour_folk import ada, anselm, edvin, ines  # noqa: E402
+from figures.late_guests import lene, oda, torvald  # noqa: E402
 from figures.marta_and_twins import marta, twins  # noqa: E402
 from figures.newcomers import birgit, casimir, holm, rasmus, signe  # noqa: E402
 
@@ -38,7 +39,7 @@ def slim(item):
 
 def main():
     kit.begin()
-    for make in (marta, twins, edvin, ada, anselm, ines, signe, holm, rasmus, birgit, casimir):
+    for make in (marta, twins, edvin, ada, anselm, ines, signe, holm, rasmus, birgit, casimir, torvald, lene, oda):
         make()
     for item in bpy.data.objects:
         slim(item)

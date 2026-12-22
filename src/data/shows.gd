@@ -2,7 +2,7 @@ class_name Shows
 extends RefCounted
 ## The show nights: how long, how big, from where, and whether the story can do without.
 
-enum Place { PIER, BEACH, BOAT }
+enum Place { PIER, BEACH, BOAT, MOLE, CASTLE, HILL }
 
 const TABLE: Dictionary[String, Dictionary] = {
 	"FIRST_LIGHT":

@@ -369,22 +369,98 @@ def music_menu(rng):
     return play([(strings, pad, 0.6, 0.5), (piano, drops, 0.85, 0.58)], 64, 66, rng)
 
 
-def music_show(rng):
-    """Sixty seconds that begin with one note and end with all of them, then a slow close."""
-    roots = [(50, 57, 62, 66), (47, 54, 62, 66), (43, 50, 59, 62), (45, 52, 61, 64), (50, 57, 66, 69), (55, 59, 62, 67), (52, 59, 64, 67), (45, 57, 61, 64),
-             (47, 54, 62, 66), (43, 55, 59, 67), (50, 57, 62, 69), (45, 57, 64, 69), (43, 55, 62, 71), (45, 57, 64, 73), (50, 62, 66, 74), (50, 57, 62, 74)]
-    pad, left, right = [], [], []
-    for bar, chord in enumerate(roots):
-        grow = 0.22 + 0.5 * min(bar / 13, 1)
-        for tone in chord[: 2 + bar // 5]:
-            pad.append((bar * 4, tone + (12 if bar > 7 else 0), 4.3, grow))
-        pad.append((bar * 4, chord[0] - 12, 4.2, grow * 0.8))
-        steps = 4 if bar < 6 else 8
-        for step in range(steps if bar < 15 else 1):
-            left.append((bar * 4 + step * 4 / steps, chord[(0, 2, 1, 3, 2, 3, 1, 2)[step]], 1.2, grow * 0.75))
-        for beat, tone in ((0, 3), (1.5, 2), (2.5, 3)) if bar % 2 == 0 else ((0, 2), (2, 1)):
-            right.append((bar * 4 + beat, chord[tone] + 12, 1.6, grow * 0.9 + 0.1))
-    return play([(strings, pad, 0.55, 0.5), (piano, left, 0.6, 0.36), (piano, right, 0.8, 0.62)], 68, 64, rng)
+# The show: four layers of one piece that play at the same time. The game opens and closes
+# them with the sky, so they share chords, bars and length, and each must be enough alone with
+# the first one. Bars of four at SHOW_BPM; SHOW_END is the close that follows from any bar.
+SHOW_BPM = 72
+SHOW_ROOTS = [(50, 57, 62, 66), (47, 54, 62, 66), (43, 50, 59, 62), (45, 52, 61, 64), (50, 57, 66, 69), (52, 59, 62, 67), (43, 55, 59, 62), (45, 57, 61, 64),
+              (47, 54, 62, 66), (43, 55, 59, 67), (50, 57, 62, 69), (45, 57, 64, 69), (47, 54, 62, 71), (52, 59, 64, 67), (43, 55, 62, 71), (45, 57, 61, 73)]
+
+
+def drum(note, length, velocity, rng):
+    """A big low drum somewhere on the other shore."""
+    t = seconds(max(length, 1.6))
+    f = 440 * 2 ** ((note - 69) / 12)
+    skin = np.sin(2 * np.pi * np.cumsum(f * (1 + 0.9 * np.exp(-t / 0.03))) / RATE) * np.exp(-t / 0.34)
+    stick = band(noise(rng, 0.06), 200, 1500) * decay(0.06, 0.008) * 0.5
+    skin[: len(stick)] += stick
+    return fade_out(skin, 0.2) * velocity * 1.4
+
+
+def bells(note, length, velocity, rng):
+    """Small glass bells: sparks that have a pitch."""
+    t = seconds(max(length, 1.8))
+    f = 440 * 2 ** ((note - 69) / 12)
+    out = sum(np.sin(2 * np.pi * f * k * t + rng.uniform(0, 6)) * np.exp(-t * d) * g for k, d, g in ((1, 2.2, 1.0), (2.76, 4.0, 0.42), (5.4, 7.5, 0.2)))
+    return fade_out(attack(out, 0.002), 0.2) * velocity * 0.6
+
+
+def horns(note, length, velocity, rng):
+    """Low brass, round and far away."""
+    t = seconds(length)
+    f = 440 * 2 ** ((note - 69) / 12)
+    open_up = np.minimum(t / 0.35, 1) ** 1.5
+    phase = 2 * np.pi * f * t + 0.06 * np.sin(2 * np.pi * 4.6 * t)
+    out = sum(np.sin(phase * k) * open_up ** (k * 0.7) / k**1.25 for k in range(1, 9) if f * k < 5000)
+    shape = np.minimum(t / 0.12, 1) * np.minimum((length - t) / 0.5, 1)
+    return out * np.clip(shape, 0, 1) * velocity * 0.6
+
+
+def show_air(rng):
+    pad = []
+    for bar, chord in enumerate(SHOW_ROOTS):
+        pad += [(bar * 4, tone + 12, 4.4, 0.3) for tone in chord[1:]] + [(bar * 4, chord[0] - 12, 4.3, 0.34)]
+    return play([(strings, pad, 0.6, 0.5)], 64, SHOW_BPM, rng) * 0.7
+
+
+def show_steps(rng):
+    left, right = [], []
+    tune = [(0, 78), (1.5, 76), (2, 74), (4, 73), (6, 74), (8, 71), (10, 74), (12, 73), (14, 69), (16, 78), (17.5, 81), (18, 78), (20, 76), (22, 79), (24, 74), (26, 71), (28, 73), (30, 76)]
+    for bar, chord in enumerate(SHOW_ROOTS):
+        for step in range(8):
+            left.append((bar * 4 + step * 0.5, chord[(0, 2, 1, 3, 2, 3, 1, 2)[step]], 1.1, 0.3 + 0.1 * (step == 0) + rng.uniform(-0.03, 0.03)))
+    for turn in (0, 32):
+        right += [(turn + beat, note + (0 if turn == 0 or note < 79 else -12), 1.8, rng.uniform(0.46, 0.6)) for beat, note in tune]
+    return play([(piano, left, 0.6, 0.36), (piano, right, 0.8, 0.62)], 64, SHOW_BPM, rng) * 0.8
+
+
+def show_drums(rng):
+    low, high = [], []
+    for bar, chord in enumerate(SHOW_ROOTS):
+        for beat, strength in ((0, 0.9), (1.5, 0.45), (2, 0.65), (3, 0.4), (3.5, 0.55)):
+            low.append((bar * 4 + beat, chord[0] - 24 if chord[0] > 47 else chord[0] - 12, 1.6, strength))
+        for step in range(8):
+            high.append((bar * 4 + step * 0.5, chord[(3, 1, 2, 3, 2, 3, 1, 2)[step]] + 24, 1.8, 0.24 + 0.12 * (step % 4 == 0)))
+    return play([(drum, low, 0.95, 0.5), (bells, high, 0.3, 0.66)], 64, SHOW_BPM, rng) * 0.95
+
+
+def show_full(rng):
+    brass, top = [], []
+    for bar, chord in enumerate(SHOW_ROOTS):
+        brass += [(bar * 4, chord[0], 3.8, 0.55), (bar * 4, chord[1], 3.8, 0.42)]
+        brass += [(bar * 4 + beat, chord[tone], long, 0.5) for beat, tone, long in ((0, 2, 1.5), (1.5, 3, 0.5), (2, 3, 2.0))]
+        top += [(bar * 4, chord[3] + 12, 2.2, 0.5), (bar * 4 + 2, chord[2] + 12, 2.2, 0.46), (bar * 4, chord[2] + 24, 4.2, 0.22)]
+    return play([(horns, brass, 0.55, 0.42), (strings, top, 0.75, 0.56)], 64, SHOW_BPM, rng) * 0.9
+
+
+def show_end(rng):
+    """Two bars that lean forward, the chord that everything was about, and the air after it."""
+    parts = {voice: [] for voice in (strings, horns, piano, drum, bells)}
+    for bar, chord in enumerate([(43, 55, 59, 62), (45, 57, 61, 64)]):
+        parts[strings] += [(bar * 4, tone + up, 4.2, 0.45 + 0.12 * bar) for tone in chord for up in (0, 12)]
+        parts[horns] += [(bar * 4, tone, 3.9, 0.5 + 0.1 * bar) for tone in chord[:3]]
+        parts[piano] += [(bar * 4 + step * 0.5, chord[step % 4] + 12 * (step // 4), 1.2, 0.4 + 0.03 * (bar * 8 + step)) for step in range(8)]
+        parts[drum] += [(bar * 4 + beat, 33, 1.6, 0.5 + 0.08 * index + 0.1 * bar) for index, beat in enumerate((0, 1, 2, 3, 3.5))]
+    for tone in (38, 45, 50, 57, 62, 66, 69, 74):
+        parts[strings].append((8, tone, 9.5, 0.55))
+        parts[piano].append((8, tone, 9, 0.8))
+    parts[horns] += [(8, tone, 6.5, 0.7) for tone in (38, 50, 57, 62)]
+    parts[drum] += [(8, 26, 3, 1.0), (8.02, 38, 2, 0.7)]
+    parts[bells] += [(8 + index * 0.25, tone, 3, 0.5 - index * 0.03) for index, tone in enumerate((74, 78, 81, 86, 90, 93, 98))]
+    parts[piano] += [(14, 78, 5, 0.32), (15.5, 74, 6, 0.26)]
+    gains = {strings: 0.6, horns: 0.5, piano: 0.7, drum: 0.9, bells: 0.35}
+    sound = play([(voice, notes, gains[voice], 0.5) for voice, notes in parts.items()], 26, SHOW_BPM, rng, 0.5)
+    return fade_out(sound.T.copy()[0], 3.0)[:, None] * [1, 0] + fade_out(sound.T.copy()[1], 3.0)[:, None] * [0, 1]
 
 
 SOUNDS = {
@@ -393,7 +469,8 @@ SOUNDS = {
     "stars_back": stars_back, "ring_done": ring_done, "pour": pour, "bay": bay,
     "ui_hover": ui(720, 0.07, 0.01, 0.12), "ui_click": ui(480, 0.12, 0.018, 0.26), "ui_confirm": ui(590, 0.3, 0.06, 0.3),
     "ui_back": ui(330, 0.16, 0.025, 0.26), "ui_error": ui(170, 0.24, 0.05, 0.34),
-    "music_workshop": music_workshop, "music_menu": music_menu, "music_show": music_show,
+    "music_workshop": music_workshop, "music_menu": music_menu,
+    "show_air": show_air, "show_steps": show_steps, "show_drums": show_drums, "show_full": show_full, "show_end": show_end,
 }
 for number in range(len(LAY_TONES)):
     SOUNDS[f"star_lay_{number}"] = star_lay(number)

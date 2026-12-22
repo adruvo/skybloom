@@ -5,6 +5,8 @@ extends RefCounted
 const SKY_SHADER: Shader = preload("res://src/world/shaders/night_sky.gdshader")
 const EXPOSURE: float = 1.15
 const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.9, 0.7, 0.5, 0.35, 0.25, 0.0]
+## Low quality draws a smaller world: the narrow bands would smear it, and the wide ones cost.
+const LOW_GLOW: PackedFloat32Array = [0.55, 0.6, 0.35, 0.0, 0.0, 0.0, 0.0]
 
 
 static func environment(level: int) -> Environment:
@@ -18,8 +20,9 @@ static func environment(level: int) -> Environment:
 	result.glow_hdr_threshold = 0.9
 	result.glow_hdr_scale = 2.0
 	result.glow_hdr_luminance_cap = 14.0
-	for band: int in GLOW_LEVELS.size():
-		result.set_glow_level(band, GLOW_LEVELS[band])
+	var bands: PackedFloat32Array = GLOW_LEVELS if level > 0 else LOW_GLOW
+	for band: int in bands.size():
+		result.set_glow_level(band, bands[band])
 	result.ssao_enabled = level > 0
 	result.ssao_radius = 1.2
 	result.ssao_intensity = 2.2

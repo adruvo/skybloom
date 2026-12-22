@@ -36,6 +36,25 @@ vec3 stars(vec3 way) {
 	return sum;
 }
 
+// A gibbous moon with its dark plains. The angle comes from the cross product: near the middle
+// the cosine is too coarse for a round edge.
+vec3 moon_disc(vec3 way) {
+	vec3 to = normalize(moon_direction);
+	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), to));
+	vec3 top = cross(to, right);
+	if (dot(way, to) < 0.99) {
+		return vec3(0.0);
+	}
+	vec2 at = vec2(dot(way, right), dot(way, top)) / 0.0115;
+	float away = length(at);
+	float disc = smoothstep(1.0, 0.94, away);
+	vec3 face = vec3(at, sqrt(max(1.0 - away * away, 0.0)));
+	float lit = smoothstep(-0.10, 0.45, dot(face, normalize(vec3(-0.72, 0.30, 0.62))));
+	float plains = texture(clouds, at * 0.085 + vec2(0.31, 0.62)).r;
+	float shade = mix(0.52, 1.0, smoothstep(0.38, 0.62, plains));
+	return vec3(0.95, 0.93, 0.84) * disc * (lit * shade * 0.78 + 0.012);
+}
+
 void sky() {
 	vec3 way = EYEDIR;
 	float up = max(way.y, 0.0);
@@ -53,7 +72,9 @@ void sky() {
 	vec3 lit_cloud = mix(horizon * 0.75, afterglow * 0.55, pow(side, 2.0) * low * 1.6);
 	colour = mix(colour, lit_cloud, veil * 0.42);
 	float moon = dot(way, normalize(moon_direction));
-	colour += vec3(0.95, 0.93, 0.84) * smoothstep(0.99997, 0.999982, moon) * 0.8;
+	if (!AT_CUBEMAP_PASS) {
+		colour += moon_disc(way);
+	}
 	colour += vec3(0.30, 0.36, 0.40) * pow(max(moon, 0.0), 900.0) * 0.16;
 	colour += vec3(0.12, 0.17, 0.20) * pow(max(moon, 0.0), 30.0) * 0.16;
 	COLOR = colour;

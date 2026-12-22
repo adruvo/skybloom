@@ -8,7 +8,7 @@ const LAMPS: int = 3
 const KEY_ENERGY: float = 1.9
 const LAMP_ENERGY: float = 11.0
 ## Burst light a little more colourful than real, so the town answers the sky.
-const RICHNESS: float = 1.25
+const RICHNESS: float = 1.12
 const LAMP_RANGE: float = 520.0
 ## Where the light falls: roughly the crowd on the pier.
 const AIM: Vector3 = Vector3(0.0, 2.0, 0.0)

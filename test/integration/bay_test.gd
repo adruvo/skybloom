@@ -55,3 +55,37 @@ func test_two_who_came_together_stay_side_by_side_for_whoever_looks() -> void:
 		assert_float(absf(between.dot(looking))).is_less(0.2)
 		_world.send_home()
 	Juice.reduced_motion = false
+
+
+func test_every_place_to_launch_from_is_there_only_on_its_night() -> void:
+	for place: int in Shows.Place.size():
+		_world.travel(place as Shows.Place)
+		var seen: PackedStringArray = PackedStringArray()
+		for part: String in Bay.SITE_PARTS:
+			var site: Node3D = _world.bay.find_child(part, true, false)
+			if site.visible:
+				seen.append(part)
+		assert_array(Array(seen)).is_equal([Bay.SITE_PARTS[place]])
+		assert_vector(Bay.mortar(0, 1, place as Shows.Place)).is_equal(Bay.MORTARS[place])
+
+
+func test_the_town_has_only_what_somebody_paid_for() -> void:
+	var fleet: Node3D = _world.bay.find_child("Gift_FLEET", true, false)
+	var ride: Node3D = _world.bay.find_child("Gift_CAROUSEL_Ride", true, false)
+	assert_bool(fleet.visible or ride.visible).is_false()
+	_world.bay.set_gifts(["CAROUSEL"])
+	assert_bool(fleet.visible).is_false()
+	assert_bool(ride.visible).is_true()
+	_world.bay.set_time(Bay.CAROUSEL_TURN * 0.25)
+	assert_float(ride.rotation.y).is_equal_approx(PI * 0.5, 0.001)
+
+
+func test_somebody_alone_is_seen_from_nearer_than_two() -> void:
+	_world.welcome("marta")
+	_world.take_to_rail()
+	_world.turn_customer(0)
+	assert_str(_world.rig.shot).is_equal("face_near")
+	_world.welcome("edvin", "ines")
+	_world.take_to_rail()
+	_world.turn_customer(0)
+	assert_str(_world.rig.shot).is_equal("face")

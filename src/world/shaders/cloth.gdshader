@@ -13,7 +13,7 @@ uniform float weave_size = 0.12;
 uniform float crease_size = 0.46;
 uniform float relief : hint_range(0.0, 2.0) = 1.0;
 uniform float crease_depth : hint_range(0.0, 2.0) = 0.7;
-uniform float fuzz : hint_range(0.0, 1.0) = 0.6;
+uniform float fuzz : hint_range(0.0, 1.0) = 0.16;
 
 varying float share;
 
@@ -36,5 +36,5 @@ void fragment() {
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.18;
 	RIM = fuzz;
-	RIM_TINT = 0.75;
+	RIM_TINT = 1.0;
 }

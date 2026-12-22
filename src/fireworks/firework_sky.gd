@@ -28,11 +28,11 @@ const POINTS: Array[float] = [0.35, 0.7, 1.0]
 ## adds to them gives way.
 const MOST_LIGHTS: Array[int] = [20000, 40000, 60000]
 const PUFFS: Array[int] = [5, 9, 14]
-## Render layers. The water mirror leaves the smoke out.
+## Render layers. The water mirror leaves the smoke out in low quality.
 const SKY_LAYER: int = 1 << 1
 const SMOKE_LAYER: int = 1 << 3
 const HALO_LIGHT: float = 0.02
-const SMOKE_LIGHT: float = 0.4
+const SMOKE_LIGHT: float = 0.75
 
 var time: float = 0.0:
 	set = set_time

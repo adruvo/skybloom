@@ -11,6 +11,8 @@ const LETTER_WIDE: float = 540.0
 const LETTER_TEXT: int = 30
 ## Height above the board for the title of the letter, its edges and the hints below it.
 const LETTER_ROOM: float = 170.0
+## Height the status and the portrait of a shell need over the board.
+const PORTRAIT_ROOM: float = 400.0
 
 var board: PlanBoard
 var cards: PlanCards
@@ -20,9 +22,13 @@ var _letter_text: Label
 var _score: Label = Ui.plain("", &"InkNameLabel")
 var _notes: HFlowContainer = HFlowContainer.new()
 var _start_buttons: Array[Button] = []
-var _name: Label = Ui.plain("", &"InkDimLabel")
+var _portrait: ShellPortrait = ShellPortrait.new()
+var _page: Label = Ui.plain("", &"InkDimLabel")
+var _pager: HBoxContainer = Ui.row(8)
+var _cork: CorkBoard
+## In front of the sky while a passage is tried out: the board is folded away.
+var _trial: Control
 var _preview: ShowRun
-var _preview_until: float = 0.0
 var _preview_button: Button
 var _volley_button: Button
 var _stock: Label = Ui.plain("", &"InkDimLabel")
@@ -38,6 +44,7 @@ func _begin() -> void:
 	_sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_add_letter()
+	Ui.place(_sky, _portrait, Ui.END, Ui.END, 24)
 	var column: VBoxContainer = Ui.column(14)
 	column.add_child(_make_top())
 	var middle: HBoxContainer = Ui.row(20)
@@ -47,19 +54,20 @@ func _begin() -> void:
 	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board.changed.connect(_on_changed)
 	board.chosen_changed.connect(_show_chosen)
+	board.walk_wanted.connect(cards.walk)
 	middle.add_child(board)
 	column.add_child(middle)
 	column.add_child(_make_buttons())
-	var cork: CorkBoard = CorkBoard.new(column)
-	add_child(cork)
-	cork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	cork.anchor_top = BOARD_TOP
+	_cork = CorkBoard.new(column)
+	add_child(_cork)
+	_cork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cork.anchor_top = BOARD_TOP
 	# With a big interface the board needs more room: it takes it from the sky.
-	cork.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	cork.resized.connect(_share_the_sky.bind(cork))
-	cork.offset_left = 24.0
-	cork.offset_right = -24.0
-	cork.offset_bottom = -20.0
+	_cork.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_cork.resized.connect(_share_the_sky.bind(_cork))
+	_cork.offset_left = 24.0
+	_cork.offset_right = -24.0
+	_cork.offset_bottom = -20.0
 	_on_changed()
 	_show_chosen()
 	UiOverlay.focus(board)
@@ -75,6 +83,7 @@ func _share_the_sky(cork: Control) -> void:
 		tr(_letter_text.text), HORIZONTAL_ALIGNMENT_LEFT, LETTER_WIDE, LETTER_TEXT
 	)
 	_letter_text.visible = _sky.offset_bottom > LETTER_ROOM + lines.y
+	_portrait.visible = _sky.offset_bottom > PORTRAIT_ROOM
 
 
 ## What this night is and from where it is fired.
@@ -107,11 +116,27 @@ func _make_cards() -> Control:
 	cards = PlanCards.new(campaign.show_recipes())
 	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cards.picked.connect(_choose)
+	cards.looked_at.connect(_look_at)
+	cards.draw.connect(_show_page)
+	var filter: ShellFilter = ShellFilter.new(campaign.show_recipes())
+	filter.filtered.connect(cards.filter)
+	column.add_child(filter)
 	column.add_child(cards)
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	column.add_child(Ui.panel(&"SlipPanel", _name))
+	_pager.alignment = BoxContainer.ALIGNMENT_CENTER
+	_pager.add_child(Ui.button("<", cards.turn_page.bind(-1), &"PaperSmallButton"))
+	_pager.add_child(_page)
+	_pager.add_child(Ui.button(">", cards.turn_page.bind(1), &"PaperSmallButton"))
+	column.add_child(_pager)
 	return column
+
+
+func _show_page() -> void:
+	_pager.visible = cards.pages() > 1
+	_page.text = "%d / %d" % [cards.page() + 1, cards.pages()]
+
+
+func _look_at(index: int) -> void:
+	_portrait.show_recipe(campaign.show_recipes()[board.chosen if index < 0 else index])
 
 
 func music() -> StringName:
@@ -132,7 +157,7 @@ func _process(delta: float) -> void:
 	for shot: ShowRun.Shot in _preview.step(delta):
 		_send(shot)
 	board.play_head = _preview.time
-	if _preview.time > _preview_until or _preview.is_over():
+	if _preview.is_over():
 		_stop_preview()
 
 
@@ -184,7 +209,7 @@ func _on_volley() -> void:
 func _show_chosen() -> void:
 	_volley_button.text = tr("PLAN_VOLLEY") % board.volley
 	cards.chosen = board.chosen
-	_name.text = tr(campaign.show_recipes()[board.chosen].name_key())
+	_portrait.show_recipe(campaign.show_recipes()[board.chosen])
 
 
 func _on_changed() -> void:
@@ -216,9 +241,29 @@ func _toggle_preview() -> void:
 	if campaign.programme.cues.is_empty():
 		return
 	_preview = ShowRun.new(campaign.programme, campaign.show_recipes(), false)
-	_preview.start_at(board.time)
-	_preview_until = campaign.programme.seconds + ShowRun.TAIL
-	_preview_button.text = "PLAN_STOP"
+	_preview.start_at(board.start)
+	_fold(true)
+
+
+## The board goes down and leaves the sky free, with the line of time at the bottom.
+func _fold(down: bool) -> void:
+	_cork.visible = not down
+	_sky.visible = not down
+	if _trial != null:
+		_trial.queue_free()
+		_trial = null
+	if not down:
+		UiOverlay.focus(board)
+		return
+	var excitement: Excitement = Excitement.of(campaign.programme, campaign.show_recipes())
+	_trial = Control.new()
+	_trial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_trial)
+	_trial.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_trial.add_child(FiringRail.new(_preview, campaign, excitement))
+	var stop: Button = Ui.button("PLAN_STOP", _stop_preview, &"PaperButton")
+	Ui.place(_trial, stop, Ui.END, Ui.END, 40)
+	UiOverlay.focus(stop)
 
 
 func _stop_preview() -> void:
@@ -228,7 +273,7 @@ func _stop_preview() -> void:
 	board.play_head = -1.0
 	world.bay.sky.clear()
 	world.sound.silence()
-	_preview_button.text = "PLAN_PREVIEW"
+	_fold(false)
 
 
 func _send(shot: ShowRun.Shot) -> void:

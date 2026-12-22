@@ -8,8 +8,8 @@ global uniform float sky_time;
 global uniform float flash_limit;
 uniform sampler2D mirror : source_color, filter_linear_mipmap, repeat_disable, hint_default_black;
 uniform sampler2D waves : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform vec3 deep : source_color = vec3(0.006, 0.022, 0.030);
-uniform vec3 shallow : source_color = vec3(0.012, 0.055, 0.062);
+uniform vec3 deep : source_color = vec3(0.020, 0.105, 0.145);
+uniform vec3 shallow : source_color = vec3(0.050, 0.225, 0.255);
 uniform float calm = 1.0;
 // 1: ice on both sides of the channel.
 uniform float ice = 0.0;

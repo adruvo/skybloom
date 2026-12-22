@@ -4,10 +4,18 @@ extends Node3D
 ## visiting, the crowd, and the camera. Knows how things look, nothing about the rules.
 
 ## Places in the workshop from which the water can be seen through the hatch.
-const SEES_WATER: PackedStringArray = ["hatch", "room", "ball"]
+const SEES_WATER: PackedStringArray = [
+	"hatch", "hatch_left", "hatch_right", "hatch_near", "room", "ball"
+]
 ## Where a customer stands to watch their shell: at the rail, in front of the camera.
 const AT_RAIL: Vector3 = Vector3(0.95, 1.55, -11.6)
 const CRATE_AT_RAIL: float = 0.35
+## The views of the counter that take turns from visit to visit.
+const VISITS: PackedStringArray = ["hatch", "hatch_left", "hatch_right"]
+## Where the light of the sky comes from on a face that looks up, and how fast it dies away.
+const SKY_LIGHT: Vector3 = Vector3(-1.1, 3.4, -3.6)
+const SKY_LIGHT_ENERGY: float = 5.0
+const SKY_LIGHT_SECONDS: float = 2.6
 ## Where people stand when they turn round: the open bay, the town or the lighthouse behind
 ## them. [camera, turn in degrees]
 const FACES: Array[Array] = [["face", 0.0], ["face_town", 55.0], ["face_light", -50.0]]
@@ -74,6 +82,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	bay.set_time(_time)
+	for person: Person in _visitors():
+		person.notice(rig.camera.global_position)
 
 
 func now() -> float:
@@ -199,12 +209,39 @@ func launch_wish(wish: Wish, bloom: Bloom, later: float) -> float:
 	return launch(bloom, Bay.mortar(1, 3), later)
 
 
+## The counter for the nth visit of the story.
+func receive(number: int) -> void:
+	go(VISITS[posmod(number, VISITS.size())])
+
+
+## Turns from the sky to the face that looks at it. The last of the bloom shines on it.
+func show_awe(bloom: Bloom) -> void:
+	go("awe", true)
+	_rail_light.position = AT_RAIL + SKY_LIGHT
+	_rail_light.light_color = _colour_of(bloom).lerp(Color.WHITE, 0.25)
+	_rail_light.omni_range = 7.0
+	_rail_light.light_energy = SKY_LIGHT_ENERGY
+	_rail_light.visible = true
+	var fade: Tween = create_tween().set_trans(Tween.TRANS_SINE)
+	fade.tween_property(_rail_light, "light_energy", 0.35, SKY_LIGHT_SECONDS)
+
+
+## The colour most of the stars burn in.
+static func _colour_of(bloom: Bloom) -> Color:
+	var counts: Dictionary[int, int] = {}
+	for kind: int in bloom.kinds:
+		var colour: int = StarKind.colour(kind)
+		counts[colour] = counts.get(colour, 0) + 1
+	var most: int = 0
+	for colour: int in counts:
+		if counts[colour] > counts.get(most, 0):
+			most = colour
+	return StarColours.LIGHT[most]
+
+
 ## The lantern the customer holds up so you can see each other.
 func _add_rail_light() -> void:
 	_rail_light = OmniLight3D.new()
-	_rail_light.omni_range = 4.0
-	_rail_light.light_energy = 1.7
-	_rail_light.light_color = Bay.LAMP_COLOUR.lightened(0.35)
 	_rail_light.visible = false
 	add_child(_rail_light)
 
@@ -215,10 +252,14 @@ func turn_customer(number: int) -> void:
 	if customer == null:
 		return
 	var face: Array = FACES[posmod(number, FACES.size())]
-	var shot: String = face[0]
+	var is_alone: bool = guest == null and customer.id != "twins"
+	var shot: String = str(face[0]) + ("_near" if is_alone else "")
 	var degrees: float = face[1]
 	var turn: float = deg_to_rad(degrees)
-	go(shot)
+	go(shot, rig.shot == "awe")
+	_rail_light.omni_range = 4.0
+	_rail_light.light_energy = 1.7
+	_rail_light.light_color = Bay.LAMP_COLOUR.lightened(0.62)
 	_rail_light.position = AT_RAIL + FACE_LIGHT.rotated(Vector3.UP, turn)
 	_rail_light.visible = true
 	var seconds: float = 0.01 if Juice.reduced_motion else 0.9

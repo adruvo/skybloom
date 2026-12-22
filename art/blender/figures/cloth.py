@@ -190,8 +190,9 @@ def roll(part, material, centre, around, thick, waves=0.0, turns=1, seed=0.0):
         part.sheet(rows, material)
 
 
-def sleeve(name, points, radii, material, parent, seed=0.0, bunch=0.006, cuff=None, closed=0.5):
-    """A tube of cloth along points with creases where the arm bends. Pivot at the start."""
+def sleeve(name, points, radii, material, parent, seed=0.0, bunch=0.006, cuff=None, closed=0.5, dome=False):
+    """A tube of cloth along points with creases where the arm bends. Pivot at the start.
+    dome: the far end is round and shut, for a sleeve that is pushed up over an elbow."""
     points = [Vector(p) for p in points]
     path = [Vector(_spline([tuple(p) for p in points], t * (len(points) - 1) / 34)) for t in range(35)]
     part = kit.Part(name)
@@ -206,6 +207,8 @@ def sleeve(name, points, radii, material, parent, seed=0.0, bunch=0.006, cuff=No
         other = ahead.cross(side)
         size = _spline([(r,) for r in radii], t * (len(radii) - 1))[0]
         size *= min(1.0, math.sqrt(max(1 - (1 - min(t / 0.12, 1.0)) ** 2, 0.0)) + 0.02)
+        if dome:
+            size *= math.sqrt(max(1 - max((t - 0.8) / 0.2, 0.0) ** 2, 0.0)) + 0.01
         row = []
         for k in range(25):
             a = 2 * math.pi * k / 24

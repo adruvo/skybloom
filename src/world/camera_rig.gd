@@ -14,6 +14,11 @@ const WATER_MOST: float = 11.0
 ## name: [position, look at, field of view]. Workshop shots are relative to the workshop.
 const SHOTS: Dictionary[String, Array] = {
 	"hatch": [Vector3(0.0, 1.6, 0.75), Vector3(0.0, 1.5, -1.2), 27.0],
+	# The same counter a step to the side: nobody is a passport picture all year.
+	"hatch_left": [Vector3(-0.62, 1.63, 0.62), Vector3(0.03, 1.49, -1.2), 26.0],
+	"hatch_right": [Vector3(0.66, 1.58, 0.6), Vector3(-0.04, 1.5, -1.2), 26.0],
+	# For what somebody really came to say.
+	"hatch_near": [Vector3(0.1, 1.57, 0.5), Vector3(0.0, 1.52, -1.2), 22.0],
 	"bench": [Vector3(0.0, 1.84, 0.56), Vector3(0.0, 0.97, -0.05), 43.0],
 	"ball": [Vector3(0.0, 1.5, 1.08), Vector3(0.0, 1.25, 0.0), 42.0],
 	"room": [Vector3(0.75, 1.82, 3.3), Vector3(0.05, 1.3, -0.8), 62.0],
@@ -23,14 +28,26 @@ const OUTSIDE: Dictionary[String, Array] = {
 	"pier": [Vector3(0.0, 3.7, -8.5), Vector3(0.0, 27.0, -330.0), 60.0],
 	"menu": [Vector3(0.6, 3.5, -12.5), Vector3(-92.0, 62.0, -330.0), 60.0],
 	"crowd": [Vector3(11.5, 2.6, 3.0), Vector3(-20.0, 58.0, -330.0), 42.0],
+	# From the water, on whoever looks up, with the lit town behind them.
+	"awe": [Vector3(0.28, 2.62, -14.1), Vector3(0.92, 2.93, -11.6), 27.0],
 	"face": [Vector3(0.85, 3.08, -9.5), Vector3(1.32, 2.78, -11.6), 36.0],
 	# The same distance and height as "face", walked round the customer.
 	"face_town": [Vector3(2.61, 3.08, -10.31), Vector3(1.16, 2.78, -11.9), 36.0],
 	"face_light": [Vector3(-0.72, 3.08, -10.33), Vector3(1.19, 2.78, -11.32), 36.0],
+	# Closer, for somebody who came alone.
+	"face_near": [Vector3(0.89, 3.06, -9.67), Vector3(1.24, 2.85, -11.6), 28.0],
+	"face_town_near": [Vector3(2.5, 3.06, -10.43), Vector3(1.1, 2.85, -11.83), 28.0],
+	"face_light_near": [Vector3(-0.57, 3.06, -10.43), Vector3(1.11, 2.85, -11.36), 28.0],
 	"pier_beach": [Vector3(0.0, 3.7, -8.5), Vector3(-52.0, 27.0, -236.0), 72.0],
 	"crowd_beach": [Vector3(11.5, 2.6, 3.0), Vector3(-68.0, 49.0, -236.0), 53.0],
 	"pier_boat": [Vector3(0.0, 3.7, -8.5), Vector3(0.0, 27.0, -285.0), 64.0],
 	"crowd_boat": [Vector3(11.5, 2.6, 3.0), Vector3(-18.0, 54.0, -285.0), 46.0],
+	"pier_mole": [Vector3(0.0, 3.7, -8.5), Vector3(66.0, 27.0, -240.0), 72.0],
+	"crowd_mole": [Vector3(11.5, 2.6, 3.0), Vector3(48.0, 50.0, -240.0), 53.0],
+	"pier_castle": [Vector3(0.0, 3.7, -8.5), Vector3(-84.0, 62.0, -415.0), 54.0],
+	"crowd_castle": [Vector3(11.5, 2.6, 3.0), Vector3(-98.0, 80.0, -415.0), 40.0],
+	"pier_hill": [Vector3(0.0, 3.7, -8.5), Vector3(-205.0, 96.0, -330.0), 58.0],
+	"crowd_hill": [Vector3(11.5, 2.6, 3.0), Vector3(-215.0, 108.0, -330.0), 46.0],
 }
 
 ## The store stands somewhere else.
@@ -39,7 +56,7 @@ const ALONG_SECONDS: float = 0.4
 ## How the crowd looks at the other launch places: a name with the place behind it.
 ## Workshop shots keep the width of the bench in the picture on narrower screens.
 const DRAWN_FOR: float = 16.0 / 9.0
-const SITES: PackedStringArray = ["", "_beach", "_boat"]
+const SITES: PackedStringArray = ["", "_beach", "_boat", "_mole", "_castle", "_hill"]
 
 var camera: Camera3D
 ## Launch place of tonight. The views over the bay turn to it.

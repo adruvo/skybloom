@@ -23,14 +23,7 @@ Milestones 1 (the first week) and 2, first half (seasons one and two), are in th
 
 ### Look and sound
 The [art bible](art-bible.md#gaps-found) says where to look for each of these.
-- The music does not answer the show yet: one piece of 64 seconds loops, whatever is in the sky.
-- Smoke lit by the next shell can hardly be seen in a show, and not at all in the water.
-- Skin is one flat colour; close up it looks like plastic.
-- Water away from reflections is nearly black instead of blue-green, and gold bursts turn the
-  hills brown.
 - The shelves of the store repeat the same few goods past the star jars.
-- A finale in photosensitivity mode keeps the limit but looks like haze.
-- Glow costs the same at every quality.
 
 ### After the story
 - Open Bay: free mode, all parts, weekly theme. The demo gets free mode with three families.

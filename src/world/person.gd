@@ -16,6 +16,9 @@ const IDS: PackedStringArray = [
 	"rasmus",
 	"birgit",
 	"casimir",
+	"torvald",
+	"lene",
+	"oda",
 ]
 ## Behind the counter on the step, in workshop space. Children stand on crates.
 const AT_HATCH: Vector3 = Vector3(0.0, 0.1, -1.2)
@@ -54,7 +57,16 @@ const PROPS: PackedStringArray = [
 	"Cat",
 	"CatFace",
 	"Chain",
+	"Soup",
+	"Gauge",
+	"Trumpet",
 ]
+## So far a head turns to follow somebody, and this share of the way the head does; the eyes do
+## the rest.
+const MOST_TURN: Vector2 = Vector2(0.75, 0.35)
+## From the neck to between the eyes.
+const EYES: Vector3 = Vector3(0.0, 0.17, 0.08)
+const HEAD_SHARE: float = 0.62
 ## Clothes and hair for the crowd, so that nobody meets their own double.
 const WARDROBE: PackedStringArray = [
 	"cloth_teal", "cloth_grey", "cloth_plum", "cloth_navy", "cloth_rust", "cloth_denim", "tweed"
@@ -109,6 +121,7 @@ var _wanted: Dictionary[StringName, float] = {
 	&"smile": 0.2, &"sad": 0.0, &"lift": 0.0, &"wave": 0.0, &"up": 0.0
 }
 var _up: float = 0.0
+var _seen: Vector3 = Vector3.INF
 
 
 func _init(who: String) -> void:
@@ -185,6 +198,12 @@ func relax() -> void:
 	_want(0.25, 0.0, 0.0, 0.0)
 
 
+## Looks at a place in the world, for example at whoever stands behind the counter. INF: at
+## nothing in particular.
+func notice(place: Vector3) -> void:
+	_seen = place
+
+
 ## Head back, eyes on the sky.
 func look_up(on: bool) -> void:
 	_wanted[&"up"] = 1.0 if on else 0.0
@@ -214,15 +233,21 @@ func _act(face: Face, delta: float) -> void:
 	var time: float = _time + face.offset
 	var still: float = 0.35 if Juice.reduced_motion else 1.0
 	var nod: float = sin(time * 5.2) * 0.035 if _talking else 0.0
+	var toward: Vector2 = _turn_to_seen(face) * (1.0 - _up)
 	var idle: float = sin(time * 0.43) * 0.09 + sin(time * 0.9 + 1.0) * 0.03
 	face.head.rotation = Vector3(
-		(sin(time * 1.3) * 0.015 + nod) * still - _up * 0.42 + _wave * _own_way.nod,
-		idle * still * (1.0 - _up * 0.6),
+		(
+			(sin(time * 1.3) * 0.015 + nod) * still
+			- _up * 0.42
+			+ _wave * _own_way.nod
+			- toward.y * HEAD_SHARE
+		),
+		idle * still * (1.0 - _up * 0.6) + toward.x * HEAD_SHARE,
 		sin(time * 0.31) * 0.035 * still + _sad * 0.09 + _wave * _own_way.tilt
 	)
 	_open_mouth(face, time)
 	_blink(face, time, delta)
-	_look(face, time, delta)
+	_look(face, time, delta, toward)
 	for index: int in face.brows.size():
 		var side: float = -1.0 if index == 0 else 1.0
 		face.brows[index].position.y = face.brow_rest[index] + _lift * 0.007 + _sad * 0.003
@@ -274,7 +299,7 @@ func _blink(face: Face, time: float, delta: float) -> void:
 
 
 ## Looks at whoever stands at the counter, away for a moment, back again. A jump, then rest.
-func _look(face: Face, time: float, delta: float) -> void:
+func _look(face: Face, time: float, delta: float, toward: Vector2) -> void:
 	if time > face.next_glance:
 		var chance: float = fposmod(sin(time * 57.3) * 917.0, 1.0)
 		var wait: float = lerpf(GLANCE_SECONDS.x, GLANCE_SECONDS.y, chance)
@@ -283,12 +308,22 @@ func _look(face: Face, time: float, delta: float) -> void:
 		face.glance = Vector2.ZERO if chance > 0.45 else away
 	face.gaze = face.gaze.lerp(face.glance, 1.0 - exp(-delta * 28.0))
 	var level: Vector3 = face.head.rotation
-	var turn: float = clampf(face.gaze.x - level.y * (1.0 - _up), -0.42, 0.42)
+	var turn: float = clampf(face.gaze.x + toward.x - level.y * (1.0 - _up), -0.42, 0.42)
 	var rise: float = clampf(
-		face.gaze.y + level.x * (1.0 - _up) + _up * 0.3 - _sad * 0.16, -0.3, 0.34
+		face.gaze.y + toward.y + level.x * (1.0 - _up) + _up * 0.3 - _sad * 0.16, -0.3, 0.34
 	)
 	for eye: Node3D in face.eyes:
 		eye.rotation = Vector3(-rise, turn, 0.0)
+
+
+## Turn and rise from straight ahead to the place this person looks at.
+func _turn_to_seen(face: Face) -> Vector2:
+	if not _seen.is_finite() or not is_inside_tree():
+		return Vector2.ZERO
+	var body: Node3D = face.head.get_parent_node_3d()
+	var way: Vector3 = body.to_local(_seen) - face.head.position - EYES
+	var flat: float = Vector2(way.x, way.z).length()
+	return Vector2(atan2(way.x, way.z), atan2(way.y, flat)).clamp(-MOST_TURN, MOST_TURN)
 
 
 func _add_face(root: Node, offset: float) -> void:

@@ -9,6 +9,8 @@ const MUSIC_FADE_SECONDS: float = 1.6
 const LAST_MIX_MSEC: int = 60
 ## Variants star_lay_0 to _4 are five steps of a scale: a stroke of the hand walks up them.
 const LAY_STEPS: int = 5
+const SILENT_DB: float = -60.0
+const LAYERS_GO_SECONDS: float = 0.5
 const FOLDER: String = "res://assets/audio/%s.ogg"
 
 var _streams: Dictionary[StringName, AudioStream] = {}
@@ -17,6 +19,8 @@ var _ui_players: Array[AudioStreamPlayer] = []
 var _next_sfx: int = 0
 var _next_ui: int = 0
 var _music: AudioStreamPlayer
+## Plays the close of a show, so that the layers can fade under it.
+var _close: AudioStreamPlayer
 var _ambience: AudioStreamPlayer
 var _loops: AudioStreamPlayer
 var _music_name: StringName = &""
@@ -34,6 +38,8 @@ func _ready() -> void:
 	for index: int in UI_PLAYERS:
 		_ui_players.append(_make_player(&"UI"))
 	_music = _make_player(&"Music")
+	_close = _make_player(&"Music")
+	_close.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_ambience = _make_player(&"SFX")
 	_loops = _make_player(&"SFX")
 	get_tree().node_added.connect(_on_node_added)
@@ -42,7 +48,9 @@ func _ready() -> void:
 ## The game ends: whatever still plays belongs to the sound thread, which has to give it back
 ## before the engine counts what was left behind.
 func _exit_tree() -> void:
-	for player: AudioStreamPlayer in _sfx_players + _ui_players + [_music, _ambience, _loops]:
+	for player: AudioStreamPlayer in (
+		_sfx_players + _ui_players + [_music, _close, _ambience, _loops]
+	):
 		player.stop()
 	OS.delay_msec(LAST_MIX_MSEC)
 
@@ -90,12 +98,53 @@ func play_music(piece: StringName) -> void:
 	_fade = create_tween()
 	if _music.playing:
 		_fade.tween_property(_music, "volume_db", -40.0, MUSIC_FADE_SECONDS * 0.5)
+	if _close.playing:
+		_fade.parallel().tween_property(_close, "volume_db", -40.0, MUSIC_FADE_SECONDS)
 	_fade.tween_callback(_start_music)
 	_fade.tween_property(_music, "volume_db", 0.0, MUSIC_FADE_SECONDS)
 
 
 func music_name() -> StringName:
 	return _music_name
+
+
+## Several layers of one piece at the same time, all silent but the first.
+func play_layers(layers: Array[StringName], from: float) -> void:
+	_music_name = layers[0]
+	if _fade != null:
+		_fade.kill()
+	var piece: AudioStreamSynchronized = AudioStreamSynchronized.new()
+	piece.stream_count = layers.size()
+	for index: int in layers.size():
+		piece.set_sync_stream(index, _looping(layers[index]))
+		piece.set_sync_stream_volume(index, 0.0 if index == 0 else SILENT_DB)
+	_music.stream = piece
+	# It belongs to what is in the sky: when that stops, it stops too.
+	_music.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_music.volume_db = SILENT_DB
+	_music.play(from)
+	_fade = create_tween()
+	_fade.tween_property(_music, "volume_db", 0.0, MUSIC_FADE_SECONDS)
+
+
+## Loudness of one layer, 0 to 1.
+func set_layer(layer: int, loudness: float) -> void:
+	var piece: AudioStreamSynchronized = _music.stream as AudioStreamSynchronized
+	if piece != null and layer < piece.stream_count:
+		piece.set_sync_stream_volume(layer, maxf(linear_to_db(loudness), SILENT_DB))
+
+
+## The close of a piece in layers: they fade under it, it plays once.
+func close_layers(close: StringName) -> void:
+	_music_name = close
+	if _fade != null:
+		_fade.kill()
+	_close.stream = stream(close)
+	_close.volume_db = 0.0
+	_close.play()
+	_fade = create_tween()
+	_fade.tween_property(_music, "volume_db", SILENT_DB, LAYERS_GO_SECONDS)
+	_fade.tween_callback(_music.stop)
 
 
 ## The sound of the place, under everything else.
@@ -117,6 +166,7 @@ func stop_loop(sound: StringName) -> void:
 
 
 func _start_music() -> void:
+	_music.process_mode = Node.PROCESS_MODE_INHERIT
 	_music.stream = _looping(_music_name)
 	_music.volume_db = -40.0
 	_music.play()

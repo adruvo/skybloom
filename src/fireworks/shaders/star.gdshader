@@ -179,9 +179,9 @@ const float CROWD_FLASH = 0.15;
 // Seconds a break needs to reach full light in a full sky.
 const float CROWD_RISE = 0.35;
 const float CALM_SWELL = 1.6;
-const float CALM_HEAD = 0.32;
-const float CALM_LIGHT = 0.21;
-const float CALM_FLOOD = 0.6;
+const float CALM_HEAD = 0.4;
+const float CALM_LIGHT = 0.36;
+const float CALM_FLOOD = 0.85;
 
 // Burning is never even: two slow waves, a quick one, and a star about to die sputters.
 float flicker(float t) {

@@ -162,12 +162,24 @@ func _fill(plan: ShellPlan) -> void:
 		await _hands.move_to(_eyes.in_bowl(on, Vector2(0.8, 0.0)))
 		await _hands.wait(0.2)
 		await _shoot("ghosts")
-		await _sweep(plan.tool, plan.layer, 0 if plan.mixed else ShellPlan.NOTHING)
-	if plan.inner != ShellPlan.NOTHING and plan.mixed and not plan.halved:
-		await _choose(plan.tool, plan.layer, plan.inner)
-		await _sweep(plan.tool, plan.layer, 1)
+		await _fill_up(plan)
 	await _hands.wait(0.2)
 	await _shoot("stars")
+
+
+## Goes over the bowl, and once more when a busy computer let the hand jump over a place: a
+## person sees the gap, too.
+func _fill_up(plan: ShellPlan) -> void:
+	var wanted: float = PlanPacker.pack(plan, _story().wish()).design.star_count()
+	for again: int in 3:
+		if _view().state.design.star_count() >= wanted * 0.97:
+			break
+		if not plan.mixed or plan.inner == ShellPlan.NOTHING:
+			await _sweep(plan.tool, plan.layer, ShellPlan.NOTHING)
+			continue
+		for slice: int in [0, 1]:
+			await _choose(plan.tool, plan.layer, plan.kind if slice == 0 else plan.inner)
+			await _sweep(plan.tool, plan.layer, slice)
 
 
 func _click_at(places: PackedVector2Array) -> void:

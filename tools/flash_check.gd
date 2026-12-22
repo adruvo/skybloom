@@ -12,6 +12,7 @@ extends Node
 
 const COLUMNS: int = 48
 const ROWS: int = 27
+const HALVINGS: int = 5
 const FRAMES_PER_SECOND: int = 30
 ## From and until, in seconds: the finale of the bench and the end of the first show.
 const FINALE: Vector2 = Vector2(6.0, 16.0)
@@ -62,12 +63,16 @@ func _ready() -> void:
 		FirstShow.launch(_bay.sky)
 	else:
 		Finale.launch(_bay.sky, 60)
+	_prepare()
+	_run()
+
+
+func _prepare() -> void:
 	_turn.resize(COLUMNS * ROWS)
 	_way.resize(COLUMNS * ROWS)
 	_most.resize(COLUMNS * ROWS)
 	for cell: int in COLUMNS * ROWS:
 		_changes.append(PackedInt32Array())
-	_run()
 
 
 func _run() -> void:
@@ -99,12 +104,11 @@ func _run() -> void:
 
 
 func _look(picture: Image) -> void:
-	picture.resize(COLUMNS, ROWS, Image.INTERPOLATE_TRILINEAR)
+	_average(picture)
 	var flashing: int = 0
 	for cell: int in COLUMNS * ROWS:
 		@warning_ignore("integer_division")
-		var colour: Color = picture.get_pixel(cell % COLUMNS, cell / COLUMNS)
-		_follow(cell, colour.srgb_to_linear().get_luminance())
+		_follow(cell, picture.get_pixel(cell % COLUMNS, cell / COLUMNS).get_luminance())
 		var recent: int = 0
 		for at: int in _changes[cell]:
 			if at > _frame - FRAMES_PER_SECOND:
@@ -116,6 +120,16 @@ func _look(picture: Image) -> void:
 		if flashes > MOST_FLASHES:
 			flashing += 1
 	_worst_area = maxf(_worst_area, float(flashing) / float(COLUMNS * ROWS))
+
+
+## Shrinks the picture to one pixel per cell, the mean light of everything in it. A plain resize
+## picks single pixels, and then a cell full of steady sparks seems to flash.
+static func _average(picture: Image) -> void:
+	picture.convert(Image.FORMAT_RGB8)
+	picture.srgb_to_linear()
+	picture.resize(COLUMNS << HALVINGS, ROWS << HALVINGS, Image.INTERPOLATE_BILINEAR)
+	for step: int in HALVINGS:
+		picture.shrink_x2()
 
 
 ## Keeps the last extreme and notes every opposing change that is large enough.

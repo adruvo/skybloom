@@ -172,23 +172,23 @@ that Rasmus carries along. Reason: a list with buttons sold the same goods and t
 
 ### Length and money
 
-From the log of `tools\autoplay.cmd 1920x1080 story`: a bot that gives the best answers, buys all
+From the log of `tools\autoplay.cmd 1280x800 story`, one run without a stop: a bot that gives the best answers, buys all
 six comforts and fires every show by hand. Crowns at the end of each evening, the fourth one is
 the show night.
 
 | Week | Evening 1 | Evening 2 | Evening 3 | Show night | Bot plays for |
 | --- | --- | --- | --- | --- | --- |
-| 1, First Light | 127 | 130 | 112 | 293 | 7.9 min |
-| 2, The Wall Is Thirty | 287 | 335 | 203 | 392 | 9.7 min |
-| 3, The Boats Come In | 364 | 237 | 369 | 636 | 9.9 min |
-| 4, Winter Fair | 651 | 517 | 613 | 902 | 9.3 min |
-| 5, Quieter Than a Door | 926 | 731 | 554 | 863 | 10.1 min |
-| 6, Longest Night | 970 | 1151 | 1282 | 1734 | 9.1 min |
+| 1, First Light | 127 | 144 | 126 | 306 | 7.6 min |
+| 2, The Wall Is Thirty | 300 | 305 | 263 | 454 | 9.7 min |
+| 3, The Boats Come In | 505 | 346 | 451 | 722 | 9.2 min |
+| 4, Winter Fair | 815 | 681 | 777 | 1064 | 9.5 min |
+| 5, Quieter Than a Door | 1154 | 957 | 796 | 1099 | 9.6 min |
+| 6, Longest Night | 1206 | 1313 | 1364 | 1810 | 9.2 min |
 
 - Money is tight for two weeks and stops being a question in week six: after the last comfort
   there is nothing left to save for. The 12 inch casing and the mortars of season three have to
   take that up.
-- The bot needs 56 minutes, knows every answer and reads nothing. What a person needs is an
+- The bot needs 55 minutes, knows every answer and reads nothing. What a person needs is an
   estimate, nobody has measured it: 13,100 words at 180 a minute are 73 minutes; 40 shells at 2.5
   to 4 minutes with one or two tests, 100 to 160 minutes; six programmes at 5 to 10 minutes, 30 to
   60; the shows themselves and the store, 25. Together about 4 to 5 hours for two seasons.
@@ -200,6 +200,8 @@ the show night.
 - The weather follows the story. It begins to snow when the twins have seen their shell; snow lies
   from the winter fair on; from the week in which the ferry stops there is ice on both sides of the
   channel, broken towards the middle, where the water still shows the fireworks.
+- The camera stands still. It moves only to go from one view to another; a burst never shakes it.
+  Reason: people who play for a quiet evening get motion sick from a moving picture.
 - Whoever has had a shell turns round before one of three views: the bay, the town, the lighthouse.
 - Fireworks are the hero: HDR stars, tails, smoke lit by the burst, light falling on houses,
   water and faces, reflection in the water, sound arriving after the light by real distance.

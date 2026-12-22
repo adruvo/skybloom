@@ -10,7 +10,7 @@ Milestones 1 (the first week) and 2, first half (seasons one and two), are in th
   casing; nobody sells it.
 - Symmetry disc and more mortars than the fifth one as things to buy.
 - Something to save for from the fifth week on: a good player has bought every comfort by then and
-  ends season two with 1700 crowns ([curve](gdd.md#length-and-money)).
+  ends season two with 1800 crowns ([curve](gdd.md#length-and-money)).
 
 ### The story
 - Seasons three and four: about 40 more commissions, 3 more people, one more story show, five

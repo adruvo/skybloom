@@ -6,6 +6,8 @@ extends PanelContainer
 const WIDE: float = 900.0
 const TEXT_SIZE: int = 34
 const SEPARATION: int = 14
+## Keeps a note from reading like the last line of the letter.
+const NOTE_GAP: float = 12.0
 
 var scroll: ReadingScroll
 
@@ -35,6 +37,10 @@ func add_heading(line: Label) -> void:
 
 ## A small line between the text and the buttons.
 func add_note(line: Label) -> void:
+	var gap: Control = Control.new()
+	gap.custom_minimum_size = Vector2(0.0, NOTE_GAP)
+	_column.add_child(gap)
+	_column.move_child(gap, _buttons.get_index())
 	_column.add_child(line)
 	_column.move_child(line, _buttons.get_index())
 

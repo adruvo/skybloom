@@ -123,6 +123,43 @@ func test_buttons_of_every_phase_stay_on_the_biggest_interface() -> void:
 			get_tree().paused = false
 
 
+## Both boards of the open bay, the replay and the last page of the demo.
+func test_the_bay_fits_on_the_biggest_interface() -> void:
+	Settings.set_ui_scale(SettingsData.UI_SCALE_MAX)
+	var story: Campaign = Campaign.new()
+	story.recipes = Shells.recipes(12)
+	Save.data["story"] = story.to_dict()
+	Save.data["bay"] = OpenBay.opened_by(story, {})
+	for locale: String in ["en", "sk"]:
+		TranslationServer.set_locale(locale)
+		SceneRouter.to_bay = true
+		var runner: GdUnitSceneRunner = scene_runner(GAME)
+		await runner.simulate_frames(4)
+		_assert_buttons_inside(runner.scene(), locale + " box")
+		var stage: BayStage = (runner.scene() as Game).stage
+		stage._open_page(true)
+		await runner.simulate_frames(3)
+		_assert_buttons_inside(runner.scene(), locale + " shows")
+		SceneRouter.to_bay = false
+		var tape: ShowTape = ShowTape.of_programme(_one_shell(), story.recipes, Shows.Place.PIER)
+		var replay: Replay = Replay.new((runner.scene() as Game).world, tape)
+		stage.overlay_wanted.emit(replay)
+		await runner.simulate_frames(3)
+		_assert_buttons_inside(replay, locale + " replay")
+		replay.queue_free()
+		await runner.simulate_frames(2)
+		var end: DemoEndStage = auto_free(DemoEndStage.new((runner.scene() as Game).world, story))
+		stage.add_sibling(end)
+		await runner.simulate_frames(3)
+		_assert_buttons_inside(end, locale + " demo")
+
+
+func _one_shell() -> ShowProgramme:
+	var board: ShowProgramme = Shows.programme("FIRST_LIGHT")
+	board.add(0, 6.0, 0, 1)
+	return board
+
+
 func _assert_buttons_inside(screen: Node, where: String) -> void:
 	for node: Node in screen.find_children("*", "Button", true, false):
 		var button: Button = node

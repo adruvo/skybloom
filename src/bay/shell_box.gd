@@ -10,6 +10,8 @@ signal changed
 const WORDS_HIGH: float = 128.0
 
 var cards: PlanCards
+## What can be done here. The board adds what it can do on every page.
+var actions: HFlowContainer = HFlowContainer.new()
 
 var _bay: OpenBay
 var _shells: Array[Recipe] = []
@@ -62,9 +64,8 @@ func chosen() -> Recipe:
 
 
 func _add_actions() -> void:
-	var row: HFlowContainer = HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 8)
-	row.add_theme_constant_override("v_separation", 8)
+	actions.add_theme_constant_override("h_separation", 8)
+	actions.add_theme_constant_override("v_separation", 8)
 	_single = [
 		Ui.button("BAY_SEND", _send, &"PaperSmallButton"),
 		Ui.button("BAY_CHANGE", _change, &"PaperSmallButton"),
@@ -75,8 +76,8 @@ func _add_actions() -> void:
 		Ui.button("BAY_THROW", _throw, &"PaperSmallButton"),
 	]
 	for button: Button in _single + _own:
-		row.add_child(button)
-	add_child(row)
+		actions.add_child(button)
+	add_child(actions)
 
 
 func _show_page() -> void:

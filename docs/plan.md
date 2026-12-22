@@ -30,18 +30,17 @@ points of light at once, whole bay with its mirror.
 - Medium quality on Steam Deck class hardware is not measured.
 
 ### Flashes
-`tools\flash_check.cmd`, limits: 2.8 percent of the picture with more than 3 flashes a second, and
-in photosensitivity mode no place at all with more than 3.
+`tools\flash_check.cmd` at 1920x1080. Most flashes in one second in any of 48 x 27 places. More than
+three over a quarter of the central field of view can cause seizures (WCAG 2.3.1).
 
-| | Finale of the bench | End of the first show | Finale over snow | Show over snow |
-|---|---|---|---|---|
-| Photosensitivity mode | nowhere more than 2 | nowhere more than 3 | nowhere more than 3 | nowhere more than 3 |
-| Normal light | 1.7 percent, up to 6 | 2.2 percent, up to 7 | 1.7 percent, up to 6 | 2.2 percent, up to 7 |
+| | Finale of the bench | End of the first show | End of the last show, 280 shells | Finale over snow | Show over snow |
+|---|---|---|---|---|---|
+| Photosensitivity mode | 1 | 1 | 1 | 1 | 1 |
+| Normal light | 2 | 2 | 2 | 2 | 2 |
 
-In a crowded sky strobes glimmer instead of blinking, breaks rise in a third of a second and heads
-give way (`FireworkSky`): brighter shells of the bench had brought the show to 3.9 percent. Snow
-throws every burst back; in photosensitivity mode it does so about half as much. The check is our
-own measurement, not a certified test (for example Harding), which is open for 1.0.
+The numbers in earlier versions of this page (up to 7) came from a check that looked at single pixels
+instead of the light of a whole place. The check is our own measurement, not a certified test (for
+example Harding), which is open for 1.0.
 
 ### Release (needs the owner)
 - Steamworks partner account, app ids, depots, store page, capsule art.

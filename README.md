@@ -4,10 +4,10 @@ You run a small fireworks workshop in a bay town. Whatever you pack into a shell
 exactly what blooms in the sky.
 
 A single player craft game for Steam (Windows, Linux, Steam Deck), made with Godot 4.7.2 and
-typed GDScript. This repository holds the first two of four seasons: six weeks with 40
-commissions, eleven people, six show nights from three places, the harbour store, the notebook
-and a workshop that fills up. What is still open up to 1.0 is in
-[docs/plan.md](docs/plan.md).
+typed GDScript. Four seasons: twelve weeks with 78 commissions, fifteen people, twelve show
+nights from six places, the harbour store, the notebook, a workshop that fills up, and an ending.
+Then the open bay: free building, shows of your own, weekly themes, replays with a free camera,
+photographs, and share codes. What is still open up to 1.0 is in [docs/plan.md](docs/plan.md).
 
 ## How it works
 
@@ -35,7 +35,7 @@ tools\lint.cmd                    format check, lint, type check
 tools\run_tests.cmd --headless    all tests (exit code 0 = green)
 tools\coverage_report.cmd         every class outside the view folders has a test
 tools\autoplay.cmd 1280x800 week  plays the whole first week with real input, screenshots
-tools\autoplay.cmd 1920x1080 story  both seasons, more than an hour
+tools\autoplay.cmd 1920x1080 story  the whole story, two hours and more
 tools\screenshots.cmd             the same at every checked size
 tools\bench.cmd                   frame times of a sixty shell finale
 tools\flash_check.cmd calm        counts flashes in photosensitivity mode (WCAG 2.3.1)

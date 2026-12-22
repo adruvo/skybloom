@@ -65,6 +65,7 @@ func _make_tabs() -> Control:
 
 func _open_page(nights: bool) -> void:
 	var first: Callable
+	var actions: HFlowContainer
 	_on_nights = nights
 	_tabs[0].button_pressed = not nights
 	_tabs[1].button_pressed = nights
@@ -78,15 +79,16 @@ func _open_page(nights: bool) -> void:
 		shelf.changed.connect(_on_changed)
 		_page = shelf
 		first = shelf.focus_first
+		actions = shelf.actions
 	else:
 		box = ShellBox.new(_bay)
 		box.sent.connect(_send)
 		box.changed.connect(_on_changed)
 		_page = box
 		first = box.focus_first
+		actions = box.actions
 	_column.add_child(_page)
-	var paste: Button = Ui.button("BAY_PASTE", _on_paste, &"PaperSmallButton")
-	_page.add_child(paste)
+	actions.add_child(Ui.button("BAY_PASTE", _on_paste, &"PaperSmallButton"))
 	Audio.quiet_ui()
 	first.call()
 

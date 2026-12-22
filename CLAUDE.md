@@ -41,7 +41,7 @@ tools\lint.cmd --fix                 reformat first
 tools\run_tests.cmd --headless       all tests, exit 0 = green (this is what CI runs)
 tools\run_tests.cmd --headless res://test/unit/save_store_test.gd
 tools\coverage_report.cmd            every non-view class must be named in a test
-tools\autoplay.cmd [WxH] [week|smoke|story] plays the first week or both seasons, screenshots in
+tools\autoplay.cmd [WxH] [week|smoke|story] plays the first week or the whole story, screenshots in
                                      out\autoplay, money and time of every evening in the log
 tools\screenshots.cmd                the same at every checked size
 tools\bench.cmd                      frame times of the finale

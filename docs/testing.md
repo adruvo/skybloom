@@ -125,7 +125,7 @@ does not prove that it is fun.
 tools\autoplay.cmd                     1920x1080, the whole week
 tools\autoplay.cmd 1280x800 week       Steam Deck size
 tools\autoplay.cmd 1280x800 smoke      menu, settings, first pages, bench (what CI runs)
-tools\autoplay.cmd 1920x1080 story      both seasons, more than an hour
+tools\autoplay.cmd 1920x1080 story      the whole story, two hours and more
 tools\autoplay.cmd 1920x1080 resume     goes on where a story run stopped
 tools\screenshots.cmd                  every checked size into out\screens\<size>
 ```
@@ -155,9 +155,12 @@ Results are kept in [plan.md](plan.md).
 ## Flashes
 
 `tools\flash_check.cmd calm` (or `normal`) plays the same finale frame by frame, `calm:show` the
-end of the first show as the crowd sees it, and counts flashes in a grid of 48 x 27 cells with the
+end of the first show as the crowd sees it, `calm:midsummer` the end of the last and largest one, and counts flashes in a grid of 48 x 27 cells with the
 definition of WCAG 2.3.1. `calm` fails when any place flashes more than three times within a
-second, `normal` when more than 2.8 percent of the picture does. The camera stands still, so two
+second, `normal` when more than 2.8 percent of the picture does. What counts is the mean light of a
+cell in linear light. Until December 2026 the check picked single pixels from each cell, so a place full of
+steady sparks seemed to flash and calm mode was darker than it had to be
+(`flash_check_test.gd` has a strobe, a swell and steady sparks). The camera stands still, so two
 runs see the same pictures and give the same numbers. `normal:winter` and `normal:winter:show` do
 it over snow, which throws more light back; `tools\bench.cmd finale-winter` measures its cost.
 

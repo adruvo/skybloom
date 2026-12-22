@@ -8,7 +8,10 @@ signal watched(tape: ShowTape)
 signal night_changed
 signal changed
 
-const LEAST_LIST: float = 150.0
+const LEAST_LIST: float = 70.0
+
+## What can be done here. The board adds what it can do on every page.
+var actions: HFlowContainer = HFlowContainer.new()
 
 var _compose: Button
 var _bay: OpenBay
@@ -44,9 +47,8 @@ func _ready() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
 	add_child(scroll)
-	var row: HFlowContainer = HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 8)
-	row.add_theme_constant_override("v_separation", 8)
+	actions.add_theme_constant_override("h_separation", 8)
+	actions.add_theme_constant_override("v_separation", 8)
 	_actions = [
 		Ui.button("BAY_WATCH", _watch, &"PaperSmallButton"),
 		Ui.button("BAY_OPEN_NIGHT", _hang, &"PaperSmallButton"),
@@ -55,8 +57,8 @@ func _ready() -> void:
 		Ui.button("BAY_THROW", _throw, &"PaperSmallButton"),
 	]
 	for button: Button in _actions:
-		row.add_child(button)
-	add_child(row)
+		actions.add_child(button)
+	add_child(actions)
 	_fill()
 
 

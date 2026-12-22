@@ -176,7 +176,7 @@ waits, nothing runs out, nobody pays.
 
 Lantern Bay: harbour town, wooden houses, a pier, a lighthouse, hills behind. You take over the
 workshop of your grandmother Ilse, who stopped making shells after the festival twelve years
-ago. 14 recurring people (fisher, schoolteacher, twins, baker, widower, ferry captain, the rival
+ago. 15 recurring people (fisher, schoolteacher, twins, baker, widower, ferry captain, the rival
 from the city, the mayor...), 5 to 7 visits each with their own small arc, about 80 commissions,
 4 shows for the story plus 8 optional ones. Tone: warm, funny, sometimes sad, never cruel.
 Ilse's burnt notebook is rebuilt page by page; its pages are star recipes and the reason she

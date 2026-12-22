@@ -235,8 +235,9 @@ The sky is a pure function of time (`FireworkSky.set_time`), drawn by
   narrows tails to 80 %, cuts the break flash to 15 % and the outer head reach to 60 %;
   from 5 to 20 burning shells heads dim to 34 %, tails to 60 % (`FireworkSky._head_light`).
 - Flash limit: global `flash_limit` 1 normal, 0 in photosensitivity mode. Calm mode: no strobe,
-  break flash at 1.2 %, heads at 32 %, stars swell over up to 1.6 s to 21 % light, glitter without
-  the spark, scene lights swell instead of flashing; snow and ice throw back 55 %.
+  break flash at 1.2 %, heads at 40 %, stars swell over up to 1.6 s to 36 % light (31 % when 80 shells
+  burn), glitter without the spark, smoke lit half as much so that it does not lie over the stars as
+  haze, scene lights swell instead of flashing; snow and ice throw back 55 %.
   `tools/flash_check.gd` counts flashes by WCAG 2.3.1 and fails above three per second.
 - Sound follows light at 343 m/s (`firework_sound.gd`, 20 voices, pitch 1.22 to 0.82 by size).
 

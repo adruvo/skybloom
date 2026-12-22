@@ -1,10 +1,9 @@
 class_name CameraRig
 extends Node3D
 ## The one camera of the game and the places it stands. Moves between them with a glide, or
-## with a cut when motion is reduced. A little sway keeps still pictures alive.
+## with a cut when motion is reduced. Once it has arrived it stands perfectly still.
 
 const SECONDS: float = 1.1
-const SWAY: float = 0.006
 ## Degrees kept free above a bloom.
 const SKY_OVER: float = 1.6
 ## Water below the horizon: a share of the sky in the picture, within these degrees.
@@ -45,7 +44,6 @@ var camera: Camera3D
 var site: Shows.Place = Shows.Place.PIER
 var shot: String = ""
 
-var _time: float = 0.0
 var _tween: Tween
 
 
@@ -54,14 +52,6 @@ func _init() -> void:
 	camera.near = 0.03
 	camera.far = 2500.0
 	add_child(camera)
-
-
-func _process(delta: float) -> void:
-	_time += delta
-	if Juice.reduced_motion:
-		camera.rotation = Vector3.ZERO
-		return
-	camera.rotation = Vector3(sin(_time * 0.53) * SWAY, sin(_time * 0.37 + 1.0) * SWAY, 0.0) * 0.5
 
 
 ## Turns up to where a shell will open, close enough that the bloom fills the picture and

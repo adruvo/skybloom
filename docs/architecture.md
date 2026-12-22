@@ -97,6 +97,9 @@ material of the town (snow lies on what looks up, people keep the middle of the 
 water (plates of ice in the shader) and to `Snowfall`, flakes in a box around the camera that run
 on the clock of the sky like everything else.
 
+`CameraRig` glides from one named place to the next (sine, no overshoot) and then stands still;
+nothing else may move the camera. The picture lives through water, smoke, people and lamps.
+
 `Person` acts: breath, eyes, mouth, mood. How somebody is moved is their own `Gesture`: a place for
 the wrist near the face, a lean of the elbow, a nod. The arm finds the bend by itself, so one table
 row is enough for a new person of any build.

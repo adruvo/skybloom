@@ -22,6 +22,10 @@ Godot 4.7.2 standard build (not .NET). GDScript only. Read `docs/architecture.md
   (what people say) with both `en` and `sk` filled.
 - Every screen must work with keyboard, gamepad and mouse: set a first focus, keep
   focus states visible, open modals with `UiOverlay.open` and close with `UiOverlay.close`.
+- The picture stands still in ordinary play, for everyone and not only with reduced motion. No
+  camera shake, no sway, no freeze frames: bursts, hits and clicks never move the camera or stop
+  the game. Life comes from water, smoke, people and lamps. Only deliberate glides from one view
+  to another move it, soft and without overshoot. `test/integration/camera_test.gd` guards it.
 - Never use the em dash or en dash characters anywhere. Plain hyphen only.
 - Commits: short imperative subject, no AI attribution, no Co-Authored-By lines.
 - Never chain tests and `git push` in one command. Run, read the result, then push.

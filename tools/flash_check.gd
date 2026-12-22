@@ -42,8 +42,6 @@ func _ready() -> void:
 	Settings.use_path("user://flash_check.cfg")
 	_calm = argument.begins_with("calm")
 	Settings.set_photosensitive(_calm)
-	# The camera sways with the clock of the machine; every run has to see the same pictures.
-	Settings.set_reduced_motion(true)
 	_bay = Bay.new()
 	add_child(_bay)
 	_bay.sky.calm = _calm

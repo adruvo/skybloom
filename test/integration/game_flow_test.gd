@@ -266,23 +266,6 @@ func test_volleys_are_composed_with_keys_and_fly_together() -> void:
 			assert_float(right).is_less_equal(game.stage.get_viewport_rect().size.x)
 
 
-func test_the_camera_says_when_it_has_arrived() -> void:
-	var rig: CameraRig = auto_free(CameraRig.new())
-	add_child(rig)
-	rig.cut_to("crowd")
-	rig.glide_to("pier", 0.1)
-	assert_bool(rig.is_gliding()).override_failure_message("reduced motion cuts").is_false()
-	Settings.set_reduced_motion(false)
-	rig.glide_to("crowd", 0.1)
-	Settings.set_reduced_motion(true)
-	assert_bool(rig.is_gliding()).is_true()
-	await get_tree().create_timer(0.3).timeout
-	assert_bool(rig.is_gliding()).is_false()
-	assert_vector(rig.global_position).is_equal_approx(
-		CameraRig.place("crowd").origin, Vector3.ONE * 0.01
-	)
-
-
 func test_the_store_sells_what_stands_on_its_shelves() -> void:
 	var story: Campaign = Campaign.new()
 	story.evening = Calendar.size() - 2

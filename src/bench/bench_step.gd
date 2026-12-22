@@ -30,6 +30,11 @@ func is_held() -> bool:
 	return false
 
 
+## True when the hand is over the work itself, so it takes nothing that lies behind it.
+func is_over_work() -> bool:
+	return false
+
+
 func enter() -> void:
 	pass
 

@@ -58,6 +58,18 @@ func test_nothing_is_offered_that_cannot_be_done() -> void:
 	assert_int(coach.lesson(bench, HAND, 1, 1, 1)).is_equal(BenchCoach.Lesson.ERASE)
 
 
+func test_a_tip_nobody_takes_makes_way_for_the_next() -> void:
+	var coach: BenchCoach = BenchCoach.new()
+	var bench: BenchState = _at_stars()
+	bench.lay(HAND, BenchGeometry.Layer.OUTER, Vector2.ZERO, Catalogue.FREE_KINDS[0])
+	coach.used_tool(HAND)
+	coach.used_tool(HAND)
+	assert_int(coach.lesson(bench, HAND, 1, 1, 3)).is_equal(BenchCoach.Lesson.WHEEL)
+	assert_int(coach.lesson(bench, HAND, 1, 1, 4)).is_equal(BenchCoach.Lesson.ERASE)
+	assert_int(coach.lesson(bench, HAND, 1, 1, 6)).is_equal(BenchCoach.Lesson.LAYER)
+	assert_int(coach.lesson(bench, HAND, 9, 9, 8)).is_equal(BenchCoach.NONE)
+
+
 func test_what_was_learned_is_saved_and_nonsense_is_not() -> void:
 	var coach: BenchCoach = BenchCoach.new()
 	coach.did(BenchCoach.Lesson.ERASE)

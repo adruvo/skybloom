@@ -305,7 +305,7 @@ func _process(delta: float) -> void:
 	pointer.push(direction, delta, get_viewport().get_visible_rect().size)
 	idle += delta
 	if _current.shot() == "bench":
-		shelf.hover(on_plane(0.012), delta)
+		shelf.hover(on_plane(0.012), delta, _holding or _current.is_over_work())
 	_current.hover(delta)
 	# A button on the screen swallows the release when the mouse is let go above it.
 	if _holding and not Settings.data.toggle_holds and not Input.is_action_pressed(&"use"):

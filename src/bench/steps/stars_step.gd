@@ -101,6 +101,10 @@ func hover(delta: float) -> void:
 			view.coach.did(BenchCoach.Lesson.ERASE)
 
 
+func is_over_work() -> bool:
+	return view.on_layer(_layer()).length() < 1.0
+
+
 func press() -> void:
 	_ring = clampf(view.on_layer(_layer()).length(), 0.12, BenchGeometry.RADIUS[_layer()])
 	_last = view.on_layer(_layer())

@@ -75,13 +75,14 @@ func refresh() -> void:
 	_folds.set_shader_parameter(&"folds", float(_view.folds))
 
 
-## Looks for the thing under the hand. point is on the bench top.
-func hover(point: Vector3, delta: float) -> void:
+## Looks for the thing under the hand. point is on the bench top. A busy hand takes nothing: the
+## bowl stands so high that the hand at its rim is over the telephone behind it, too.
+func hover(point: Vector3, delta: float, is_busy: bool = false) -> void:
 	_near = null
 	var nearest: float = INF
 	for item: ShelfItem in items():
 		var off: float = Vector2(point.x - item.at.x, point.z - item.at.z).length()
-		if off < item.reach and off < nearest:
+		if not is_busy and off < item.reach and off < nearest:
 			nearest = off
 			_near = item
 	for item: ShelfItem in items():

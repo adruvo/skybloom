@@ -11,6 +11,11 @@ enum Lesson {
 const WANTED: PackedInt32Array = [2, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1]
 ## Shells handed over before a lesson of the star step is given.
 const NOT_BEFORE: PackedInt32Array = [0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 0, 0, 0]
+## Shells after which a tip that nobody took is not repeated. One after the other, so that an
+## ignored one does not stand in front of the next. Whoever wants to know finds it in the help.
+const NOT_AFTER: Dictionary[int, int] = {
+	Lesson.STAR: 4, Lesson.TOOL: 5, Lesson.WHEEL: 4, Lesson.ERASE: 6, Lesson.LAYER: 8
+}
 ## Order in which the star step teaches.
 const AT_THE_BOWL: Array[int] = [
 	Lesson.TWICE, Lesson.LAY, Lesson.STAR, Lesson.TOOL, Lesson.WHEEL, Lesson.ERASE, Lesson.LAYER
@@ -57,6 +62,8 @@ func lesson(bench: BenchState, tool: Catalogue.Tool, kinds: int, tools: int, del
 		return Lesson.LAY
 	for next: int in AT_THE_BOWL:
 		if knows(next as Lesson) or delivered < NOT_BEFORE[next]:
+			continue
+		if delivered >= NOT_AFTER.get(next, delivered + 1):
 			continue
 		var is_possible: bool = true
 		if next == Lesson.STAR:

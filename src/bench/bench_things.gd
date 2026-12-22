@@ -3,7 +3,9 @@ extends Node3D
 ## Things on the bench that are not for the shell: the telephone to the store, Ilse's notebook
 ## and the tin for stars that go back.
 
-const PHONE: Vector3 = Vector3(-0.165, 0.0, -0.455)
+const PHONE: Vector3 = Vector3(-0.195, 0.0, -0.455)
+## The telephone is tall: seen from the chair, its middle covers this place of the bench.
+const PHONE_SEEN: Vector3 = Vector3(-0.2, 0.0, -0.65)
 const TIN: Vector3 = Vector3(0.285, 0.0, 0.265)
 const RING_SECONDS: float = 0.5
 
@@ -39,7 +41,9 @@ func _ready() -> void:
 		note.base = book.position.y
 		_items.append(note)
 		_items.append(
-			ShelfItem.new(PHONE, 0.075, phone, _say.bind("BENCH_STORE"), _view.store_wanted.emit)
+			ShelfItem.new(
+				PHONE_SEEN, 0.11, phone, _say.bind("BENCH_STORE"), _view.store_wanted.emit
+			)
 		)
 
 

@@ -70,7 +70,8 @@ How the bench is built (decided while building milestone 1):
   the hand tells stars apart before the eye reads the colour. Reason: columns of buttons and
   spinner lists made the craft feel like a form.
 - One hint at a time. `BenchCoach` names the next thing worth knowing and is silent once it was done
-  often enough; it remembers that in the save. Reason: a row of key hints is read by nobody.
+  often enough; it remembers that in the save. A tip that nobody takes is dropped after a few shells
+  and makes way for the next. Reason: a row of key hints is read by nobody.
 - A star drops, bounces once and nudges its neighbours, with a note that climbs along a ring; a
   full ring rings. After a short rest a slate behind the bowl draws the bloom in chalk. Before the
   charge is in, it only says colour and shape: size and height are not decided yet.

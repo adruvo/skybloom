@@ -233,6 +233,30 @@ func test_pouring_can_be_switched_on_and_off_instead_of_held() -> void:
 	assert_float(bench.design.charge).is_equal(poured)
 
 
+## The bowl is tall: seen from the chair, things behind it lie under its rim.
+func test_the_hand_over_the_bowl_takes_nothing_behind_it() -> void:
+	var runner: GdUnitSceneRunner = await _at_the_stars()
+	var view: BenchView = (_game(runner).stage as BenchStage).view
+	var camera: Camera3D = view.get_viewport().get_camera_3d()
+	for casing: int in Casings.Id.size():
+		view.state.design.casing = casing as Casings.Id
+		for turn: int in 24:
+			var rim: Vector2 = Vector2.from_angle(TAU * turn / 24.0) * 0.9
+			var place: Vector3 = BenchGeometry.on_layer(BenchGeometry.Layer.OUTER, rim)
+			place = view.centre() + place * view.bowl()
+			view.pointer.place(camera.unproject_position(view.to_global(place)))
+			view._process(0.0)
+			assert_str(view.shelf.title()).is_empty()
+		for item: ShelfItem in view.shelf.items():
+			view.pointer.place(camera.unproject_position(view.to_global(item.at)))
+			view._process(0.0)
+			(
+				assert_str(view.shelf.title())
+				. override_failure_message("casing %d hides %s" % [casing, item.title.call()])
+				. is_not_empty()
+			)
+
+
 ## A button under the mouse takes the release for itself; the hand must let go all the same.
 func test_the_hand_lets_go_when_the_release_never_arrives() -> void:
 	var runner: GdUnitSceneRunner = await _at_the_stars()

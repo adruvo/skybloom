@@ -76,7 +76,8 @@ import without a graphics card loses the places of a MultiMesh.
 ## The story
 
 `Campaign` is the whole state of a playthrough and its only rule book for progress. It has a
-`Phase` (page, visit, bench, reaction, shop, show plan, show run, show result, week end).
+`Phase` (page, visit, bench, reaction, shop, show plan, show run, show result, week end, and after
+the last week ending and credits).
 `Game` builds the `Stage` of the current phase; a stage calls a campaign method and emits
 `moved`; `Game` saves and shows the next one. The world stays loaded between stages, so moving
 from the hatch to the bench is a camera move, not a loading screen.
@@ -84,15 +85,19 @@ from the hatch to the bench is a camera move, not a loading screen.
 Saving happens after every move, 1.2 s after a change on the bench and on exit. A running show
 is saved as its plan: closing the game mid-show brings back the planning board.
 
-`Calendar` says what happens on which evening, `Wishes` finds a commission in `WishesAutumn` or
-`WishesWinter`, `Shows` holds the nights with place, length and limits. `Keepsakes` are never
+`Calendar` says what happens on which evening, `Wishes` finds a commission in the table of its
+season (`WishesAutumn` to `WishesSummer`), `Shows` holds the nights with place, length, limits and
+rules of their own (no loud shells, no quiet ones, every design once, a part without noise).
+`Goods` are bought once; `Till` knows prices, trust and what may still be given back. `Keepsakes` are never
 stored: whoever has been answered has left theirs, and `Campaign.helped_by` sums their use.
 
 The store and the workshop are places, not lists. `Store` stands far below the bay, knows where
 goods stand and nothing about prices; `StoreView` lays an invisible button over every jar, so
-mouse, keys and stick use the same focus, and `StoreGood` calls the campaign. `Furnishing` puts
+mouse, keys and stick use the same focus, and `StoreGood` calls the campaign. `StorePlan` says
+which jar stands where: every family starts a new column, its name is painted on the beam above,
+and the price is on the paper of the jar. `Furnishing` puts
 up in the workshop what the campaign says is there: jars, casings, moulds, keepsakes and
-the `Comforts` that were bought. The same models stand on the low board of the store. The three
+the `Goods` that were bought. The same models stand on the low board of the store. The three
 launch places are parts of the town model that are hidden until `World.travel` calls for them.
 
 `Season` turns the story into weather, two numbers from 0 to 1. `Bay.set_season` hands them to the

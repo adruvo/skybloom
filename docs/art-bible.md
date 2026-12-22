@@ -418,9 +418,7 @@ commit that touched `src/`).
 
 ## Gaps found
 
-1. The store shelves repeat. The store is now a place (`src/story/store_view.gd`,
-    `out/autoplay/21_twins_race_store.png`), but past the star jars every column repeats the
-    same sack, lantern, ring stack, tin pair and green box in the same order; at 1280x800 the
-    tiling is obvious. The older list panel still appears in `out/final/23_store_twins_race.png`
-    (stale, see 17).
+1. In the first two weeks most of the store is still empty of stars, and the wares of other people
+    that fill it (five models: tins, sack, boxes, lantern, line) repeat along the wall. They stand
+    further back and carry no price, so they do not look like something to buy, but they repeat.
 

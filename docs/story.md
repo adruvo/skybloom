@@ -143,7 +143,7 @@ Fourteen, in the order they arrive. "Talks" is the rule for their lines.
 | Lene Vane, engineer, 29 | Numbers, then one sentence too honest. | A father who shows her something. | Comes to buy the workshop, leaves with burnt fingers. |
 | Oda Brisk, lighthouse keeper, 71 | Loud, because she cannot hear herself. Never embarrassed. | Company that does not whisper. | Explains quiet. Lights the lamp down for the silent minute. |
 
-Torvald, Lene and Oda belong to seasons three and four; Torvald is talked about from the start.
+Torvald, Lene and Oda come in seasons three and four; Torvald is talked about from the start.
 
 ## Ilse's pages
 
@@ -155,7 +155,17 @@ something else.
 What the pages give away, in order: she did not stop because of the fire (week 1); she was asked
 for quiet (week 1); she liked small shells because they were hers (week 2); Vane was her apprentice
 and left with her blessing and her best brush (week 4); she stood at the window every Midsummer and
-said she was looking at the weather (week 5); nobody clapped (week 6).
+said she was looking at the weather (week 5); nobody clapped (week 6); how a first shell of an
+apprentice is flown (week 12, in two handwritings). In season three some pages are not hers: a
+clock face with Klara's shopping list on the back, in which quiet is spelled as it is on the note.
+The last page was behind the glue drawer and is found on the morning after Midsummer.
+
+## Second tries
+
+A wish that was not met is not forgotten. The slip stays on the nail under the evening's page, and
+on any later evening the same person comes back for a better one. It is paid the difference, never
+twice. A shell that puzzles somebody also costs a little of the good name; nobody is lost for it
+and nothing is ever closed for good.
 
 ## Show nights
 
@@ -167,6 +177,12 @@ said she was looking at the weather (week 5); nobody clapped (week 6).
 | 4 | Winter Fair | pier | the school | optional |
 | 5 | Quieter Than a Door | beach | thirty-one animals and Signe | optional |
 | 6 | Longest Night | Ines's boat | the town, in the dark | story |
+| 7 | The Night Without a Light | lighthouse mole | Oda, while the lens is cleaned; whispering shells stay in the box | optional |
+| 8 | Twelve Strokes | castle ruin | a clock that has not struck since the war; twelve shells, not one more | optional |
+| 9 | The Hill | hill | the villages behind it, seven mortars, 100 seconds | story |
+| 10 | Each Boat Once | Ines's boat | the regatta; no design flies twice | optional |
+| 11 | The Old Programme | pier | the programme of twelve years ago; the last half minute has no noise | optional |
+| 12 | Midsummer | pier | everybody; the first minute has no noise, then 60 seconds of everything | story |
 
 An optional show can be left out at the board. The week then ends without it, nobody is cross, and
 somebody mentions that they had a chair ready.
@@ -183,3 +199,11 @@ A wish is not only a list of traits. These change what the hands do:
 - **The meeting.** Another shell goes up at the same time. Yours has to meet it in the sky.
 - **The silent one.** Nothing that bangs, cracks or whistles, and still worth looking up for.
 - **The letter.** Something to read, and for the ferry, from behind.
+- **The drawing.** A fish, a crown, a flag, a clock face: free hand on the plate, star by star.
+- **The petals.** So many rays from the middle, no more and no less.
+- **Two halves.** One colour left, another right, and nobody may win.
+- **Shells in a shell.** It opens, and then it opens again, as often as somebody has counted.
+- **Later.** The second opening on a beat that somebody else is waiting for.
+- **The moment.** Not how, but when: so many seconds after the fuse is lit.
+- **All of it.** A tin in which nothing may be left.
+- **The first shell.** Somebody else's, flown with yours, without saying which was which.

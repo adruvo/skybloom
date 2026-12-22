@@ -112,8 +112,10 @@ a floor, not a proof: it shows that a test exists, not that the test is good.
 ## Content
 
 `content_test.gd` checks the tables: every wish has a person, texts for each grade it can get,
-and parts that are for sale on its evening. `SolverBot` then packs shells on the real bench
-state until the judge is moved, within the money the player has at least by then. It proves
+and parts that are for sale on its evening. `KnownPlans` holds one shell for every wish. The test
+packs each of them on the real bench state and asks the judge, within the money the player has at
+least by then (`PoorestStory`). When a wish or the physics change, `tools\find_plans.gd` lets
+`SolverBot` search again for those that no longer work; that takes minutes, the test one. It proves
 that a wish can be won, also by a hand that lets go of the charge 0.04 too early or too late. It
 does not prove that it is fun.
 

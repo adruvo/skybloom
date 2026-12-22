@@ -87,7 +87,8 @@ How the bench is built (decided while building milestone 1):
 
 Star position p in the unit ball gives velocity v = normalize(p) * |p| * speed(charge, size),
 plus scatter that wraps reduce. Rings stay rings, a heart stays a heart, an inner layer becomes
-the pistil. Up to three shells-in-shell (secondary breaks) late in the game.
+the pistil. Small shells from the notebook can lie in a big one from season three on and open
+after it.
 
 Star families (each with brightness, burn time, drag, tail, end effect): peony, chrysanthemum
 (tail), willow (long gold), glitter, crackle, strobe, comet, colour change (two or three
@@ -119,7 +120,7 @@ After the launch the customer reacts trait by trait in plain words. The notebook
 each word meant once it was discovered ("quiet" = no crackle, no whistle, low charge).
 
 Reward: money, reputation, the next page of that person's story, sometimes a keepsake for the
-workshop that also has a use (nine of them, see `src/data/keepsakes.gd`).
+workshop that also has a use (thirteen of them, see `src/data/keepsakes.gd`).
 
 ## Show night
 
@@ -158,8 +159,20 @@ stopped.
 
 ## Progress
 
-Money buys casings, stars and six things that make the workshop a place to sit in (geranium, kettle,
-ship's lamp, rug, radio, a model of the ferry; `src/data/comforts.gd`). They help with nothing.
+Money buys casings, stars and sixteen things that stay (`src/data/goods.gd`), of three kinds:
+
+- *comforts* make the workshop a place to sit in (geranium, kettle, ship's lamp, rug, radio, a model
+  of the ferry) and help with nothing;
+- *machines* change how the hands work: a scale that stops the charge at a mark, a winder that wraps
+  in one turn, a rack that sends every test flight up beside the one before it, a glass that slows
+  the test flight, the
+  sixth and the seventh mortar;
+- *gifts* change what the town looks like, every evening and in every show: lamps on the water, lit
+  boats, a bandstand, a carousel.
+
+None of them is a percentage. Machines and gifts are only sold to somebody with a good name, so
+the good name opens something. All sixteen cost 7185 crowns, more than a story pays, so a player
+chooses.
 Moulds, tools, people and places to launch from (beach, pier, boat, hill, lighthouse, castle ruin)
 come with the story, and better mortars from people who build them. Reason: a mould that had to be
 bought first would only stand between the player and a wish that asks for it. Everything has a place

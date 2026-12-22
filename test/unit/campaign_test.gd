@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Both seasons from the first page to the last, and a save after every move.
+## The whole story from the first page to the last, and a save after every move.
 
 
 ## Reads the story back from text, as after closing the game.
@@ -17,9 +17,9 @@ func _pack(story: Campaign) -> void:
 		bench.choose_casing(casing)
 	if bench.step == BenchState.Step.CASING:
 		bench.advance()
-	for fold: int in 6:
+	for fold: int in 2:
 		var at: Vector2 = Vector2(0.15 * float(fold), 0.0)
-		bench.lay(Catalogue.Tool.HAND, BenchGeometry.Layer.OUTER, at, star, 12)
+		bench.lay(Catalogue.Tool.HAND, BenchGeometry.Layer.OUTER, at, star, 4)
 	bench.advance()
 	bench.pour_charge(0.4)
 	bench.advance()
@@ -31,21 +31,21 @@ func _pack(story: Campaign) -> void:
 func test_the_story_runs_to_its_end_and_survives_every_reload() -> void:
 	var story: Campaign = Campaign.new()
 	var seen: Array[int] = []
-	for step: int in 400:
+	for step: int in 900:
 		var before: Dictionary = story.to_dict()
 		story = _reloaded(story)
 		assert_str(JSON.stringify(story.to_dict())).is_equal(JSON.stringify(before))
 		if not seen.has(story.phase):
 			seen.append(story.phase)
-		if story.phase == Campaign.Phase.WEEK_END and Calendar.is_last(story.evening):
+		if story.is_finished():
 			break
 		_play(story)
-	assert_int(story.phase).is_equal(Campaign.Phase.WEEK_END)
-	assert_int(story.recipes.size()).is_equal(40)
-	assert_int(story.verdicts.size()).is_equal(40)
+	assert_int(story.phase).is_equal(Campaign.Phase.CREDITS)
+	assert_int(story.recipes.size()).is_equal(Wishes.ids().size())
+	assert_int(story.verdicts.size()).is_equal(Wishes.ids().size())
 	assert_int(story.shows.size()).is_equal(Shows.TABLE.size())
 	assert_int(story.keepsakes().size()).is_equal(Keepsakes.TABLE.size())
-	assert_array(seen).contains_exactly_in_any_order(range(9).filter(_is_saved))
+	assert_array(seen).contains_exactly_in_any_order(range(Campaign.Phase.size()).filter(_is_saved))
 
 
 ## A running show is saved as its plan.
@@ -60,11 +60,11 @@ func _play(story: Campaign) -> void:
 			assert_object(story.deliver()).is_not_null()
 		Campaign.Phase.SHOW_PLAN:
 			story.programme.add(0, 10.0, 0)
-			story.programme.add(1, 20.0, 1)
+			story.programme.add(mini(1, story.show_recipes().size() - 1), 20.0, 1)
 			story.go_on()
 			assert_int(story.phase).is_equal(Campaign.Phase.SHOW_RUN)
 			assert_int(_reloaded(story).phase).is_equal(Campaign.Phase.SHOW_PLAN)
-			story.finish_show(ShowRun.new(story.programme, story.recipes, false))
+			story.finish_show(ShowRun.new(story.programme, story.show_recipes(), false))
 		_:
 			story.go_on()
 
@@ -96,27 +96,27 @@ func test_the_store_sells_only_what_tonight_has_and_money_covers() -> void:
 	var story: Campaign = Campaign.new()
 	var red: int = Shells.kind(StarFamilies.Id.PEONY, StarColours.Id.RED)
 	var blue: int = Shells.kind(StarFamilies.Id.PEONY, StarColours.Id.BLUE)
-	assert_bool(story.buy_stars(red)).is_true()
+	assert_bool(Till.buy(story, Till.Shelf.STARS, red)).is_true()
 	assert_int(story.stock.star_count(red)).is_equal(Catalogue.BAG)
-	assert_bool(story.buy_stars(blue)).is_false()
-	assert_bool(story.buy_casing(Casings.Id.TWELVE)).is_false()
+	assert_bool(Till.buy(story, Till.Shelf.STARS, blue)).is_false()
+	assert_bool(Till.buy(story, Till.Shelf.CASINGS, Casings.Id.TWELVE)).is_false()
 	story.money = 0
-	assert_bool(story.buy_stars(red)).is_false()
+	assert_bool(Till.buy(story, Till.Shelf.STARS, red)).is_false()
 
 
 func test_a_comfort_is_bought_once_and_stays() -> void:
 	var story: Campaign = Campaign.new()
 	story.evening = Calendar.size() - 1
 	story.money = 1000
-	assert_bool(story.buy_comfort(Comforts.Id.RUG)).is_true()
-	assert_int(story.money).is_equal(1000 - Comforts.price(Comforts.Id.RUG))
-	assert_bool(story.buy_comfort(Comforts.Id.RUG)).is_false()
-	assert_array(Array(story.comforts)).contains_exactly(["RUG"])
-	assert_array(Array(Campaign.from_dict(story.to_dict()).comforts)).contains_exactly(["RUG"])
-	assert_array(Comforts.on_sale(story.evening, story.comforts)).not_contains([Comforts.Id.RUG])
-	assert_array(Comforts.on_sale(0, PackedStringArray())).is_empty()
-	story.money = Comforts.price(Comforts.Id.RADIO) - 1
-	assert_bool(story.buy_comfort(Comforts.Id.RADIO)).is_false()
+	assert_bool(Till.buy(story, Till.Shelf.GOODS, Goods.Id.RUG)).is_true()
+	assert_int(story.money).is_equal(1000 - Goods.price(Goods.Id.RUG))
+	assert_bool(Till.buy(story, Till.Shelf.GOODS, Goods.Id.RUG)).is_false()
+	assert_array(Array(story.goods)).contains_exactly(["RUG"])
+	assert_array(Array(Campaign.from_dict(story.to_dict()).goods)).contains_exactly(["RUG"])
+	assert_array(Goods.on_sale(story.evening, story.goods)).not_contains([Goods.Id.RUG])
+	assert_array(Goods.on_sale(0, PackedStringArray())).is_empty()
+	story.money = Goods.price(Goods.Id.RADIO) - 1
+	assert_bool(Till.buy(story, Till.Shelf.GOODS, Goods.Id.RADIO)).is_false()
 
 
 func test_planning_again_gives_the_pay_back() -> void:
@@ -157,9 +157,11 @@ func test_recipes_measure_themselves() -> void:
 	assert_str(back.name_key()).is_equal(recipe.name_key())
 
 
-func test_the_catalogue_grows_by_the_evening() -> void:
-	for evening: int in range(1, Calendar.size()):
-		assert_int(Catalogue.kinds(evening).size()).is_greater(Catalogue.kinds(evening - 1).size())
+func test_the_catalogue_grows_by_the_week() -> void:
+	for week: int in range(1, Calendar.week_of(Calendar.size() - 1) + 1):
+		var evening: int = week * Calendar.WEEK
+		var before: int = Catalogue.kinds(evening - Calendar.WEEK).size()
+		assert_int(Catalogue.kinds(evening).size()).is_greater(before)
 	assert_array(Catalogue.tools(0)).not_contains([Catalogue.Tool.HEART])
 	assert_array(Catalogue.tools(1)).contains([Catalogue.Tool.HEART])
 
@@ -167,7 +169,7 @@ func test_the_catalogue_grows_by_the_evening() -> void:
 ## Plays until the story stands before a wanted commission.
 func _story_at(wish_id: String) -> Campaign:
 	var story: Campaign = Campaign.new()
-	for step: int in 400:
+	for step: int in 900:
 		if story.phase == Campaign.Phase.VISIT and story.wish().id == wish_id:
 			break
 		_play(story)
@@ -211,7 +213,7 @@ func test_a_tin_holds_all_there_is() -> void:
 
 func test_only_optional_shows_can_be_left_out() -> void:
 	var story: Campaign = Campaign.new()
-	for step: int in 400:
+	for step: int in 900:
 		if story.phase == Campaign.Phase.SHOW_PLAN:
 			if Shows.is_optional(story.show_id()):
 				break
@@ -229,11 +231,11 @@ func test_only_optional_shows_can_be_left_out() -> void:
 func test_keepsakes_help_once_they_are_there() -> void:
 	var story: Campaign = Campaign.new()
 	var red: int = Shells.kind(StarFamilies.Id.PEONY, StarColours.Id.RED)
-	var full: int = story.price_of_stars(red)
+	var full: int = Till.price(story, Till.Shelf.STARS, red)
 	assert_int(story.bench.sheets).is_equal(1)
 	story.verdicts["RASMUS_CRATE"] = Verdict.new()
 	story.verdicts["CASIMIR_HAND"] = Verdict.new()
-	assert_int(story.price_of_stars(red)).is_less(full)
+	assert_int(Till.price(story, Till.Shelf.STARS, red)).is_less(full)
 	assert_int(_reloaded(story).bench.sheets).is_equal(2)
 	assert_array(Array(story.keepsakes())).contains_exactly(["PRICE_BOOK", "ILSES_BRUSH"])
 	assert_str(Keepsakes.left_by("HOLM_WALL")).is_equal("WALL_STONE")
@@ -242,7 +244,7 @@ func test_keepsakes_help_once_they_are_there() -> void:
 
 func test_a_quiet_night_keeps_loud_shells_in_the_box() -> void:
 	var story: Campaign = Campaign.new()
-	for step: int in 400:
+	for step: int in 900:
 		if story.phase == Campaign.Phase.SHOW_PLAN and story.show_id() == "QUIETER":
 			break
 		_play(story)

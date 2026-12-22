@@ -38,8 +38,6 @@ func _letter(title: String, text: String) -> Letter:
 	var letter: Letter = Letter.new(title, text, PageStage.MARGIN)
 	if text.begins_with("PAGE_"):
 		letter.add_heading(Ui.label("PAGE_CLOSE", &"InkDimLabel"))
-	else:
-		letter.add_note(Ui.label("STORY_SO_FAR", &"InkDimLabel", true))
 	letter.add_button(Ui.button("PAGE_CLOSE", letter.queue_free, &"PaperButton"))
 	Ui.place(screen, letter, Ui.END, Ui.MIDDLE, PageStage.MARGIN)
 	return letter

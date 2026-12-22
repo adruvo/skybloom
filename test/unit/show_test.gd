@@ -188,8 +188,11 @@ func test_a_rehearsal_includes_the_shell_it_starts_at() -> void:
 		assert_float(shot.fired_at).is_equal_approx(shot.due, 0.06)
 
 
+## Nights with a rule of their own are looked at in show_rules_test.gd.
 func test_the_composer_keeps_the_limits_and_makes_a_good_show() -> void:
 	for id: String in Shows.TABLE:
+		if id in ["TWELVE_STROKES", "REGATTA", "OLD_PROGRAMME"]:
+			continue
 		var programme: ShowProgramme = Shows.programme(id)
 		ShowComposer.compose(programme, _recipes)
 		assert_int(programme.shells()).is_less_equal(programme.most_shells)

@@ -12,8 +12,8 @@ static func plan(
 	tool: Catalogue.Tool = Catalogue.Tool.POUR,
 	charge: float = 0.5,
 	casing: int = Casings.Id.FOUR
-) -> SolverBot.Plan:
-	var result: SolverBot.Plan = SolverBot.Plan.new()
+) -> ShellPlan:
+	var result: ShellPlan = ShellPlan.new()
 	result.casing = casing
 	result.tool = tool
 	result.layer = BenchGeometry.Layer.OUTER
@@ -25,11 +25,11 @@ static func plan(
 	return result
 
 
-static func design(shell: SolverBot.Plan) -> ShellDesign:
-	return SolverBot.pack(shell).design
+static func design(shell: ShellPlan) -> ShellDesign:
+	return PlanPacker.pack(shell).design
 
 
-static func traits(shell: SolverBot.Plan) -> BloomTraits:
+static func traits(shell: ShellPlan) -> BloomTraits:
 	return BloomAnalyser.measure(BloomBuilder.build(design(shell)))
 
 

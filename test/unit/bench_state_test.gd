@@ -219,12 +219,12 @@ func test_two_halves_take_turns() -> void:
 
 
 func test_one_size_of_casing_is_no_question() -> void:
-	_bench.open_new()
+	_bench.open()
 	assert_int(_bench.step).is_equal(BenchState.Step.CASING)
 	var shelf: Stock = Stock.new()
 	shelf.refill()
 	var bench: BenchState = BenchState.new(shelf)
-	bench.open_new()
+	bench.open()
 	assert_int(bench.step).is_equal(BenchState.Step.STARS)
 	assert_int(bench.design.casing).is_equal(Casings.Id.THREE)
 	assert_bool(bench.go_to((bench.step - 1) as BenchState.Step)).is_false()

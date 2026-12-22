@@ -29,7 +29,7 @@ func test_a_miss_is_paid_less_but_never_nothing() -> void:
 	var verdict: Verdict = WishJudge.judge(_wish(), _traits(0.0, 1.0))
 	assert_int(verdict.mood()).is_equal(Verdict.Mood.PUZZLED)
 	assert_int(verdict.money).is_greater(0)
-	assert_int(verdict.reputation).is_greater_equal(0)
+	assert_int(verdict.reputation).is_equal(-Verdict.LOST_NAME)
 	assert_array(verdict.grades).is_equal([WishTrait.Grade.TOO_LITTLE, WishTrait.Grade.TOO_MUCH])
 
 

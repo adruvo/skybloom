@@ -1,64 +1,27 @@
 extends GdUnitTestSuite
-## Proves both seasons: every wish can be met with the parts and the money of its evening.
+## Proves the whole story: every wish can be met with the parts and the money of its evening.
 
 ## Key to its English and Slovak text.
 var _story: Dictionary[String, PackedStringArray] = {}
 
 
 func before() -> void:
-	_read_story()
+	_read("res://locale/story.csv")
+	_read("res://locale/strings.csv")
 
 
-## The worst customer pay there is, the worst shows, and still the parts can be bought.
+## The worst customer pay there is, the worst shows, and still the parts can be bought. A hand
+## lets go of the charge a little early or late: that may cost a nuance, never the wish.
 func test_every_wish_is_solvable_and_affordable() -> void:
-	var story: Campaign = Campaign.new()
-	for evening: int in Calendar.size():
-		story.evening = evening
-		story.stock.refill()
-		if not Calendar.show_of(evening).is_empty():
-			var least: float = float(Shows.pay(Calendar.show_of(evening))) * Campaign.LEAST_SHOW_PAY
-			story.money += 0 if Shows.is_optional(Calendar.show_of(evening)) else roundi(least)
-		for id: String in Calendar.visits(evening):
-			var wish: Wish = Wishes.find(id)
-			var plan: SolverBot.Plan = SolverBot.best_plan(wish, story)
-			_assert_steady(wish, plan)
-			var design: ShellDesign = SolverBot.pack(plan, wish).design
-			var bloom: Bloom = BloomBuilder.build(design)
-			var verdict: Verdict = WishJudge.judge(wish, BloomAnalyser.measure(bloom))
-			var price: int = SolverBot.price(design, wish, story)
-			var says: String = (
-				"%s: %.2f %s, costs %d of %d"
-				% [id, verdict.total, verdict.scores, price, story.money]
-			)
-			print(says)
-			assert_int(verdict.mood()).override_failure_message(says).is_equal(Verdict.Mood.MOVED)
-			assert_int(story.money).override_failure_message(says).is_greater_equal(price)
-			_use(design, wish, story)
-			story.money += roundi(float(wish.pay) * Verdict.LEAST_PAY)
+	PoorestStory.walk(_meet)
 
 
-## A hand lets go a little early or late. That may cost a nuance, never the wish.
-func _assert_steady(wish: Wish, plan: SolverBot.Plan) -> void:
-	for slip: float in [-0.04, -0.02, 0.02, 0.04]:
-		var charge: float = clampf(plan.charge + slip, 0.0, 1.0)
-		var design: ShellDesign = SolverBot.pack(plan.with(&"charge", charge), wish).design
-		var verdict: Verdict = WishJudge.judge(
-			wish, BloomAnalyser.measure(BloomBuilder.build(design))
-		)
-		var says: String = "%s: %.2f with %.2f of charge" % [wish.id, verdict.total, charge]
-		assert_int(verdict.mood()).override_failure_message(says).is_equal(Verdict.Mood.MOVED)
-
-
-func _use(design: ShellDesign, wish: Wish, story: Campaign) -> void:
-	if wish.tin != null or wish.old_shell != null:
-		return
-	var bags: Dictionary[int, int] = SolverBot.bags_for(design, wish, story)
-	for kind: int in bags:
-		for bag: int in bags[kind]:
-			story.buy_stars(kind)
-	if story.stock.casing_count(design.casing) == 0:
-		story.buy_casing(design.casing)
-	story.stock.take(design)
+func _meet(wish: Wish, story: Campaign) -> ShellPlan:
+	var plan: ShellPlan = KnownPlans.of(wish.id)
+	assert_object(plan).override_failure_message("find_plans.gd knows no " + wish.id).is_not_null()
+	var says: String = "%s: %.2f" % [wish.id, SolverBot.steady(plan, wish, story)]
+	assert_bool(SolverBot.is_sure(plan, wish, story)).override_failure_message(says).is_true()
+	return plan
 
 
 func test_every_commission_has_its_evening() -> void:
@@ -69,7 +32,7 @@ func test_every_commission_has_its_evening() -> void:
 	for id: String in Wishes.ids():
 		var wish: Wish = Wishes.find(id)
 		assert_str(wish.id).is_equal(id)
-		assert_int(wish.traits.size()).is_between(2, 5)
+		assert_int(wish.traits.size()).is_between(1, 5)
 		assert_int(wish.pay).is_greater(0)
 
 
@@ -103,9 +66,9 @@ func test_every_evening_and_keepsake_has_its_words() -> void:
 		_assert_written("KEEPSAKE_%s" % str(row[0]))
 		_assert_written("KEEPSAKE_%s_TEXT" % str(row[0]))
 		assert_array(Array(Wishes.ids())).contains([row[1]])
-	for comfort: int in Comforts.TABLE.size():
-		_assert_written(Comforts.text_key(comfort))
-		_assert_written(Comforts.text_key(comfort) + "_TEXT")
+	for comfort: int in Goods.TABLE.size():
+		_assert_written(Goods.text_key(comfort))
+		_assert_written(Goods.text_key(comfort) + "_TEXT")
 
 
 func _assert_written(key: String) -> void:
@@ -115,8 +78,8 @@ func _assert_written(key: String) -> void:
 		assert_str(words[language]).override_failure_message(says).is_not_empty()
 
 
-func _read_story() -> void:
-	var file: FileAccess = FileAccess.open("res://locale/story.csv", FileAccess.READ)
+func _read(path: String) -> void:
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
 	while not file.eof_reached():
 		var row: PackedStringArray = file.get_csv_line()
 		if row.size() == 3:

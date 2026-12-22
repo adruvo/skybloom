@@ -124,7 +124,7 @@ func test_a_hair_of_charge_does_not_change_how_long_a_shell_stays() -> void:
 		var shortest: float = INF
 		var longest: float = 0.0
 		for step: int in 8:
-			var plan: SolverBot.Plan = Shells.plan(Shells.kind(family))
+			var plan: ShellPlan = Shells.plan(Shells.kind(family))
 			plan.charge = 0.42 + 0.003 * float(step)
 			var lasts: float = Shells.traits(plan).duration
 			shortest = minf(shortest, lasts)

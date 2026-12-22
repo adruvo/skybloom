@@ -6,6 +6,8 @@ extends RefCounted
 ## Longest answer to a key.
 const SOON: float = 4.0
 const MOST_KEYS: int = 80
+## Farther than this between two places the pen is up.
+const LIFTED: float = 0.2
 ## Circle of the sweep on which a ring lies.
 const RING_CIRCLE: int = 7
 
@@ -24,7 +26,7 @@ func pack(name: String) -> void:
 	await _eyes.expect(Campaign.Phase.BENCH)
 	await _hands.wait(1.3)
 	var wish: Wish = _story().wish()
-	var plan: SolverBot.Plan = SolverBot.best_plan(wish, _story())
+	var plan: ShellPlan = SolverBot.best_plan(wish, _story())
 	if _story().evening == 1:
 		await _look_into_notebook()
 	if wish.tin == null:
@@ -86,8 +88,8 @@ func _look_into_notebook() -> void:
 
 
 ## Calls the store when the shelf does not hold what the plan needs.
-func _supply(plan: SolverBot.Plan, wish: Wish) -> void:
-	var design: ShellDesign = SolverBot.pack(plan, wish).design
+func _supply(plan: ShellPlan, wish: Wish) -> void:
+	var design: ShellDesign = PlanPacker.pack(plan, wish).design
 	var bags: Dictionary[int, int] = SolverBot.bags_for(design, wish, _story())
 	var buys_casing: bool = wish.old_shell == null
 	buys_casing = buys_casing and _story().stock.casing_count(plan.casing) == 0
@@ -101,9 +103,9 @@ func _supply(plan: SolverBot.Plan, wish: Wish) -> void:
 		return
 	for kind: int in bags:
 		for bag: int in bags[kind]:
-			await _buy(store.view.good_of(kind, StoreGood.Shelf.STARS))
+			await _buy(store.view.good_of(kind, Till.Shelf.STARS))
 	if buys_casing:
-		await _buy(store.view.good_of(plan.casing, StoreGood.Shelf.CASINGS))
+		await _buy(store.view.good_of(plan.casing, Till.Shelf.CASINGS))
 	await _hands.wait(0.5)
 	await _shoot("store")
 	await _hands.key(KEY_ESCAPE)
@@ -119,7 +121,7 @@ func _buy(good: StoreGood) -> void:
 		_eyes.fail("%s: cannot afford what the wish needs" % _name)
 
 
-func _take_casing(plan: SolverBot.Plan) -> void:
+func _take_casing(plan: ShellPlan) -> void:
 	for turn: int in Casings.Id.size():
 		if _view().state.design.casing == plan.casing:
 			break
@@ -133,27 +135,88 @@ func _take_casing(plan: SolverBot.Plan) -> void:
 	await _hands.wait(0.5)
 
 
-func _fill(plan: SolverBot.Plan) -> void:
+func _fill(plan: ShellPlan) -> void:
+	if plan.balls > 0:
+		await _lay_shells(plan)
 	if plan.count > 0:
 		await _choose(Catalogue.Tool.HAND, BenchGeometry.Layer.PLATE, plan.kind)
-		for index: int in plan.count:
-			var place: Vector2 = SolverBot.circle_place(index, plan.count)
-			await _hands.click(_eyes.in_bowl(BenchGeometry.Layer.PLATE, place))
-	else:
-		if plan.inner != SolverBot.NOTHING and not plan.mixed:
+		await _click_at(PlanPacker.circle_places(plan.count, plan.casing))
+	elif plan.petals > 0 or plan.figure > 0:
+		await _draw(plan)
+	elif plan.halved:
+		for side: int in [PlanPacker.LEFT, PlanPacker.RIGHT]:
+			var kind: int = plan.kind if side == PlanPacker.LEFT else plan.inner
+			await _choose(Catalogue.Tool.HAND, plan.layer, kind)
+			await _sweep(Catalogue.Tool.HAND, plan.layer, side)
+	elif plan.emptied:
+		for kind: int in _story().wish().tin.stars:
+			for layer: int in [BenchGeometry.Layer.OUTER, BenchGeometry.Layer.MIDDLE]:
+				await _choose(Catalogue.Tool.POUR, layer as BenchGeometry.Layer, kind)
+				await _sweep(Catalogue.Tool.POUR, layer as BenchGeometry.Layer, ShellPlan.NOTHING)
+	elif plan.kind != ShellPlan.NOTHING:
+		if plan.inner != ShellPlan.NOTHING and not plan.mixed:
 			await _choose(Catalogue.Tool.POUR, plan.inner_layer, plan.inner)
-			await _sweep(Catalogue.Tool.POUR, plan.inner_layer, SolverBot.NOTHING)
+			await _sweep(Catalogue.Tool.POUR, plan.inner_layer, ShellPlan.NOTHING)
 		await _choose(plan.tool, plan.layer, plan.kind)
 		var on: BenchGeometry.Layer = BenchGeometry.layer_for(plan.tool, plan.layer)
 		await _hands.move_to(_eyes.in_bowl(on, Vector2(0.8, 0.0)))
 		await _hands.wait(0.2)
 		await _shoot("ghosts")
-		await _sweep(plan.tool, plan.layer, 0 if plan.mixed else SolverBot.NOTHING)
-	if plan.inner != SolverBot.NOTHING and plan.mixed:
+		await _sweep(plan.tool, plan.layer, 0 if plan.mixed else ShellPlan.NOTHING)
+	if plan.inner != ShellPlan.NOTHING and plan.mixed and not plan.halved:
 		await _choose(plan.tool, plan.layer, plan.inner)
 		await _sweep(plan.tool, plan.layer, 1)
 	await _hands.wait(0.2)
 	await _shoot("stars")
+
+
+func _click_at(places: PackedVector2Array) -> void:
+	for place: Vector2 in places:
+		await _hands.click(_eyes.in_bowl(BenchGeometry.Layer.PLATE, place))
+
+
+## Takes the small shell of the plan from the case and lays every one of them.
+func _lay_shells(plan: ShellPlan) -> void:
+	await _take_tool(Catalogue.Tool.SHELL)
+	for turn: int in MOST_KEYS:
+		if _view().rack[_view().in_hand].design.fingerprint() == plan.rack.fingerprint():
+			break
+		await _hands.key(KEY_C)
+	await _click_at(PlanPacker.ball_places(plan.balls, plan.casing))
+	if _view().state.design.inner_at.size() != plan.balls:
+		_eyes.fail("%s: the small shells do not go in" % _name)
+	await _shoot("small_shells")
+
+
+## Draws with the button held. Repeats round the bowl come from the wheel.
+func _draw(plan: ShellPlan) -> void:
+	await _choose(Catalogue.Tool.HAND, BenchGeometry.Layer.PLATE, plan.kind)
+	for turn: int in BenchState.ALL_FOLDS.size():
+		if _view().folds == maxi(plan.petals, 1):
+			break
+		await _hands.key(KEY_E)
+	var places: PackedVector2Array = PlanPacker.drawn_places(plan)
+	var at: Vector2 = _eyes.in_bowl(BenchGeometry.Layer.PLATE, places[0])
+	await _hands.move_to(at)
+	await _hands.mouse(at, true)
+	for index: int in places.size():
+		var lifts: bool = index > 0 and places[index].distance_to(places[index - 1]) > LIFTED
+		if lifts:
+			await _hands.mouse(at, false)
+		at = _eyes.in_bowl(BenchGeometry.Layer.PLATE, places[index])
+		await _hands.move_to(at, not lifts)
+		if lifts:
+			await _hands.mouse(at, true)
+	await _hands.mouse(at, false)
+	while _view().folds > 1:
+		await _hands.key(KEY_Q)
+
+
+func _take_tool(tool: Catalogue.Tool) -> void:
+	for turn: int in MOST_KEYS:
+		if _view().tool == tool:
+			break
+		await _hands.key(KEY_T)
 
 
 ## Picks tool and star up from the bench with the mouse on the second evening, by keys on
@@ -167,10 +230,7 @@ func _choose(tool: Catalogue.Tool, layer: BenchGeometry.Layer, kind: int) -> voi
 			await _hands.click(_eyes.on_bench(place))
 		if _view().tool != tool or _view().kind != kind:
 			_eyes.fail("%s: the shelf did not give what the hand took" % _name)
-	for turn: int in MOST_KEYS:
-		if _view().tool == tool:
-			break
-		await _hands.key(KEY_T)
+	await _take_tool(tool)
 	for turn: int in MOST_KEYS:
 		if _view().kind == kind:
 			break
@@ -187,18 +247,18 @@ func _choose(tool: Catalogue.Tool, layer: BenchGeometry.Layer, kind: int) -> voi
 func _sweep(tool: Catalogue.Tool, layer: BenchGeometry.Layer, slice: int) -> void:
 	# Moulds lie on the plate, above the layer that the plan names.
 	var on: BenchGeometry.Layer = BenchGeometry.layer_for(tool, layer)
-	for circle: int in range(SolverBot.CIRCLES - 1, -1, -1):
+	for circle: int in range(PlanPacker.CIRCLES - 1, -1, -1):
 		if tool == Catalogue.Tool.RING and circle != RING_CIRCLE:
 			continue
-		var away: float = float(circle) * SolverBot.CIRCLE
+		var away: float = float(circle) * PlanPacker.CIRCLE
 		var steps: int = maxi(ceili(away * 34.0), 1)
-		if slice != SolverBot.NOTHING:
-			steps = SolverBot.STEPS
+		if slice != ShellPlan.NOTHING:
+			steps = PlanPacker.STEPS
 		var at: Vector2 = Vector2.ZERO
 		var is_down: bool = false
 		for step: int in steps:
 			var turn: float = float(step) / float(steps)
-			var is_ours: bool = slice == SolverBot.NOTHING or SolverBot.slice_of(turn) == slice
+			var is_ours: bool = PlanPacker.is_swept(turn, away, slice)
 			if is_down and not is_ours:
 				await _hands.mouse(at, false)
 			at = _eyes.in_bowl(on, Vector2.from_angle(TAU * turn) * away)
@@ -212,7 +272,7 @@ func _sweep(tool: Catalogue.Tool, layer: BenchGeometry.Layer, slice: int) -> voi
 			await _shoot("laying")
 
 
-func _pour_charge(plan: SolverBot.Plan) -> void:
+func _pour_charge(plan: ShellPlan) -> void:
 	await _hands.wait(0.4)
 	var middle: Vector2 = _eyes.window_middle()
 	await _hands.move_to(middle)
@@ -228,7 +288,7 @@ func _pour_charge(plan: SolverBot.Plan) -> void:
 	await _step(BenchState.Step.CLOSE)
 
 
-func _close(plan: SolverBot.Plan) -> void:
+func _close(plan: ShellPlan) -> void:
 	await _hands.wait(0.8)
 	if plan.turned and not await _hands.click_button(_eyes.game(), "BENCH_TURN_PLATE"):
 		_eyes.fail("%s: the plate cannot be turned" % _name)
@@ -256,7 +316,7 @@ func _wrap() -> void:
 
 
 ## The keys make the fuse a little longer or shorter.
-func _cut(plan: SolverBot.Plan) -> void:
+func _cut(plan: ShellPlan) -> void:
 	await _hands.wait(0.5)
 	for turn: int in MOST_KEYS:
 		var off: float = plan.fuse - _view().state.design.fuse

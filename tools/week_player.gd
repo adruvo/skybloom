@@ -7,6 +7,9 @@ extends RefCounted
 ## Crowns the bot keeps for the stars of the next evening.
 const RESERVE: int = 190
 
+## Seconds after which the credits have to be over.
+const CREDITS_LAST: float = 240.0
+
 ## How many evenings to play from the first one.
 var evenings: int = Calendar.WEEK
 var eyes: PlayerEyes
@@ -36,6 +39,8 @@ func play() -> void:
 		print("EVENING %d: %d crowns, name %d, %d s" % numbers)
 		if evening + 1 < evenings and not Calendar.show_of(evening).is_empty():
 			await _hands.click_button(eyes.game(), "WEEK_NEXT")
+	if evenings == Calendar.size():
+		await _ending()
 
 
 func _evening(evening: int) -> void:
@@ -113,6 +118,36 @@ func _react(name: String) -> void:
 		await _hands.wait(0.1)
 
 
+## The last page, the people who are only passing, and every shell once more.
+func _ending() -> void:
+	await _hands.key(KEY_ENTER)
+	await eyes.expect(Campaign.Phase.ENDING)
+	await _hands.wait(3.0)
+	await eyes.shot.call("ending_page")
+	await _hands.key(KEY_ENTER)
+	var turn: int = 0
+	while eyes.campaign().phase == Campaign.Phase.ENDING and turn < 60:
+		turn += 1
+		await _hands.wait(1.2)
+		await eyes.shot.call("ending_%d" % turn)
+		await _hands.key(KEY_ENTER)
+	await eyes.expect(Campaign.Phase.CREDITS)
+	var waited: float = 0.0
+	while _find_leave() == null and waited < CREDITS_LAST:
+		await _hands.wait(15.0)
+		waited += 15.0
+		await eyes.shot.call("credits_%d" % roundi(waited))
+	if _find_leave() == null:
+		eyes.fail("the credits never end")
+
+
+func _find_leave() -> Button:
+	for button: Button in eyes.game().stage.find_children("*", "Button", true, false):
+		if button.text == "PAUSE_TO_MENU":
+			return button
+	return null
+
+
 func _shop(evening: int) -> void:
 	await eyes.expect(Campaign.Phase.SHOP)
 	await _hands.wait(1.5)
@@ -126,18 +161,20 @@ func _shop(evening: int) -> void:
 ## Buys something for the workshop as soon as enough is left for the next evening.
 func _treat_yourself(evening: int) -> void:
 	var story: Campaign = eyes.campaign()
-	var shelf: StoreGood.Shelf = StoreGood.Shelf.COMFORTS
-	for comfort: int in Comforts.on_sale(evening, story.comforts):
-		if story.money - story.price_of_comfort(comfort) < RESERVE:
+	var shelf: Till.Shelf = Till.Shelf.GOODS
+	for comfort: int in Goods.on_sale(evening, story.goods):
+		if not Till.is_trusted(story, shelf, comfort):
+			continue
+		if story.money - Till.price(story, Till.Shelf.GOODS, comfort) < RESERVE:
 			continue
 		var view: StoreView = eyes.game().stage.get_child(0)
 		view.good_of(comfort, shelf).grab_focus()
 		await _hands.wait(0.9)
-		await eyes.shot.call("comfort_%s" % Comforts.name_of(comfort).to_lower())
+		await eyes.shot.call("comfort_%s" % Goods.name_of(comfort).to_lower())
 		await _hands.key(KEY_ENTER)
 		await _hands.wait(0.8)
-		if not story.comforts.has(Comforts.name_of(comfort)):
-			eyes.fail("the store kept the money and the %s" % Comforts.name_of(comfort))
+		if not story.goods.has(Goods.name_of(comfort)):
+			eyes.fail("the store kept the money and the %s" % Goods.name_of(comfort))
 
 
 func _find_speech() -> SpeechBox:

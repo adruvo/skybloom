@@ -9,96 +9,83 @@ const CHARGES: PackedFloat32Array = [0.0, 0.15, 0.3, 0.45, 0.65, 0.85, 1.0]
 const FUSES: PackedFloat32Array = [0.5, 0.0, 0.2, 0.35, 0.65, 0.8, 0.95]
 const ROUNDS: int = 3
 const CLEAR_ENOUGH: float = 0.985
-const NOTHING: int = -1
+## How far a hand may miss the mark of the charge.
+const SLIPS: PackedFloat32Array = [-0.04, -0.02, 0.02, 0.04]
 ## Stands for the first kind in a remembered layout, one more for the second.
 const MARK: int = 1
-const SLICES: int = 8
-const CIRCLES: int = 9
-const STEPS: int = 40
-## Share of the opening that is swept by one circle.
-const CIRCLE: float = 0.115
 
-## Order of the search. The casing comes last: a bigger one costs more.
-const FIELDS: Array[StringName] = [
-	&"tool",
-	&"layer",
-	&"kind",
-	&"inner",
-	&"inner_layer",
-	&"mixed",
-	&"charge",
-	&"fuse",
-	&"turned",
-	&"count",
-	&"casing",
-]
+const BALLS: PackedInt32Array = [0, 1, 3, 4, 6, 8]
 
 ## Shells packed so far, with marks in place of the kinds.
 static var _layouts: Dictionary[String, ShellDesign] = {}
 
 
-## One way to pack a shell. kind goes on the first layer, inner on a second one.
-class Plan:
-	extends RefCounted
-	var casing: int = Casings.Id.FOUR
-	var tool: Catalogue.Tool = Catalogue.Tool.POUR
-	var layer: BenchGeometry.Layer = BenchGeometry.Layer.OUTER
-	var kind: int = NOTHING
-	var inner: int = NOTHING
-	var inner_layer: BenchGeometry.Layer = BenchGeometry.Layer.CORE
-	## Both kinds share the first layer in slices, like a cake.
-	var mixed: bool = false
-	var charge: float = 0.45
-	var fuse: float = ShellDesign.FUSE_AT_TOP
-	## Turn the plate over so the figure reads from the ferry.
-	var turned: bool = false
-	## Exactly so many stars in a circle on the plate. 0: as many as fit.
-	var count: int = 0
-
-	func with(field: StringName, value: Variant) -> Plan:
-		var result: Plan = Plan.new()
-		for own: StringName in FIELDS:
-			result.set(own, get(own))
-		result.set(field, value)
-		return result
-
-
 ## The best shell found, on a bench that is ready to deliver.
 static func solve(wish: Wish, story: Campaign) -> BenchState:
-	return pack(best_plan(wish, story), wish)
+	return PlanPacker.pack(best_plan(wish, story), wish)
 
 
-## The money and the shelf of the story are all there is.
-static func best_plan(wish: Wish, story: Campaign) -> Plan:
-	var evening: int = story.evening
-	var best: Plan = null
-	var highest: float = -1.0
-	for start: Plan in _starts(wish, evening):
-		var plan: Plan = start
-		var total: float = judged(plan, wish, story)
-		if total >= CLEAR_ENOUGH:
+## The money and the shelf of the story are all there is. A plan that was found before is taken
+## when it still does what the wish asks; only then is the search left out.
+static func best_plan(wish: Wish, story: Campaign) -> ShellPlan:
+	var known: ShellPlan = KnownPlans.of(wish.id)
+	if known != null and is_sure(known, wish, story):
+		return known
+	return search(wish, story)
+
+
+static func search(wish: Wish, story: Campaign) -> ShellPlan:
+	var best: ShellPlan = null
+	var highest: float = -INF
+	for start: ShellPlan in _starts(wish, story):
+		var plan: ShellPlan = _climb(start, wish, story, judged)
+		if judged(plan, wish, story) >= CLEAR_ENOUGH and is_sure(plan, wish, story):
 			return plan
-		for turn: int in ROUNDS:
-			var before: float = total
-			for field: StringName in FIELDS:
-				for value: Variant in _choices(field, wish, evening):
-					var other: Plan = plan.with(field, value)
-					var score: float = judged(other, wish, story)
-					if score > total + 0.0001:
-						total = score
-						plan = other
-					if total >= CLEAR_ENOUGH:
-						return plan
-			if total <= before + 0.0001:
-				break
+		var total: float = steady(plan, wish, story)
 		if total > highest:
 			highest = total
 			best = plan
-	return best
+	return best if is_sure(best, wish, story) else _climb(best, wish, story, steady)
+
+
+## Changes one thing at a time as long as the measure likes it better.
+static func _climb(start: ShellPlan, wish: Wish, story: Campaign, measure: Callable) -> ShellPlan:
+	var plan: ShellPlan = start
+	var total: float = measure.call(plan, wish, story)
+	for turn: int in ROUNDS:
+		var before: float = total
+		for field: StringName in ShellPlan.FIELDS:
+			for value: Variant in _choices(field, wish, story):
+				if total >= CLEAR_ENOUGH:
+					return plan
+				var other: ShellPlan = plan.with(field, value)
+				var score: float = measure.call(other, wish, story)
+				if score > total + 0.0001:
+					total = score
+					plan = other
+		if total <= before + 0.0001:
+			break
+	return plan
+
+
+## The customer is moved, the parts can be paid, and a hand may let go a little early or late.
+static func is_sure(plan: ShellPlan, wish: Wish, story: Campaign) -> bool:
+	return steady(plan, wish, story) >= Verdict.MOVED_FROM
+
+
+## The worst of a charge that slips a little to either side.
+static func steady(plan: ShellPlan, wish: Wish, story: Campaign) -> float:
+	var result: float = judged(plan, wish, story)
+	for slip: float in SLIPS:
+		if result <= 0.0:
+			break
+		var slipped: ShellPlan = plan.with(&"charge", clampf(plan.charge + slip, 0.0, 1.0))
+		result = minf(result, judged(slipped, wish, story))
+	return result
 
 
 ## What the customer would say, and less for every crown that is not there.
-static func judged(plan: Plan, wish: Wish, story: Campaign) -> float:
+static func judged(plan: ShellPlan, wish: Wish, story: Campaign) -> float:
 	var design: ShellDesign = _guess(plan, wish)
 	if design.is_empty():
 		return 0.0
@@ -110,15 +97,19 @@ static func judged(plan: Plan, wish: Wish, story: Campaign) -> float:
 
 
 ## The shell of a plan without packing it again when only colours, charge or fuse differ.
-static func _guess(plan: Plan, wish: Wish) -> ShellDesign:
-	if plan.turned or wish.tin != null or wish.old_shell != null:
-		return pack(plan, wish).design
+static func _guess(plan: ShellPlan, wish: Wish) -> ShellDesign:
+	if plan.turned or plan.emptied or wish.tin != null or wish.old_shell != null:
+		return PlanPacker.pack(plan, wish).design
 	var laid: String = str(
-		[plan.casing, plan.tool, plan.layer, plan.inner == NOTHING, plan.inner_layer]
+		[plan.casing, plan.tool, plan.layer, plan.inner == ShellPlan.NOTHING, plan.inner_layer]
 	)
-	laid += str([plan.mixed, plan.count])
+	laid += str([plan.mixed, plan.count, plan.petals, plan.figure, plan.halved, plan.balls])
+	if plan.balls > 0:
+		laid += str(plan.rack.fingerprint())
 	if not _layouts.has(laid):
-		_layouts[laid] = pack(plan.with(&"kind", MARK).with(&"inner", _marked(plan.inner))).design
+		_layouts[laid] = (
+			PlanPacker.pack(plan.with(&"kind", MARK).with(&"inner", _marked(plan.inner))).design
+		)
 	var result: ShellDesign = _layouts[laid].copy()
 	for index: int in result.lower_kinds.size():
 		result.lower_kinds[index] = plan.kind if result.lower_kinds[index] == MARK else plan.inner
@@ -128,7 +119,7 @@ static func _guess(plan: Plan, wish: Wish) -> ShellDesign:
 
 
 static func _marked(inner: int) -> int:
-	return NOTHING if inner == NOTHING else MARK + 1
+	return ShellPlan.NOTHING if inner == ShellPlan.NOTHING else MARK + 1
 
 
 ## What has to be paid for the parts that are neither on the shelf nor from the customer.
@@ -137,10 +128,10 @@ static func price(design: ShellDesign, wish: Wish, story: Campaign) -> int:
 		return 0
 	var result: int = 0
 	if wish.old_shell == null and story.stock.casing_count(design.casing) == 0:
-		result += story.price_of_casing(design.casing)
+		result += Till.price(story, Till.Shelf.CASINGS, design.casing)
 	var bags: Dictionary[int, int] = bags_for(design, wish, story)
 	for kind: int in bags:
-		result += bags[kind] * story.price_of_stars(kind)
+		result += bags[kind] * Till.price(story, Till.Shelf.STARS, kind)
 	return result
 
 
@@ -157,90 +148,6 @@ static func bags_for(design: ShellDesign, wish: Wish, story: Campaign) -> Dictio
 		if missing > 0:
 			result[kind] = ceili(float(missing) / float(Catalogue.BAG))
 	return result
-
-
-## Without a wish the shell starts empty and the shelf is full.
-static func pack(plan: Plan, wish: Wish = Wish.new("", "", [], 0)) -> BenchState:
-	var bench: BenchState = _bench(plan, wish)
-	if plan.count > 0:
-		_lay_circle(bench, plan.kind, plan.count)
-	elif plan.mixed and plan.inner != NOTHING:
-		sweep(bench, plan.tool, plan.layer, plan.kind, 0)
-		sweep(bench, plan.tool, plan.layer, plan.inner, 1)
-	else:
-		# A full outer bowl leaves no room, so what lies inside goes in first.
-		if plan.inner != NOTHING:
-			sweep(bench, Catalogue.Tool.POUR, plan.inner_layer, plan.inner)
-		sweep(bench, plan.tool, plan.layer, plan.kind)
-	bench.advance()
-	bench.pour_charge(plan.charge)
-	bench.advance()
-	if plan.turned:
-		bench.turn_plate()
-	bench.close()
-	while bench.wrap():
-		pass
-	bench.advance()
-	bench.cut_fuse(plan.fuse)
-	bench.advance()
-	return bench
-
-
-## Places of a plan that counts its stars.
-static func circle_place(index: int, count: int) -> Vector2:
-	return Vector2.from_angle(TAU * float(index) / float(count) - PI * 0.5) * 0.9
-
-
-static func _bench(plan: Plan, wish: Wish) -> BenchState:
-	var shelf: Stock = Stock.new()
-	if wish.tin != null:
-		shelf = Stock.from_dict(wish.tin.to_dict())
-	else:
-		shelf.add_casings(plan.casing, 1)
-		for kind: int in [plan.kind, plan.inner]:
-			if kind != NOTHING:
-				shelf.add_stars(kind, 2000)
-	var bench: BenchState = BenchState.new(shelf)
-	if wish.old_shell != null:
-		for kind: int in wish.old_shell.used():
-			shelf.add_stars(kind, 2000)
-		bench.open_old(wish.old_shell)
-	else:
-		bench.choose_casing(plan.casing)
-		bench.advance()
-	return bench
-
-
-static func _lay_circle(bench: BenchState, kind: int, count: int) -> void:
-	bench.begin_stroke()
-	for index: int in count:
-		var at: Vector2 = circle_place(index, count)
-		bench.lay(Catalogue.Tool.HAND, BenchGeometry.Layer.PLATE, at, kind)
-	bench.end_stroke()
-
-
-## Moves the hand over the whole opening with the button held, or over every other slice. From
-## the rim inwards like BenchPlayer, because the order decides where the room runs out.
-static func sweep(
-	bench: BenchState,
-	tool: Catalogue.Tool,
-	layer: BenchGeometry.Layer,
-	kind: int,
-	slice: int = NOTHING
-) -> void:
-	bench.begin_stroke()
-	for circle: int in range(CIRCLES - 1, -1, -1):
-		for step: int in STEPS:
-			if slice != NOTHING and slice_of(float(step) / float(STEPS)) != slice:
-				continue
-			var way: Vector2 = Vector2.from_angle(TAU * float(step) / float(STEPS))
-			bench.lay(tool, layer, way * float(circle) * CIRCLE, kind, 1, 0.8)
-	bench.end_stroke()
-
-
-## 0 or 1: whose slice a part of the turn belongs to.
-static func slice_of(turn: float) -> int:
-	return int(turn * float(SLICES)) % 2
 
 
 static func _kinds(wish: Wish, evening: int) -> Array[int]:
@@ -260,38 +167,92 @@ static func _tools(evening: int) -> Array[int]:
 	var result: Array[int] = []
 	result.assign(Catalogue.tools(evening))
 	result.erase(Catalogue.Tool.HAND)
+	result.erase(Catalogue.Tool.SHELL)
 	return result
 
 
 ## A plain ball, and the figure the wish names when there is a tool for it.
-static func _starts(wish: Wish, evening: int) -> Array[Plan]:
-	var plain: Plan = Plan.new()
+static func _starts(wish: Wish, story: Campaign) -> Array[ShellPlan]:
+	var evening: int = story.evening
+	var plain: ShellPlan = ShellPlan.new()
 	plain.kind = _kinds(wish, evening)[0]
 	plain.casing = _casings(wish, evening)[0]
-	var result: Array[Plan] = []
+	var result: Array[ShellPlan] = []
 	for wanted: WishTrait in wish.traits:
 		if wanted.kind == WishTrait.Kind.COUNT:
+			if wanted.low < wanted.high:
+				# As many as possible: only the largest bowl has the room.
+				var largest: ShellPlan = plain.with(&"casing", _casings(wish, evening)[-1])
+				result.append(largest.with(&"emptied", wish.tin != null))
+				continue
 			result.append(plain.with(&"count", int(wanted.low)))
 			return result
+		if wanted.kind == WishTrait.Kind.PETALS:
+			result.append(plain.with(&"petals", int(wanted.low)))
+			return result
+		if wanted.kind == WishTrait.Kind.OPENINGS:
+			return _with_balls(plain, int(wanted.low) - 1, wish, story)
+		if wanted.kind in [WishTrait.Kind.HALVES, WishTrait.Kind.TURNS]:
+			return _in_two(plain, wanted, wish, evening)
 		var shape: int = wanted.shape
 		if wanted.kind == WishTrait.Kind.LIKENESS:
 			shape = wanted.model.shape
 		for tool: int in _tools(evening):
 			if Catalogue.MOULDS.get(tool, BloomShape.Id.FREE) == shape and shape > 0:
 				result.append(plain.with(&"tool", tool))
+		if Figures.STROKES.has(shape) and result.is_empty():
+			result.append(plain.with(&"figure", shape))
 		if shape == BloomShape.Id.RING:
-			var ring: Plan = plain.with(&"tool", Catalogue.Tool.RING)
+			var ring: ShellPlan = plain.with(&"tool", Catalogue.Tool.RING)
 			result.append(ring.with(&"layer", BenchGeometry.Layer.PLATE))
 		if shape == BloomShape.Id.DOUBLE:
-			var double: Plan = plain.with(&"inner", plain.kind)
+			var double: ShellPlan = plain.with(&"inner", plain.kind)
 			result.append(double.with(&"inner_layer", BenchGeometry.Layer.MIDDLE))
-	result.append(plain)
+	for casing: int in _casings(wish, evening):
+		result.append(plain.with(&"casing", casing))
 	return _in_pairs(result, wish, evening) + result
+
+
+## Small shells of every kind the rack has, in the smallest casing with room for them.
+static func _with_balls(
+	plain: ShellPlan, count: int, wish: Wish, story: Campaign
+) -> Array[ShellPlan]:
+	var result: Array[ShellPlan] = []
+	for casing: int in _casings(wish, story.evening):
+		if InnerShells.MOST[casing] >= count:
+			var known: Dictionary[int, bool] = {}
+			for recipe: Recipe in story.small_shells():
+				var print_of: int = recipe.design.fingerprint()
+				if not known.has(print_of):
+					known[print_of] = true
+					var plan: ShellPlan = plain.with(&"casing", casing).with(&"balls", count)
+					result.append(plan.with(&"rack", recipe.design))
+			break
+	return result
+
+
+## Two colours, one per side or one after the other. Burn decides what is seen last, so every
+## family of both colours is tried.
+static func _in_two(
+	plain: ShellPlan, wanted: WishTrait, wish: Wish, evening: int
+) -> Array[ShellPlan]:
+	var result: Array[ShellPlan] = []
+	var is_halved: bool = wanted.kind == WishTrait.Kind.HALVES
+	for one: int in _kinds(wish, evening):
+		if StarKind.colour(one) != wanted.colours[0]:
+			continue
+		if StarKind.second(one) == wanted.colours[1]:
+			result.push_front(plain.with(&"kind", one))
+		for other: int in _kinds(wish, evening):
+			if StarKind.colour(other) == wanted.colours[1]:
+				var both: ShellPlan = plain.with(&"kind", one).with(&"inner", other)
+				result.append(both.with(&"halved" if is_halved else &"mixed", true))
+	return result
 
 
 ## The same shells with the two colours the wish needs, or the two that quarrel most.
 ## One change at a time never gets there: half of a pair is worth nothing.
-static func _in_pairs(plans: Array[Plan], wish: Wish, evening: int) -> Array[Plan]:
+static func _in_pairs(plans: Array[ShellPlan], wish: Wish, evening: int) -> Array[ShellPlan]:
 	var pair: Array[int] = []
 	for wanted: WishTrait in wish.traits:
 		if wanted.kind == WishTrait.Kind.COLOURS and wanted.colours.size() == 2:
@@ -299,14 +260,14 @@ static func _in_pairs(plans: Array[Plan], wish: Wish, evening: int) -> Array[Pla
 				pair.append(_kind_in(colour, wish, evening))
 		elif wanted.kind == WishTrait.Kind.CONTRAST and pair.is_empty():
 			pair = _far_apart(_kinds(wish, evening))
-	var result: Array[Plan] = []
-	if pair.size() == 2 and not pair.has(NOTHING):
-		for plan: Plan in plans:
+	var result: Array[ShellPlan] = []
+	if pair.size() == 2 and not pair.has(ShellPlan.NOTHING):
+		for plan: ShellPlan in plans:
 			for mixed: bool in [true, false]:
-				if mixed and plan.inner != NOTHING:
+				if mixed and plan.inner != ShellPlan.NOTHING:
 					# Slices of one bowl are no bloom inside another.
 					continue
-				var both: Plan = plan.with(&"kind", pair[0]).with(&"inner", pair[1])
+				var both: ShellPlan = plan.with(&"kind", pair[0]).with(&"inner", pair[1])
 				result.append(both.with(&"mixed", mixed))
 	return result
 
@@ -315,7 +276,7 @@ static func _kind_in(colour: int, wish: Wish, evening: int) -> int:
 	for kind: int in _kinds(wish, evening):
 		if StarKind.colour(kind) == colour and StarKind.second(kind) == colour:
 			return kind
-	return NOTHING
+	return ShellPlan.NOTHING
 
 
 static func _far_apart(kinds: Array[int]) -> Array[int]:
@@ -345,7 +306,8 @@ static func _casings(wish: Wish, evening: int) -> Array[int]:
 	return result
 
 
-static func _choices(field: StringName, wish: Wish, evening: int) -> Array:
+static func _choices(field: StringName, wish: Wish, story: Campaign) -> Array:
+	var evening: int = story.evening
 	match field:
 		&"casing":
 			return _casings(wish, evening)
@@ -354,7 +316,7 @@ static func _choices(field: StringName, wish: Wish, evening: int) -> Array:
 		&"kind":
 			return _kinds(wish, evening)
 		&"inner":
-			return _kinds(wish, evening) + [NOTHING]
+			return _kinds(wish, evening) + [ShellPlan.NOTHING]
 		&"charge":
 			return Array(CHARGES)
 		&"fuse":

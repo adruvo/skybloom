@@ -296,17 +296,18 @@ func test_the_store_sells_what_stands_on_its_shelves() -> void:
 	var kinds: Array[int] = Catalogue.kinds(story.evening)
 	var view: StoreView = game.stage.get_child(0)
 	assert_bool(game.world.store.visible).is_true()
-	assert_float(Store.place_of(kinds.size() - 1, false).x).is_less(Store.WIDE)
+	var plan: StorePlan = StorePlan.new(kinds)
+	assert_float(StorePlan.jar_at(plan.cells[-1]).x).is_less(StorePlan.WIDE)
 	for kind: int in kinds:
-		assert_object(view.good_of(kind, StoreGood.Shelf.STARS)).is_not_null()
-	var good: StoreGood = view.good_of(kinds[-1], StoreGood.Shelf.STARS)
+		assert_object(view.good_of(kind, Till.Shelf.STARS)).is_not_null()
+	var good: StoreGood = view.good_of(kinds[-1], Till.Shelf.STARS)
 	var money: int = game.campaign.money
 	var before: int = good.owned()
 	good.grab_focus()
 	await _key(runner, KEY_ENTER)
 	assert_int(game.campaign.money).is_equal(money - good.price())
 	assert_int(good.owned()).is_equal(before + Catalogue.BAG)
-	for step: int in Store.ROWS + 2:
+	for step: int in StorePlan.ROWS + 2:
 		await _key(runner, KEY_DOWN)
 	assert_object(game.get_viewport().gui_get_focus_owner()).is_instanceof(Button)
 	assert_bool(game.get_viewport().gui_get_focus_owner() is StoreGood).is_false()
@@ -327,11 +328,12 @@ func test_the_workshop_fills_up_with_the_story() -> void:
 		assert_bool(room.part("Keep_" + keepsake).visible).is_false()
 		story.verdicts[asked] = Verdict.new()
 	story.evening = Calendar.size() - 1
-	for comfort: int in Comforts.TABLE.size():
-		assert_bool(room.part("Comfort_" + Comforts.name_of(comfort)).visible).is_false()
+	for comfort: int in Goods.TABLE.size():
+		if Goods.group(comfort) != Goods.Group.GIFT:
+			assert_bool(room.part("Comfort_" + Goods.name_of(comfort)).visible).is_false()
 		var piece: MeshInstance3D = auto_free(room.furnishing.on_shelf(comfort))
 		assert_object(piece.mesh).is_not_null()
-		story.comforts.append(Comforts.name_of(comfort))
+		story.goods.append(Goods.name_of(comfort))
 	for kind: int in Catalogue.kinds(story.evening):
 		story.stock.add_stars(kind, Catalogue.BAG)
 	room.furnishing.show_story(story)

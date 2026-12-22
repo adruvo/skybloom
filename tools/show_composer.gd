@@ -18,18 +18,29 @@ const FINALE_SHARE: float = 0.66
 const PALE: float = 0.45
 ## Mortars are used in this stride, so neighbours do not follow each other.
 const STRIDE: int = 2
+## A night of so few shells is not a show but a clock.
+const STROKES: int = 12
+## Seconds from one quiet shell of the end to the next.
+const LANDING: float = 2.5
 
 
 ## Fills an empty programme.
 static func compose(programme: ShowProgramme, recipes: Array[Recipe]) -> void:
 	var used: Dictionary[int, int] = {}
+	if programme.most_shells <= STROKES:
+		_strike(programme, recipes, used)
+		return
+	# A quiet end is laid first, so that the finale before it leaves enough for it.
+	var close: float = minf(programme.seconds, programme.quiet_from)
+	var number: int = _land(programme, recipes, used)
+	var laid: int = programme.shells()
 	var last: int = -1
-	var number: int = 0
-	var most_before: int = roundi(float(programme.most_shells) * (1.0 - FINALE_SHARE))
+	var room: float = float(programme.most_shells - laid)
+	var most_before: int = laid + roundi(room * (1.0 - FINALE_SHARE))
 	var time: float = START
-	while time <= programme.seconds - PAUSE:
-		var is_slow: bool = time < programme.seconds * MIDDLE_SHARE
-		var volley: int = 1 if is_slow else VOLLEYS[number % VOLLEYS.size()]
+	while time <= close - PAUSE:
+		var is_slow: bool = time < maxf(close * MIDDLE_SHARE, programme.quiet_until)
+		var volley: int = 1 if is_slow or programme.once else VOLLEYS[number % VOLLEYS.size()]
 		if programme.shells() + volley <= most_before:
 			last = _put(programme, recipes, Vector2(time, volley), number, last, used)
 		number += 1
@@ -37,13 +48,40 @@ static func compose(programme: ShowProgramme, recipes: Array[Recipe]) -> void:
 	var gap: float = ShowProgramme.GRID
 	while gap * float(programme.mortars) < programme.reload:
 		gap += ShowProgramme.GRID
-	time = programme.seconds - FINALE
-	while time <= programme.seconds - ShowProgramme.GRID:
-		var is_end: bool = programme.seconds - time < FINALE * 0.6
+	time = close - FINALE
+	while time <= close - ShowProgramme.GRID:
+		var is_end: bool = close - time < FINALE * 0.6
 		var together: float = 5.0 if is_end else 3.0
+		if programme.once:
+			together = 1.0
 		last = _put(programme, recipes, Vector2(time, together), number, last, used)
 		number += 1
 		time += gap
+
+
+## Twelve strokes and nothing else, evenly, with the largest last.
+static func _strike(
+	programme: ShowProgramme, recipes: Array[Recipe], used: Dictionary[int, int]
+) -> void:
+	var last: int = -1
+	var beat: float = ShowProgramme.snapped_time(programme.seconds / float(programme.most_shells))
+	for number: int in programme.most_shells:
+		var at: Vector2 = Vector2(beat * (float(number) + 0.75), 1.0)
+		last = _put(programme, recipes, at, number, last, used)
+
+
+## Quiet shells one after the other to the end. Returns how many there are.
+static func _land(
+	programme: ShowProgramme, recipes: Array[Recipe], used: Dictionary[int, int]
+) -> int:
+	var number: int = 0
+	var last: int = -1
+	var time: float = programme.quiet_from + LANDING * 0.5
+	while time < programme.seconds:
+		last = _put(programme, recipes, Vector2(time, 1.0), number, last, used)
+		number += 1
+		time += LANDING
+	return number
 
 
 ## Puts the shell that differs most from the last one and was seen least. at: second and
@@ -56,9 +94,11 @@ static func _put(
 	last: int,
 	used: Dictionary[int, int]
 ) -> int:
-	var best: int = 0
+	var best: int = -1
 	var highest: float = -INF
 	for index: int in recipes.size():
+		if not programme.may_open(index, at.x) or (programme.once and used.has(index)):
+			continue
 		var traits: BloomTraits = recipes[index].traits()
 		var worth: float = Excitement.power(traits) * (0.8 if at.y > 1.0 else 0.3)
 		var seen: int = used.get(index, 0)
@@ -72,7 +112,7 @@ static func _put(
 		if worth > highest and index != last:
 			highest = worth
 			best = index
-	if programme.add(best, at.x, _mortar(number, programme.mortars), int(at.y)) == null:
+	if best < 0 or programme.add(best, at.x, _mortar(number, programme.mortars), int(at.y)) == null:
 		return last
 	used[best] = used.get(best, 0) + 1
 	return best

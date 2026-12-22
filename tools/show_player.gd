@@ -46,9 +46,7 @@ func _shoot(what: String) -> void:
 
 func _compose(stage: PlanStage) -> void:
 	var story: Campaign = _eyes.campaign()
-	var goal: ShowProgramme = Shows.programme(story.show_id())
-	goal.mortars = story.programme.mortars
-	goal.reload = story.programme.reload
+	var goal: ShowProgramme = story.new_programme()
 	ShowComposer.compose(goal, story.show_recipes())
 	var board: PlanBoard = stage.board
 	for cue: ShowProgramme.Cue in goal.cues:

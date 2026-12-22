@@ -1,17 +1,27 @@
 extends GdUnitTestSuite
-## The second half of the first season and the second one: what the tables promise each other.
+## What the tables of the four seasons promise each other.
 
 
-func test_every_commission_of_both_seasons_is_in_the_calendar_once() -> void:
+func test_every_commission_is_in_the_calendar_once() -> void:
 	var asked: PackedStringArray = PackedStringArray()
 	for evening: int in Calendar.size():
 		asked.append_array(Calendar.visits(evening))
-	for id: String in WishesAutumn.ids() + WishesWinter.ids():
+	var seasons: Array[PackedStringArray] = [
+		WishesAutumn.ids(), WishesWinter.ids(), WishesSpring.ids(), WishesSummer.ids()
+	]
+	var all: PackedStringArray = PackedStringArray()
+	for season: PackedStringArray in seasons:
+		assert_int(season.size()).is_greater(15)
+		all.append_array(season)
+	assert_int(asked.size()).is_equal(all.size())
+	for id: String in all:
 		assert_int(asked.count(id)).override_failure_message(id).is_equal(1)
 
 
 func test_old_shells_have_gaps_that_can_be_filled() -> void:
-	for shell: ShellDesign in [OldShells.torn_loaf(), OldShells.last_willow()]:
+	for shell: ShellDesign in [
+		OldShells.torn_loaf(), OldShells.last_willow(), OldShells.apprentice_half()
+	]:
 		assert_bool(shell.is_empty()).is_false()
 		assert_int(shell.lower.size()).is_less(shell.half_capacity())
 

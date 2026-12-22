@@ -76,7 +76,7 @@ func test_v3_gets_an_empty_room_and_v4_keeps_its_comforts() -> void:
 	var text: String = FileAccess.get_file_as_string("res://test/fixtures/saves/v4.json")
 	var stored: Dictionary = JSON.parse_string(text)
 	var read: Campaign = Campaign.from_dict(Fields.table(SaveMigrations.migrate(stored), "story"))
-	assert_array(Array(read.comforts)).contains_exactly(["GERANIUM", "KETTLE"])
+	assert_array(Array(read.goods)).contains_exactly(["GERANIUM", "KETTLE"])
 
 
 func test_old_stories_know_the_bench_and_v5_keeps_what_was_learned() -> void:

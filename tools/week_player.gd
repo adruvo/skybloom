@@ -7,6 +7,8 @@ extends RefCounted
 signal shot_wanted(label: String)
 
 const PATIENCE: float = 40.0
+## Longest answer to a key.
+const SOON: float = 4.0
 const GOLDEN: float = 2.399963
 
 var failures: PackedStringArray = PackedStringArray()
@@ -96,7 +98,8 @@ func _pack(evening: int, name: String) -> void:
 	await _step(BenchState.Step.CLOSE)
 	await _hands.wait(0.8)
 	await _shot.call(name + "_close")
-	await _hands.hold_key(KEY_SPACE, 1.2)
+	var closed: Callable = func() -> bool: return _view().state.step != BenchState.Step.CLOSE
+	await _hands.hold_key(KEY_SPACE, closed, PATIENCE)
 	await _step(BenchState.Step.WRAP)
 	await _wrap(name)
 	await _hands.key(KEY_ENTER)
@@ -362,18 +365,15 @@ func _on_screen(layer: BenchGeometry.Layer, point: Vector2) -> Vector2:
 
 
 func _expect(phase: Campaign.Phase) -> void:
-	var waited: float = 0.0
-	while waited < PATIENCE:
-		if _game() != null and _campaign().phase == phase and not SceneRouter.is_transitioning:
-			return
-		await _hands.wait(0.05)
-		waited += 0.05
-	_fail("never reached %s" % Campaign.Phase.keys()[phase])
+	var there: Callable = func() -> bool:
+		return _game() != null and _campaign().phase == phase and not SceneRouter.is_transitioning
+	if not await _hands.until(there, PATIENCE):
+		_fail("never reached %s" % Campaign.Phase.keys()[phase])
 
 
 func _step(step: BenchState.Step) -> void:
-	await _hands.wait(0.1)
-	if _view().state.step != step:
+	var there: Callable = func() -> bool: return _view().state.step == step
+	if not await _hands.until(there, SOON):
 		_fail("bench is at %d, wanted %d" % [_view().state.step, step])
 
 

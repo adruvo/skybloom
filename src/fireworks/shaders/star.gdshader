@@ -15,7 +15,10 @@ instance uniform vec3 mortar = vec3(0.0);
 instance uniform float launched = 0.0;
 
 const float SMALLEST_PIXELS = 1.25;
-const vec3 COOL_GRAIN = vec3(1.0, 0.42, 0.13);
+const float HEAD_REACH = 2.6;
+// Glowing charcoal and metal: what every star leaves behind, whatever its own colour.
+const vec3 HOT_GRAIN = vec3(1.0, 0.66, 0.30);
+const vec3 COLD_GRAIN = vec3(0.85, 0.20, 0.045);
 
 varying flat vec4 shape;
 varying flat vec4 grains;
@@ -84,9 +87,9 @@ void vertex() {
 		float pixel = -seen.z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 		float level = star_light(ignite, end, age);
 		if (is_head) {
-			float size = shape.y * (family == FLASH ? strength : 1.0);
-			float radius = max(size * 1.9, pixel * 2.2);
-			head_level = level * pow(size * 1.9 / radius, 2.0);
+			float size = shape.y * (family == FLASH ? strength : 0.6 + 0.4 * min(strength, 1.0));
+			float radius = max(size * HEAD_REACH, pixel * 3.0);
+			head_level = level * pow(size * HEAD_REACH / radius, 2.0);
 			seen.xy += VERTEX.xy * radius;
 			across = VERTEX.xy;
 			trail = vec4(0.0, 0.0, -1.0, radius);
@@ -95,7 +98,8 @@ void vertex() {
 			vec3 along = (VIEW_MATRIX * vec4(ahead, 1.0)).xyz - seen;
 			vec3 side = cross(along, seen);
 			side = dot(side, side) > 1e-8 ? normalize(side) : vec3(1.0, 0.0, 0.0);
-			float wide = grains.w * (0.35 + 0.65 * smoothstep(0.0, shape.x, grain_age) + 0.15);
+			// The burning streak tapers to a thread; sparks need room to scatter.
+			float wide = grains.w * (0.5 + 0.65 * smoothstep(0.0, shape.x, grain_age));
 			float half_width = max(wide, pixel * SMALLEST_PIXELS);
 			head_level = wide / half_width;
 			seen += side * VERTEX.x * half_width;
@@ -144,40 +148,61 @@ float strobe_level(float hz) {
 	return mix(0.28, hard, flash_limit);
 }
 
-void fragment() {
-	vec3 light = vec3(0.0);
-	float strobe = FAMILY_2[family].z > 0.0 ? strobe_level(FAMILY_2[family].z) : 1.0;
-	if (trail.z < 0.0) {
-		float d = dot(across, across);
-		if (d > 1.0) {
-			discard;
-		}
-		float edge = 1.0 - d;
-		float core = exp(-d * 26.0);
-		float halo = exp(-d * 6.0) * edge;
-		float flicker = 0.86 + 0.14 * sin(life.z * 47.0 + seed * 90.0);
-		vec3 colour = stage_colour(life.z);
-		light = mix(colour, vec3(1.0), 0.16) * core * 1.6 + colour * halo * 0.3;
-		light *= shape.z * head_level * mix(1.0, flicker, flash_limit) * strobe;
-		if (family == CRACKLE_BIT) {
-			light *= mix(0.3, 1.0, flash_limit);
-		}
-		if (family == FLASH) {
-			light = vec3(1.0, 0.9, 0.72) * (exp(-d * 9.0) + 0.35 * halo) * edge;
-			light *= shape.z * head_level * mix(0.12, 1.0, flash_limit);
-		}
-	} else {
-		float fresh = 1.0 - clamp(trail.y / shape.x, 0.0, 1.0);
-		vec3 colour = stage_colour(trail.x);
-		float profile = exp(-across.x * across.x * 5.0) * (1.0 - across.x * across.x);
-		float lit = star_light(life.x, life.y, trail.x);
-		light = colour * shape.w * profile * (0.35 * fresh + 0.65 * pow(fresh, 4.0)) * fresh * lit * strobe;
-		if (grains.x > 0.0) {
-			float sum = grain_light(grains.x, 1.0) + grain_light(grains.x * 0.61, 2.0);
-			vec3 cooled = mix(colour, colour * COOL_GRAIN, clamp(trail.y / (grains.z * 2.2), 0.0, 1.0));
-			light += mix(cooled, vec3(1.0, 0.8, 0.5), 0.12) * sum * smoothstep(0.0, 0.25, fresh) * lit * 2.6;
-		}
-		light *= head_level;
+// Burning is never even: two slow waves, a quick one, and a star about to die sputters.
+float flicker(float t) {
+	float wave = 0.80 + 0.12 * sin(t * (17.0 + 9.0 * seed) + seed * 90.0);
+	wave += 0.10 * sin(t * 31.0 + seed * 41.0) + 0.08 * sin(t * 53.0 + seed * 23.0);
+	float dying = smoothstep(0.62, 0.95, t / life.y);
+	float sputter = hash3(floor(t * 26.0) + seed * 311.0).x;
+	return mix(1.0, wave * mix(1.0, 0.25 + 1.3 * sputter * sputter, dying), flash_limit);
+}
+
+vec3 head() {
+	float d = dot(across, across);
+	float edge = max(1.0 - d, 0.0);
+	if (family == FLASH) {
+		vec3 burst = mix(vec3(1.0, 0.93, 0.80), colour_a, 0.35);
+		vec3 light = burst * (3.0 * exp(-d * 60.0) + 0.55 * exp(-d * 9.0) + 0.10 * edge) * edge;
+		return light * shape.z * head_level * life.w * mix(0.12, 1.0, flash_limit);
 	}
-	ALBEDO = light * life.w;
+	float core = exp(-d * 85.0);
+	float corona = exp(-d * 22.0);
+	float halo = exp(-d * 5.0) * edge;
+	vec3 colour = stage_colour(life.z);
+	float along = (life.z - life.x) / (life.y - life.x);
+	// White hot when it lights, its own colour for most of its life, ember red at the end.
+	float hot = mix(0.70, 0.12, smoothstep(0.0, 0.3, along));
+	colour = mix(colour, colour * vec3(1.0, 0.55, 0.32), smoothstep(0.72, 1.0, along) * 0.8);
+	vec3 light = mix(colour, vec3(1.0, 0.97, 0.90), hot) * core * 4.2;
+	light += colour * (corona * 0.8 + halo * 0.05);
+	light *= flicker(life.z) * mix(1.5, 0.75, smoothstep(0.0, 0.7, along));
+	if (family == CRACKLE_BIT) {
+		light *= mix(0.3, 1.0, flash_limit);
+	}
+	return light * edge * shape.z * head_level * life.w;
+}
+
+vec3 tail() {
+	float fresh = 1.0 - clamp(trail.y / shape.x, 0.0, 1.0);
+	vec3 colour = stage_colour(trail.x);
+	float lit = star_light(life.x, life.y, trail.x);
+	// The streak: bright behind the head, a cooling thread further back.
+	float narrow = across.x / mix(0.16, 0.8, fresh * fresh);
+	float profile = exp(-narrow * narrow * 3.5) * (1.0 - across.x * across.x);
+	float cooling = clamp(trail.y / (shape.x * 0.55), 0.0, 1.0);
+	vec3 burning = mix(colour, HOT_GRAIN * dot(colour, vec3(0.4)), cooling * 0.65);
+	vec3 light = burning * shape.w * profile * (0.03 * fresh + 0.55 * pow(fresh, 7.0));
+	if (grains.x > 0.0) {
+		float sum = grain_light(grains.x, 1.0) + grain_light(grains.x * 0.61, 2.0);
+		float cold = clamp(trail.y / (grains.z * 2.0), 0.0, 1.0);
+		vec3 grain = mix(mix(colour, HOT_GRAIN, 0.22), mix(colour, vec3(1.0), 0.12) * COLD_GRAIN, cold);
+		light += grain * sum * smoothstep(0.0, 0.25, fresh) * 1.35;
+	}
+	return light * lit * head_level * life.w;
+}
+
+void fragment() {
+	vec3 light = trail.z < 0.0 ? head() : tail();
+	float hz = FAMILY_2[family].z;
+	ALBEDO = light * (hz > 0.0 ? strobe_level(hz) : 1.0);
 }

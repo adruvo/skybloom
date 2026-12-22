@@ -24,7 +24,7 @@ func _begin() -> void:
 	world.welcome(_wish.person)
 	world.customer.relax()
 	world.take_to_rail()
-	world.go("pier")
+	world.go("crowd")
 	var recipe: Recipe = campaign.recipes[-1]
 	world.rig.frame(Bay.mortar(1, 3), recipe.bloom())
 	Audio.play_sfx(&"match")

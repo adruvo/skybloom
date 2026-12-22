@@ -5,10 +5,10 @@ extends Node3D
 ## own place.
 
 const LAMPS: int = 3
-const KEY_ENERGY: float = 1.1
-const LAMP_ENERGY: float = 7.0
+const KEY_ENERGY: float = 1.9
+const LAMP_ENERGY: float = 11.0
 ## Burst light a little more colourful than real, so the town answers the sky.
-const RICHNESS: float = 1.5
+const RICHNESS: float = 1.25
 const LAMP_RANGE: float = 520.0
 ## Where the light falls: roughly the crowd on the pier.
 const AIM: Vector3 = Vector3(0.0, 2.0, 0.0)
@@ -51,7 +51,8 @@ func follow(sky: FireworkSky) -> void:
 		middle += flight.burst_place() * flight.brightness
 		weight += flight.brightness
 	# Eyes and cameras adapt: ten bursts do not light the town ten times as bright.
-	var ease_off: float = 1.0 / (1.0 + 0.55 * weight)
+	# And in the dark a small shell already lights the pier.
+	var ease_off: float = minf(pow(maxf(weight, 0.001), -0.4), 3.0) / (1.0 + 0.55 * weight)
 	_key.visible = weight > 0.001
 	if _key.visible:
 		var place: Vector3 = middle / weight

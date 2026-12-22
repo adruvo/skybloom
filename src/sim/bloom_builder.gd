@@ -80,6 +80,11 @@ static func _pack_stars(bloom: Bloom, design: ShellDesign, drift: Vector3, rng: 
 			burn
 		)
 		bloom.strengths[star] = lerpf(0.55, 1.3, pow(rng.next_float(), 1.5))
+		var flat: bool = absf(points[index].y) <= ShellDesign.RIM
+		var layer: BenchGeometry.Layer = (
+			BenchGeometry.Layer.PLATE if flat else BenchGeometry.Layer.OUTER
+		)
+		bloom.rooms.append(BenchGeometry.spacing(design.casing, layer) * reach)
 	bloom.packed_count = points.size()
 
 

@@ -6,8 +6,20 @@ extends Node
 const TICK: float = 0.03
 
 
+## On a slow machine the time may pass within one frame, so at least one is drawn.
 func wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout
+	await get_tree().process_frame
+
+
+## Waits until check() is true. Returns whether it became true in time.
+func until(check: Callable, longest: float) -> bool:
+	var from: int = Time.get_ticks_msec()
+	while not check.call():
+		if Time.get_ticks_msec() - from > int(longest * 1000.0):
+			return false
+		await wait(TICK)
+	return true
 
 
 func key(keycode: Key) -> void:
@@ -21,14 +33,17 @@ func key(keycode: Key) -> void:
 	await wait(TICK * 2.0)
 
 
-func hold_key(keycode: Key, seconds: float) -> void:
+## Holds a key until check() is true, as a player does who watches the lid close.
+func hold_key(keycode: Key, check: Callable, longest: float) -> void:
 	for pressed: bool in [true, false]:
 		var event: InputEventKey = InputEventKey.new()
 		event.keycode = keycode
 		event.physical_keycode = keycode
 		event.pressed = pressed
 		Input.parse_input_event(event)
-		await wait(seconds if pressed else TICK)
+		if pressed:
+			await until(check, longest)
+	await wait(TICK)
 
 
 func pad(button: JoyButton, seconds: float = TICK * 2.0) -> void:

@@ -36,6 +36,7 @@ BenchState  --design-->  ShellDesign  --BloomBuilder-->  Bloom  --BloomBuffer-->
                                                                               Wish --WishJudge----+--> Verdict
 ```
 
+- `BloomBuffer` turns each laid star into several points of light around its judged path.
 - `Ballistics` holds the flight formula once, as text and as functions. `ShaderSource` writes
   the text into `ballistics.gdshaderinc`. A test evaluates the text, compares it with the
   functions, and fails when the saved include is out of date.

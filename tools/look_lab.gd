@@ -1,7 +1,8 @@
 extends Node
 ## Renders fireworks at chosen moments for looking at: one sheet per star family, frame
 ## sequences, any colour. Run: godot --path . --resolution 1280x720 -- --lab=families
-##   finale     sixty shells
+##   finale     sixty shells                          show    the end of a small show
+##   single     small shells as the game frames them
 ##   families   every star family at its best moment      sequence:FAMILY  12 frames of one
 
 ## Share of the burn at which each family looks most like itself.
@@ -33,6 +34,10 @@ func _ready() -> void:
 		await _workshop()
 	elif argument == "people":
 		await _people()
+	elif argument == "show":
+		await _show()
+	elif argument == "single":
+		await _single()
 	elif argument == "finale":
 		await _finale()
 	else:
@@ -82,6 +87,66 @@ func _people() -> void:
 		person.feel(Verdict.Mood.HAPPY)
 		await _shot(3.0, "person_%s" % id)
 		person.free()
+
+
+## Shells as small as the first evening makes them, framed as in the game.
+func _single() -> void:
+	_rig.cut_to("crowd")
+	var rows: Array[Array] = [
+		[Catalogue.Tool.POUR, StarFamilies.Id.PEONY, StarColours.Id.WHITE, 1],
+		[Catalogue.Tool.RING, StarFamilies.Id.PEONY, StarColours.Id.GREEN, 0],
+		[Catalogue.Tool.HEART, StarFamilies.Id.PEONY, StarColours.Id.PINK, 0],
+		[Catalogue.Tool.STAR, StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.ORANGE, 1],
+	]
+	for index: int in rows.size():
+		var plan: SolverBot.Plan = SolverBot.Plan.new()
+		var family: int = rows[index][1]
+		var colour: int = rows[index][2]
+		plan.tool = rows[index][0]
+		plan.kind = StarKind.pack(family, colour)
+		plan.casing = rows[index][3]
+		plan.layer = BenchState.tool_layer(plan.tool, BenchGeometry.Layer.OUTER)
+		if plan.tool == Catalogue.Tool.RING:
+			plan.layer = BenchGeometry.Layer.PLATE
+		plan.inner = -1
+		plan.charge = 0.5
+		var bloom: Bloom = BloomBuilder.build(SolverBot.pack(plan).design)
+		_bay.sky.clear()
+		_bay.sky.launch(bloom, Bay.mortar(1, 3), 0.0)
+		_rig.frame(Bay.mortar(1, 3), bloom)
+		await get_tree().create_timer(CameraRig.SECONDS + 0.1).timeout
+		for later: float in [0.15, 0.7, 1.5]:
+			await _shot(bloom.burst_at + later, "single_%d_%d" % [index, roundi(later * 10.0)])
+
+
+## The end of a first week show as the crowd sees it: small casings, as many stars as fit.
+func _show() -> void:
+	_bay.queue_free()
+	var world: World = World.new()
+	add_child(world)
+	world.set_process(false)
+	world.gather_crowd(12)
+	world.go("crowd", true)
+	_bay = world.bay
+	var cues: Array[Array] = [
+		[4.0, StarFamilies.Id.WILLOW, 3, 1, 1],
+		[6.4, StarFamilies.Id.PEONY, 0, 0, 1],
+		[7.0, StarFamilies.Id.CHRYSANTHEMUM, 6, 2, 1],
+		[7.6, StarFamilies.Id.CRACKLE, 4, 1, 1],
+		[8.2, StarFamilies.Id.PEONY, 9, 0, 0],
+		[8.6, StarFamilies.Id.GLITTER, 3, 2, 1],
+		[9.0, StarFamilies.Id.PEONY, 7, 1, 2]
+	]
+	for cue: Array in cues:
+		var burst: float = cue[0]
+		var family: int = cue[1]
+		var colour: int = cue[2]
+		var mortar: int = cue[3]
+		var casing: int = cue[4]
+		var bloom: Bloom = BloomBuilder.build(Finale.sample(family, casing, colour))
+		_bay.sky.launch(bloom, Bay.mortar(mortar, 3), burst - bloom.burst_at)
+	for frame: int in 8:
+		await _shot(4.8 + 0.8 * float(frame), "show_%02d" % frame)
 
 
 ## Sixty shells in the last twelve seconds.

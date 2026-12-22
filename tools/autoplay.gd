@@ -10,6 +10,8 @@ extends Node
 const OUT_DIR: String = "res://out/autoplay"
 ## Seconds after which a stuck run ends itself.
 const LONGEST: float = 840.0
+## Longest wait for a screen; software rendering draws about one picture a second.
+const PATIENCE: float = 30.0
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
 
@@ -56,7 +58,7 @@ func _give_up() -> void:
 
 func _menu() -> void:
 	await _hands.wait(5.2)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 	await _shot("menu")
 	await _hands.key(KEY_DOWN)
 	await _hands.pad(JOY_BUTTON_DPAD_DOWN)
@@ -64,7 +66,7 @@ func _menu() -> void:
 	await _shot("menu_gamepad_hints")
 	await _hands.key(KEY_ENTER)
 	await _hands.wait(0.5)
-	_expect_node("SettingsScreen")
+	await _expect_node("SettingsScreen")
 	await _shot("settings")
 	for step: int in 12:
 		await _hands.key(KEY_DOWN)
@@ -77,7 +79,7 @@ func _menu() -> void:
 	await _hands.key(KEY_UP)
 	await _hands.key(KEY_ENTER)
 	await _hands.wait(1.6)
-	_expect_scene("Game")
+	await _expect_scene("Game")
 
 
 ## Page, visit, bench, pause: enough to see that a build draws and answers.
@@ -90,16 +92,17 @@ func _first_minutes() -> void:
 	for step: int in 8:
 		await _hands.key(KEY_ENTER)
 	await _hands.wait(1.5)
-	_expect_node("BenchHud")
+	await _expect_node("BenchHud")
 	await _shot("bench")
 	await _hands.key(KEY_ESCAPE)
 	await _hands.wait(0.5)
-	_expect_node("PauseMenu")
+	await _expect_node("PauseMenu")
 	await _shot("pause")
 	await _hands.key(KEY_DOWN)
 	await _hands.key(KEY_DOWN)
 	await _hands.key(KEY_ENTER)
 	await _hands.wait(0.5)
+	await _expect_node("ConfirmDialog")
 	await _hands.key(KEY_RIGHT)
 	await _hands.key(KEY_ENTER)
 
@@ -107,11 +110,11 @@ func _first_minutes() -> void:
 ## Back in the menu the story can be continued; then the game closes.
 func _leave() -> void:
 	await _hands.wait(1.6)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 	await _shot("menu_continue")
 	await _hands.key(KEY_ESCAPE)
 	await _hands.wait(0.5)
-	_expect_node("ConfirmDialog")
+	await _expect_node("ConfirmDialog")
 	if _failed:
 		return
 	print("AUTOPLAY OK: %d screenshots in %s" % [_shot_index, OUT_DIR])
@@ -130,14 +133,18 @@ func _shot(label: String) -> void:
 
 
 func _expect_scene(scene_name: String) -> void:
-	var scene: Node = get_tree().current_scene
-	if scene == null or scene.name != scene_name:
-		_fail("expected scene %s, got %s" % [scene_name, scene.name if scene != null else "null"])
+	var there: Callable = func() -> bool:
+		var scene: Node = get_tree().current_scene
+		return scene != null and scene.name == scene_name and not SceneRouter.is_transitioning
+	if not await _hands.until(there, PATIENCE):
+		_fail("expected scene %s" % scene_name)
 
 
 func _expect_node(node_name: String) -> void:
-	var scene: Node = get_tree().current_scene
-	if scene == null or scene.find_child(node_name, true, false) == null:
+	var there: Callable = func() -> bool:
+		var scene: Node = get_tree().current_scene
+		return scene != null and scene.find_child(node_name, true, false) != null
+	if not await _hands.until(there, PATIENCE):
 		_fail("expected node %s on screen" % node_name)
 
 

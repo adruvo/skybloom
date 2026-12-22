@@ -22,7 +22,27 @@ func test_the_same_shell_blooms_the_same_twice() -> void:
 	var second: Bloom = BloomBuilder.build(design.copy())
 	assert_array(Array(first.velocities)).is_equal(Array(second.velocities))
 	assert_array(Array(BloomBuffer.pack(first))).is_equal(Array(BloomBuffer.pack(second)))
-	assert_int(BloomBuffer.pack(first).size()).is_equal(first.size() * BloomBuffer.STRIDE)
+
+
+func test_points_of_a_star_stay_around_the_path_that_is_judged() -> void:
+	var star: int = Shells.kind(StarFamilies.Id.PEONY)
+	var bloom: Bloom = BloomBuilder.build(Shells.design(Shells.plan(star, Catalogue.Tool.HEART)))
+	var points: int = roundi(StarFamilies.number(StarFamilies.Id.PEONY, "points"))
+	assert_int(points).is_greater(1)
+	var data: PackedFloat32Array = BloomBuffer.pack(bloom)
+	var all_points: int = 0
+	for kind: int in bloom.kinds:
+		all_points += roundi(StarFamilies.number(StarKind.family(kind), "points"))
+	assert_int(data.size()).is_equal(all_points * BloomBuffer.STRIDE)
+	assert_int(BloomBuffer.pack(bloom, 0.0).size()).is_equal(bloom.size() * BloomBuffer.STRIDE)
+	for index: int in bloom.packed_count:
+		var path: Vector3 = bloom.velocities[index]
+		var room: float = bloom.rooms[index] * bloom.drags[index] * BloomBuffer.SPREAD
+		for point: int in points:
+			var at: int = (index * points + point) * BloomBuffer.STRIDE
+			var way: Vector3 = Vector3(data[at], data[at + 4], data[at + 8])
+			var allowed: float = room + path.length() * BloomBuffer.DEPTH if point > 0 else 0.0
+			assert_float(way.distance_to(path)).is_less_equal(allowed + 0.001)
 
 
 func test_sky_and_bowl_are_the_same_space() -> void:

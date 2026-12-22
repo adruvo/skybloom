@@ -11,9 +11,9 @@ static func pack(bloom: Bloom, count: int) -> PackedFloat32Array:
 	var rng: SimRng = SimRng.new(int(bloom.radius * 1000.0) + bloom.size())
 	for index: int in count:
 		var way: Vector3 = _direction(rng)
-		var reach: float = bloom.radius * rng.range_float(0.12, 0.62)
-		var size: float = bloom.radius * rng.range_float(0.34, 0.6)
-		var density: float = rng.range_float(0.1, 0.26)
+		var reach: float = bloom.radius * rng.range_float(0.25, 0.95)
+		var size: float = bloom.radius * rng.range_float(0.26, 0.55)
+		var density: float = rng.range_float(0.06, 0.3)
 		var life: float = rng.range_float(8.0, 13.0)
 		_puff(data, way * reach, bloom.burst_point, bloom.burst_at + 0.02, size, density, rng, life)
 	for index: int in LIFT_PUFFS:

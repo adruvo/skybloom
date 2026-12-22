@@ -7,7 +7,7 @@ const SECONDS: float = 1.1
 const SWAY: float = 0.006
 ## Degrees kept free above a bloom and below the horizon.
 const SKY_OVER: float = 2.2
-const SHORE_UNDER: float = 3.6
+const SHORE_UNDER: float = 11.0
 
 ## name: [position, look at, field of view]. Workshop shots are relative to the workshop.
 const SHOTS: Dictionary[String, Array] = {
@@ -20,7 +20,7 @@ const SHOTS: Dictionary[String, Array] = {
 const OUTSIDE: Dictionary[String, Array] = {
 	"pier": [Vector3(0.0, 3.7, -8.5), Vector3(0.0, 27.0, -330.0), 60.0],
 	"menu": [Vector3(0.6, 3.5, -12.5), Vector3(-92.0, 62.0, -330.0), 60.0],
-	"crowd": [Vector3(0.35, 3.5, -1.6), Vector3(0.0, 88.0, -330.0), 48.0],
+	"crowd": [Vector3(11.5, 2.6, 3.0), Vector3(-20.0, 52.0, -330.0), 46.0],
 	"face": [Vector3(0.85, 3.08, -9.5), Vector3(1.32, 2.78, -11.6), 36.0],
 }
 
@@ -54,7 +54,10 @@ func frame(mortar: Vector3, bloom: Bloom) -> void:
 	var away: float = Vector2(way.x, way.z).length()
 	var top: float = rad_to_deg(atan((way.y + bloom.radius) / away)) + SKY_OVER
 	var goal: Transform3D = Transform3D(Basis.IDENTITY, from)
-	goal.basis = Basis(Vector3.RIGHT, deg_to_rad((top - SHORE_UNDER) * 0.5))
+	goal.basis = (
+		Basis(Vector3.UP, atan2(-way.x, -way.z))
+		* Basis(Vector3.RIGHT, deg_to_rad((top - SHORE_UNDER) * 0.5))
+	)
 	_glide(goal, clampf(top + SHORE_UNDER, 26.0, 62.0))
 
 

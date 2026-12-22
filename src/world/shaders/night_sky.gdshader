@@ -54,7 +54,7 @@ void sky() {
 	vec3 lit_cloud = mix(horizon * 0.75, afterglow * 0.55, pow(side, 2.0) * low * 1.6);
 	colour = mix(colour, lit_cloud, veil * 0.42);
 	float moon = dot(way, normalize(moon_direction));
-	colour += vec3(0.95, 0.93, 0.84) * smoothstep(0.99995, 0.99997, moon) * 0.8;
+	colour += vec3(0.95, 0.93, 0.84) * smoothstep(0.99997, 0.999982, moon) * 0.8;
 	colour += vec3(0.30, 0.36, 0.40) * pow(max(moon, 0.0), 900.0) * 0.16;
 	colour += vec3(0.12, 0.17, 0.20) * pow(max(moon, 0.0), 30.0) * 0.16;
 	COLOR = colour;

@@ -69,7 +69,7 @@ void fragment() {
 	float fine = texture(noise, across * 0.63 - drift * 1.7 + large * 0.12).r;
 	float body = large * 0.68 + fine * 0.32;
 	float ball = 1.0 - smoothstep(0.15, 1.0, d + (0.5 - body) * 0.75);
-	float cloud = ball * smoothstep(0.32, 0.78, body + ball * 0.28);
+	float cloud = ball * smoothstep(0.44, 0.80, body + ball * 0.24);
 	vec3 bump = normalize(vec3(across + (vec2(large, fine) - 0.5) * 1.1, 0.75));
 	float facing = max(dot(bump, side_from) * 0.7 + 0.3, 0.0);
 	vec3 light = soft_light + side_light * facing;

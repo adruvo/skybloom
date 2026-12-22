@@ -1,38 +1,70 @@
 class_name BloomBuffer
 extends RefCounted
 ## Packs a Bloom into the instance buffer star.gdshader reads. One upload per shell.
+##
+## A star laid by hand is a lump that breaks into several points of light, as in a real
+## shell. They stay within half the way to its neighbours, so the figure is still exactly the
+## one that was packed; the analyser measures the path in their middle.
 
-## 12 matrix numbers and 4 colour numbers per star.
+## 12 matrix numbers and 4 colour numbers per point.
 const STRIDE: int = 16
+## Share of the way to the next star the points spread over.
+const SPREAD: float = 0.5
+## How much a point may be faster or slower than its star.
+const DEPTH: float = 0.07
 
 
-static func pack(bloom: Bloom) -> PackedFloat32Array:
+## share: 1 for all points, less for slow machines and crowded skies.
+static func pack(bloom: Bloom, share: float = 1.0) -> PackedFloat32Array:
 	var data: PackedFloat32Array = PackedFloat32Array()
-	data.resize(bloom.size() * STRIDE)
-	var at: int = 0
+	var rng: SimRng = SimRng.new(bloom.size() + int(bloom.radius * 1000.0))
 	for index: int in bloom.size():
-		var velocity: Vector3 = bloom.velocities[index]
-		var origin: Vector3 = bloom.origins[index]
-		var kind: int = bloom.kinds[index]
-		# Row by row, as MultiMesh stores a 3x4 matrix.
-		data[at] = velocity.x
-		data[at + 1] = origin.x
-		data[at + 2] = bloom.births[index]
-		data[at + 3] = bloom.seeds[index]
-		data[at + 4] = velocity.y
-		data[at + 5] = origin.y
-		data[at + 6] = bloom.ends[index]
-		data[at + 7] = bloom.ignites[index]
-		data[at + 8] = velocity.z
-		data[at + 9] = origin.z
-		data[at + 10] = bloom.drags[index]
-		data[at + 11] = bloom.strengths[index]
-		data[at + 12] = float(StarKind.family(kind))
-		data[at + 13] = float(StarKind.colour(kind))
-		data[at + 14] = float(StarKind.second(kind))
-		data[at + 15] = float(StarKind.third(kind))
-		at += STRIDE
+		_write(data, bloom, index, bloom.velocities[index], bloom.strengths[index], 1.0)
+		var points: float = StarFamilies.number(StarKind.family(bloom.kinds[index]), "points")
+		for point: int in roundi((points - 1.0) * share):
+			var way: Vector3 = _inside_ball(rng)
+			if index < bloom.packed_count:
+				way *= bloom.rooms[index] * bloom.drags[index] * SPREAD
+			else:
+				way *= bloom.velocities[index].length() * 0.12
+			var pace: float = 1.0 + rng.range_float(-DEPTH, DEPTH)
+			var bright: float = 0.12 + 0.7 * pow(rng.next_float(), 2.6)
+			_write(
+				data,
+				bloom,
+				index,
+				bloom.velocities[index] * pace + way,
+				bloom.strengths[index] * bright,
+				rng.range_float(0.72, 1.12)
+			)
+			data[-13] = rng.next_float()
 	return data
+
+
+static func _write(
+	data: PackedFloat32Array,
+	bloom: Bloom,
+	index: int,
+	velocity: Vector3,
+	strength: float,
+	lasting: float
+) -> void:
+	var origin: Vector3 = bloom.origins[index]
+	var kind: int = bloom.kinds[index]
+	# Row by row, as MultiMesh stores a 3x4 matrix.
+	data.append_array([velocity.x, origin.x, bloom.births[index], bloom.seeds[index]])
+	data.append_array([velocity.y, origin.y, bloom.ends[index] * lasting, bloom.ignites[index]])
+	data.append_array([velocity.z, origin.z, bloom.drags[index], strength])
+	data.append_array(
+		[StarKind.family(kind), StarKind.colour(kind), StarKind.second(kind), StarKind.third(kind)]
+	)
+
+
+static func _inside_ball(rng: SimRng) -> Vector3:
+	var up: float = rng.range_float(-1.0, 1.0)
+	var turn: float = rng.range_float(0.0, TAU)
+	var flat: float = sqrt(1.0 - up * up)
+	return Vector3(cos(turn) * flat, up, sin(turn) * flat) * pow(rng.next_float(), 0.4)
 
 
 ## Trail ribbon with the given number of segments plus the head quad. VERTEX.x is the side,

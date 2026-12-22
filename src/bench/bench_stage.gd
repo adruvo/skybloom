@@ -45,7 +45,7 @@ func test_flight() -> void:
 		return
 	var bloom: Bloom = BloomBuilder.build(campaign.bench.design)
 	Audio.play_sfx(&"match")
-	world.go("pier")
+	world.go("crowd")
 	world.rig.frame(Bay.mortar(1, 3), bloom)
 	_flying = world.launch(bloom, Bay.mortar(1, 3), FLIGHT_LOOK)
 	_flying += clampf(bloom.duration, 2.5, LONGEST_LOOK)

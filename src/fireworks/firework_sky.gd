@@ -18,12 +18,13 @@ const LIGHTS: int = 8
 const SEGMENTS: Array[int] = [7, 11, 16]
 ## From this many shells on, tails are drawn with fewer pieces: nobody can tell any more.
 const CROWD: int = 24
+const POINTS: Array[float] = [0.35, 0.7, 1.0]
 const PUFFS: Array[int] = [5, 9, 14]
 ## Render layers. The water mirror leaves the smoke out.
 const SKY_LAYER: int = 1 << 1
 const SMOKE_LAYER: int = 1 << 3
-const HALO_LIGHT: float = 0.05
-const SMOKE_LIGHT: float = 0.55
+const HALO_LIGHT: float = 0.02
+const SMOKE_LIGHT: float = 0.4
 
 var time: float = 0.0:
 	set = set_time
@@ -66,13 +67,18 @@ func flights() -> Array[Flight]:
 func launch(bloom: Bloom, mortar: Vector3, at: float) -> Flight:
 	var flight: Flight = Flight.new(bloom, mortar, at)
 	var mesh: ArrayMesh = _star_mesh if _flights.size() < CROWD else _crowd_mesh
-	_add_layer(flight, mesh, _star_material, BloomBuffer.pack(bloom), true)
+	_add_layer(flight, mesh, _star_material, BloomBuffer.pack(bloom, _points()), true)
 	var smoke: PackedFloat32Array = SmokePuffs.pack(bloom, _puffs())
 	_add_layer(flight, _quad, _smoke_material, smoke, false)
 	_add_halo(flight)
 	_flights.append(flight)
 	_show(flight)
 	return flight
+
+
+## A crowded sky is full with fewer points from each shell.
+func _points() -> float:
+	return POINTS[_quality] / (1.0 + float(_flights.size()) / 20.0)
 
 
 ## A crowded sky needs less smoke from each shell.

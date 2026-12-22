@@ -24,6 +24,9 @@ var kinds: PackedInt32Array = PackedInt32Array()
 var seeds: PackedFloat32Array = PackedFloat32Array()
 var strengths: PackedFloat32Array = PackedFloat32Array()
 
+## Metres between neighbours when the bloom is open, for every star packed by hand.
+var rooms: PackedFloat32Array = PackedFloat32Array()
+
 ## Number of stars that were packed by hand; they come first in the arrays.
 var packed_count: int = 0
 var burst_at: float = 0.0

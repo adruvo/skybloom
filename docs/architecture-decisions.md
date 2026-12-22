@@ -13,6 +13,11 @@ no particle state, no popping, exact match between what is judged and what is se
 The same formula lives once in `src/sim/ballistics.gd` for the analyser. A test compares both on
 sample points (the shader source is generated from the same constants file).
 
+One laid star is drawn as several points of light (`points` in `StarFamilies.TABLE`), because a
+real star breaks up as it burns and because 60 dots do not look like a firework. `BloomBuffer`
+adds them around the judged path and keeps them within half the way to the neighbours, so the
+figure in the sky is still the one on the bench. A test holds that limit.
+
 ## 2. The analyser judges the bloom
 `BloomAnalyser` takes a `ShellDesign`, samples the closed form at fixed moments and returns
 `BloomTraits`. `WishJudge` compares traits with a `Wish`. No code path looks at which buttons

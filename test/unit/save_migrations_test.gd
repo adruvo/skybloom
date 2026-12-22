@@ -89,3 +89,14 @@ func test_old_stories_know_the_bench_and_v5_keeps_what_was_learned() -> void:
 	var read: Campaign = Campaign.from_dict(Fields.table(SaveMigrations.migrate(stored), "story"))
 	assert_bool(read.coach.knows(BenchCoach.Lesson.STAR)).is_true()
 	assert_bool(read.coach.knows(BenchCoach.Lesson.WHEEL)).is_false()
+
+
+func test_the_open_bay_came_with_v6() -> void:
+	var old: Dictionary = {"version": 5, "story": {"evening": 6}}
+	assert_dict(Fields.table(SaveMigrations.migrate(old), "bay")).is_empty()
+	var text: String = FileAccess.get_file_as_string("res://test/fixtures/saves/v6.json")
+	var stored: Dictionary = JSON.parse_string(text)
+	var kept: Dictionary = Fields.table(SaveMigrations.migrate(stored), "bay")
+	var bay: OpenBay = OpenBay.open(kept, false)
+	assert_int(bay.recipes[0].title).is_equal(17)
+	assert_array(bay.met).contains_exactly([2950])

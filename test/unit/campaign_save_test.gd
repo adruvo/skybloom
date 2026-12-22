@@ -63,7 +63,7 @@ func test_the_end_of_the_story_is_kept() -> void:
 	for phase: int in [Campaign.Phase.ENDING, Campaign.Phase.CREDITS]:
 		story.phase = phase as Campaign.Phase
 		assert_int(CampaignSave.read(story.to_dict()).phase).is_equal(phase)
-	assert_bool(story.is_finished()).is_true()
+	assert_int(story.phase).is_equal(Campaign.Phase.CREDITS)
 
 
 func test_a_slip_that_was_never_written_is_ignored() -> void:

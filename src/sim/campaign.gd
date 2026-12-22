@@ -4,6 +4,8 @@ extends RefCounted
 ## can stop and come back at any moment.
 
 signal moved
+## Something worth saving has changed, but the phase is the same.
+signal touched
 
 enum Phase {
 	PAGE,
@@ -17,6 +19,8 @@ enum Phase {
 	WEEK_END,
 	ENDING,
 	CREDITS,
+	## The place everything starts from in the open bay, see OpenBay.
+	BAY,
 }
 
 const START_MONEY: int = 80
@@ -58,6 +62,11 @@ var show_money: int = 0
 var show_hand: PackedInt32Array = PackedInt32Array()
 ## Score of every show that was played, by id. Left out ones are missing.
 var shows: Dictionary[String, int] = {}
+
+## Star families that can be had, for a smaller game; empty for all of them.
+var families: PackedInt32Array = PackedInt32Array()
+## The show of tonight as it flew, until another evening begins. Not saved.
+var tape: ShowTape
 
 var _town: Array[Recipe] = TownStock.recipes()
 var _wish: Wish
@@ -118,9 +127,14 @@ func try_again(id: String) -> bool:
 	return true
 
 
+## True when the shell on the bench can be left alone without disappointing anybody.
+func can_put_back() -> bool:
+	return phase == Phase.BENCH and not again.is_empty()
+
+
 ## Hangs the slip back without another shell.
 func put_back() -> bool:
-	if phase != Phase.BENCH or again.is_empty():
+	if not can_put_back():
 		return false
 	if wish().old_shell != null:
 		# Its parts were put on the shelf for the repair and leave with the slip.
@@ -168,14 +182,28 @@ func go_on() -> void:
 	moved.emit()
 
 
-## The story has been told to its end.
-func is_finished() -> bool:
-	return phase == Phase.CREDITS
-
-
 ## Id of tonight's show, "" on other evenings.
 func show_id() -> String:
 	return Calendar.show_of(evening)
+
+
+## Where tonight's show is fired from.
+func show_place() -> Shows.Place:
+	return Shows.place(show_id())
+
+
+func can_skip_show() -> bool:
+	return Shows.is_optional(show_id())
+
+
+## Whether this is the bay after the story, where nobody pays and nothing runs out.
+func is_open_bay() -> bool:
+	return false
+
+
+## The evening of the story whose weather it is.
+func weather_evening() -> int:
+	return evening
 
 
 ## What can go into tonight's show: every shell that was delivered, then the stock of the
@@ -219,15 +247,11 @@ func has(good: Goods.Id) -> bool:
 
 ## Leaves an optional show out. The week ends without it.
 func skip_show() -> bool:
-	if phase != Phase.SHOW_PLAN or not Shows.is_optional(show_id()):
+	if phase != Phase.SHOW_PLAN or not can_skip_show():
 		return false
 	phase = Phase.WEEK_END
 	moved.emit()
 	return true
-
-
-func keepsakes() -> PackedStringArray:
-	return Keepsakes.owned(verdicts)
 
 
 func helped_by(effect: Keepsakes.Effect) -> float:
@@ -237,18 +261,13 @@ func helped_by(effect: Keepsakes.Effect) -> float:
 ## Kinds of stars that lie on the bench: what is on the shelf, in the order of the store.
 func bench_kinds() -> Array[int]:
 	var result: Array[int] = []
-	for kind: int in Catalogue.kinds(evening):
+	for kind: int in Catalogue.kinds(evening, families):
 		if bench.stock.star_count(kind) > 0:
 			result.append(kind)
 	for kind: int in bench.stock.stars:
 		if bench.stock.star_count(kind) > 0 and not result.has(kind):
 			result.append(kind)
 	return result
-
-
-## A little longer to press the button in a show, for those who own a good clock.
-func beat_window() -> float:
-	return ShowRun.WINDOW + helped_by(Keepsakes.Effect.WIDER_BEAT)
 
 
 ## What the wish would make of the shell on the bench. Costs nothing: a test flight over
@@ -327,6 +346,7 @@ func finish_show(run: ShowRun) -> void:
 	shows[show_id()] = show_score
 	money += show_money
 	reputation += roundi(float(show_score) / 10.0)
+	tape = ShowTape.of_run(run, programme, show_recipes(), show_place())
 	phase = Phase.SHOW_RESULT
 	moved.emit()
 

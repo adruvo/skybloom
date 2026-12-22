@@ -2568,3 +2568,141 @@ ENDING_LINE_MARTA,You have not eaten anything. I was only passing.,Nikto tu zase
 ENDING_LINE_ANSELM,Good morning. It was. I mean it was quiet enough. I thought that somebody should say so in here.,"Dobré ráno. Bolo. Myslím, že bolo dosť ticho. Povedal som si, že by to tu mal niekto povedať."
 ENDING_THANKS,Thank you for looking up.,Ďakujeme za pohľad hore.
 ENDING_LOOK,See what it is,"Pozrieť, čo to je"
+WISH_BAY_LANTERNS_SHELL,Lanterns Over the Oven,Lampáše nad pecou
+WISH_BAY_LANTERNS_ASK,"A few warm lights, love, not a crowd. Like the lamps in a kitchen when somebody is still up and the bread is not finished.","Pár teplých svetielok, zlatko, žiadna tlačenica. Ako lampy v kuchyni, keď je ešte niekto hore a chlieb nie je hotový."
+WISH_BAY_LANTERNS_HINT,Thirty is a street. A dozen and a half is a kitchen.,Tridsať je ulica. Poldruha tucta je kuchyňa.
+WISH_BAY_RAIN_SHELL,Rain Nobody Hears,"Dážď, ktorý nepočuť"
+WISH_BAY_RAIN_ASK,"It is the week when the young ones come in, and they sleep in the afternoon and wake at every door. So: long, and without a sound. Like rain on somebody else's roof.","Je týždeň, keď prichádzajú mladé, poobede spia a budia sa na každé dvere. Takže: dlho a bez zvuku. Ako dážď na cudzej streche."
+WISH_BAY_RAIN_HINT,Little charge. What falls slowly does not have to be told to.,"Málo výmetu. Čo padá pomaly, to netreba poháňať."
+WISH_BAY_CAT_SHELL,For the Cat,Pre mačku
+WISH_BAY_CAT_ASK,Pim: A cat has moved in under the pier. Tove: It does not like fireworks. Pim: But it likes fish. So you see.,Pim: Pod mólo sa nasťahovala mačka. Tove: Nemá rada ohňostroje. Pim: Ale má rada ryby. Takže je to jasné.
+WISH_BAY_CAT_HINT,Tove: It has to look like a fish from the front. Pim: The cat is very exact.,Tove: Spredu to musí vyzerať ako ryba. Pim: Mačka je veľmi dôsledná.
+WISH_BAY_ONE_COLOUR_SHELL,One Colour Only,Len jedna farba
+WISH_BAY_ONE_COLOUR_ASK,"The third form is learning to look. So I should like one colour, a wide one, and nothing else in it. They will find eleven. They always find eleven.","Tretia trieda sa učí pozerať. Preto by som chcela jednu farbu, širokú, a nič iné v nej. Nájdu ich jedenásť. Vždy ich nájdu jedenásť."
+WISH_BAY_ONE_COLOUR_HINT,"One jar, both halves, and resist.","Jeden pohár, obe polovice a odolať."
+WISH_BAY_LOW_SHELL,Close to the Water,Pri vode
+WISH_BAY_LOW_ASK,"Low. The boat is low, so am I. But broad. If it is up at the clouds I have to put my head back, and then I see nothing of the nets.","Nízko. Čln je nízko, ja tiež. Ale doširoka. Keď je to pri oblakoch, musím zakloniť hlavu, a potom nevidím na siete."
+WISH_BAY_LOW_HINT,Four inches climb less than eight. That is all I know about it.,"Štyri palce stúpajú menej než osem. To je všetko, čo o tom viem."
+WISH_BAY_LOUD_SHELL,So the Rock Answers,Aby skala odpovedala
+WISH_BAY_LOUD_ASK,"The rock has been quiet all week. Talk to it! Loud, and wide, and then be still and listen, it takes two seconds to think.","Skala celý týždeň mlčí. Prihovor sa jej! Nahlas, doširoka, a potom buď ticho a počúvaj, dve sekundy rozmýšľa."
+WISH_BAY_LOUD_HINT,More charge. More! There are also stars that bring their own noise.,"Viac výmetu. Viac! A sú aj hviezdy, čo si nosia vlastný hluk."
+WISH_BAY_SEVEN_SHELL,"Seven, Evenly","Sedem, rovnomerne"
+WISH_BAY_SEVEN_ASK,Seven lights at the same distance. My father says nobody can do that by eye. I have bet a dinner that somebody can.,"Sedem svetiel v rovnakých odstupoch. Otec tvrdí, že od oka to nedokáže nikto. Stavila som sa o večeru, že niekto áno."
+WISH_BAY_SEVEN_HINT,"Tweezers, and the wheel set to seven. Or six and one in the middle, he did not forbid it.","Pinzeta a koleso na sedmičke. Alebo šesť a jedna do stredu, to nezakázal."
+WISH_BAY_GOLD_SHELL,"Gold, While It Lasts","Zlato, kým vydrží"
+WISH_BAY_GOLD_ASK,"On Wednesdays I wind the clocks. It takes four and a half minutes, and one likes to have something to look at which is in no hurry either. In gold, if it can be done.","V stredu naťahujem hodiny. Trvá to štyri a pol minúty a človek sa pri tom rád díva na niečo, čo sa tiež neponáhľa. V zlatom, ak sa to dá."
+WISH_BAY_GOLD_HINT,"Klara would have said willow. I say so too, I only take longer to get there.","Klara by povedala vŕba. Ja hovorím to isté, len mi to dlhšie trvá."
+WISH_BAY_COLD_SHELL,Second Watch,Druhá hliadka
+WISH_BAY_COLD_ASK,"Something cold for the late crossing. Blue, white, I do not mind. Warm lights I take for land, and then I steer for them.","Niečo studené na neskorú plavbu. Modré, biele, na tom nezáleží. Teplé svetlo si pomýlim s brehom a potom na neho mierim."
+WISH_BAY_COLD_HINT,Wide enough to see through a wet window.,"Dosť široké, aby ho bolo vidno cez mokré sklo."
+WISH_BAY_BALL_SHELL,Simply Round,Jednoducho okrúhla
+WISH_BAY_BALL_ASK,"A round one. I know. But I have looked at a good many by now, and if I may say so, a really round one is rare.","Okrúhlu. Ja viem. Ale už som ich pár videl a ak to smiem povedať, naozaj okrúhla je vzácna."
+WISH_BAY_BALL_HINT,"All ten layers of paper. I counted, last time, from the bench outside. I hope that was all right.","Všetkých desať vrstiev papiera. Minule som to z lavičky vonku rátal. Dúfam, že to neprekáža."
+WISH_BAY_QUARREL_SHELL,Two at One Table,Dvaja pri jednom stole
+WISH_BAY_QUARREL_ASK,"Two colours that cannot stand each other, in one shell. I have been to meetings like that. The good ones were worth the lunch.","Dve farby, ktoré sa neznesú, v jednej guli. Na takých poradách som býval. Tie dobré stáli za ten obed."
+WISH_BAY_QUARREL_HINT,Not neighbours on the rainbow. Take them from the two ends of the shelf.,Nie susedky z dúhy. Zoberte ich z oboch koncov police.
+WISH_BAY_HEART_SHELL,No Reason Given,Bez udania dôvodu
+WISH_BAY_HEART_ASK,"A heart. It is for nobody. I mean, it is for somebody. Just make it big, I will be standing next to her and I will say, oh, look.","Srdce. Nie je pre nikoho. Teda, je pre niekoho. Hlavne veľké, budem stáť vedľa nej a poviem, aha, pozri."
+WISH_BAY_HEART_HINT,There is a mould on the wall. I hung it back up. Twice.,Na stene je forma. Už som ju zavesil. Dvakrát.
+WISH_BAY_CROWN_SHELL,Any Other Business,Rôzne
+WISH_BAY_CROWN_ASK,The other side has asked for a crown. I believe they mean me and I believe they mean it badly. Carried. Make it a handsome one.,"Opozícia žiada korunu. Myslím, že tým myslia mňa, a myslím, že to nemyslia dobre. Schválené. Nech je pekná."
+WISH_BAY_CROWN_HINT,From the shore it should stand upright. So should we all.,Z brehu má stáť rovno. Ako my všetci.
+WISH_BAY_BRIEF_SHELL,There and Gone,Bol a nebol
+WISH_BAY_BRIEF_ASK,"A big one that does not stay. The herring come up to look at a light, and if it stays they stay too, and then where am I.","Veľký, čo sa nezdrží. Slede chodia hore pozerať na svetlo, a keď ostane, ostanú aj ony, a čo potom so mnou."
+WISH_BAY_BRIEF_HINT,Not the ones that hang. The ones that say good evening and go.,"Nie tie, čo visia. Tie, čo pozdravia a idú."
+WISH_BAY_TWICE_SHELL,And Another One,A ešte jedna
+WISH_BAY_TWICE_ASK,"One that opens, and when everybody has said ah, opens again. It is how I sell the second roll.","Takú, čo sa otvorí, a keď všetci povedia ách, otvorí sa ešte raz. Takto predávam druhý rožok."
+WISH_BAY_TWICE_HINT,"A small one inside the big one, love. You do not have to be cleverer than that.","Malú do veľkej, zlatko. Múdrejšie to byť nemusí."
+WISH_BAY_FIVE_TIMES_SHELL,A Tray of Four,Tácka so štyrmi
+WISH_BAY_FIVE_TIMES_ASK,"One break, then four more, together. Over a hundred metres. The packing machine at the factory does this in nine seconds. I have been told not to mention it here, so please forget it.","Jeden výbuch a potom štyri ďalšie, naraz. Cez sto metrov. Baliaci stroj vo fabrike to zvládne za deväť sekúnd. Povedali mi, aby som to tu nespomínala, tak na to prosím zabudnite."
+WISH_BAY_FIVE_TIMES_HINT,"Eight inches holds four small ones. All with the same fuse, or they do not come together.","Do ôsmich palcov sa zmestia štyri malé. Všetky s rovnakým zápalom, inak neprídu spolu."
+WISH_BAY_MANY_SHELL,Everything We Have,"Všetko, čo máme"
+WISH_BAY_MANY_ASK,"Seven hundred stars or more. I know it is vulgar. I made my money with vulgar, and some evenings I miss it.","Sedemsto hviezd a viac. Ja viem, že je to vulgárne. Na vulgárnom som zarobil a niektoré večery mi chýba."
+WISH_BAY_MANY_HINT,"The largest casing, and fill it to the wall. Both halves.",Najväčší obal a naplniť až po stenu. Obe polovice.
+WISH_BAY_FEW_SHELL,Three at the Most,Najviac tri
+WISH_BAY_FEW_ASK,"One light, or two, or three if they are good company. And let them stay a little. One can get to know three lights.","Jedno svetlo, alebo dve, alebo tri, ak si rozumejú. A nech chvíľu zostanú. Tri svetlá sa dajú aj spoznať."
+WISH_BAY_FEW_HINT,An almost empty shell feels like a mistake in the hand. It is not one.,Skoro prázdna guľa pôsobí v ruke ako omyl. Nie je.
+WISH_BAY_PETALS_SHELL,Eight Petals,Osem lupienkov
+WISH_BAY_PETALS_ASK,"We are drawing daisies. Real ones have thirty-four petals, I have counted them for the children, but nobody has that much patience before the break. Eight, please.","Kreslíme margarétky. Pravé majú tridsaťštyri lupienkov, deťom som to spočítala, ale toľko trpezlivosti pred prestávkou nemá nikto. Osem, prosím."
+WISH_BAY_PETALS_HINT,"The disc on the wheel, set to eight, and then one line outwards.","Kotúč na kolese, nastavený na osem, a potom jeden ťah von."
+WISH_BAY_CHANGE_SHELL,Halfway Across,V polovici cesty
+WISH_BAY_CHANGE_ASK,Halfway over I always think it is a different sea. So one that turns into another one while you look.,"V polovici cesty mám vždy pocit, že je to iné more. Takže takú, čo sa zmení na inú, kým sa na ňu pozeráš."
+WISH_BAY_CHANGE_HINT,The stars with two coats. Or a small shell inside that has other plans.,"Hviezdy s dvoma kabátmi. Alebo malá guľa vnútri, ktorá má iné plány."
+WISH_BAY_SOFT_SHELL,Down,Páperie
+WISH_BAY_SOFT_ASK,"The goslings are losing their down and it is everywhere. I like it, do not tell anybody. Big and soft, so that you want to put your hand in.","Húsatá strácajú páperie a je všade. Mne sa to páči, nikomu to nehovor. Veľké a mäkké, aby sa doň chcelo siahnuť."
+WISH_BAY_SOFT_HINT,"Threads, not points. And a light hand with the charge.","Vlákna, nie bodky. A s výmetom naľahko."
+WISH_BAY_RING_SHELL,A Lid for the Harbour,Pokrievka na prístav
+WISH_BAY_RING_ASK,"A ring, a wide one. I should like to see whether it would fit over the harbour basin. I have the measurements with me. I always have them with me.","Kruh, široký. Rád by som videl, či by sadol na prístavný bazén. Rozmery mám pri sebe. Vždy ich mám pri sebe."
+WISH_BAY_RING_HINT,"Flat on the plate, along the edge. Nothing in the middle, that is where the boats are.","Naplocho na tanier, po okraji. Do stredu nič, tam sú lode."
+WISH_BAY_BIG_SHELL,Bigger Than the Other One,Väčší než ten druhý
+WISH_BAY_BIG_ASK,Tove: Bigger than the last one. Pim: Bigger than the school. Tove: Bigger than when Pim says how big something was.,"Tove: Väčší než minulý. Pim: Väčší než škola. Tove: Väčší, než keď Pim rozpráva, aké bolo niečo veľké."
+WISH_BAY_BIG_HINT,Pim: Twelve inches is as long as my arm. Tove: As your short arm.,Pim: Dvanásť palcov je ako moja ruka. Tove: Ako tvoja kratšia ruka.
+WISH_BAY_LATE_SHELL,Wait for It,Počkať si
+WISH_BAY_LATE_ASK,"It has to open late. When everybody thinks, that was nothing. I know about being late, I have a note about it.","Musí sa otvoriť neskoro. Keď si všetci povedia, tak nič. O meškaní niečo viem, mám o tom poznámku."
+WISH_BAY_LATE_HINT,"A long fuse. And a big casing, that takes longer to climb.","Dlhý zápal. A veľký obal, tomu trvá výstup dlhšie."
+WISH_BAY_ROSE_SHELL,Curtains,Záclony
+WISH_BAY_ROSE_ASK,Rose and white. I have bought curtains. I do not know what came over me. I should like to see whether it can be done.,"Ružová a biela. Kúpil som záclony. Neviem, čo to do mňa vošlo. Chcem vidieť, či sa to dá."
+WISH_BAY_ROSE_HINT,A fair share of each. The shop said so too.,Z každej poctivý kus. V obchode vraveli to isté.
+WISH_BAY_SPIRAL_SHELL,The Drain,Odtok
+WISH_BAY_SPIRAL_ASK,"Have you ever watched the water go out of a sink? I have. For quite a while. Like that, in the sky.","Už sa niekto díval, ako odteká voda z umývadla? Ja áno. Dosť dlho. Takto, na oblohu."
+WISH_BAY_SPIRAL_HINT,There is a mould for it. Nobody has to know what you were thinking of.,"Je na to forma. Nikto nemusí vedieť, na čo sa pri tom myslelo."
+NAME_00,Late Ferry,Neskorý trajekt
+NAME_01,Salt on the Window,Soľ na okne
+NAME_02,The Good Coat,Dobrý kabát
+NAME_03,Low Tide,Odliv
+NAME_04,Somebody's Birthday,Niečie narodeniny
+NAME_05,A Lamp Left On,Nezhasnutá lampa
+NAME_06,Two Sugars,Dva cukry
+NAME_07,The Long Way Home,Dlhšou cestou domov
+NAME_08,Tin Roof,Plechová strecha
+NAME_09,Orchard Wall,Múr pri sade
+NAME_10,Quiet Applause,Tichý potlesk
+NAME_11,Third Pocket,Tretie vrecko
+NAME_12,Breakfast on the Pier,Raňajky na móle
+NAME_13,Moth,Mora
+NAME_14,Borrowed Boat,Požičaný čln
+NAME_15,North Window,Severné okno
+NAME_16,Paper Crown,Papierová koruna
+NAME_17,One More Song,Ešte jedna pieseň
+NAME_18,Copper Kettle,Medený čajník
+NAME_19,A Letter Back,Odpoveď na list
+NAME_20,Thistle,Bodliak
+NAME_21,The Neighbour's Dog,Susedov pes
+NAME_22,Wet Paint,Čerstvo natreté
+NAME_23,First Swim,Prvé kúpanie
+NAME_24,Old Friends,Starí známi
+NAME_25,Lemon Peel,Citrónová kôra
+NAME_26,Sunday Shoes,Nedeľné topánky
+NAME_27,Behind the Curtain,Za oponou
+NAME_28,Sixpence,Drobné
+NAME_29,Harbour Cat,Prístavná mačka
+NAME_30,Slow Train,Osobný vlak
+NAME_31,A Handful of Snow,Za hrsť snehu
+NAME_32,The Last Match,Posledná zápalka
+NAME_33,Marigold,Nechtík
+NAME_34,Tuesday,Utorok
+NAME_35,Wind From the Land,Vietor od súše
+NAME_36,Four O'Clock Tea,Čaj o štvrtej
+NAME_37,Unfinished Map,Nedokreslená mapa
+NAME_38,Soap Bubble,Mydlová bublina
+NAME_39,The Red Bicycle,Červený bicykel
+NAME_40,Seaweed,Morská tráva
+NAME_41,Open Umbrella,Otvorený dáždnik
+NAME_42,Gone Fishing,Išli sme na ryby
+NAME_43,Half Past Never,Na svätého Dindy
+NAME_44,Window Seat,Miesto pri okne
+NAME_45,Loose Change,Výdavok
+NAME_46,A Very Small Parade,Veľmi malý sprievod
+NAME_47,Blackberry,Černica
+NAME_48,Wool,Vlna
+NAME_49,The Clock Is Fast,Hodiny idú napred
+NAME_50,Night Swimmer,Nočný plavec
+NAME_51,Peppermint,Mäta
+NAME_52,Lost Glove,Stratená rukavica
+NAME_53,Second Helping,Dupľa
+NAME_54,Bell Buoy,Bója so zvonom
+NAME_55,Hay Fever,Senná nádcha
+NAME_56,The Whole Street,Celá ulica
+NAME_57,Spare Key,Náhradný kľúč
+NAME_58,Kite Weather,Počasie na šarkana
+NAME_59,See You Tomorrow,Zajtra sa vidíme

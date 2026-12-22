@@ -145,13 +145,14 @@ static func kind_of(row: Array) -> int:
 	return StarKind.pack(family, colour, second, third)
 
 
-## Kinds that can be bought on an evening, in shop order.
-static func kinds(evening: int) -> Array[int]:
+## Kinds that can be bought on an evening, in shop order. families: only these, if any are given.
+static func kinds(evening: int, families: PackedInt32Array = []) -> Array[int]:
 	var result: Array[int] = []
 	for row: Array in STARS:
 		var from: int = row[5]
-		if from <= evening:
-			result.append(kind_of(row))
+		var kind: int = kind_of(row)
+		if from <= evening and (families.is_empty() or families.has(StarKind.family(kind))):
+			result.append(kind)
 	return result
 
 

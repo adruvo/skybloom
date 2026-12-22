@@ -150,12 +150,12 @@ static func bags_for(design: ShellDesign, wish: Wish, story: Campaign) -> Dictio
 	return result
 
 
-static func _kinds(wish: Wish, evening: int) -> Array[int]:
+static func _kinds(wish: Wish, story: Campaign) -> Array[int]:
 	var result: Array[int] = []
 	if wish.tin != null:
 		result.assign(wish.tin.stars.keys())
 		return result
-	result = Catalogue.kinds(evening)
+	result = Catalogue.kinds(story.evening, story.families)
 	result.sort_custom(
 		func(one: int, other: int) -> bool:
 			return Catalogue.bag_price(one) < Catalogue.bag_price(other)
@@ -175,17 +175,17 @@ static func _tools(evening: int) -> Array[int]:
 static func _starts(wish: Wish, story: Campaign) -> Array[ShellPlan]:
 	var evening: int = story.evening
 	var plain: ShellPlan = ShellPlan.new()
-	plain.kind = _kinds(wish, evening)[0]
+	plain.kind = _kinds(wish, story)[0]
 	plain.casing = _casings(wish, evening)[0]
 	var result: Array[ShellPlan] = []
 	for wanted: WishTrait in wish.traits:
 		if wanted.kind == WishTrait.Kind.COUNT:
-			if wanted.low < wanted.high:
+			if is_inf(wanted.high):
 				# As many as possible: only the largest bowl has the room.
 				var largest: ShellPlan = plain.with(&"casing", _casings(wish, evening)[-1])
 				result.append(largest.with(&"emptied", wish.tin != null))
 				continue
-			result.append(plain.with(&"count", int(wanted.low)))
+			result.append(plain.with(&"count", floori((wanted.low + wanted.high) * 0.5)))
 			return result
 		if wanted.kind == WishTrait.Kind.PETALS:
 			result.append(plain.with(&"petals", int(wanted.low)))
@@ -193,7 +193,7 @@ static func _starts(wish: Wish, story: Campaign) -> Array[ShellPlan]:
 		if wanted.kind == WishTrait.Kind.OPENINGS:
 			return _with_balls(plain, int(wanted.low) - 1, wish, story)
 		if wanted.kind in [WishTrait.Kind.HALVES, WishTrait.Kind.TURNS]:
-			return _in_two(plain, wanted, wish, evening)
+			return _in_two(plain, wanted, wish, story)
 		var shape: int = wanted.shape
 		if wanted.kind == WishTrait.Kind.LIKENESS:
 			shape = wanted.model.shape
@@ -210,7 +210,7 @@ static func _starts(wish: Wish, story: Campaign) -> Array[ShellPlan]:
 			result.append(double.with(&"inner_layer", BenchGeometry.Layer.MIDDLE))
 	for casing: int in _casings(wish, evening):
 		result.append(plain.with(&"casing", casing))
-	return _in_pairs(result, wish, evening) + result
+	return _in_pairs(result, wish, story) + result
 
 
 ## Small shells of every kind the rack has, in the smallest casing with room for them.
@@ -234,16 +234,16 @@ static func _with_balls(
 ## Two colours, one per side or one after the other. Burn decides what is seen last, so every
 ## family of both colours is tried.
 static func _in_two(
-	plain: ShellPlan, wanted: WishTrait, wish: Wish, evening: int
+	plain: ShellPlan, wanted: WishTrait, wish: Wish, story: Campaign
 ) -> Array[ShellPlan]:
 	var result: Array[ShellPlan] = []
 	var is_halved: bool = wanted.kind == WishTrait.Kind.HALVES
-	for one: int in _kinds(wish, evening):
+	for one: int in _kinds(wish, story):
 		if StarKind.colour(one) != wanted.colours[0]:
 			continue
 		if StarKind.second(one) == wanted.colours[1]:
 			result.push_front(plain.with(&"kind", one))
-		for other: int in _kinds(wish, evening):
+		for other: int in _kinds(wish, story):
 			if StarKind.colour(other) == wanted.colours[1]:
 				var both: ShellPlan = plain.with(&"kind", one).with(&"inner", other)
 				result.append(both.with(&"halved" if is_halved else &"mixed", true))
@@ -252,14 +252,14 @@ static func _in_two(
 
 ## The same shells with the two colours the wish needs, or the two that quarrel most.
 ## One change at a time never gets there: half of a pair is worth nothing.
-static func _in_pairs(plans: Array[ShellPlan], wish: Wish, evening: int) -> Array[ShellPlan]:
+static func _in_pairs(plans: Array[ShellPlan], wish: Wish, story: Campaign) -> Array[ShellPlan]:
 	var pair: Array[int] = []
 	for wanted: WishTrait in wish.traits:
 		if wanted.kind == WishTrait.Kind.COLOURS and wanted.colours.size() == 2:
 			for colour: int in wanted.colours:
-				pair.append(_kind_in(colour, wish, evening))
+				pair.append(_kind_in(colour, wish, story))
 		elif wanted.kind == WishTrait.Kind.CONTRAST and pair.is_empty():
-			pair = _far_apart(_kinds(wish, evening))
+			pair = _far_apart(_kinds(wish, story))
 	var result: Array[ShellPlan] = []
 	if pair.size() == 2 and not pair.has(ShellPlan.NOTHING):
 		for plan: ShellPlan in plans:
@@ -272,8 +272,8 @@ static func _in_pairs(plans: Array[ShellPlan], wish: Wish, evening: int) -> Arra
 	return result
 
 
-static func _kind_in(colour: int, wish: Wish, evening: int) -> int:
-	for kind: int in _kinds(wish, evening):
+static func _kind_in(colour: int, wish: Wish, story: Campaign) -> int:
+	for kind: int in _kinds(wish, story):
 		if StarKind.colour(kind) == colour and StarKind.second(kind) == colour:
 			return kind
 	return ShellPlan.NOTHING
@@ -314,9 +314,9 @@ static func _choices(field: StringName, wish: Wish, story: Campaign) -> Array:
 		&"tool":
 			return _tools(evening)
 		&"kind":
-			return _kinds(wish, evening)
+			return _kinds(wish, story)
 		&"inner":
-			return _kinds(wish, evening) + [ShellPlan.NOTHING]
+			return _kinds(wish, story) + [ShellPlan.NOTHING]
 		&"charge":
 			return Array(CHARGES)
 		&"fuse":

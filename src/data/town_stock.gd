@@ -42,6 +42,13 @@ const TABLE: Array[Dictionary] = [
 ]
 
 
+static func ids() -> PackedStringArray:
+	var result: PackedStringArray = PackedStringArray()
+	for row: Dictionary in TABLE:
+		result.append(str(row["id"]))
+	return result
+
+
 static func recipes() -> Array[Recipe]:
 	var result: Array[Recipe] = []
 	for row: Dictionary in TABLE:

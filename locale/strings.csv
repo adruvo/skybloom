@@ -399,3 +399,75 @@ KEEPSAKE_GAUGE_TEXT,From Lene Vane. The ready shell shows its numbers before it 
 PERSON_TORVALD,"Torvald Strand, fisherman","Torvald Strand, rybár"
 PERSON_LENE,"Lene Vane, engineer","Lene Vaneová, inžinierka"
 PERSON_ODA,"Oda Brisk, lighthouse keeper","Oda Brisková, strážkyňa majáka"
+MENU_BAY,Open Bay,Voľná zátoka
+MENU_BAY_NEW,"New: the bay is open. Every part, every place, nobody waiting.","Nové: zátoka je voľná. Všetky zásoby, všetky miesta, nikto nečaká."
+BAY_TITLE,Open Bay,Voľná zátoka
+BAY_THEME,This week the bay would like,Tento týždeň by zátoka chcela
+BAY_THEME_MET,The bay has had its wish this week. A new one comes on Monday.,Zátoka má tento týždeň splnené. Nové želanie príde v pondelok.
+BAY_SHELLS,Shells,Gule
+BAY_NIGHTS,Shows,Predstavenia
+BAY_MAKE,Make a shell,Vyrobiť guľu
+BAY_SEND,Send it up,Odpáliť
+BAY_CHANGE,On the bench,Na stôl
+BAY_RENAME,Another name,Iné meno
+BAY_COPY,Copy its code,Skopírovať kód
+BAY_THROW,Throw away,Vyhodiť
+BAY_THROW_TITLE,Throw this one away?,Naozaj vyhodiť?
+BAY_THROW_TEXT,It will not come back.,Už sa nevráti.
+BAY_PASTE,Use a code from the clipboard,Použiť kód zo schránky
+BAY_COMPOSE,To the board,K nástenke
+BAY_NEW_NIGHT,"A new, empty show","Nové, prázdne predstavenie"
+BAY_OPEN_NIGHT,Hang it on the board,Zavesiť na nástenku
+BAY_WATCH,Watch it,Pozrieť si ho
+BAY_KEEP,Keep this show,Odložiť predstavenie
+BAY_KEPT,Kept. It hangs in the bay with the others.,Odložené. Visí v zátoke pri ostatných.
+BAY_FULL,There is no more room. Something has to go first.,Už nie je miesto. Najprv musí niečo preč.
+BAY_BACK,Back to the bay,Späť do zátoky
+BAY_NO_NIGHTS,"Nothing kept yet. Compose a show, and keep it after it has flown.",Zatiaľ nič odložené. Treba zložiť predstavenie a po odlete si ho odložiť.
+BAY_NIGHT_LINE,"%s, %d seconds, %d shells","%s, %d sekúnd, %d gúľ"
+BAY_WHERE,Launch place,Odkiaľ
+BAY_LENGTH,Length,Dĺžka
+BAY_MORTARS,Mortars,Mažiare
+BAY_SEASON,Season,Ročné obdobie
+BAY_SECONDS,%d seconds,%d sekúnd
+BAY_FROM_STORY,made for %s,vyrobená pre: %s
+BAY_OWN,made for nobody in particular,pre nikoho konkrétneho
+BAY_READY,Put it in the box,Do škatule s ňou
+BAY_IN_THE_BOX,"In the box as ""%s"".","V škatuli pod menom ""%s""."
+BAY_MOVED,And exactly what the bay wished for this week.,"A presne to, čo si zátoka tento týždeň želala."
+BAY_NEAR,Close to what the bay wished for this week.,"Blízko toho, čo si zátoka tento týždeň želala."
+PLACE_PIER,the pier,mólo
+PLACE_BEACH,the beach,pláž
+PLACE_BOAT,the ferry,trajekt
+PLACE_MOLE,the lighthouse mole,mólo pri majáku
+PLACE_CASTLE,the castle ruin,zrúcanina hradu
+PLACE_HILL,the hill,kopec
+SEASON_AUTUMN,autumn,jeseň
+SEASON_WINTER,winter,zima
+SEASON_SPRING,spring,jar
+SEASON_SUMMER,summer,leto
+SHOW_OPEN_TITLE,Your night,Tvoja noc
+SHOW_OPEN_TEXT,Nobody has ordered it and nobody pays for it. The town comes anyway.,Nikto si ju neobjednal a nikto ju neplatí. Mesto príde aj tak.
+CODE_COPIED,The code is in the clipboard. Whoever pastes it in the open bay has it too.,"Kód je v schránke. Kto ho vloží vo voľnej zátoke, má to tiež."
+CODE_GOT_SHELL,"A new shell in the box: ""%s"".","Nová guľa v škatuli: ""%s""."
+CODE_GOT_NIGHT,"A new show: ""%s"".","Nové predstavenie: ""%s""."
+CODE_NOT_ONE,There is no Skybloom code in the clipboard.,V schránke nie je kód zo Skybloomu.
+CODE_DAMAGED,This code is damaged. Perhaps a piece of it is missing.,Tento kód je poškodený. Možno z neho kus chýba.
+CODE_TOO_NEW,This code comes from a newer version of the game.,Tento kód je z novšej verzie hry.
+RESULT_REPLAY,See it from anywhere,Pozrieť si to odkiaľkoľvek
+REPLAY_PAUSE,Pause,Zastaviť
+REPLAY_PLAY,Go on,Pokračovať
+REPLAY_SPEED,Speed: %s,Rýchlosť: %s
+REPLAY_HIDE,Only the picture,Len obraz
+REPLAY_PHOTO,Take a photo,Odfotiť
+REPLAY_LONG,Long exposure,Dlhá expozícia
+REPLAY_LONG_RUNS,The shutter is open. Hold still.,Uzávierka je otvorená. Nehýbať sa.
+REPLAY_SAVED,"Saved in your pictures, folder Skybloom: %s","Uložené v obrázkoch, priečinok Skybloom: %s"
+REPLAY_FAILED,The photo could not be saved.,Fotku sa nepodarilo uložiť.
+REPLAY_BACK,Leave,Odísť
+HINT_FLY,Move,Pohyb
+HINT_LOOK,Look round,Obzerať sa
+HINT_SEEK,Turn time,Posúvať čas
+HINT_ZOOM,Closer,Priblížiť
+HINT_RISE,Up and down,Hore a dolu
+ENDING_BAY,The bay is yours now. You will find it in the menu.,Zátoka je teraz tvoja. Nájdeš ju v menu.

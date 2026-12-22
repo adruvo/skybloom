@@ -37,14 +37,14 @@ func test_the_story_runs_to_its_end_and_survives_every_reload() -> void:
 		assert_str(JSON.stringify(story.to_dict())).is_equal(JSON.stringify(before))
 		if not seen.has(story.phase):
 			seen.append(story.phase)
-		if story.is_finished():
+		if story.phase == Campaign.Phase.CREDITS:
 			break
 		_play(story)
 	assert_int(story.phase).is_equal(Campaign.Phase.CREDITS)
 	assert_int(story.recipes.size()).is_equal(Wishes.ids().size())
 	assert_int(story.verdicts.size()).is_equal(Wishes.ids().size())
 	assert_int(story.shows.size()).is_equal(Shows.TABLE.size())
-	assert_int(story.keepsakes().size()).is_equal(Keepsakes.TABLE.size())
+	assert_int(Keepsakes.owned(story.verdicts).size()).is_equal(Keepsakes.TABLE.size())
 	assert_array(seen).contains_exactly_in_any_order(range(Campaign.Phase.size()).filter(_is_saved))
 
 
@@ -237,7 +237,9 @@ func test_keepsakes_help_once_they_are_there() -> void:
 	story.verdicts["CASIMIR_HAND"] = Verdict.new()
 	assert_int(Till.price(story, Till.Shelf.STARS, red)).is_less(full)
 	assert_int(_reloaded(story).bench.sheets).is_equal(2)
-	assert_array(Array(story.keepsakes())).contains_exactly(["PRICE_BOOK", "ILSES_BRUSH"])
+	assert_array(Array(Keepsakes.owned(story.verdicts))).contains_exactly(
+		["PRICE_BOOK", "ILSES_BRUSH"]
+	)
 	assert_str(Keepsakes.left_by("HOLM_WALL")).is_equal("WALL_STONE")
 	assert_str(Keepsakes.left_by("MARTA_OVEN")).is_empty()
 

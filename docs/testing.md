@@ -140,7 +140,7 @@ The pictures are for looking at: nothing clipped or overlapping at 1280x800, foc
 hints match the device. `python tools/contact_sheet.py out/sheet.png 5 510 out/autoplay/*.png`
 puts them on one sheet (needs Pillow).
 
-`-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`, `rooms`,
+`-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`, `rooms`, `splash` (writes the picture of the first seconds to assets/icon),
 `boards`, `freebay`, `replay`, `demo`, `seasons`, `scales`, `people` and `sequence:FAMILY` photograph one part of
 the look, the last one as a row of moments. `rooms:sk`, `boards:sk` and `scales:sk` do it in Slovak.
 

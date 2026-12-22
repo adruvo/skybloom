@@ -77,6 +77,21 @@ def lamp_post(part, at, high=3.4):
     part.lathe([(0.24, 0), (0.13, 0.14), (0.04, 0.2), (0.03, 0.3), (0, 0.32)], (x, y, z + high), "iron", 6)
 
 
+def paper_lantern(part, at, wide=0.13, high=0.27):
+    """A round paper lantern that hangs from at: paper over thin hoops, a dark ring at both ends."""
+    x, y, z = at
+    rings = 12
+    outline = [(wide * 0.36, -high)]
+    for ring in range(1, rings * 2):
+        t = ring / (rings * 2)
+        hoop = 1.0 if ring % 2 == 0 else 0.965
+        outline.append((wide * (0.36 + 0.64 * math.sin(math.pi * t) ** 0.7) * hoop, -high * (1 - t)))
+    outline.append((wide * 0.36, 0))
+    part.lathe(outline, (x, y, z - 0.03), "paper_lamp", 22)
+    for end in (-high - 0.012, -0.012):
+        part.lathe([(0, 0), (wide * 0.4, 0), (wide * 0.4, 0.024), (0, 0.024)], (x, y, z - 0.03 + end), "iron", 14)
+
+
 def string_of_lights(part, start, end, count):
     points = []
     for step in range(count * 2 + 1):
@@ -85,8 +100,7 @@ def string_of_lights(part, start, end, count):
         points.append(tuple(a + (b - a) * t - (sag if i == 2 else 0) for i, (a, b) in enumerate(zip(start, end))))
     part.tube(points, 0.012, "rope", 5)
     for index in range(1, len(points), 2):
-        x, y, z = points[index]
-        part.lathe([(0, -0.3), (0.05, -0.29), (0.1, -0.2), (0.1, -0.12), (0.05, -0.03), (0, -0.02)], (x, y, z), "paper_lamp", 10)
+        paper_lantern(part, points[index])
 
 
 def tube_rack(part, at):

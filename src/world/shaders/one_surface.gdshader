@@ -48,7 +48,8 @@ void fragment() {
 	METALLIC = layer == IRON ? 0.8 : 0.0;
 	float glow = COLOR.a;
 	ALBEDO = COLOR.rgb * (plain ? vec3(1.0) : painted) * (glow > 0.0 ? 0.3 : 1.0);
-	EMISSION = COLOR.rgb * glow;
+	// A lamp is brightest where one looks through it straight, so round paper looks round.
+	EMISSION = COLOR.rgb * glow * mix(0.3, 1.0, smoothstep(0.1, 0.95, abs(dot(NORMAL, VIEW))));
 	if (snow > 0.0 && glow == 0.0) {
 		float drift = smoothstep(DRIFTS.x, DRIFTS.y, texture(colours, vec3(place.xz * 0.13, GROUND)).g);
 		float lies = smoothstep(0.3, 0.7, up + (drift - 0.5) * 0.4 - (1.0 - snow) * 0.4);

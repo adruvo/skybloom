@@ -1,12 +1,11 @@
 extends SceneTree
-## Draws the app icon and the start picture in code and writes them to assets/icon.
+## Draws the app icon in code and writes it to assets/icon.
 ## The picture itself is tools/icon_art.gd. Needs a real window: tools\build_icon.cmd
 
 const ART: String = "res://tools/icon_art.gd"
 const OUT: String = "res://assets/icon"
 const SIDE: int = 1536
 const ICON: int = 512
-const SPLASH: int = 768
 ## Corner of the icon as a share of its side.
 const CORNER: float = 0.2
 
@@ -35,8 +34,7 @@ func _process(_delta: float) -> bool:
 	picture.convert(Image.FORMAT_RGBA8)
 	_round(picture)
 	_save(picture, ICON, "icon")
-	_save(picture, SPLASH, "splash")
-	print("Icons written to %s" % OUT)
+	print("Icon written to %s" % OUT)
 	return true
 
 

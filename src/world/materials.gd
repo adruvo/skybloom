@@ -144,7 +144,7 @@ const TABLE: Dictionary[String, Array] = {
 	"window_lit": [NO_TEXTURE, Color(1.0, 0.66, 0.3), 1.0, 0.0, 1.9],
 	"window_dark": [NO_TEXTURE, Color(0.05, 0.08, 0.1), 1.0, 0.0, 0.0],
 	"lamp": [NO_TEXTURE, Color(1.0, 0.68, 0.32), 1.0, 0.0, 7.0],
-	"paper_lamp": [NO_TEXTURE, Color(1.0, 0.56, 0.26), 1.0, 0.0, 3.2],
+	"paper_lamp": [NO_TEXTURE, Color(1.0, 0.5, 0.2), 1.0, 0.0, 1.5],
 	"chosen": [NO_TEXTURE, Color(1.0, 0.7, 0.32, 0.42), 1.0, 0.0, 1.1],
 	"chosen_bead": [NO_TEXTURE, Color(1.0, 0.62, 0.24), 1.0, 0.0, 1.6],
 	"beacon": [NO_TEXTURE, Color(1.0, 0.9, 0.7), 1.0, 0.0, 12.0],

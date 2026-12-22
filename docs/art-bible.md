@@ -52,7 +52,7 @@ Colours are as authored in the files (sRGB hex unless marked linear). Shader uni
 | Workshop lamp | Color(1.0, 0.76, 0.5) ~ `#FFC280` | `workshop.gd` `LAMP_COLOUR` |
 | Moon rim through the hatch | Color(0.5, 0.72, 0.95) | `workshop.gd` `MOON_COLOUR` |
 | Lit windows | (1.0, 0.66, 0.3), emission 1.9 | `materials.gd` `window_lit` |
-| Paper lanterns | (1.0, 0.56, 0.26), emission 3.2 | `materials.gd` `paper_lamp` |
+| Paper lanterns | (1.0, 0.5, 0.2), emission 1.5, a third of it at the edge | `materials.gd` `paper_lamp` |
 | Lamp glass | (1.0, 0.68, 0.32), emission 7.0 | `materials.gd` `lamp` |
 | Lighthouse beacon | (1.0, 0.9, 0.7), emission 12.0 | `materials.gd` `beacon` |
 | Bench wood | `bench` texture, tint (0.62, 0.62, 0.66) | `materials.gd` |

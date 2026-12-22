@@ -4,17 +4,19 @@ extends Node
 ##   bench      the bench from the first star to the fuse, first and last evening
 ##   rooms      workshop and store, first and last       scales    interface at 100 and 150 percent
 ##   boards     programme board and launch place of every show
+##   splash     the picture of the first seconds, written to assets/icon
 ##   ending     slips on the nail, a second try, the last morning and the end
 
 ## The commission with the longest slip: a photo lies next to the words.
 const PHOTO_EVENING: int = 12
 const OUT: String = "res://out/lab"
+const SPLASH: String = "res://assets/icon/splash.png"
 
 var language: String = "en"
 
 
 func has(lab: String) -> bool:
-	return lab in ["bench", "rooms", "scales", "boards", "ending"]
+	return lab in ["bench", "rooms", "scales", "boards", "ending", "splash"]
 
 
 func run(lab: String) -> void:
@@ -29,6 +31,8 @@ func run(lab: String) -> void:
 			await _boards()
 		"ending":
 			await _ending()
+		"splash":
+			await _splash()
 
 
 ## The bench on the first evening while the bowl fills, and on the last ones with full shelves.
@@ -98,6 +102,24 @@ func _make_comfortable(room: Game) -> void:
 	for comfort: int in Goods.TABLE.size():
 		room.campaign.goods.append(Goods.name_of(comfort))
 	room.world.workshop.furnishing.show_story(room.campaign)
+
+
+## The menu with nothing but its title, so that the game seems to be there at once.
+func _splash() -> void:
+	Settings.data.light_notice_seen = true
+	Save.data = SaveMigrations.defaults()
+	var scene: PackedScene = load("res://src/ui/main_menu/main_menu.tscn")
+	var menu: Control = scene.instantiate()
+	add_child(menu)
+	var footer: CanvasItem = menu.find_child("Footer")
+	footer.modulate.a = 0.0
+	for part: CanvasItem in menu.find_child("Column").get_children():
+		part.modulate.a = 1.0 if part.name == &"Title" else 0.0
+	await get_tree().create_timer(1.0).timeout
+	await RenderingServer.frame_post_draw
+	var picture: Image = get_viewport().get_texture().get_image()
+	picture.convert(Image.FORMAT_RGB8)
+	picture.save_png(ProjectSettings.globalize_path(SPLASH))
 
 
 ## The programme board and the bay of every launch place, with a composed show.

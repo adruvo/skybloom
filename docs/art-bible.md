@@ -185,7 +185,8 @@ Anti-aliasing: SMAA, FXAA at Low; MSAA 2x in 3D only at High (`bay.gd` `set_qual
   at the glow factor.
 - Textures are 1024 px tiling maps painted by `art/textures/build_textures.py` from value noise
   (wood boards with knots, plaster, shingles, stone in running bond, metal, paper, felted cloth,
-  hair, ground). Set: bench, boards, brass, cloth, dark oak, deck, ground, hair, iron, kraft,
+  hair, ground), all with their smaller copies (mipmaps): without them cloth a metre off shows
+  waves that are not there, and a test keeps it so. Set: bench, boards, brass, cloth, dark oak, deck, ground, hair, iron, kraft,
   oak, paper, plaster, shingles, slate, stone, whitewash.
 - The town is one material (`src/world/shaders/one_surface.gdshader`, `OneSurface`): textures
   in arrays, layer, tint and glow written into vertices at import. Snow lies on what faces up
@@ -309,6 +310,13 @@ shadow 2 px down.
   sheets with a darker bottom edge and a dropped shadow, brown ink, red-brown names and focus
   (notebook, speech box, wish slip, verdict, ready card, programme sheet on a cork board in an
   oak frame, `src/show/cork_board.gd`).
+- The open bay (`src/bay/`): the cork board of the programme sheet stands at the left half of the
+  pier, every shell on it a small photograph with a pin; the picked one goes up in the free half of
+  the sky. The theme of the week is a slip bottom right, what just happened a second slip above it.
+- The replay (`src/replay/`) has one low night panel: a line of time with a mark for every shell in its
+  colour, then the buttons with their keys. One press takes it away and leaves only the picture.
+  A long exposure is the brightest light of every point over 2.6 seconds at an aperture of 0.36, so
+  lamps do not burn out and stars draw lines.
 - Buttons (`theme_builder.gd`): normal raised teal, hover lighter with bright outline, pressed
   amber. Primary: amber fill with dark text, white focus ring. Plain menu buttons: no box, a
   5 px amber bar on the left and a 14 % amber wash when hovered or focused. Paper buttons:

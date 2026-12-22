@@ -45,7 +45,7 @@ void fragment() {
 	if (paper.a > 0.5) {
 		float fire = 1e5;
 		if (burnt > 0.0) {
-			vec2 corner = paper_size - at;
+			vec2 corner = vec2(paper_size.x - at.x, at.y);
 			fire = length(corner * vec2(1.0, 1.25)) - burnt * 420.0 - (grain - 0.5) * 95.0;
 		}
 		if (singed > 0.0) {

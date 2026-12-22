@@ -1,7 +1,7 @@
 # Plan
 
 What is open up to 1.0. Something that is not finished is not in the build.
-All four seasons with their ending are in the build: 76 commissions, 12 shows, every casing up to
+All four seasons with their ending are in the build: 78 commissions, 12 shows, every casing up to
 12 inch, shells in shells, seven mortars and shows of 120 seconds.
 
 ## Open for 1.0

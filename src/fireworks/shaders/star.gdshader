@@ -12,11 +12,19 @@ global uniform float sky_time;
 // 1 normal, 0 photosensitivity mode: no strobe, soft break flash.
 global uniform float flash_limit;
 
-// True in the buffer of a crowded sky: one layer of sparks instead of two.
-uniform bool crowded = false;
+// 0 a few shells, 1 a sky full of them. Then everything that nobody can tell apart any more
+// gives way: the second layer of sparks, the outer glow of the heads, long tails of faint stars.
+uniform float crowd = 0.0;
 
 const float SMALLEST_PIXELS = 1.25;
 const float HEAD_REACH = 2.6;
+// Share of the reach that is still drawn in a full sky.
+const float CROWD_REACH = 0.6;
+// Stars weaker than this keep only so many seconds of their tail in a full sky, and all tails
+// so much of their width.
+const float FAINT = 0.45;
+const float CROWD_TAIL = 0.28;
+const float CROWD_WIDTH = 0.8;
 // The waves smear the mirror anyway, so only the stars that lead leave a tail in the water.
 const float MIRROR_TAIL_FROM = 0.5;
 // Glowing charcoal and metal: what every star leaves behind, whatever its own colour.
@@ -85,7 +93,11 @@ void vertex() {
 	} else {
 		bool is_head = VERTEX.z > 0.5;
 		float newest = min(age, end);
-		float back = is_head ? 0.0 : shape.x * pow(VERTEX.y, 1.4);
+		float reach_back = shape.x;
+		if (strength < FAINT) {
+			reach_back = mix(shape.x, min(shape.x, CROWD_TAIL), crowd);
+		}
+		float back = is_head ? 0.0 : reach_back * pow(VERTEX.y, 1.4);
 		float t = max(newest - back, ignite);
 		float grain_age = age - t;
 		vec3 place = shed_grain(origin, velocity, drag, t, grain_age, fall);
@@ -96,7 +108,7 @@ void vertex() {
 			float size = shape.y * (family == FLASH ? strength : 0.6 + 0.4 * min(strength, 1.0));
 			float radius = max(size * HEAD_REACH, pixel * 3.0);
 			head_level = level * pow(size * HEAD_REACH / radius, 2.0);
-			seen.xy += VERTEX.xy * radius;
+			seen.xy += VERTEX.xy * radius * mix(1.0, CROWD_REACH, crowd);
 			across = VERTEX.xy;
 			trail = vec4(0.0, 0.0, -1.0, radius);
 		} else {
@@ -105,7 +117,7 @@ void vertex() {
 			vec3 side = cross(along, seen);
 			side = dot(side, side) > 1e-8 ? normalize(side) : vec3(1.0, 0.0, 0.0);
 			// The burning streak tapers to a thread; sparks need room to scatter.
-			float wide = grains.w * (0.5 + 0.65 * smoothstep(0.0, shape.x, grain_age));
+			float wide = grains.w * mix(1.0, CROWD_WIDTH, crowd) * (0.5 + 0.65 * smoothstep(0.0, shape.x, grain_age));
 			float half_width = max(wide, pixel * SMALLEST_PIXELS);
 			head_level = wide / half_width;
 			seen += side * VERTEX.x * half_width;
@@ -154,7 +166,7 @@ float strobe_level(float hz) {
 	float beat = fract(life.z * hz * (0.75 + 0.5 * seed) + seed * 7.0);
 	float hard = smoothstep(0.0, 0.05, beat) * (1.0 - smoothstep(0.16, 0.26, beat));
 	// Hundreds of blinking stars over each other are one big flash; in a full sky they glimmer.
-	hard = crowded ? 0.22 + 0.4 * hard : hard;
+	hard = mix(hard, 0.22 + 0.4 * hard, crowd);
 	return mix(0.28, hard, flash_limit);
 }
 
@@ -179,10 +191,12 @@ float flicker(float t) {
 vec3 head() {
 	float d = dot(across, across);
 	float edge = max(1.0 - d, 0.0);
+	float drawn = mix(1.0, CROWD_REACH, crowd);
+	d *= drawn * drawn;
 	if (family == FLASH) {
 		vec3 burst = mix(vec3(1.0, 0.93, 0.80), colour_a, 0.35);
 		vec3 light = burst * (3.0 * exp(-d * 60.0) + 0.55 * exp(-d * 9.0) + 0.10 * edge) * edge;
-		return light * shape.z * head_level * life.w * mix(0.012, crowded ? CROWD_FLASH : 1.0, flash_limit);
+		return light * shape.z * head_level * life.w * mix(0.012, mix(1.0, CROWD_FLASH, crowd), flash_limit);
 	}
 	float core = exp(-d * 85.0);
 	float corona = exp(-d * 22.0);
@@ -190,17 +204,17 @@ vec3 head() {
 	vec3 colour = stage_colour(life.z);
 	float along = (life.z - life.x) / (life.y - life.x);
 	// White hot when it lights, its own colour for most of its life, ember red at the end.
-	float hot = mix((crowded ? 0.4 : 0.70) * flash_limit, 0.12, smoothstep(0.0, 0.3, along));
+	float hot = mix(mix(0.70, 0.4, crowd) * flash_limit, 0.12, smoothstep(0.0, 0.3, along));
 	colour = mix(colour, colour * vec3(1.0, 0.55, 0.32), smoothstep(0.72, 1.0, along) * 0.8);
 	vec3 light = mix(colour, vec3(1.0, 0.97, 0.90), hot) * core * 4.2;
 	light += colour * (corona * 0.8 + halo * 0.05);
-	float start = crowded ? 0.35 + 0.6 * smoothstep(0.0, CROWD_RISE, life.z - life.x) : 1.5;
+	float start = mix(1.5, 0.35 + 0.6 * smoothstep(0.0, CROWD_RISE, life.z - life.x), crowd);
 	light *= flicker(life.z) * mix(mix(0.75, start, flash_limit), 0.75, smoothstep(0.0, 0.7, along));
 	if (family == CRACKLE_BIT) {
 		light *= mix(0.12, 1.0, flash_limit);
 	}
 	// Calm: many heads crossing one place blink there, however steady each of them is.
-	light *= mix(CALM_HEAD, crowded ? CROWD_HEAD : 1.0, flash_limit);
+	light *= mix(CALM_HEAD, mix(1.0, CROWD_HEAD, crowd), flash_limit);
 	return light * edge * shape.z * head_level * life.w;
 }
 
@@ -216,11 +230,10 @@ vec3 tail() {
 	vec3 light = burning * shape.w * profile * (0.03 * fresh + 0.55 * pow(fresh, 7.0));
 	if (grains.x > 0.0) {
 		float sum = grain_light(grains.x, 1.0);
-		if (crowded) {
-			sum *= 1.6;
-		} else {
-			sum += grain_light(grains.x * 0.61, 2.0);
+		if (crowd < 1.0) {
+			sum += grain_light(grains.x * 0.61, 2.0) * (1.0 - crowd);
 		}
+		sum *= mix(1.0, 1.6, crowd);
 		float cold = clamp(trail.y / (grains.z * 2.0), 0.0, 1.0);
 		vec3 grain = mix(mix(colour, HOT_GRAIN, 0.22), mix(colour, vec3(1.0), 0.12) * COLD_GRAIN, cold);
 		light += grain * sum * smoothstep(0.0, 0.25, fresh) * 1.35;

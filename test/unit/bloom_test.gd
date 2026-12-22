@@ -101,6 +101,23 @@ func test_light_rises_with_the_burst_and_ends() -> void:
 	)
 
 
+func test_the_sky_fills_with_the_shells_that_burn_and_empties_again() -> void:
+	var sky: FireworkSky = auto_free(FireworkSky.new())
+	add_child(sky)
+	sky.keep_flights = true
+	var bloom: Bloom = BloomBuilder.build(
+		Shells.design(Shells.plan(Shells.kind(StarFamilies.Id.PEONY)))
+	)
+	for index: int in int(FireworkSky.FULL):
+		sky.launch(bloom, Vector3.ZERO, 0.1 * float(index))
+	sky.time = bloom.burst_at + 0.05
+	assert_float(sky.crowding()).is_equal(0.0)
+	sky.time = bloom.burst_at + 0.1 * FireworkSky.FULL
+	assert_float(sky.crowding()).is_equal(1.0)
+	sky.time = bloom.burst_at + 60.0
+	assert_float(sky.crowding()).is_equal(0.0)
+
+
 ## Cards and notebook show a shell at one moment; a ghost is dark when a peony is brightest.
 func test_the_picture_of_every_family_has_light() -> void:
 	for family: int in StarFamilies.TABLE.size():

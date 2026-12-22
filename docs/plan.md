@@ -30,17 +30,18 @@ points of light at once, whole bay with its mirror.
 
 | | Budget | Milestone 1 | Now |
 |---|---|---|---|
-| CPU, render setup | 1 ms together with script | 1.2 to 1.5 ms | 0.5 to 0.6 ms |
-| CPU, script | | 0.3 ms | 0.35 ms |
-| Draw calls | | 1323 | 172 |
-| GPU, average | 6 ms | 6.2 to 6.4 ms | open |
-| GPU, fullest moment held still | 6 ms | 7.6 ms | open |
+| CPU, render setup | 1 ms together with script | 1.2 to 1.5 ms | 0.55 ms |
+| CPU, script | | 0.3 ms | 0.40 ms |
+| Draw calls | | 1323 | 228 |
+| GPU, average | 6 ms | 6.2 to 6.4 ms | 5.0 to 5.2 ms |
+| GPU, fullest moment held still | 6 ms | 7.6 ms | 5.6 to 5.9 ms |
 
-- The town is one material now (`OneSurface`), the moon has one shadow map for the near 60 m.
-- The GPU got less to do (one layer of sparks in a crowded sky, no tails of faint stars in the
-  mirror, fewer draws), but the numbers of milestone 1 come from an idle card and the new ones do
-  not exist on one yet: another program used the card during every run. In runs taken turn by turn
-  with milestone 1 the finale was faster, never proven under 6 ms.
+- Two of three runs. Another program used the card and the processor in between; in the third run
+  it did so all the time, and that one says 5.6 and 6.5 ms and 1.4 ms on the CPU. On a card that
+  has to share, the fullest second of the biggest finale can be over the budget.
+- What it took: the town is one material (`OneSurface`), the moon has one shadow map for the near
+  60 m, and the fuller the sky is (`FireworkSky.crowding`), the less is drawn that nobody can
+  tell apart: one layer of sparks, short tails for faint stars, no outer glow.
 - Medium quality on Steam Deck class hardware is not measured.
 
 ### Flashes
@@ -49,8 +50,8 @@ in photosensitivity mode no place at all with more than 3.
 
 | | Finale of the bench | End of the first show |
 |---|---|---|
-| Photosensitivity mode | nowhere more than 2 | nowhere more than 3 |
-| Normal light | 2.3 percent, up to 7 | 2.2 percent, up to 6 |
+| Photosensitivity mode | nowhere more than 2 | nowhere more than 2 |
+| Normal light | 1.9 percent, up to 6 | 1.9 percent, up to 7 |
 
 In a crowded sky strobes glimmer instead of blinking and breaks rise in a third of a second. The
 check is our own measurement, not a certified test (for example Harding), which is open for 1.0.

@@ -15,10 +15,13 @@ const SMOKE_SHADER: Shader = preload("res://src/fireworks/shaders/smoke.gdshader
 const HALO_SHADER: Shader = preload("res://src/fireworks/shaders/halo.gdshader")
 const TIME_UNIFORM: StringName = &"sky_time"
 const LIGHTS: int = 8
-const SEGMENTS: Array[int] = [7, 11, 16]
-const CROWD_SEGMENTS: Array[int] = [5, 6, 7]
+const SEGMENTS: Array[int] = [7, 8, 10]
+const CROWD_SEGMENTS: Array[int] = [4, 5, 5]
 ## From this many shells on, tails are drawn with fewer pieces: nobody can tell any more.
 const CROWD: int = 16
+## So many shells burning at one moment begin to fill the sky, and so many fill it.
+const FILLING: float = 7.0
+const FULL: float = 16.0
 const HALO_REACH: float = 2.6
 const POINTS: Array[float] = [0.35, 0.7, 1.0]
 ## Points of light that may burn at once. Laid stars are always drawn, only what BloomBuffer
@@ -42,6 +45,7 @@ var _stars: ShellPool
 var _crowd_stars: ShellPool
 var _smoke: ShellPool
 var _halos: MultiMeshInstance3D
+var _star_material: ShaderMaterial
 var _smoke_material: ShaderMaterial
 var _halo_material: ShaderMaterial
 var _flights: Array[Flight] = []
@@ -50,16 +54,14 @@ var _total: float = 0.0
 
 
 func _init() -> void:
-	var star_material: ShaderMaterial = _material(STAR_SHADER, 2)
-	var crowd_material: ShaderMaterial = _material(STAR_SHADER, 2)
-	crowd_material.set_shader_parameter(&"crowded", true)
+	_star_material = _material(STAR_SHADER, 2)
 	_smoke_material = _material(SMOKE_SHADER, 0)
 	_halo_material = _material(HALO_SHADER, 1)
 	_smoke_material.set_shader_parameter(&"noise", _cloud_noise())
 	var quad: QuadMesh = QuadMesh.new()
 	quad.size = Vector2(2.0, 2.0)
-	_stars = ShellPool.new(null, star_material, SKY_LAYER, BloomBuffer.STRIDE)
-	_crowd_stars = ShellPool.new(null, crowd_material, SKY_LAYER, BloomBuffer.STRIDE)
+	_stars = ShellPool.new(null, _star_material, SKY_LAYER, BloomBuffer.STRIDE)
+	_crowd_stars = ShellPool.new(null, _star_material, SKY_LAYER, BloomBuffer.STRIDE)
 	_smoke = ShellPool.new(quad, _smoke_material, SMOKE_LAYER, SmokePuffs.STRIDE)
 	_halos = _make_halos(quad)
 	for node: Node3D in [_smoke, _halos, _stars, _crowd_stars]:
@@ -149,6 +151,7 @@ func set_time(value: float) -> void:
 			_let_go(flight)
 			if time > flight.ends_at():
 				_flights.remove_at(index)
+	_star_material.set_shader_parameter(&"crowd", crowding())
 	for pool: ShellPool in [_stars, _crowd_stars, _smoke]:
 		pool.upload()
 	_measure()
@@ -184,6 +187,15 @@ func _let_hear(flight: Flight, before: float) -> void:
 		if at > before and at <= time:
 			var from_mortar: bool = noise.kind == ShellSound.Kind.LIFT
 			heard.emit(noise, flight.mortar if from_mortar else flight.burst_place())
+
+
+## 0 for a few shells, 1 for a sky full of them.
+func crowding() -> float:
+	var burning: int = 0
+	for flight: Flight in _flights:
+		if time >= flight.burst_time() and time <= flight.stars_end_at():
+			burning += 1
+	return smoothstep(FILLING, FULL, float(burning))
 
 
 ## Adds up the light and picks the brightest bursts. Only those light smoke and air.

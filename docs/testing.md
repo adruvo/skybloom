@@ -144,8 +144,8 @@ puts them on one sheet (needs Pillow).
 
 `tools\bench.cmd` plays the finale of the design document: sixty big shells within five
 seconds over the whole bay with mirror, lights and glow. It prints GPU and CPU time per frame,
-then holds 21 moments of it still for a second each. The fastest tenth of those frames says what
-the picture costs when another program uses the card too ("card to itself").
+then holds 21 moments of it still, in five rounds. The fastest tenth of the frames of a moment says
+what the picture costs when another program uses the card too ("card to itself").
 Results are kept in [plan.md](plan.md).
 
 ## Flashes

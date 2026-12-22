@@ -5,8 +5,10 @@ extends Node
 ##
 ## First the finale plays once; that run gives the CPU times and what the card really needed.
 ## A bloom is a function of time, so afterwards MOMENTS moments of the same finale are held
-## still, each for HOLD frames. The fastest tenth of those frames says what the picture costs
-## when no other program uses the card in between. On an idle card both say the same.
+## still, each for HOLD frames, and that ROUNDS times over. The fastest tenth of the frames of a
+## moment says what the picture costs when no other program uses the card in between; the
+## rounds lie seconds apart, so a program that is busy for a while spoils only one of them.
+## On an idle card both say the same.
 ##
 ## Run: tools\bench.cmd [parts to leave out]          (or: godot --path . -- --bench)
 
@@ -15,7 +17,8 @@ const UNTIL: float = 17.0
 const STEP: float = 1.0 / 60.0
 const WARMUP: int = 40
 const MOMENTS: int = 21
-const HOLD: int = 60
+const HOLD: int = 20
+const ROUNDS: int = 5
 ## Frames until the times of a new moment arrive from the card.
 const SETTLE: int = 6
 const FASTEST: float = 0.1
@@ -60,7 +63,7 @@ func _process(_delta: float) -> void:
 	_frame += 1
 	var is_held: bool = _time > UNTIL
 	@warning_ignore("integer_division")
-	var moment: int = _held_cpu.size() / HOLD
+	var moment: int = _held_cpu.size() / HOLD % MOMENTS
 	var begin: int = Time.get_ticks_usec()
 	_bay.set_time(moment_time(moment) if is_held else _time)
 	var spent: float = float(Time.get_ticks_usec() - begin) / 1000.0
@@ -91,7 +94,7 @@ func _hold(moment: int, gpu: float, cpu: float) -> void:
 	if _held_cpu.size() % HOLD >= SETTLE:
 		_held[moment].append(gpu)
 	_held_cpu.append(cpu)
-	if _held_cpu.size() >= HOLD * MOMENTS:
+	if _held_cpu.size() >= HOLD * MOMENTS * ROUNDS:
 		_report()
 		get_tree().quit()
 

@@ -40,7 +40,8 @@ var _extras: Array[Node3D] = []
 var _chosen: int = -1
 var _aim: float = 0.0
 var _crate: MeshInstance3D
-var _taken: int = 0
+## What was taken since the door opened, and which good each of them is.
+var _taken: Dictionary[Node3D, int] = {}
 var _tag: MeshInstance3D
 var _amber: StandardMaterial3D = StandardMaterial3D.new()
 var _front: OmniLight3D
@@ -80,8 +81,9 @@ func _init(room: Workshop) -> void:
 ## Puts the goods of an evening on the boards. Every one has a ticket with its price, and what
 ## came today has an amber one; whatever has no ticket is not for sale to a fireworks maker.
 func stock_up(plan: StorePlan, others: Array[StoreGood], prices: PackedInt32Array) -> void:
-	for piece: Node3D in _goods + _extras:
+	for piece: Node3D in _goods + _extras + _taken.keys():
 		piece.queue_free()
+	_taken.clear()
 	_goods.clear()
 	_extras.clear()
 	_rest.clear()
@@ -148,9 +150,9 @@ func take(index: int) -> void:
 	add_child(piece)
 	piece.transform = _goods[index].transform
 	var spot: Vector3 = Vector3(
-		(float(_taken % 4) - 1.5) * 0.085, 0.06, (float(_taken / 4 % 2) - 0.5) * 0.1
+		(float(_taken.size() % 4) - 1.5) * 0.085, 0.06, (float(_taken.size() / 4 % 2) - 0.5) * 0.1
 	)
-	_taken += 1
+	_taken[piece] = index
 	boy.feel(Verdict.Mood.HAPPY)
 	var tween: Tween = piece.create_tween().set_trans(Tween.TRANS_SINE)
 	var seconds: float = 0.01 if Juice.reduced_motion else FLY_SECONDS
@@ -169,9 +171,15 @@ func sell_out(index: int) -> void:
 ## It is on the shelf again.
 func put_back(index: int) -> void:
 	_goods[index].visible = true
-	if _crate.get_child_count() > 0:
-		_crate.get_child(_crate.get_child_count() - 1).queue_free()
-		_taken = maxi(_taken - 1, 0)
+	var piece: Node3D = _taken.find_key(index)
+	if piece != null:
+		_taken.erase(piece)
+		piece.queue_free()
+
+
+## How many things lie in the crate, or are on their way into it.
+func in_crate() -> int:
+	return _taken.size()
 
 
 func good(index: int) -> Node3D:

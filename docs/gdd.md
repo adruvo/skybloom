@@ -136,6 +136,13 @@ actually feels, shown live as one curve of excitement:
   three times as large, because a full sky is what the town came for,
 - a full sky counts: at least 36 shells bursting in the last ten seconds.
 
+The board never refuses in silence. What does not fit where the hand is, is faded and crossed out
+before the click, and a click says why at the place: "Too loud for the first minute.", "This mortar
+is still loading." The quiet part of a night lies in another light. A passage can be repeated: drag
+over the curve, or press the key at its beginning and at its end, then lay it as often as there is
+room; it goes up whole or not at all. The photographs can be sifted by colour, sound, length, size
+and figure, all at once.
+
 Two ways to run it: sit with the crowd and watch, or stand at the board and fire by hand on the
 beat for a bonus. An optional show can be left out; the week goes on. After it
 the night can be seen again from anywhere, see [Replay](#replay).

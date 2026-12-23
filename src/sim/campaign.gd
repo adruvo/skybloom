@@ -219,6 +219,7 @@ func show_recipes() -> Array[Recipe]:
 	var loudest: float = Shows.loudest(night)
 	var softest: float = Shows.softest(night)
 	var result: Array[Recipe] = []
+	ShellMeasure.all(recipes + _town)
 	for recipe: Recipe in recipes + _town:
 		var loudness: float = recipe.traits().loudness
 		if loudness <= loudest and loudness >= softest:
@@ -405,8 +406,9 @@ func new_programme() -> ShowProgramme:
 	result.mortars += roundi(helped_by(Keepsakes.Effect.MORTAR))
 	result.mortars += int(has(Goods.Id.SIXTH_MORTAR)) + int(has(Goods.Id.SEVENTH_MORTAR))
 	result.mortars = mini(result.mortars, Shows.MOST_MORTARS)
-	# Measuring every shell takes seconds, and after the result nobody lays anything any more.
+	# Measuring every shell takes time, and after the result nobody lays anything any more.
 	if result.has_quiet_part() and phase <= Phase.SHOW_RESULT:
+		ShellMeasure.all(show_recipes())
 		for recipe: Recipe in show_recipes():
 			result.loudness.append(recipe.traits().loudness)
 	result.reload -= helped_by(Keepsakes.Effect.FASTER_RELOAD)

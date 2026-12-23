@@ -94,6 +94,7 @@ HINT_BOOK,Notebook,Zápisník
 HINT_PLACE,Place or pick up,Položiť alebo zdvihnúť
 HINT_SHELL,Shell,Guľa
 HINT_VOLLEY,Together,Naraz
+HINT_PASSAGE,Repeat a passage,Zopakovať úsek
 HINT_FIRE,Fire,Odpáliť
 HINT_CAMERA,Change place,Zmeniť miesto
 STEP_CASING,Casing,Obal
@@ -158,6 +159,22 @@ PLAN_VOLLEY,Together: %d,Naraz: %d
 PLAN_SHELLS,%d of %d shells,%d z %d gúľ
 PLAN_WATCH,Sit with the crowd,Sadnúť si medzi ľudí
 PLAN_FIRE,Fire by hand,Odpaľovať rukou
+PLAN_NO_ENTRIES,The sheet is full. Take something away first.,Papier je plný. Najprv z neho niečo odober.
+PLAN_NO_SHELLS,There are not enough shells left for tonight.,Na dnes už nezostáva dosť gúľ.
+PLAN_NO_ALONE,Tonight every shell flies alone.,Dnes letí každá guľa sama.
+PLAN_NO_TWICE,"This one is already up there tonight. Each of them once.","Táto už dnes letí. Každá len raz."
+PLAN_NO_LOUD_EARLY,Too loud for the first minute.,Na prvú minútu je príliš hlučná.
+PLAN_NO_LOUD_LATE,Too loud for the last half minute.,Na poslednú polminútu je príliš hlučná.
+PLAN_NO_LOADING,"This mortar is still loading. Try another one, or a moment later.","Tento mažiar sa ešte nabíja. Skús iný, alebo o chvíľu neskôr."
+PLAN_NO_TOO_LONG,That would run past the end of the show.,To by presiahlo koniec predstavenia.
+PLAN_NOTHING_HERE,Nothing hangs here.,Tu nič nevisí.
+PLAN_NO_PASSAGE,There is nothing between these two marks.,Medzi týmito dvoma značkami nič nie je.
+PLAN_QUIET,quiet shells only,len tiché gule
+PLAN_PASSAGE,Repeat a passage,Zopakovať úsek
+PLAN_PASSAGE_END,Up to here,Až sem
+PLAN_PASSAGE_AWAY,Put it away,Odložiť úsek
+PLAN_PASSAGE_MARK,"From here to where? Drag over the sheet, or go there and press once more.","Odtiaľto pokiaľ? Potiahni po papieri, alebo prejdi tam a stlač ešte raz."
+PLAN_PASSAGE_HAND,Shells in your hand: %d. Put them where they should fly again.,"Gule v ruke: %d. Polož ich tam, kde majú letieť znova."
 RULE_CONTRAST,contrast,kontrast
 RULE_REPETITION,the same again,zase to isté
 RULE_SILENCE,silence before,ticho predtým
@@ -316,6 +333,11 @@ FUSE_TOP,Opens at the very top,Otvorí sa úplne hore
 FUSE_EARLY,Opens on the way up,Otvorí sa cestou hore
 FUSE_LATE,Opens on the way down,Otvorí sa cestou dole
 PLAN_ALL,All,Všetky
+SIEVE_LOUDNESS,sound,zvuk
+SIEVE_DURATION,length,dĺžka
+SIEVE_SIZE,size,veľkosť
+SIEVE_SHAPE,figure,tvar
+SIEVE_NOTHING,No shell is all of that. Ask for a little less.,Taká guľa tu nie je. Skús chcieť trochu menej.
 NUMBER_LIGHTS,%d lights,svetiel: %d
 NUMBER_ARMS,%d arms,ramien: %d
 NUMBER_ARMS_NONE,no clear arms,žiadne jasné ramená

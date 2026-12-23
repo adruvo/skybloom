@@ -2,8 +2,10 @@ class_name ShowLab
 extends BayLab
 ## Everything around a show after a whole story, for looking at. Started by the look lab.
 ##   nights     the kept shows in the bay and in the notebook, also after an old save
+##   programme  the board while it refuses, while a passage is marked and laid, and sifted, at the
+##              normal and at the biggest size of the interface
 
-const ROOMS: PackedStringArray = ["nights"]
+const ROOMS: PackedStringArray = ["nights", "programme"]
 
 
 func has(lab: String) -> bool:
@@ -18,6 +20,11 @@ func run(lab: String) -> void:
 	match lab:
 		"nights":
 			await _nights()
+		"programme":
+			for scale: float in [1.0, SettingsData.UI_SCALE_MAX]:
+				get_tree().root.content_scale_factor = scale
+				await _programme("programme_%d_" % roundi(scale * 100.0))
+			get_tree().root.content_scale_factor = 1.0
 	SceneRouter.to_bay = false
 
 
@@ -51,3 +58,51 @@ func _nights() -> void:
 	await _screen("nights_notebook")
 	room.free()
 	get_tree().paused = false
+
+
+func _programme(label: String) -> void:
+	SceneRouter.to_bay = false
+	var story: Campaign = LastShow.story()
+	story.phase = Campaign.Phase.SHOW_PLAN
+	story.programme = story.new_programme()
+	ShowComposer.compose(story.programme, story.show_recipes())
+	Save.data["story"] = story.to_dict()
+	var room: Game = await _open()
+	var stage: PlanStage = room.stage
+	var board: PlanBoard = stage.board
+	var recipes: Array[Recipe] = room.campaign.show_recipes()
+	var loud: int = 0
+	while room.campaign.programme.may_open(loud, 10.0):
+		loud += 1
+	board.choose(loud)
+	board.time = 28.0
+	board.mortar = 1
+	board.pointed.emit()
+	board.use_cursor()
+	await _screen(label + "refused")
+	board.choose(_longest_name(recipes))
+	board.begin_passage(64.0)
+	board.time = 78.0
+	await _screen(label + "marked")
+	board.end_passage()
+	board.time = 86.0
+	await _screen(label + "in_hand")
+	board.put_passage_away()
+	board.time = 100.0
+	board.pointed.emit()
+	var filters: Array[Node] = stage.find_children("*", "ShellFilter", true, false)
+	var filter: ShellFilter = filters[0]
+	filter._loudness.pressed.emit()
+	filter._shape.pressed.emit()
+	filter._shape.pressed.emit()
+	await _screen(label + "sifted")
+	room.free()
+
+
+## The shell that needs the most room for its name.
+func _longest_name(recipes: Array[Recipe]) -> int:
+	var result: int = 0
+	for index: int in recipes.size():
+		if tr(recipes[index].name_key()).length() > tr(recipes[result].name_key()).length():
+			result = index
+	return result

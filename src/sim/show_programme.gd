@@ -2,6 +2,11 @@ class_name ShowProgramme
 extends RefCounted
 ## The timeline of a show: which recipe bursts when, over which mortar.
 
+## What the board answers when a shell does not fit: too many entries or shells, a shell that has to
+## fly alone or has flown, too loud for the quiet beginning or end, a mortar that is still loading,
+## and a passage that would run over the end.
+enum Refusal { NONE, NO_ENTRIES, NO_SHELLS, ALONE, TWICE, LOUD_EARLY, LOUD_LATE, LOADING, TOO_LONG }
+
 const GRID: float = 0.25
 ## Two shells from one mortar need time to reload.
 const RELOAD: float = 1.5
@@ -56,37 +61,62 @@ static func snapped_time(time: float) -> float:
 	return snappedf(time, GRID)
 
 
-## The new cue, or null when the show is full or the mortar is still being loaded.
+## Why a shell cannot open at a moment from a mortar, or NONE. A shell that is moved does not stand
+## in its own way: that is besides.
+func why_not(
+	recipe: int, time: float, mortar: int, volley: int = 1, besides: Cue = null
+) -> Refusal:
+	var at: float = _on_grid(time)
+	if besides == null and cues.size() >= most_cues:
+		return Refusal.NO_ENTRIES
+	if shells() - _shells_of(besides) + volley > most_shells:
+		return Refusal.NO_SHELLS
+	if once and volley > 1:
+		return Refusal.ALONE
+	if once and uses(recipe) > int(besides != null and besides.recipe == recipe):
+		return Refusal.TWICE
+	if not may_open(recipe, at):
+		return Refusal.LOUD_EARLY if at < quiet_until else Refusal.LOUD_LATE
+	return Refusal.NONE if is_free(at, mortar, besides) else Refusal.LOADING
+
+
+## The new cue, or null when the show is full, the mortar is still being loaded or the night does
+## not want it there. why_not says which.
 func add(recipe: int, time: float, mortar: int, volley: int = 1) -> Cue:
-	var at: float = clampf(snapped_time(time), 0.0, seconds)
-	var fits: bool = cues.size() < most_cues and shells() + volley <= most_shells
-	if not VOLLEYS.has(volley) or not fits or not is_free(at, mortar, null):
+	if not VOLLEYS.has(volley) or why_not(recipe, time, mortar, volley) != Refusal.NONE:
 		return null
-	if not may_open(recipe, at) or (once and (volley > 1 or uses(recipe) > 0)):
-		return null
-	var cue: Cue = Cue.new(recipe, at, clampi(mortar, 0, mortars - 1), volley)
+	var cue: Cue = Cue.new(recipe, _on_grid(time), clampi(mortar, 0, mortars - 1), volley)
 	cues.append(cue)
 	_sort()
 	return cue
 
 
 func move(cue: Cue, time: float, mortar: int) -> bool:
-	var at: float = clampf(snapped_time(time), 0.0, seconds)
 	var to: int = clampi(mortar, 0, mortars - 1)
-	if not is_free(at, to, cue) or not may_open(cue.recipe, at):
+	if why_not(cue.recipe, time, to, cue.volley, cue) != Refusal.NONE:
 		return false
-	cue.at = at
+	cue.at = _on_grid(time)
 	cue.mortar = to
 	_sort()
 	return true
 
 
-## False when there are not enough shells left for it.
+## False when there are not enough shells left for it, or every shell flies alone.
 func set_volley(cue: Cue, volley: int) -> bool:
-	if once or not VOLLEYS.has(volley) or shells() - cue.volley + volley > most_shells:
+	if not VOLLEYS.has(volley):
+		return false
+	if why_not(cue.recipe, cue.at, cue.mortar, volley, cue) != Refusal.NONE:
 		return false
 	cue.volley = volley
 	return true
+
+
+func _on_grid(time: float) -> float:
+	return clampf(snapped_time(time), 0.0, seconds)
+
+
+static func _shells_of(cue: Cue) -> int:
+	return 0 if cue == null else cue.volley
 
 
 ## The size after this one, around the end.

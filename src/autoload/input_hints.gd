@@ -1,12 +1,18 @@
 extends Node
-## Tracks which input device the player used last so hints can show the right glyphs.
+## Tracks which input device the player used last so hints can show the right glyphs. Until somebody
+## touches anything it is the pad when there is one, else the mouse that every desk has: an action
+## without a mouse button shows its key anyway.
 
-var device: int = InputGlyphs.Device.KEYBOARD
+var device: int = InputGlyphs.Device.MOUSE
 var pad: InputGlyphs.Pad = InputGlyphs.Pad.XBOX
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var pads: Array[int] = Input.get_connected_joypads()
+	if Machine.is_steam_deck() or not pads.is_empty():
+		device = InputGlyphs.Device.GAMEPAD
+		pad = InputGlyphs.Pad.DECK if pads.is_empty() else _pad_in_hand(pads[0])
 
 
 func _input(event: InputEvent) -> void:

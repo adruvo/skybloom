@@ -148,6 +148,9 @@ puts them on one sheet (needs Pillow).
 `boards`, `freebay`, `replay`, `demo`, `seasons`, `gifts`, `scales`, `people` and `sequence:FAMILY` photograph one part of
 the look, the last one as a row of moments. `rooms:sk`, `boards:sk` and `scales:sk` do it in Slovak.
 
+`nights` (the kept shows in the bay and in the notebook) and `programme` (the board while it refuses,
+with a passage and sifted, at 100 and 150 percent) belong to `ShowLab`; both take `:sk` too.
+
 ## Performance bench
 
 `tools\bench.cmd` plays the finale of the design document: sixty big shells within five

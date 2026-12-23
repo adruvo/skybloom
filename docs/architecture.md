@@ -130,6 +130,15 @@ in both languages, and the buttons of every phase at 150 percent against the edg
 
 The programme hangs on a `CorkBoard`: `PlanBoard` takes the input, `PlanSheet` draws the paper,
 the strings and the curve, `PlanCards` shows every shell of the night at once.
+`ShowProgramme.why_not()` is the only judge of what fits; it returns a `Refusal`, and `PlanBoard` has
+words for every one of them, so nothing is refused in silence. The same answer crosses out the cursor
+and fades the photographs before a click. A `ShowPassage` is a piece of a programme that is laid again
+elsewhere, whole or not at all. `ShellFilter` asks, a `ShellSieve` decides which photographs stay.
+Shells are measured on all cores by `ShellMeasure`; a screen that shows many of them starts it early.
+
+`InputHints` begins with the pad when there is one and with the mouse otherwise. `HintBar.mouse` names
+mouse buttons that hold on one screen only, and what has no button on a mouse at all (`advance`) is a
+button in the row itself.
 
 ## The open bay
 

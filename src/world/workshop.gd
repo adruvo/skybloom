@@ -72,6 +72,8 @@ const MORNING_ENERGY: float = 9.0
 const LAMP_ENERGY: float = 1.25
 const LAMP_BY_DAY: float = 0.35
 const LAMP_COLOUR: Color = Color(1.0, 0.76, 0.5)
+## What is left of moon and glow when nobody has lit the lamp over the bench.
+const UNLIT: float = 0.22
 ## The lamp over the bench is whiter than the glow of the room, so colours stay colours.
 const BENCH_LAMP: Color = Color(1.0, 0.86, 0.68)
 ## Moonlight that comes in through the hatch and lies across the bench.
@@ -83,6 +85,8 @@ var furnishing: Furnishing
 var _model: Node3D
 var _lamp: SpotLight3D
 var _moon: SpotLight3D
+## Every light that only makes the room warm, and how bright it is.
+var _glows: Dictionary[OmniLight3D, float] = {}
 
 
 func _init() -> void:
@@ -130,6 +134,16 @@ func set_dawn(on: bool) -> void:
 	_lamp.light_energy = LAMP_BY_DAY if on else LAMP_ENERGY
 
 
+## The lamp over the bench goes out and the room with it, or somebody has mended it.
+func set_dark(on: bool) -> void:
+	set_dawn(false)
+	_lamp.visible = not on
+	if on:
+		_moon.light_energy *= UNLIT
+	for glow: OmniLight3D in _glows:
+		glow.light_energy = _glows[glow] * (UNLIT if on else 1.0)
+
+
 func _add_lights() -> void:
 	_lamp = SpotLight3D.new()
 	_lamp.position = Vector3(0.0, 2.02, -0.1)
@@ -172,3 +186,4 @@ func _add_glow(at: Vector3, energy: float, reach: float, colour: Color = LAMP_CO
 	glow.omni_range = reach
 	glow.light_specular = 0.4
 	add_child(glow)
+	_glows[glow] = energy

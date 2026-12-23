@@ -118,10 +118,17 @@ func _add_bottom() -> void:
 	left.size_flags_vertical = Control.SIZE_SHRINK_END
 	_filter = StarFilter.new(_view)
 	left.add_child(_filter)
-	left.add_child(_corner([_back, _undo, _redo], BoxContainer.ALIGNMENT_BEGIN))
+	left.add_child(_corner([_back, _undo, _redo]))
 	row.add_child(left)
 	row.add_child(_trail)
-	row.add_child(_corner([_turn, _other, _next], BoxContainer.ALIGNMENT_END))
+	var right: VBoxContainer = Ui.column(10)
+	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_vertical = Control.SIZE_SHRINK_END
+	for button: Button in [_turn, _other, _next]:
+		button.size_flags_horizontal = Control.SIZE_SHRINK_END
+		right.add_child(button)
+	row.add_child(right)
 	var column: VBoxContainer = Ui.column(12)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_hint)
@@ -130,9 +137,8 @@ func _add_bottom() -> void:
 
 
 ## Both corners take the same width, so the hint stays in the middle.
-func _corner(buttons: Array[Button], side: BoxContainer.AlignmentMode) -> HBoxContainer:
+func _corner(buttons: Array[Button]) -> HBoxContainer:
 	var corner: HBoxContainer = Ui.row(10)
-	corner.alignment = side
 	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	corner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	corner.size_flags_vertical = Control.SIZE_SHRINK_END

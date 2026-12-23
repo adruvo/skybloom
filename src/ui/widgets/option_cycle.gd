@@ -42,6 +42,11 @@ func use_ink() -> void:
 		arrow.theme_type_variation = &"PaperSmallButton"
 
 
+## The options are names of languages, each in its own script.
+func use_far_scripts() -> void:
+	_label.theme_type_variation = ThemeBuilder.NAMES
+
+
 func current_text() -> String:
 	return _label.text
 

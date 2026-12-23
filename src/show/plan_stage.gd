@@ -109,17 +109,20 @@ func _share_the_sky(cork: Control) -> void:
 	_show_hints()
 
 
-## The button for a passage says the same as its hint, so that one goes when the row is too long.
+## The button for a passage says the same as its hint, so that one goes first when the row is too
+## long, and then those before it.
 func _show_hints() -> void:
-	var actions: Array[StringName] = [&"use", &"erase", &"star_next", &"symmetry_next"]
-	var words: Array[String] = ["HINT_PLACE", "HINT_ERASE", "HINT_SHELL", "HINT_VOLLEY"]
-	var all_actions: Array[StringName] = actions.duplicate()
-	var all_words: Array[String] = words.duplicate()
-	all_actions.append(&"tool_next")
-	all_words.append("HINT_PASSAGE")
-	_hints.set_hints(all_actions, all_words)
+	var actions: Array[StringName] = [
+		&"use", &"erase", &"star_next", &"symmetry_next", &"tool_next"
+	]
+	var words: Array[String] = [
+		"HINT_PLACE", "HINT_ERASE", "HINT_SHELL", "HINT_VOLLEY", "HINT_PASSAGE"
+	]
 	var room: float = size.x - _portrait.get_combined_minimum_size().x - float(EDGE) * 3.0
-	if _hints.get_combined_minimum_size().x > room:
+	_hints.set_hints(actions, words)
+	while _hints.get_combined_minimum_size().x > room and words.size() > 2:
+		actions.pop_back()
+		words.pop_back()
 		_hints.set_hints(actions, words)
 
 

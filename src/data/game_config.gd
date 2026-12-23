@@ -19,8 +19,9 @@ const LOCALE_NAMES: Dictionary[String, String] = {
 	"sk": "Slovenčina",
 	"de": "Deutsch",
 	"fr": "Français",
+	"es": "Español (España)",
 }
-const SUPPORTED_LOCALES: PackedStringArray = ["en", "sk", "de", "fr"]
+const SUPPORTED_LOCALES: PackedStringArray = ["en", "sk", "de", "fr", "es"]
 
 
 ## False as long as there is no store page of our own to send anybody to.

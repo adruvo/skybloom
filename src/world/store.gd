@@ -11,6 +11,10 @@ const SIZE: float = 1.25
 ## Wares of other people, away from the edge.
 const BACK: Vector3 = Vector3(0.0, 0.0, -0.05)
 const TICKET: Vector3 = Vector3(0.0, -0.032, 0.165)
+## The boards keep the light of the lamps from the tickets, so these are large and pale.
+const TICKET_SIZE: float = 1.5
+const TICKET_PAPER: Color = Color(0.93, 0.86, 0.7)
+const TICKET_GLOW: float = 0.4
 const PRICE_HIGH: int = 110
 const SIGN_HIGH: int = 100
 const AMBER: Color = Color(0.98, 0.7, 0.3)
@@ -43,6 +47,7 @@ var _crate: MeshInstance3D
 var _taken: Dictionary[Node3D, int] = {}
 var _tag: MeshInstance3D
 var _amber: StandardMaterial3D = StandardMaterial3D.new()
+var _pale: StandardMaterial3D = StandardMaterial3D.new()
 var _front: OmniLight3D
 var _wares: Array[MeshInstance3D] = []
 
@@ -58,7 +63,13 @@ func _init(room: Workshop) -> void:
 	_tag = model.get_node("StoreTag")
 	_tag.visible = false
 	_amber.albedo_color = AMBER
+	_pale.albedo_color = TICKET_PAPER
+	for paper: StandardMaterial3D in [_amber, _pale]:
+		paper.emission_enabled = true
+		paper.emission = paper.albedo_color
+		paper.emission_energy_multiplier = TICKET_GLOW
 	_amber.roughness = 0.9
+	_pale.roughness = 0.9
 	for ware: String in WARES:
 		var piece: MeshInstance3D = model.get_node(ware)
 		piece.visible = false
@@ -213,8 +224,8 @@ func _add_ticket(place: Vector3, price: Label3D, is_new: bool) -> void:
 	ticket.position = place + TICKET
 	add_child(ticket)
 	_extras.append(ticket)
-	if is_new:
-		ticket.set_surface_override_material(0, _amber)
+	ticket.scale = Vector3.ONE * TICKET_SIZE
+	ticket.set_surface_override_material(0, _amber if is_new else _pale)
 	price.position = Vector3(0.0, 0.0, 0.009)
 	price.rotation.x = -deg_to_rad(14.0)
 	ticket.add_child(price)

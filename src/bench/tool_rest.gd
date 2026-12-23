@@ -20,7 +20,7 @@ const TOOLS: Array[Array] = [
 	["Ball", Vector3(-0.14, 0.024, 0.085), 0.021, Vector3.ZERO],
 	["CutterFish", Vector3(0.114, 0.005, -0.1), 0.72, Vector3.ZERO],
 	["CutterCrown", Vector3(0.114, 0.005, 0.105), 0.72, Vector3.ZERO],
-	["Scoop", Vector3(-0.01, 0.036, 0.004), 0.75, Vector3.ZERO],
+	["Scoop", Vector3(-0.19, 0.036, -0.01), 0.75, Vector3.ZERO],
 ]
 ## Gauge parts by layer and where the hand finds them.
 const LAYERS: Dictionary[int, Array] = {

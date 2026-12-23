@@ -98,7 +98,7 @@ func _build_rows() -> void:
 	for locale: String in GameConfig.SUPPORTED_LOCALES:
 		languages.append(GameConfig.LOCALE_NAMES[locale])
 	var language: int = GameConfig.SUPPORTED_LOCALES.find(data.language) + 1
-	_cycle("SETTINGS_LANGUAGE", languages, language, _on_language)
+	_cycle("SETTINGS_LANGUAGE", languages, language, _on_language).use_far_scripts()
 	_switch("SETTINGS_REDUCED_MOTION", data.reduced_motion, Settings.set_reduced_motion)
 	_switch("SETTINGS_PHOTOSENSITIVE", data.photosensitive, Settings.set_photosensitive)
 	_switch("SETTINGS_STAR_MARKS", data.star_marks, Settings.set_star_marks)
@@ -184,11 +184,14 @@ func _switch(title: String, value: bool, setter: Callable) -> CheckButton:
 	return toggle
 
 
-func _cycle(title: String, options: PackedStringArray, current: int, handler: Callable) -> void:
+func _cycle(
+	title: String, options: PackedStringArray, current: int, handler: Callable
+) -> OptionCycle:
 	var cycle: OptionCycle = OptionCycle.new()
 	cycle.set_options(options, current)
 	cycle.selected.connect(handler)
 	_row(title, cycle)
+	return cycle
 
 
 func _binding(action: StringName) -> void:

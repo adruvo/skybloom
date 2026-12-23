@@ -33,7 +33,8 @@ func _begin() -> void:
 	_words.add_child(_person)
 	Ui.place(self, _words, Ui.START, Ui.END, 60)
 	_hints.set_hints([&"advance"], ["HINT_SKIP"])
-	Ui.place(self, _hints, Ui.END, Ui.END, 26)
+	# The names below may be as long as the screen is wide.
+	Ui.place(self, _hints, Ui.END, Ui.START, 26)
 
 
 func music() -> StringName:

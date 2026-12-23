@@ -1609,7 +1609,7 @@ WISH_ODA_SIGNAL_OPENINGS_NOTE,"""One, wait, two"": the shell and at least two sm
 WISH_ODA_SIGNAL_LATER_HIT,And how long you waited! Mother would have dropped the oars.,A ako dlho sa čakalo! Mame by vypadli veslá.
 WISH_ODA_SIGNAL_LATER_LESS,"Too quick! That was ""one-two-three"", that is what you say before you jump into the water.","Rýchlo! To bolo ""raz-dva-tri"", to sa hovorí, keď sa skáče do vody."
 WISH_ODA_SIGNAL_LATER_NOTE,"""Wait longer than you would like to"": more than a second between the first burst and the last. The longest fuse for the small shells, in an eight inch casing or a bigger one.","""Čakaj dlhšie, než by sa ti chcelo"": medzi prvým a posledným otvorením viac než sekunda. Malým guľam najdlhšiu zápalnicu, v osempalcovom obale alebo väčšom."
-WISH_ODA_SIGNAL_COLOURS_HIT,White like the lamp. Mine I never see, I sit behind it. Yours I saw.,Biele ako lampa. Tú svoju nikdy nevidím, sedím za ňou. Tvoju som videla.
+WISH_ODA_SIGNAL_COLOURS_HIT,"White like the lamp. Mine I never see, I sit behind it. Yours I saw.","Biele ako lampa. Tú svoju nikdy nevidím, sedím za ňou. Tvoju som videla."
 WISH_ODA_SIGNAL_COLOURS_LESS,In colour that would be a pharmacy.,Farebne by to bola lekáreň.
 WISH_ODA_SIGNAL_COLOURS_NOTE,"""White, like the lamp"": at least half the light, also in the small shells.","""Biele ako lampa"": aspoň polovica svetla, aj v tých malých guliach."
 WISH_MARTA_FIRST_SHELL,The First One Again,Tá prvá ešte raz

@@ -63,3 +63,20 @@ func test_a_shell_without_paper_is_asked_about_once() -> void:
 	assert_int(bench.step).is_equal(BenchState.Step.WRAP)
 	stage.hud._on_next()
 	assert_int(bench.step).is_equal(BenchState.Step.FUSE)
+
+
+func test_the_lamp_goes_after_the_hand_and_is_taken_away_again() -> void:
+	var stage: BenchStage = await _open("ANSELM_K")
+	var lamps: Array[Node] = stage.view.find_children("*", "HandLamp", false, false)
+	assert_array(lamps).has_size(1)
+	var lamp: HandLamp = lamps[0]
+	assert_bool(stage.view.workshop._lamp.visible).is_false()
+	stage.view.pointer.place(stage.get_viewport_rect().size * Vector2(0.9, 0.5))
+	lamp._process(10.0)
+	var right: float = lamp.position.x
+	stage.view.pointer.place(stage.get_viewport_rect().size * Vector2(0.1, 0.5))
+	lamp._process(10.0)
+	assert_float(lamp.position.x).is_less(right)
+	stage.view.remove_child(lamp)
+	assert_bool(stage.view.workshop._lamp.visible).is_true()
+	lamp.free()

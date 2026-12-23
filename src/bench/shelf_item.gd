@@ -34,13 +34,13 @@ func _init(where: Vector3, radius: float, node: Node3D, name_of: Callable, act: 
 ## seen is the same hand on the screen.
 func distance(point: Vector3, seen: Vector2, camera: Camera3D) -> float:
 	if is_tall:
-		return 0.0 if _outline(camera).has_point(seen) else INF
+		return 0.0 if outline(camera).has_point(seen) else INF
 	var off: float = Vector2(point.x - at.x, point.z - at.z).length()
 	return off if off < reach else INF
 
 
 ## The piece as a rectangle on the screen.
-func _outline(camera: Camera3D) -> Rect2:
+func outline(camera: Camera3D) -> Rect2:
 	var mesh: MeshInstance3D = piece as MeshInstance3D
 	var box: AABB = mesh.get_aabb()
 	var first: Vector3 = mesh.global_transform * box.get_endpoint(0)

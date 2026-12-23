@@ -68,7 +68,10 @@ func test_every_sign_can_be_written() -> void:
 			ThemeBuilder.use_fonts(theme, easy, locale)
 			for font: Font in ThemeBuilder.fonts_of(theme):
 				var missing: String = ""
-				for sign: String in "".join(signs.keys()) + names:
+				var wanted: String = "".join(signs.keys())
+				if font == ThemeBuilder.names_font(theme):
+					wanted += names
+				for sign: String in wanted:
 					if not font.has_char(sign.unicode_at(0)):
 						missing += sign
 				(

@@ -27,6 +27,8 @@ const FAR_WEIGHTS: Dictionary[String, int] = {
 	BOLD_FONT: 700,
 	MEDIUM_FONT: 500,
 }
+## A label with the name of a language in its own script.
+const NAMES: StringName = &"LanguageLabel"
 const RADIUS: int = 10
 
 
@@ -50,10 +52,12 @@ static func build() -> Theme:
 
 
 ## Gives every font of the theme the face for a language, and the easy to read one if somebody
-## wants it. A far script comes first in its own language, so that its marks have their full
-## width, and last in all others, where only the names of the languages need it.
+## wants it. A far script comes first in its own language, so that its marks have their full width.
+## In all others only the names of the languages get it: a font makes every line as high as its
+## highest fallback.
 static func use_fonts(theme: Theme, easy: bool, locale: String) -> void:
 	var far: Array[Font] = [load(FAR_SANS % FAR_SCRIPTS[0]), load(FAR_SANS % FAR_SCRIPTS[1])]
+	var names: Font = names_font(theme)
 	for font: FontVariation in fonts_of(theme):
 		var own: String = font.get_meta(META_PATH, BODY_FONT)
 		var near: Font = load(EASY_FONT if easy else own)
@@ -62,11 +66,13 @@ static func use_fonts(theme: Theme, easy: bool, locale: String) -> void:
 			weight = 650 if own in [TITLE_FONT, BOLD_FONT, HAND_FONT] else 450
 		if FAR_SCRIPTS.has(locale):
 			font.base_font = _far_face(own, easy, locale)
-			font.fallbacks = [near, far[0], far[1]]
+			font.fallbacks = [near]
 			weight = FAR_WEIGHTS.get(own, 400)
 		else:
 			font.base_font = near
-			font.fallbacks = far
+			font.fallbacks = []
+		if font == names:
+			font.fallbacks = font.fallbacks + far
 		font.variation_opentype = {_weight_tag(): weight} if weight > 0 else {}
 
 
@@ -77,6 +83,11 @@ static func _far_face(own: String, easy: bool, locale: String) -> Font:
 	elif own == HAND_FONT and not easy:
 		face = FAR_HAND
 	return load(face % locale)
+
+
+## The one that can write the name of every language.
+static func names_font(theme: Theme) -> Font:
+	return theme.get_font("font", NAMES)
 
 
 static func fonts_of(theme: Theme) -> Array[FontVariation]:
@@ -109,6 +120,7 @@ static func _labels(theme: Theme, medium: Font, title: Font, hand: Font) -> void
 	theme.set_color("font_color", "Label", Palette.TEXT)
 	_label(theme, "TitleLabel", title, FONT_SIZE_TITLE, Palette.TEXT)
 	_label(theme, "HeaderLabel", title, FONT_SIZE_HEADER, Palette.TEXT)
+	_label(theme, NAMES, _font(BODY_FONT, 0), FONT_SIZE, Palette.TEXT)
 	_label(theme, "SectionLabel", medium, FONT_SIZE_SMALL, Palette.ACCENT)
 	_label(theme, "DimLabel", theme.default_font, FONT_SIZE_SMALL, Palette.TEXT_DIM)
 	_label(theme, "AccentLabel", medium, 34, Palette.ACCENT)

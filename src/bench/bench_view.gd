@@ -89,6 +89,8 @@ func _ready() -> void:
 	add_child(shells)
 	add_child(shelf)
 	pointer.place(get_viewport().get_visible_rect().size * Vector2(0.5, 0.5))
+	if state.twist.is_dark:
+		add_child(HandLamp.new(self))
 	state.changed.connect(refresh)
 	refresh()
 	errand = _errand()

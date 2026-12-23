@@ -248,7 +248,12 @@ func test_the_hand_over_the_bowl_takes_nothing_behind_it() -> void:
 			view._process(0.0)
 			assert_str(view.shelf.title()).is_empty()
 		for item: ShelfItem in view.shelf.items():
-			view.pointer.place(camera.unproject_position(view.to_global(item.at)))
+			var seen: Vector2 = camera.unproject_position(view.to_global(item.at))
+			if item.is_tall:
+				# Its foot may stand behind the bowl, its upper part has to be free.
+				var outline: Rect2 = item.outline(camera)
+				seen = outline.position + outline.size * Vector2(0.5, 0.2)
+			view.pointer.place(seen)
 			view._process(0.0)
 			(
 				assert_str(view.shelf.title())
@@ -328,6 +333,7 @@ func test_the_store_sells_what_stands_on_its_shelves() -> void:
 	var money: int = game.campaign.money
 	var before: int = good.owned()
 	good.grab_focus()
+	view._open_for = StoreView.AT_THE_DOOR
 	await _key(runner, KEY_ENTER)
 	assert_int(game.campaign.money).is_equal(money - good.price())
 	assert_int(good.owned()).is_equal(before + Catalogue.BAG)

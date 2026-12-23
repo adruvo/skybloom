@@ -212,7 +212,7 @@ replay_speed={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://locale/strings.en.translation", "res://locale/strings.sk.translation", "res://locale/story.en.translation", "res://locale/story.sk.translation", "res://locale/de.de.translation", "res://locale/fr.fr.translation")
+locale/translations=PackedStringArray("res://locale/strings.en.translation", "res://locale/strings.sk.translation", "res://locale/story.en.translation", "res://locale/story.sk.translation", "res://locale/de.de.translation", "res://locale/fr.fr.translation", "res://locale/es.es.translation")
 locale/fallback="en"
 
 [rendering]

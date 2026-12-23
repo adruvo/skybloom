@@ -33,16 +33,19 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var column: VBoxContainer = Ui.column(20)
+	# In some languages the names need two rows.
 	var heads: HBoxContainer = Ui.row(10)
+	var names: HFlowContainer = HFlowContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heads.add_child(names)
 	for tab: int in TAB_KEYS.size():
 		var button: Button = Ui.button(TAB_KEYS[tab], _show_tab.bind(tab), &"PaperButton")
 		button.toggle_mode = true
-		heads.add_child(button)
+		names.add_child(button)
 		_tabs.append(button)
-	var space: Control = Control.new()
-	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heads.add_child(space)
-	heads.add_child(Ui.button("COMMON_BACK", close, &"PaperButton"))
+	var back: Button = Ui.button("COMMON_BACK", close, &"PaperButton")
+	back.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	heads.add_child(back)
 	column.add_child(heads)
 	var paper: PanelContainer = Ui.panel(&"PaperPanel", column)
 	var page: ReadingScroll = ReadingScroll.new(_body, paper, MARGIN)

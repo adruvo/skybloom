@@ -96,7 +96,7 @@ func _supply(plan: ShellPlan, wish: Wish) -> void:
 	if bags.is_empty() and not buys_casing:
 		return
 	await _hands.key(KEY_B)
-	await _hands.wait(0.6)
+	await _hands.wait(StoreView.AT_THE_DOOR + 0.3)
 	var store: ShopOverlay = _eyes.game().find_child("ShopOverlay", true, false)
 	if store == null:
 		_eyes.fail("the store does not answer")

@@ -185,7 +185,7 @@ stopped.
 
 ## Progress
 
-Money buys casings, stars and sixteen things that stay (`src/data/goods.gd`), of three kinds:
+Money buys casings, stars and seventeen things that stay (`src/data/goods.gd`), of three kinds:
 
 - *comforts* make the workshop a place to sit in (geranium, kettle, ship's lamp, rug, radio, a model
   of the ferry) and help with nothing;
@@ -194,11 +194,11 @@ Money buys casings, stars and sixteen things that stay (`src/data/goods.gd`), of
   the test flight, the
   sixth and the seventh mortar;
 - *gifts* change what the town looks like, every evening and in every show: lamps on the water, lit
-  boats, a bandstand, a carousel.
+  boats, a bandstand, a carousel, and for the last weeks a lamp-lit way up to the castle ruin.
 
 None of them is a percentage. Machines and gifts are only sold to somebody with a good name, so
-the good name opens something. All sixteen cost 7185 crowns, more than a story pays, so a player
-chooses.
+the good name opens something. All seventeen cost 8785 crowns. Only somebody who hits nearly every
+wish can pay for all of them, and for the last one only in the last week; everybody else chooses.
 Moulds, tools, people and places to launch from (beach, pier, boat, hill, lighthouse, castle ruin)
 come with the story, and better mortars from people who build them. Reason: a mould that had to be
 bought first would only stand between the player and a wish that asks for it. Everything has a place

@@ -80,6 +80,18 @@ func test_the_town_has_only_what_somebody_paid_for() -> void:
 	assert_float(ride.rotation.y).is_equal_approx(PI * 0.5, 0.001)
 
 
+func test_every_gift_of_the_store_stands_in_the_town() -> void:
+	for id: int in Goods.TABLE.size():
+		if Goods.group(id) != Goods.Group.GIFT:
+			continue
+		var part: Node3D = _world.bay.find_child("Gift_" + Goods.name_of(id), true, false)
+		assert_object(part).is_not_null()
+		assert_bool(part.visible).is_false()
+		_world.bay.set_gifts([Goods.name_of(id)])
+		assert_bool(part.visible).is_true()
+	_world.bay.set_gifts([])
+
+
 func test_somebody_alone_is_seen_from_nearer_than_two() -> void:
 	_world.welcome("marta")
 	_world.take_to_rail()

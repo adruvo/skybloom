@@ -21,6 +21,7 @@ enum Id {
 	FLEET,
 	BANDSTAND,
 	CAROUSEL,
+	CASTLE_PATH,
 }
 enum Group { COMFORT, MACHINE, GIFT }
 
@@ -42,6 +43,7 @@ const TABLE: Array[Array] = [
 	["FLEET", 720, 20, 90, Group.GIFT],
 	["BANDSTAND", 980, 26, 120, Group.GIFT],
 	["CAROUSEL", 1500, 32, 150, Group.GIFT],
+	["CASTLE_PATH", 1600, 36, 155, Group.GIFT],
 ]
 ## Places the store has for them.
 const MOST_ON_SALE: int = 7

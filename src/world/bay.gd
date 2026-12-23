@@ -35,6 +35,14 @@ const BEACH_FIRES: PackedVector3Array = [
 	Vector3(8.0, 4.5, -237.0)
 ]
 const FIRE_REACH: float = 42.0
+## Light on the walls of the castle once somebody has paid for the lamps up there.
+const CASTLE_LAMPS: PackedVector3Array = [
+	Vector3(-140.0, 40.0, -406.0),
+	Vector3(-110.0, 38.0, -414.0),
+	Vector3(-78.0, 44.0, -426.0),
+	Vector3(-28.0, 36.0, -412.0),
+]
+const CASTLE_REACH: float = 48.0
 ## From one shell of a volley to the next. A little nearer too, so they do not hide each other.
 const IN_A_ROW: Vector3 = Vector3(39.0, 0.0, 14.0)
 ## The moon only draws the pier and the people on it; one shadow picture is enough for that.
@@ -118,6 +126,9 @@ func _add_town() -> void:
 		_add_lamp(self, spot, 11.0, 2.2)
 	for fire: Vector3 in BEACH_FIRES:
 		_add_lamp(_sites[Shows.Place.BEACH], fire, FIRE_REACH, 9.0)
+	var way_up: Node3D = town.get_node(GIFT_PREFIX + "CASTLE_PATH")
+	for glow: Vector3 in CASTLE_LAMPS:
+		_add_lamp(way_up, glow, CASTLE_REACH, 14.0)
 
 
 func _add_lamp(parent: Node3D, at: Vector3, reach: float, energy: float) -> void:

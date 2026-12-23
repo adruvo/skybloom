@@ -140,8 +140,28 @@ def small_carousel():
     part.done()
 
 
+def small_castle():
+    part = kit.Part("GiftModel_CASTLE_PATH")
+
+    def ground(away):
+        return 0.075 * min(max((1 - away) / 0.6, 0), 1) ** 0.7
+
+    rows = [[(math.cos(math.tau * k / 24) * 0.12 * away, math.sin(math.tau * k / 24) * 0.09 * away, ground(away)) for k in range(25)] for away in (1.0, 0.85, 0.7, 0.55, 0.4, 0.2, 0.0)]
+    part.sheet(rows, "stone")
+    for x, y, high, wide in ((-0.032, 0.0, 0.06, 0.014), (0.036, 0.004, 0.036, 0.012), (0.004, 0.02, 0.08, 0.016)):
+        part.lathe([(wide * 1.1, -0.01), (wide, high * 0.3), (wide, high), (wide * 0.7, high), (wide * 0.7, high * 0.8), (0, high * 0.8)], (x, y, 0.072), "stone", 14)
+        part.lathe([(0, 0), (0.0045, 0.004), (0, 0.012)], (x, y, 0.072 + high * 0.95), "lamp", 8)
+        part.box((0.005, 0.002, 0.01), (x, y - wide * 1.02, 0.072 + high * 0.5), "lamp", 0)
+    for index in range(19):
+        t = index / 18
+        a = math.radians(-90 + 62 * math.cos(math.pi * 3 * t))
+        away = 0.96 - 0.5 * t
+        part.lathe([(0, 0), (0.0034, 0.0034), (0, 0.007)], (math.cos(a) * 0.12 * away, math.sin(a) * 0.09 * away, ground(away) + 0.002), "lamp", 8)
+    part.done()
+
+
 def build_machines():
-    for make in (scale, winder, twin_rack, slow_glass, water_lamp, small_fleet, small_bandstand, small_carousel):
+    for make in (scale, winder, twin_rack, slow_glass, water_lamp, small_fleet, small_bandstand, small_carousel, small_castle):
         make()
     spare_mortar("SIXTH_MORTAR", (2.42, -0.86, 0.0), 5, 0.9)
     spare_mortar("SEVENTH_MORTAR", (1.58, -1.5, 0.0), 32, 1.08)

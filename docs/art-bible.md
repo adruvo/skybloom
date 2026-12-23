@@ -275,7 +275,7 @@ Ada, Anselm, Ines, Signe, Holm, Rasmus, Birgit, Casimir, and from spring on Torv
   lanterns, boats, a lighthouse, the barge 330 m out. Launch places: barge off the pier, beach
   with four fires, ferry, breakwater, castle ruin, bald hill (`art/blender/places.py`); only the one of
   tonight has mortars and people. What the workshop gives the town (`gifts.py`: lamps on the water,
-  fleet, bandstand, carousel) is there from the evening it was paid for.
+  fleet, bandstand, carousel, lamps up to the castle with light on its walls) is there from the evening it was paid for.
 - Workshop (`art/blender/workshop.py`, `src/world/workshop.gd`): plaster walls and dark beams,
   a hatch onto the pier, the bench with bowl, plate, ball, gauge, wheel, tool roll, star case, picture slate, phone, papers,
   moulds and cutters that appear only for the step that needs them; jars, casings, keepsakes

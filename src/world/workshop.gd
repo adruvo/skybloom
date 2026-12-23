@@ -63,7 +63,8 @@ const PUT_AWAY: PackedStringArray = [
 	"GiftModel_WATER_LAMPS",
 	"GiftModel_FLEET",
 	"GiftModel_BANDSTAND",
-	"GiftModel_CAROUSEL"
+	"GiftModel_CAROUSEL",
+	"GiftModel_CASTLE_PATH"
 ]
 const MOON_ENERGY: float = 3.6
 const MORNING_COLOUR: Color = Color(1.0, 0.74, 0.5)

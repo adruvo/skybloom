@@ -7,6 +7,7 @@ extends Node
 ##   single     small shells as the game frames them
 ##   bay        the bay from every place outside     and those of the stage lab
 ##   seasons    the bay in autumn, snow and ice, and the three views of a reaction
+##   gifts      the bay with every gift of the workshop, and with all of them
 ##   families   every star family at its best moment      sequence:FAMILY  12 frames of one
 
 ## Behind the name of a room: the same pictures with Slovak words.
@@ -62,6 +63,8 @@ func _ready() -> void:
 		await _single()
 	elif argument == "seasons":
 		await _seasons()
+	elif argument == "gifts":
+		await _gifts()
 	elif argument == "finale":
 		await _finale("finale")
 	elif argument == "midsummer":
@@ -106,6 +109,23 @@ func _outside() -> void:
 				_bay.set_place(place as Shows.Place)
 		_rig.cut_to(shot)
 		await _shot(3.0, "bay_%s" % shot)
+
+
+## What the workshop gives the town, one after the other, and all of it.
+func _gifts() -> void:
+	var all: PackedStringArray = PackedStringArray()
+	for id: int in Goods.TABLE.size():
+		if Goods.group(id) == Goods.Group.GIFT:
+			all.append(Goods.name_of(id))
+			await _gift([Goods.name_of(id)], Goods.name_of(id).to_lower())
+	await _gift(all, "all")
+
+
+func _gift(owned: PackedStringArray, label: String) -> void:
+	_bay.set_gifts(owned)
+	for shot: String in ["pier", "crowd", "menu", "hatch"]:
+		_rig.cut_to(shot)
+		await _shot(3.0, "gift_%s_%s" % [label, shot])
 
 
 ## Autumn, the first snow and the ice, from the places the player sees most, and people in front

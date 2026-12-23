@@ -4,7 +4,8 @@ are paid for."""
 import math
 
 import kit
-from bay_kit import lamp_post, string_of_lights
+from bay_kit import lamp_post, string_of_lights, window
+from places import CASTLE, CASTLE_TOP, rock
 
 
 def build_water_lamps(rng):
@@ -110,8 +111,45 @@ def build_carousel(rng):
     ride.done((-71.0, 62.0, 2.0))
 
 
+def on_the_rock(share, turn):
+    """A place on the front of the castle rock: share is how far up, turn is where around."""
+    away = 1.06 - 0.4 * share
+    x = CASTLE[0] + 84 * away * math.cos(math.radians(turn))
+    y = CASTLE[1] + 46 * away * math.sin(math.radians(turn))
+    return (x, y, max(rock(x, y), 0.4))
+
+
+def build_castle_path(rng):
+    """Lamps up to the ruin in three bends, a light in every window that is left, and a fire on
+    each tower. All of it is big, it is seen from four hundred metres."""
+    part = kit.Part("Gift_CASTLE_PATH")
+    bends = ((-28, -122, 22), (-118, -52, 15), (-58, -96, 8))
+    total, made = sum(bend[2] for bend in bends), 0
+    for start, end, count in bends:
+        for index in range(count):
+            x, y, z = on_the_rock(0.06 + 0.9 * made / total, start + (end - start) * index / count)
+            part.tube([(x, y, z - 1), (x, y, z + 2.6)], 0.12, "iron", 6)
+            part.lathe([(0.35, 0), (0.75, 0.45), (0.8, 1.0), (0.5, 1.6), (0, 1.7)], (x, y, z + 2.2), "lamp" if made % 5 == 0 else "paper_lamp", 9)
+            made += 1
+    cx, cy = CASTLE
+    for x, y, high, wide, levels in ((-56, -4, 25, 6.4, (0.22, 0.58)), (57, 2, 15, 5.4, (0.3,)), (6, 25, 34, 7.2, (0.2, 0.62))):
+        for level in levels:
+            for turn in (-32, 32) if level < 0.5 else (0,):
+                a = math.radians(turn - 90)
+                window(part, (cx + x + math.cos(a) * wide * 1.06, cy + y + math.sin(a) * wide * 1.06, CASTLE_TOP + high * level), (1.3, 2.5), True, turn)
+        crown = CASTLE_TOP + high * 0.98
+        part.tube([(cx + x, cy + y, CASTLE_TOP), (cx + x, cy + y, crown)], 0.3, "iron", 7)
+        part.lathe([(0.5, 0), (1.3, 0.9), (1.2, 1.8), (0.5, 3.2), (0, 3.6)], (cx + x, cy + y, crown), "lamp", 11)
+    # The great hall: five lanterns hang where the window was.
+    for index in range(5):
+        x, z = cx - 26 + (index - 2) * 2.5, CASTLE_TOP + 9.5 - abs(index - 2) * 1.6
+        part.lathe([(0.3, 0), (0.75, 0.5), (0.75, 1.3), (0.3, 1.8), (0, 1.9)], (x, cy + 6, z), "paper_lamp", 10)
+    part.done()
+
+
 def build(rng):
     build_water_lamps(rng)
     build_fleet(rng)
     build_bandstand(rng)
     build_carousel(rng)
+    build_castle_path(rng)

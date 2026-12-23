@@ -50,7 +50,8 @@ tools\build_shaders.cmd              regenerate the star formula for the shaders
 tools\build_models.cmd [name]        Blender models, needs BLENDER_BIN
 tools\build_theme.cmd                regenerate src\ui\theme\main_theme.tres
 tools\export.cmd [demo]              release builds in build\
-tools\build_icon.cmd                 redraw assets\icon from tools\icon_art.gd
+tools\film.cmd [take]                scenes of the game as films and stills, 1080p60, for the store
+python store\make.py [--plates]     capsules, library, app icon and menu word; python store\trailer.py the films
 tools\fetch_godotsteam.cmd           download the GodotSteam binaries (once per clone)
 tools\steam_check.cmd                check the Steam adapter against the running Steam client
 ```

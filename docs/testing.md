@@ -158,6 +158,15 @@ missed the hitch of every launch.
 The first word chooses scene and quality, the second the size: `tools\bench.cmd midsummer-low 1280x800`.
 Results are kept in [plan.md](plan.md).
 
+## Films
+
+`tools\film.cmd ada craft` plays scenes of the game for the trailer and the screenshots (takes: `heart`,
+`ada`, `craft`, `people`, `store`, `board`, `show`, `ice`, `bay`, `plates`). It uses the movie writer
+of the engine, so every frame is there however slow the computer is, and nothing of the desktop is in
+the picture. The window has no frame, because a framed window cannot be 1920x1080 on a screen of that
+size. The film goes to `FILM_OUT`; `out\film` gets stills as PNG and a json with the frames at which
+something happens, which is where `store/cuts.py` cuts. `FILM_WIDTH` and `FILM_HEIGHT` change the size.
+
 ## Flashes
 
 `tools\flash_check.cmd calm` (or `normal`) plays the same finale frame by frame, `calm:show` the

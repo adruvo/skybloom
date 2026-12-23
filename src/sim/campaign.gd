@@ -62,6 +62,9 @@ var show_money: int = 0
 var show_hand: PackedInt32Array = PackedInt32Array()
 ## Score of every show that was played, by id. Left out ones are missing.
 var shows: Dictionary[String, int] = {}
+## The same shows whole, to be seen again and sent to somebody. A show from before they were kept
+## has only its score.
+var kept: Dictionary[String, StoryShow] = {}
 
 ## Star families that can be had, for a smaller game; empty for all of them.
 var families: PackedInt32Array = PackedInt32Array()
@@ -214,6 +217,7 @@ func show_recipes() -> Array[Recipe]:
 	var loudest: float = Shows.loudest(night)
 	var softest: float = Shows.softest(night)
 	var result: Array[Recipe] = []
+	ShellMeasure.all(recipes + _town)
 	for recipe: Recipe in recipes + _town:
 		var loudness: float = recipe.traits().loudness
 		if loudness <= loudest and loudness >= softest:
@@ -350,6 +354,7 @@ func finish_show(run: ShowRun) -> void:
 	shows[show_id()] = show_score
 	money += show_money
 	reputation += roundi(float(show_score) / 10.0)
+	kept[show_id()] = StoryShow.of(self, run)
 	tape = ShowTape.of_run(run, programme, show_recipes(), show_place())
 	phase = Phase.SHOW_RESULT
 	moved.emit()
@@ -364,6 +369,7 @@ func plan_again() -> void:
 	show_money = 0
 	show_score = 0
 	shows.erase(show_id())
+	kept.erase(show_id())
 	phase = Phase.SHOW_PLAN
 	moved.emit()
 
@@ -389,7 +395,9 @@ func new_programme() -> ShowProgramme:
 	result.mortars += roundi(helped_by(Keepsakes.Effect.MORTAR))
 	result.mortars += int(has(Goods.Id.SIXTH_MORTAR)) + int(has(Goods.Id.SEVENTH_MORTAR))
 	result.mortars = mini(result.mortars, Shows.MOST_MORTARS)
-	if result.has_quiet_part():
+	# Measuring every shell takes time, and after the result nobody lays anything any more.
+	if result.has_quiet_part() and phase <= Phase.SHOW_RESULT:
+		ShellMeasure.all(show_recipes())
 		for recipe: Recipe in show_recipes():
 			result.loudness.append(recipe.traits().loudness)
 	result.reload -= helped_by(Keepsakes.Effect.FASTER_RELOAD)

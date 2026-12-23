@@ -45,6 +45,18 @@ func traits() -> BloomTraits:
 	return _traits
 
 
+func is_measured() -> bool:
+	return _traits != null
+
+
+## Somebody else has done the work, see ShellMeasure. What was already there stays.
+func know(built: Bloom, measured: BloomTraits) -> void:
+	if _bloom == null:
+		_bloom = built
+	if _traits == null:
+		_traits = measured
+
+
 func to_dict() -> Dictionary:
 	var result: Dictionary = {"wish": wish_id, "design": design.to_dict(), "total": total}
 	if wish_id.is_empty():

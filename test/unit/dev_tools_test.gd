@@ -16,3 +16,10 @@ func test_dev_tools_scripts_exist_and_tests_are_not_automated() -> void:
 	DevTools.force_automated = true
 	assert_bool(DevTools.is_automated()).is_true()
 	DevTools.force_automated = false
+
+
+func test_the_test_runner_counts_as_a_script() -> void:
+	assert_bool(DevTools.is_scripted(get_tree())).is_true()
+	var played: SceneTree = SceneTree.new()
+	assert_bool(DevTools.is_scripted(played)).is_false()
+	played.free()

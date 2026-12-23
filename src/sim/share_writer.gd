@@ -7,6 +7,8 @@ extends RefCounted
 const LOOSE: int = BenchGeometry.LAYERS
 ## Height of a star compared with its layer, in grains, that still fits into a byte.
 const NEAR: int = 127
+## Steps in a second for the time a mortar needs.
+const RELOAD_STEPS: float = 100.0
 
 
 static func write_recipe(to: StreamPeerBuffer, recipe: Recipe) -> void:
@@ -28,6 +30,8 @@ static func write_night(to: StreamPeerBuffer, night: OpenNight) -> void:
 	to.put_u8(night.length)
 	to.put_u8(night.mortars)
 	to.put_u8(night.season)
+	to.put_u8(roundi(night.reload * RELOAD_STEPS))
+	_write_word(to, night.story)
 	to.put_u16(night.shells.size())
 	for recipe: Recipe in night.shells:
 		write_recipe(to, recipe)

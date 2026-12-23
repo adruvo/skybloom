@@ -1,9 +1,10 @@
 class_name NightShelf
 extends VBoxContainer
 ## Shows of the open bay: the one on the board with its place, length, mortars and season, and
-## under it those that were kept.
+## under it those that were kept: the player's own, then those of the story as they were played.
 
-signal watched(tape: ShowTape)
+## A show is to be seen again, under the weather of an evening of the story.
+signal watched(tape: ShowTape, evening: int)
 ## Place or season has changed: the bay turns to it.
 signal night_changed
 signal changed
@@ -16,8 +17,13 @@ var actions: HFlowContainer = HFlowContainer.new()
 var _compose: Button
 var _bay: OpenBay
 var _chosen: OpenNight
+## The same one, when it comes from the story.
+var _from_story: StoryShow
+var _lines: Dictionary[OpenNight, Button] = {}
 var _list: VBoxContainer = Ui.column(6)
 var _actions: Array[Button] = []
+var _rename_button: Button = Ui.button("BAY_RENAME", _rename, &"PaperSmallButton")
+var _throw_button: Button = Ui.button("BAY_THROW", _throw, &"PaperSmallButton")
 var _place: OptionCycle = OptionCycle.new()
 var _length: OptionCycle = OptionCycle.new()
 var _mortars: OptionCycle = OptionCycle.new()
@@ -26,8 +32,12 @@ var _season: OptionCycle = OptionCycle.new()
 
 func _init(bay: OpenBay) -> void:
 	_bay = bay
+	var story: Array[StoryShow] = bay.story_shows()
 	if not bay.book.nights.is_empty():
 		_chosen = bay.book.nights[-1]
+	elif not story.is_empty():
+		_from_story = story[-1]
+		_chosen = _from_story.night
 	add_theme_constant_override("separation", 12)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
@@ -53,8 +63,8 @@ func _ready() -> void:
 		Ui.button("BAY_WATCH", _watch, &"PaperSmallButton"),
 		Ui.button("BAY_OPEN_NIGHT", _hang, &"PaperSmallButton"),
 		Ui.button("BAY_COPY", _copy, &"PaperSmallButton"),
-		Ui.button("BAY_RENAME", _rename, &"PaperSmallButton"),
-		Ui.button("BAY_THROW", _throw, &"PaperSmallButton"),
+		_rename_button,
+		_throw_button,
 	]
 	for button: Button in _actions:
 		actions.add_child(button)
@@ -111,33 +121,50 @@ func _on_night() -> void:
 
 func _fill() -> void:
 	Ui.clear(_list)
-	for button: Button in _actions:
-		button.disabled = _chosen == null
+	_lines.clear()
 	if _bay.book.nights.is_empty():
-		_list.add_child(Ui.label("BAY_NO_NIGHTS", &"InkHandLabel", true))
+		_add_note("BAY_NO_NIGHTS")
 	for index: int in range(_bay.book.nights.size() - 1, -1, -1):
-		var kept: OpenNight = _bay.book.nights[index]
-		var line: Button = Ui.button(_line_of(kept), _choose.bind(kept), &"PaperSmallButton")
-		line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		line.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		line.toggle_mode = true
-		line.button_pressed = kept == _chosen
-		_list.add_child(line)
+		_add_line(_bay.book.nights[index], null)
+	var story: Array[StoryShow] = _bay.story_shows()
+	if not story.is_empty() or _bay.has_lost_shows():
+		_list.add_child(Ui.label("BAY_STORY_NIGHTS", &"CorkLabel"))
+	story.reverse()
+	for show: StoryShow in story:
+		_add_line(show.night, show)
+	if _bay.has_lost_shows():
+		_add_note("BAY_LOST_NIGHTS")
+	_choose(_chosen, _from_story)
 
 
-func _line_of(kept: OpenNight) -> String:
-	var board: ShowProgramme = kept.programme()
-	board.cues = kept.cues
-	var place: String = tr(OpenNight.PLACE_KEYS[kept.place])
-	var facts: String = tr("BAY_NIGHT_LINE") % [place, int(board.seconds), board.shells()]
-	return "%s  -  %s" % [tr(Recipe.title_key(kept.title)), facts]
+func _add_note(text: String) -> void:
+	_list.add_child(Ui.panel(&"SlipPanel", Ui.label(text, &"InkHandLabel", true)))
 
 
-func _choose(kept: OpenNight) -> void:
-	_chosen = kept
-	for index: int in _list.get_child_count():
-		var line: Button = _list.get_child(index)
-		line.button_pressed = _bay.book.nights[_bay.book.nights.size() - 1 - index] == kept
+func _add_line(night: OpenNight, show: StoryShow) -> void:
+	var line: Button = Ui.button(
+		ShowWords.line(night), _choose.bind(night, show), &"PaperSmallButton"
+	)
+	if show != null:
+		line.text += "\n" + ShowWords.evening(show)
+	line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	line.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.toggle_mode = true
+	_lines[night] = line
+	_list.add_child(line)
+
+
+## What belongs to the story can be seen, sent away and hung on the board, but it stays what it was.
+func _choose(night: OpenNight, show: StoryShow) -> void:
+	_chosen = night
+	_from_story = show
+	for each: OpenNight in _lines:
+		_lines[each].button_pressed = each == night
+	for button: Button in _actions:
+		button.disabled = night == null
+	_rename_button.disabled = night == null or not night.story.is_empty()
+	_throw_button.disabled = night == null or show != null
 
 
 func _on_new() -> void:
@@ -146,7 +173,10 @@ func _on_new() -> void:
 
 
 func _watch() -> void:
-	watched.emit(ShowTape.of_night(_chosen))
+	var tape: ShowTape = ShowTape.of_night(_chosen)
+	if _from_story != null:
+		tape = _from_story.tape()
+	watched.emit(tape, _chosen.weather_evening())
 
 
 func _hang() -> void:
@@ -155,7 +185,7 @@ func _hang() -> void:
 
 
 func _copy() -> void:
-	DisplayServer.clipboard_set(ShareCode.of_show(_chosen))
+	Platform.clipboard.copy(ShareCode.of_show(_chosen))
 	Events.toast_requested.emit("CODE_COPIED")
 
 

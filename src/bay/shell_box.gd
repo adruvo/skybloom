@@ -117,7 +117,7 @@ func _change() -> void:
 
 
 func _copy() -> void:
-	DisplayServer.clipboard_set(ShareCode.of_shell(chosen()))
+	Platform.clipboard.copy(ShareCode.of_shell(chosen()))
 	Events.toast_requested.emit("CODE_COPIED")
 
 

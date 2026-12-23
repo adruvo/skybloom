@@ -100,7 +100,7 @@ func test_hostile_bodies_never_break_the_rules() -> void:
 	var shell: StreamPeerBuffer = StreamPeerBuffer.new()
 	ShareWriter.write_recipe(shell, Recipe.new("", _nested(), 0.0))
 	var night: StreamPeerBuffer = StreamPeerBuffer.new()
-	ShareWriter.write_night(night, _night())
+	ShareWriter.write_night(night, _night("THE_HILL"))
 	for round_of: int in MUTATIONS:
 		var is_show: bool = round_of % 4 == 0
 		var body: PackedByteArray = _hurt(night.data_array if is_show else shell.data_array)
@@ -113,6 +113,35 @@ func test_hostile_bodies_never_break_the_rules() -> void:
 			for recipe: Recipe in code.show.shells:
 				_assert_lawful(recipe.design)
 			assert_int(code.show.cues.size()).is_less_equal(ShareReader.MOST_CUES)
+			assert_bool(code.show.story in ([""] + Shows.TABLE.keys())).is_true()
+			assert_float(code.show.reload).is_between(
+				ShowProgramme.LEAST_RELOAD, ShowProgramme.RELOAD
+			)
+
+
+## The first version said nothing about the story and about how fast the rails load.
+func test_a_show_of_the_first_version_is_still_read() -> void:
+	var body: StreamPeerBuffer = StreamPeerBuffer.new()
+	for number: int in [3, Shows.Place.HILL, 1, 4, 2]:
+		body.put_u8(number)
+	body.put_u16(1)
+	ShareWriter.write_recipe(body, Recipe.new("", _nested(), 0.0))
+	body.put_u16(1)
+	body.put_u16(0)
+	body.put_u16(40)
+	body.put_u8(3)
+	body.put_u8(5)
+	var newest: String = ShareCode.sealed(ShareCode.SHOW, body.data_array)
+	assert_int(ShareCode.read(newest).problem).is_equal(ShareCode.Problem.DAMAGED)
+	var first: OpenNight = ShareCode.read(newest.replace("SKY2P", "SKY1P")).show
+	assert_float(first.cues[0].at).is_equal(10.0)
+	assert_int(first.mortars).is_equal(4)
+	assert_float(first.reload).is_equal(ShowProgramme.RELOAD)
+	assert_str(first.story).is_empty()
+	var code: String = ShareCode.of_show(first)
+	assert_int(ShareCode.read(code.replace("SKY2P", "SKY3P")).problem).is_equal(
+		ShareCode.Problem.TOO_NEW
+	)
 
 
 ## A few letters that would unpack into a mountain, and a size that is a lie.
@@ -174,9 +203,11 @@ func _nested() -> ShellDesign:
 	return design
 
 
-func _night() -> OpenNight:
+func _night(story: String = "") -> OpenNight:
 	var night: OpenNight = OpenNight.new()
 	night.place = Shows.Place.HILL
+	if not story.is_empty():
+		night.belongs_to(story)
 	night.length = 3
 	night.mortars = 7
 	night.season = 1

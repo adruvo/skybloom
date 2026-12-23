@@ -9,7 +9,7 @@ the main choices are in [architecture-decisions.md](architecture-decisions.md).
 src/sim/        Pure rules. RefCounted only. No Node, no singletons, no engine time.
 src/data/       Tables (star families, casings, wishes, calendar, shows, keepsakes), save store, settings data, ids.
 src/core/       Engine helpers without game rules: motion presets, pointer, input glyphs, dev tools.
-src/platform/   PlatformBackend, NullBackend (local), SteamBackend (GodotSteam adapter).
+src/platform/   PlatformBackend, NullBackend (local), SteamBackend (GodotSteam adapter), Clipboard.
 src/store/      Entitlements: full game, demo, DLC.
 src/autoload/   Thin singletons that connect the layers to the engine.
 src/fireworks/  Draws blooms: star, smoke and halo shaders, light on the surroundings, sound delay.
@@ -142,6 +142,19 @@ in both languages, and the buttons of every phase at 150 percent against the edg
 
 The programme hangs on a `CorkBoard`: `PlanBoard` takes the input, `PlanSheet` draws the paper,
 the strings and the curve, `PlanCards` shows every shell of the night at once.
+`ShowProgramme.why_not()` is the only judge of what fits; it returns a `Refusal`, and `PlanBoard` has
+words for every one of them, so nothing is refused in silence. The same answer crosses out the cursor
+and fades the photographs before a click. A `ShowPassage` is a piece of a programme that is laid again
+elsewhere, whole or not at all. `ShellFilter` asks, a `ShellSieve` decides which photographs stay.
+Shells are measured on all cores by `ShellMeasure`; a screen that shows many of them starts it early.
+
+`FinaleAnswer.of(run)` is what the harbour sends up after a finale fired well. It is worked out from
+the `ShowRun` and nothing else; `ShowStage` launches it and `ShowTape.of_run` puts it at the end of
+the tape, so the night, the replay and the kept show agree. `ShowRun` rounds a press to what is saved.
+
+`InputHints` begins with the pad when there is one and with the mouse otherwise. `HintBar.mouse` names
+mouse buttons that hold on one screen only, and what has no button on a mouse at all (`advance`) is a
+button in the row itself.
 
 ## The open bay
 
@@ -152,18 +165,26 @@ board, show and result work in it without knowing more than `is_open_bay()`. Its
 its place, length, season and the shells it needs, so it can be sent away whole; `NightBook` keeps
 them.
 
+A `StoryShow` is a show of the story as it was played: an `OpenNight` that belongs to that evening
+(`OpenNight.story` gives it the board of `Shows`, so 48 or 100 seconds are no trouble), the score, and
+how late every entry left the hand. `ShowRun.lateness` writes that down and `ShowRun.recall` makes the
+same run of it again. The save names shells by their place in the story and never copies them: a show
+takes about 2 to 4 kB. `OpenBay.opened_by` takes them along; `OpenNight.as_own` turns one into a show of
+the player's own on the shortest board that holds all of it.
+
 A `ShowTape` is what flew in a show: bloom, mortar, second. `ReplaySky` keeps only the shells near
 the moment on the graphics card, launching and removing them when time is turned either way.
 `LongExposure` adds pictures of the screen up on the card, brightest light wins.
 
 ### Share codes
 
-`SKY1S-` or `SKY1P-` and base64url of: FNV-1a check sum, unpacked size, deflated body.
+`SKY1S-` (shell) or `SKY2P-` (show) and base64url of: FNV-1a check sum, unpacked size, deflated body.
 `ShareWriter` stores places on the grain of 0.0001 as whole numbers and heights as the difference to
 the bowl they lie on, worked out in whole numbers so that every computer agrees. `ShareReader`
 trusts nothing: the size is bounded before anything is unpacked, no count is believed before there
 are bytes for it, every number has a range, cues are laid with the rules of the board, and one
-broken value refuses the whole code. `share_code_test.gd` feeds it 4000 damaged bodies with a
+broken value refuses the whole code. Shows are written in version 2, which knows the nights of the
+story and rails that load faster; version 1 is still read. `share_code_test.gd` feeds it 4000 damaged bodies with a
 correct check sum. A new format gets a new number after `SKY`; old ones stay readable.
 
 ## Autoloads
@@ -189,6 +210,11 @@ not switched off (`--no-steam`, `NO_STEAM=1`) and the client answers; otherwise 
 which keeps achievements and stats in a local file. Skybloom is a premium game: buying it is the
 unlock. The demo is a separate export with the feature tag `demo`; DLC is asked from the
 platform. Cloud saves are Steam Auto-Cloud, no code. Details: [steam-integration.md](steam-integration.md).
+
+`Platform.clipboard` is the only way to the clipboard. A player gets `SystemClipboard`. Whatever a
+script drives (tests, autoplay, labs, films) gets `Clipboard`, which only remembers the text, so a
+run never takes away what somebody had copied. `clipboard_test.gd` reads every script and fails when
+another one asks `DisplayServer` for it.
 
 ## Save file
 

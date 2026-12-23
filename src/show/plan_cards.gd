@@ -11,6 +11,7 @@ const GAP: float = 7.0
 const LARGEST: float = 126.0
 const LEAST: float = 92.0
 const TILT: float = 0.035
+const FADED: float = 0.66
 const PIN_COLOURS: Array[Color] = [Palette.INK_RED, Palette.TEAL_INK, Palette.ACCENT]
 
 var chosen: int = 0:
@@ -23,6 +24,7 @@ var _recipes: Array[Recipe] = []
 var _under_mouse: int = -1
 ## Numbers of the recipes that pass the filter.
 var _shown: PackedInt32Array = PackedInt32Array()
+var _faded: PackedInt32Array = PackedInt32Array()
 var _page: int = 0
 
 
@@ -37,22 +39,32 @@ func _init(recipes: Array[Recipe]) -> void:
 	mouse_exited.connect(_point_at.bind(-1))
 
 
-## Only shells with one of these colours; all of them when there is none.
-func filter(colours: PackedInt32Array) -> void:
+## Only the shells that a sieve lets through.
+func filter(sieve: ShellSieve) -> void:
 	_shown.clear()
 	for index: int in _recipes.size():
-		if ShellFilter.shows(_recipes[index], colours):
+		if sieve.passes(_recipes[index]):
 			_shown.append(index)
 	_under_mouse = -1
+	_page = 0
 	if _shown.has(chosen):
 		chosen = chosen
-	else:
+	elif not _shown.is_empty():
 		picked.emit(_shown[0])
+	queue_redraw()
+
+
+## Shells that the board would not take where the hand is now. They stay, but they fade.
+func fade(unwanted: PackedInt32Array) -> void:
+	if unwanted != _faded:
+		_faded = unwanted
+		queue_redraw()
 
 
 ## Picks the next or the previous one of those on the board.
 func walk(way: int) -> void:
-	picked.emit(_shown[posmod(_shown.find(chosen) + way, _shown.size())])
+	if not _shown.is_empty():
+		picked.emit(_shown[posmod(_shown.find(chosen) + way, _shown.size())])
 
 
 func pages() -> int:
@@ -163,12 +175,23 @@ func _point_at(index: int) -> void:
 
 
 func _draw() -> void:
+	if _shown.is_empty():
+		_say_nothing_is_here()
 	var here: PackedInt32Array = on_page()
 	for place: int in here.size():
 		if here[place] != chosen:
 			_draw_card(here[place], place)
 	if here.has(chosen):
 		_draw_card(chosen, here.find(chosen))
+
+
+func _say_nothing_is_here() -> void:
+	var font: Font = get_theme_font(&"font", &"InkHandLabel")
+	var letters: int = get_theme_font_size(&"font_size", &"CorkLabel")
+	var place: Vector2 = Vector2(GAP, size.y * 0.4)
+	draw_multiline_string(
+		font, place, tr("SIEVE_NOTHING"), HORIZONTAL_ALIGNMENT_CENTER, size.x - GAP * 2.0, letters
+	)
 
 
 func _draw_card(index: int, place: int) -> void:
@@ -183,6 +206,10 @@ func _draw_card(index: int, place: int) -> void:
 	var photo: Rect2 = local.grow(-edge)
 	draw_rect(photo, Palette.NIGHT_DEEP)
 	BloomPicture.draw_picture(self, _recipes[index].bloom(), photo)
+	if _faded.has(index):
+		draw_rect(photo, Color(Palette.PAPER, FADED))
+		var slash: Vector2 = photo.size * 0.3
+		draw_line(-slash, slash, Color(Palette.INK_RED, 0.8), 4.0, true)
 	if is_chosen:
 		var ring: Color = Palette.ACCENT_BRIGHT if has_focus() else Palette.ACCENT
 		draw_rect(local.grow(2.0), ring, false, 5.0 if has_focus() else 3.5)

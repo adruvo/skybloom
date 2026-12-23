@@ -49,6 +49,14 @@ static func ids() -> PackedStringArray:
 	return result
 
 
+## The shell of this id, null for any other word.
+static func find(id: String) -> Recipe:
+	for recipe: Recipe in recipes():
+		if recipe.wish_id == id:
+			return recipe
+	return null
+
+
 static func recipes() -> Array[Recipe]:
 	var result: Array[Recipe] = []
 	for row: Dictionary in TABLE:

@@ -287,6 +287,36 @@ def applause(rng):
     return loud(fade_out(room(total, 0.8, 0.14, rng, 0.3), 0.9), 0.5)
 
 
+def horn(rng, base, length):
+    """One boat: a reed that needs a moment to speak, a second one a little beside it, far over water."""
+    t = seconds(length)
+    pitch = base * (1 - 0.035 * np.exp(-t / 0.09))
+    turn = 2 * np.pi * np.cumsum(pitch) / RATE
+    tone = sum(np.sin(turn * k) * a + np.sin(turn * k * 1.006 + k) * a * 0.6 for k, a in enumerate((1, 0.75, 0.6, 0.34, 0.2, 0.1), 1))
+    breath = band(noise(rng, length), 200, 1400) * 0.12
+    shape = np.clip(t / 0.12, 0, 1) * np.clip((length - t) / 0.28, 0, 1)
+    return (tone + breath) * shape
+
+
+def over_water(blasts, length, rng, peak):
+    total = np.zeros(int(length * RATE))
+    for start, base, long, size in blasts:
+        sound = horn(rng, base, long) * size
+        at = int(start * RATE)
+        total[at : at + len(sound)] += sound
+    return loud(fade_out(room(band(total, 70, 1500), 1.8, 0.4, rng, 0.45), 0.8), peak)
+
+
+def boat_horn(rng):
+    return over_water([(0.0, 146.8, 1.5, 1.0)], 3.6, rng, 0.4)
+
+
+def boat_horns(rng):
+    """Four boats that did not agree on when to begin."""
+    blasts = [(0.0, 146.8, 1.6, 1.0), (0.45, 110.0, 2.2, 0.9), (0.95, 220.0, 0.7, 0.5), (1.75, 220.0, 1.1, 0.5), (1.3, 87.3, 2.4, 0.8), (2.5, 146.8, 1.3, 0.7)]
+    return over_water(blasts, 5.6, rng, 0.46)
+
+
 def bay(rng):
     """Night at the water: slow waves, a rope that creaks, far wind. Loops."""
     length = 24.0
@@ -481,6 +511,7 @@ def show_end(rng):
 SOUNDS = {
     "star_pick": star_pick, "wood_tap": wood_tap, "shell_close": shell_close, "paper_strip": paper_strip,
     "snip": snip, "coins": coins, "match": match, "page": page, "door_bell": door_bell, "telephone": telephone, "applause": applause,
+    "boat_horn": boat_horn, "boat_horns": boat_horns,
     "stars_back": stars_back, "ring_done": ring_done, "pour": pour, "bay": bay,
     "ui_hover": ui(720, 0.07, 0.01, 0.12), "ui_click": ui(480, 0.12, 0.018, 0.26), "ui_confirm": ui(590, 0.3, 0.06, 0.3),
     "ui_back": ui(330, 0.16, 0.025, 0.26), "ui_error": ui(170, 0.24, 0.05, 0.34),

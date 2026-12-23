@@ -52,13 +52,13 @@ static func _measures(traits: BloomTraits) -> PackedStringArray:
 
 ## Key such as WORD_SIZE_2.
 static func _word(measure: String, value: float) -> String:
+	return "WORD_%s_%d" % [measure, step_of(measure, value)]
+
+
+## Which of the three words it is.
+static func step_of(measure: String, value: float) -> int:
 	var steps: Vector2 = STEPS[measure]
-	var step: int = 0
-	if value > steps.x:
-		step = 1
-	if value > steps.y:
-		step = 2
-	return "WORD_%s_%d" % [measure, step]
+	return int(value > steps.x) + int(value > steps.y)
 
 
 static func _tr(key: String) -> String:

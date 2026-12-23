@@ -1,13 +1,15 @@
 class_name Notebook
 extends Control
 ## The workshop notebook over the game: the wish of the evening, the shells made so far,
-## what people's words turned out to mean, and Ilse's pages.
+## the shows as they were played, what people's words turned out to mean, and Ilse's pages.
 
 signal closed
 
-enum Tab { WISH, SHELLS, WORDS, PAGES }
+enum Tab { WISH, SHELLS, SHOWS, WORDS, PAGES }
 
-const TAB_KEYS: PackedStringArray = ["BOOK_WISH", "BOOK_SHELLS", "BOOK_WORDS", "BOOK_PAGES"]
+const TAB_KEYS: PackedStringArray = [
+	"BOOK_WISH", "BOOK_SHELLS", "BOOK_SHOWS", "BOOK_WORDS", "BOOK_PAGES"
+]
 const WIDE: float = 1240.0
 const TALL: float = 700.0
 const MARGIN: float = 24.0
@@ -79,6 +81,8 @@ func _show_tab(tab: Tab) -> void:
 			_show_wish()
 		Tab.SHELLS:
 			_show_shells()
+		Tab.SHOWS:
+			_show_shows()
 		Tab.WORDS:
 			_show_words()
 		Tab.PAGES:
@@ -119,6 +123,30 @@ func _show_shells() -> void:
 		if _campaign.phase == Campaign.Phase.BENCH and _campaign.bench.old_stars == 0:
 			row.add_child(Ui.button("BOOK_USE", _use.bind(recipe), &"PaperButton"))
 		_body.add_child(row)
+
+
+## The latest first. Each of them hangs in the open bay as well.
+func _show_shows() -> void:
+	for evening: int in range(_campaign.evening, -1, -1):
+		var show: StoryShow = _campaign.kept.get(Calendar.show_of(evening))
+		if show == null:
+			continue
+		var row: HBoxContainer = Ui.row(24)
+		var words: VBoxContainer = Ui.column(4)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.add_child(Ui.label(show.title_key(), &"InkNameLabel", true))
+		words.add_child(Ui.plain(ShowWords.facts(show.night), &"InkLabel", true))
+		words.add_child(Ui.plain(ShowWords.evening(show), &"InkDimLabel", true))
+		row.add_child(words)
+		var copy: Button = Ui.button("BAY_COPY", _copy.bind(show), &"PaperSmallButton")
+		copy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(copy)
+		_body.add_child(row)
+
+
+func _copy(show: StoryShow) -> void:
+	Platform.clipboard.copy(ShareCode.of_show(show.night))
+	Events.toast_requested.emit("CODE_COPIED")
 
 
 func _show_words() -> void:

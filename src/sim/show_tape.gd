@@ -26,11 +26,16 @@ class Shot:
 var place: Shows.Place = Shows.Place.PIER
 var mortars: int = 3
 var shots: Array[Shot] = []
+## What the harbour sent up after it. Its shells are the last ones in shots.
+var answer: FinaleAnswer.Kind = FinaleAnswer.Kind.NONE
 
 
-## Tonight's show, the way it flew. After a pause only the board remembers it, without the hand.
+## Tonight's show, the way it flew. After a pause in the open bay only the board remembers it,
+## without the hand.
 static func of_tonight(story: Campaign) -> ShowTape:
-	if story.tape == null:
+	if story.tape == null and story.kept.has(story.show_id()):
+		story.tape = story.kept[story.show_id()].tape()
+	elif story.tape == null:
 		story.tape = of_programme(story.programme, story.show_recipes(), story.show_place())
 	return story.tape
 
@@ -53,6 +58,9 @@ static func of_run(
 		var at: float = shot.fired_at if is_finite(shot.fired_at) else shot.due
 		var bloom: Bloom = recipes[shot.cue.recipe].bloom()
 		result.shots.append(Shot.new(bloom, shot.cue.mortar, shot.cue.volley, at))
+	var reply: FinaleAnswer = FinaleAnswer.of(run, programme.mortars)
+	result.answer = reply.kind
+	result.shots.append_array(reply.shots)
 	return result
 
 

@@ -100,3 +100,20 @@ func test_the_open_bay_came_with_v6() -> void:
 	var bay: OpenBay = OpenBay.open(kept, false)
 	assert_int(bay.recipes[0].title).is_equal(17)
 	assert_array(bay.met).contains_exactly([2950])
+
+
+func test_shows_are_kept_whole_since_v7() -> void:
+	var text: String = FileAccess.get_file_as_string("res://test/fixtures/saves/v6.json")
+	var old: Dictionary = JSON.parse_string(text)
+	var before: Dictionary = SaveMigrations.migrate(old)
+	assert_dict(Campaign.from_dict(Fields.table(before, "story")).kept).is_empty()
+	assert_array(OpenBay.open(Fields.table(before, "bay"), false).story_shows()).is_empty()
+	text = FileAccess.get_file_as_string("res://test/fixtures/saves/v7.json")
+	var stored: Dictionary = JSON.parse_string(text)
+	var read: Dictionary = SaveMigrations.migrate(stored)
+	var show: StoryShow = Campaign.from_dict(Fields.table(read, "story")).kept["FIRST_LIGHT"]
+	assert_int(show.hits).is_equal(2)
+	assert_int(show.tape().shots.size()).is_equal(3)
+	var bay: OpenBay = OpenBay.open(Fields.table(read, "bay"), false)
+	assert_int(bay.story_shows().size()).is_equal(1)
+	assert_bool(bay.has_lost_shows()).is_false()

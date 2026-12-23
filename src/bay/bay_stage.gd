@@ -17,6 +17,7 @@ var _column: VBoxContainer
 var _tabs: Array[Button] = []
 ## Slips of paper in the corner under the sky: what was just made, and the theme.
 var _corner: VBoxContainer = Ui.column(14)
+var _slip_wide: float = THEME_WIDE
 
 
 func _begin() -> void:
@@ -34,10 +35,20 @@ func _begin() -> void:
 	cork.offset_left = EDGE
 	cork.offset_top = EDGE
 	cork.offset_bottom = -EDGE
+	cork.resized.connect(_make_room.bind(cork))
 	_open_page(_bay.is_on_nights)
 	_add_slip()
 	if _bay.last_verdict != null and not _bay.recipes.is_empty():
 		_show_new(_bay.recipes[-1])
+
+
+## The board takes more than its share when the interface is big. The slips get what is left.
+func _make_room(cork: Control) -> void:
+	var paper: float = get_theme_stylebox(&"panel", &"SlipPanel").get_minimum_size().x
+	var room: float = size.x - cork.get_rect().end.x - EDGE * 2.0 - paper
+	_slip_wide = minf(room, THEME_WIDE)
+	for slip: Node in _corner.get_children():
+		(slip.get_child(0) as Control).custom_minimum_size.x = _slip_wide
 
 
 func music() -> StringName:
@@ -93,7 +104,7 @@ func _open_page(nights: bool) -> void:
 ## The theme of the week. The upper half of the sky stays free for what goes up.
 func _add_slip() -> void:
 	var words: VBoxContainer = Ui.column(4)
-	words.custom_minimum_size = Vector2(THEME_WIDE, 0.0)
+	words.custom_minimum_size = Vector2(_slip_wide, 0.0)
 	var wish: Wish = _bay.wish()
 	words.add_child(Ui.label("BAY_THEME", &"InkDimLabel"))
 	words.add_child(Ui.label(wish.text_key("SHELL"), &"InkNameLabel"))
@@ -107,7 +118,7 @@ func _add_slip() -> void:
 ## A shell that has just been made goes up, with a word about the theme.
 func _show_new(recipe: Recipe) -> void:
 	var words: VBoxContainer = Ui.column(4)
-	words.custom_minimum_size = Vector2(THEME_WIDE, 0.0)
+	words.custom_minimum_size = Vector2(_slip_wide, 0.0)
 	words.add_child(Ui.plain(tr("BAY_IN_THE_BOX") % tr(recipe.name_key()), &"InkHandLabel", true))
 	match _bay.last_verdict.mood():
 		Verdict.Mood.MOVED:
@@ -135,7 +146,9 @@ func _turn_to_night() -> void:
 	world.bay.set_season(Season.snow(_bay), Season.ice(_bay))
 
 
-func _on_watch(tape: ShowTape) -> void:
+## Under the weather that it had.
+func _on_watch(tape: ShowTape, evening: int) -> void:
+	world.bay.set_season(Season.snow_on(evening), Season.ice_on(evening))
 	var replay: Replay = Replay.new(world, tape)
 	replay.closed.connect(_turn_to_night)
 	overlay_wanted.emit(replay)
@@ -147,7 +160,7 @@ func _on_changed() -> void:
 
 
 func _on_paste() -> void:
-	take_code(DisplayServer.clipboard_get())
+	take_code(Platform.clipboard.paste())
 
 
 ## What a friend has sent: a shell goes into the box and up, a show hangs with the others.
@@ -164,7 +177,7 @@ func take_code(text: String) -> void:
 	elif code.show != null:
 		says = "BAY_FULL"
 		if _bay.book.add(code.show):
-			says = tr("CODE_GOT_NIGHT") % tr(Recipe.title_key(code.show.title))
+			says = tr("CODE_GOT_NIGHT") % tr(code.show.name_key())
 			_bay.is_on_nights = true
 	else:
 		Audio.play_ui(&"ui_error")

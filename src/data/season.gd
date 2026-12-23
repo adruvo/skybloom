@@ -17,18 +17,26 @@ const ASKED_FOR_SNOW: String = "TWINS_SNOW"
 
 ## 0 autumn, 1 everything is white.
 static func snow(story: Campaign) -> float:
-	if story.weather_evening() >= THAW:
-		return LAST_SNOW if story.weather_evening() < SPRING else 0.0
-	if story.weather_evening() >= ICE_LIES:
-		return 1.0
-	if story.weather_evening() >= SNOW_LIES:
-		return FRESH_SNOW
+	var evening: int = story.weather_evening()
 	var asked: Verdict = story.verdicts.get(ASKED_FOR_SNOW)
-	if asked != null and asked.mood() == Verdict.Mood.MOVED:
+	if evening < SNOW_LIES and asked != null and asked.mood() == Verdict.Mood.MOVED:
 		return FIRST_FLAKES
-	return 0.0
+	return snow_on(evening)
+
+
+## What lies there whether somebody has asked for it or not.
+static func snow_on(evening: int) -> float:
+	if evening >= THAW:
+		return LAST_SNOW if evening < SPRING else 0.0
+	if evening >= ICE_LIES:
+		return 1.0
+	return FRESH_SNOW if evening >= SNOW_LIES else 0.0
 
 
 ## 0 open water, 1 ice on both sides of the channel.
 static func ice(story: Campaign) -> float:
-	return 1.0 if story.weather_evening() >= ICE_LIES and story.weather_evening() < THAW else 0.0
+	return ice_on(story.weather_evening())
+
+
+static func ice_on(evening: int) -> float:
+	return 1.0 if evening >= ICE_LIES and evening < THAW else 0.0

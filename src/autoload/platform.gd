@@ -1,17 +1,19 @@
 extends Node
 ## Owns the platform backend and Entitlements for the whole run.
-## Game code uses Platform.backend / Platform.entitlements only.
+## Game code uses Platform.backend / Platform.entitlements / Platform.clipboard only.
 
 const NULL_STORAGE_PATH: String = "user://platform_local.json"
 
 var backend: PlatformBackend
 var entitlements: Entitlements
+var clipboard: Clipboard
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	backend = PlatformFactory.create(GameConfig.STEAM_APP_ID, NULL_STORAGE_PATH)
 	entitlements = Entitlements.new(backend, Entitlements.detect_demo(), GameConfig.DLC_APP_IDS)
+	clipboard = Clipboard.create(DevTools.is_scripted(get_tree()))
 	print("Platform: %s, demo: %s" % [backend.backend_name(), entitlements.is_demo()])
 
 

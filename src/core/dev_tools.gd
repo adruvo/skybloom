@@ -43,6 +43,12 @@ static func is_automated() -> bool:
 	return false
 
 
+## True when no person plays: a dev tool, or a tree that is a script of its own (the test runner
+## and every tool started with -s).
+static func is_scripted(tree: SceneTree) -> bool:
+	return is_automated() or tree.get_script() != null
+
+
 ## Runs from the project open a window that does not take the keyboard away from whoever is
 ## working on this computer (see no_focus in project.godot). A person who plays gets it.
 static func take_focus(window: Window) -> void:

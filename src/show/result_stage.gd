@@ -3,8 +3,12 @@ extends Stage
 ## After the last smoke: what the town says, why, and what it paid.
 
 const HAND_PARTS: int = 3
+const WIDE: float = 900.0
+const MARGIN: int = 24
 ## Stars from which a show has gone well.
 const WELL: int = 2
+const ANSWER_KEYS: PackedStringArray = ["", "RESULT_ANSWER_ONE", "RESULT_ANSWER_THREE"]
+const ANSWER_PICTURE: float = 84.0
 
 
 func _begin() -> void:
@@ -16,7 +20,7 @@ func _begin() -> void:
 	var excitement: Excitement = Excitement.of(campaign.programme, campaign.show_recipes())
 	var stars: int = excitement.stars()
 	var column: VBoxContainer = Ui.column(16)
-	column.custom_minimum_size = Vector2(760.0, 0.0)
+	column.custom_minimum_size = Vector2(WIDE, 0.0)
 	var title: String = "RESULT_TITLE"
 	var says: String = "RESULT_TOWN_%d" % stars
 	if not campaign.is_open_bay():
@@ -26,12 +30,9 @@ func _begin() -> void:
 	column.add_child(Ui.label(title, &"InkHeaderLabel"))
 	column.add_child(Ui.label(says, &"InkHandLabel", true))
 	column.add_child(Ui.plain(tr("RESULT_SCORE") % campaign.show_score, &"InkNameLabel"))
-	for rule: int in Excitement.RULE_KEYS.size():
-		var count: int = excitement.count(rule)
-		if count > 0:
-			column.add_child(_rule_row(rule, count))
-	if campaign.show_hand.size() == HAND_PARTS:
-		column.add_child(_hand_row())
+	# What there is to say about a big night is longer than a small screen: only that part scrolls.
+	var paper: PanelContainer = Ui.panel(&"PaperPanel", column)
+	column.add_child(ReadingScroll.new(_make_reasons(excitement), paper, float(MARGIN)))
 	var go_on: Button = Ui.button("RESULT_NEXT", campaign.go_on, &"PaperButton")
 	var row: HFlowContainer = HFlowContainer.new()
 	row.alignment = FlowContainer.ALIGNMENT_END
@@ -50,11 +51,25 @@ func _begin() -> void:
 		column.add_child(Ui.plain(tr("RESULT_PAY") % campaign.show_money, &"InkNameLabel"))
 	row.add_child(go_on)
 	column.add_child(row)
-	var paper: PanelContainer = Ui.panel(&"PaperPanel", column)
 	Ui.place(self, paper, Ui.MIDDLE, Ui.MIDDLE, 0)
 	Juice.fade_in(paper, 0.4)
 	UiOverlay.focus(go_on)
 	Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_SHOW)
+
+
+## First what the hand did and what it got for it, then what the town felt and why.
+func _make_reasons(excitement: Excitement) -> Control:
+	var result: VBoxContainer = Ui.column(12)
+	var answer: FinaleAnswer.Kind = ShowTape.of_tonight(campaign).answer
+	if answer != FinaleAnswer.Kind.NONE:
+		result.add_child(_answer_row(answer))
+	if campaign.show_hand.size() == HAND_PARTS:
+		result.add_child(_hand_row())
+	for rule: int in Excitement.RULE_KEYS.size():
+		var count: int = excitement.count(rule)
+		if count > 0:
+			result.add_child(_rule_row(rule, count))
+	return result
 
 
 func _replay() -> void:
@@ -80,6 +95,17 @@ func _hand_row() -> Control:
 	var says: String = tr("RESULT_HAND") % [on_time, campaign.show_hand[1], campaign.show_hand[2]]
 	var text: Label = Ui.plain(says, &"InkLabel", true)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(text)
+	return row
+
+
+## What the harbour sent up for this hand. A finale without an answer is not talked about.
+func _answer_row(kind: FinaleAnswer.Kind) -> Control:
+	var row: HBoxContainer = Ui.row(14)
+	row.add_child(BloomPicture.new(FinaleAnswer.bloom(), ANSWER_PICTURE))
+	var text: Label = Ui.label(ANSWER_KEYS[kind], &"InkLabel", true)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(text)
 	return row
 

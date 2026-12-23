@@ -12,6 +12,8 @@ const LEAD_IN: float = 6.0
 const MOST_BONUS: float = 0.25
 ## From this accuracy on the crowd would call it on time.
 const ON_TIME: float = 0.75
+## A press is as exact as it is saved, so that a night seen again is judged as it was.
+const LATE_GRAIN: float = 0.001
 
 
 ## A shell of the running show.
@@ -85,11 +87,33 @@ func fire() -> Shot:
 			if best == null or absf(shot.due - time) < absf(best.due - time):
 				best = shot
 	if best != null:
-		best.fired_at = time
-		best.late = time - best.due
-		var off: float = absf(best.due - time)
-		best.accuracy = clampf(1.0 - maxf(off - EXACT, 0.0) / (window - EXACT), 0.0, 1.0)
+		_send(best, time)
 	return best
+
+
+func _send(shot: Shot, at: float) -> void:
+	shot.fired_at = at
+	shot.late = snappedf(at - shot.due, LATE_GRAIN)
+	shot.accuracy = clampf(1.0 - maxf(absf(shot.late) - EXACT, 0.0) / (window - EXACT), 0.0, 1.0)
+
+
+## Seconds after its moment at which every shell went up, in the order of the board. Together with
+## the programme this is all there is to know about an evening.
+func lateness(programme: ShowProgramme) -> PackedFloat32Array:
+	var result: PackedFloat32Array = PackedFloat32Array()
+	for cue: ShowProgramme.Cue in programme.cues:
+		for shot: Shot in shots:
+			if shot.cue == cue:
+				result.append(snappedf(minf(shot.fired_at - shot.due, window), LATE_GRAIN))
+	return result
+
+
+## The other way round: everything flies as it did on that evening.
+func recall(programme: ShowProgramme, late: PackedFloat32Array) -> void:
+	for shot: Shot in shots:
+		var index: int = programme.cues.find(shot.cue)
+		if index < late.size():
+			_send(shot, shot.due + late[index])
 
 
 ## The next shell that waits, or null.
@@ -107,6 +131,11 @@ func is_over() -> bool:
 ## Show time at which the last shell opens when everybody is on time.
 func last_burst() -> float:
 	return _last_burst
+
+
+## Show time at which the last spark of the programme is out.
+func dark_at() -> float:
+	return _dark_at
 
 
 ## 0 to MOST_BONUS on top of the pay.

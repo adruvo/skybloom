@@ -42,7 +42,8 @@ func recipe() -> Recipe:
 	return result
 
 
-func night() -> OpenNight:
+## version is the one of the code. The first one knew neither the story nor another reload.
+func night(version: int) -> OpenNight:
 	var result: OpenNight = OpenNight.new()
 	result.title = _byte()
 	var place: int = _byte()
@@ -53,12 +54,26 @@ func night() -> OpenNight:
 	result.season = _byte()
 	_need(result.length < OpenNight.LENGTHS.size() and result.season < OpenNight.SEASONS.size())
 	_need(result.mortars >= OpenNight.LEAST_MORTARS and result.mortars <= Shows.MOST_MORTARS)
+	if version > 1:
+		_read_board(result)
 	var count: int = _short()
 	_need(count >= 1 and count <= MOST_SHELLS)
 	while _fine and result.shells.size() < count:
 		result.shells.append(recipe())
 	_read_cues(result)
 	return result if _fine else null
+
+
+## How fast it loads, and the night of the story it belongs to.
+func _read_board(night_read: OpenNight) -> void:
+	night_read.reload = float(_byte()) / ShareWriter.RELOAD_STEPS
+	_need(night_read.reload >= ShowProgramme.LEAST_RELOAD)
+	_need(night_read.reload <= ShowProgramme.RELOAD)
+	var show: String = _letters()
+	_need(show.is_empty() or Shows.TABLE.has(show))
+	if _fine and not show.is_empty():
+		night_read.belongs_to(show)
+		_need(night_read.mortars >= Shows.programme(show).mortars)
 
 
 ## Every entry goes on the board as if a hand had laid it there, so the rules of the board hold.
@@ -160,14 +175,18 @@ func _read_inner(design: ShellDesign) -> void:
 
 ## An id this game knows, or none.
 func _word() -> String:
+	var word: String = _letters()
+	_need(word.is_empty() or Recipe.is_known(word))
+	return word if _fine else ""
+
+
+func _letters() -> String:
 	var count: int = _byte()
 	_need(count <= LONGEST_WORD and _from.get_available_bytes() >= count)
 	if not _fine or count == 0:
 		return ""
 	var bytes: PackedByteArray = _from.get_data(count)[1]
-	var word: String = bytes.get_string_from_ascii()
-	_need(Recipe.is_known(word))
-	return word if _fine else ""
+	return bytes.get_string_from_ascii()
 
 
 ## A number from 0 to 1.

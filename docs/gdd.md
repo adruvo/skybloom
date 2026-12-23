@@ -178,8 +178,19 @@ actually feels, shown live as one curve of excitement:
   three times as large, because a full sky is what the town came for,
 - a full sky counts: at least 36 shells bursting in the last ten seconds.
 
+The board never refuses in silence. What does not fit where the hand is, is faded and crossed out
+before the click, and a click says why at the place: "Too loud for the first minute.", "This mortar
+is still loading." The quiet part of a night lies in another light. A passage can be repeated: drag
+over the curve, or press the key at its beginning and at its end, then lay it as often as there is
+room; it goes up whole or not at all. The photographs can be sifted by colour, sound, length, size
+and figure, all at once.
+
 Two ways to run it: sit with the crowd and watch, or stand at the board and fire by hand on the
-beat for a bonus. An optional show can be left out; the week goes on. After it
+beat for a bonus. When three of four shells of the last ten seconds were on time, the harbour answers:
+after the last spark the crew sends up one soft gold willow and a boat sounds its horn; when all of
+them were, three willows and every boat. It makes no noise that a quiet night forbids, it is worth
+neither points nor money, and the result says nothing to those who did not get it. A replay shows it
+too, because it follows from the presses alone. An optional show can be left out; the week goes on. After it
 the night can be seen again from anywhere, see [Replay](#replay).
 
 The first show is 60 seconds long with 3 mortar batteries. An entry on the line of time is one
@@ -207,6 +218,11 @@ waits, nothing runs out, nobody pays.
   shell up beside the board. A shell can go back on the bench, get another of 60 names, be thrown
   away, or become a code.
 - **Shows**: six launch places, 30 to 120 seconds, 3 to 7 mortars, four seasons. Up to 40 are kept.
+- **The shows of the story** hang on the same page exactly as they were played: programme, place,
+  length, mortars, weather, score, and what the hand did early or late. They can be watched, sent as a
+  code and hung on the board, and take no room from the 40. Playing an evening again replaces its
+  show; one that was left out is not there. The notebook lists them during the story. Shows played in
+  a version before this one are gone except for the last, and the page says so.
 - **Theme of the week**: 26 of them, spoken by the people of the town, one for each week of the
   real calendar and the same for everybody. Meeting it is said in a line. Nothing is lost by
   leaving it alone.

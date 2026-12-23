@@ -160,10 +160,12 @@ func _on_bay() -> void:
 	SceneRouter.go_to_bay()
 
 
-## A story from before the bay existed opens it here. After that a new story takes nothing away.
+## A story from before the bay existed opens it here, and one from before shows were kept brings the
+## one that it still has. After that a new story takes nothing away.
 func _open_bay_for_good() -> void:
 	var before: Dictionary = Fields.table(Save.data, "bay")
-	if has_ended() and not OpenBay.is_open(before, Platform.entitlements.is_demo()):
+	var is_new: bool = not OpenBay.is_open(before, Platform.entitlements.is_demo())
+	if has_ended() and (is_new or OpenBay.lacks_shows(before)):
 		var story: Campaign = Campaign.from_dict(Fields.table(Save.data, "story"))
 		Save.data["bay"] = OpenBay.opened_by(story, before)
 

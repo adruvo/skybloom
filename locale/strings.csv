@@ -94,6 +94,7 @@ HINT_BOOK,Notebook,Zápisník
 HINT_PLACE,Place or pick up,Položiť alebo zdvihnúť
 HINT_SHELL,Shell,Guľa
 HINT_VOLLEY,Together,Naraz
+HINT_PASSAGE,Repeat a passage,Zopakovať úsek
 HINT_FIRE,Fire,Odpáliť
 HINT_CAMERA,Change place,Zmeniť miesto
 STEP_CASING,Casing,Obal
@@ -167,6 +168,7 @@ SHOP_BUY,%d crowns,%d korún
 SHOP_CASING_HOLDS,holds %d stars,zmestí sa %d hviezd
 BOOK_WISH,The wish,Prianie
 BOOK_SHELLS,Your shells,Tvoje gule
+BOOK_SHOWS,Your shows,Tvoje predstavenia
 BOOK_WORDS,What they meant,Čo tým mysleli
 BOOK_PAGES,Ilse's pages,Ilsine strany
 BOOK_HINT,In the margin:,Na okraji:
@@ -181,6 +183,22 @@ PLAN_VOLLEY,Together: %d,Naraz: %d
 PLAN_SHELLS,%d of %d shells,%d z %d gúľ
 PLAN_WATCH,Sit with the crowd,Sadnúť si medzi ľudí
 PLAN_FIRE,Fire by hand,Odpaľovať rukou
+PLAN_NO_ENTRIES,The sheet is full. Take something away first.,Papier je plný. Najprv z neho niečo odober.
+PLAN_NO_SHELLS,There are not enough shells left for tonight.,Na dnes už nezostáva dosť gúľ.
+PLAN_NO_ALONE,Tonight every shell flies alone.,Dnes letí každá guľa sama.
+PLAN_NO_TWICE,"This one is already up there tonight. Each of them once.","Táto už dnes letí. Každá len raz."
+PLAN_NO_LOUD_EARLY,Too loud for the first minute.,Na prvú minútu je príliš hlučná.
+PLAN_NO_LOUD_LATE,Too loud for the last half minute.,Na poslednú polminútu je príliš hlučná.
+PLAN_NO_LOADING,"This mortar is still loading. Try another one, or a moment later.","Tento mažiar sa ešte nabíja. Skús iný, alebo o chvíľu neskôr."
+PLAN_NO_TOO_LONG,That would run past the end of the show.,To by presiahlo koniec predstavenia.
+PLAN_NOTHING_HERE,Nothing hangs here.,Tu nič nevisí.
+PLAN_NO_PASSAGE,There is nothing between these two marks.,Medzi týmito dvoma značkami nič nie je.
+PLAN_QUIET,quiet shells only,len tiché gule
+PLAN_PASSAGE,Repeat a passage,Zopakovať úsek
+PLAN_PASSAGE_END,Up to here,Až sem
+PLAN_PASSAGE_AWAY,Put it away,Odložiť úsek
+PLAN_PASSAGE_MARK,"From here to where? Drag over the sheet, or go there and press once more.","Odtiaľto pokiaľ? Potiahni po papieri, alebo prejdi tam a stlač ešte raz."
+PLAN_PASSAGE_HAND,Shells in your hand: %d. Put them where they should fly again.,"Gule v ruke: %d. Polož ich tam, kde majú letieť znova."
 RULE_CONTRAST,contrast,kontrast
 RULE_REPETITION,the same again,zase to isté
 RULE_SILENCE,silence before,ticho predtým
@@ -396,6 +414,11 @@ PART_LEFT,"%s, on the left","%s, vľavo"
 PART_RIGHT,"%s, on the right","%s, vpravo"
 READY_ASKED,What was asked for:,Čo bolo žiadané:
 READY_GAUGE,What the gauge says it will be:,Merač ešte pred letom ukazuje:
+SIEVE_LOUDNESS,sound,zvuk
+SIEVE_DURATION,length,dĺžka
+SIEVE_SIZE,size,veľkosť
+SIEVE_SHAPE,figure,tvar
+SIEVE_NOTHING,No shell is all of that. Ask for a little less.,Taká guľa tu nie je. Skús chcieť trochu menej.
 SHOP_BAG,%d stars for %d crowns,%d hviezd za %d korún
 SHOP_HAVE_CASINGS,%d on the shelf,na polici: %d
 SHOP_NAME_FIRST,Only for a good name of %d,Len pre dobré meno od %d
@@ -419,7 +442,11 @@ HIT_ON_TIME,On time!,Presne!
 HIT_EARLY,Early,Skoro
 HIT_LATE,Late,Neskoro
 HIT_CREW,The crew did it,Odpálila posádka
+ANSWER_ONE,The harbour answers you.,Prístav ti odpovedá.
+ANSWER_THREE,The whole harbour answers you.,Odpovedá ti celý prístav.
 RESULT_HAND,"By your hand: %d of %d on time, %+d crowns.","Tvojou rukou: %d z %d načas, %+d korún."
+RESULT_ANSWER_ONE,"You had the finale in your fingers. The crew sent one up for you, and a boat sounded its horn.","Finále ti sadlo do ruky. Posádka odpálila jednu pre teba a z vody zatrúbila loď."
+RESULT_ANSWER_THREE,"Every shell of the finale was on time. The crew sent up three for you, and the boats would not stop sounding their horns.","Celé finále letelo presne načas. Posádka odpálila tri pre teba a lode nie a nie prestať trúbiť."
 TOOL_SHELL,Small shell,Malá guľa
 TOOL_FISH,Fish mould,Forma s rybou
 TOOL_CROWN,Crown mould,Forma s korunou
@@ -509,6 +536,9 @@ BAY_KEPT,Kept. It hangs in the bay with the others.,Odložené. Visí v zátoke 
 BAY_FULL,There is no more room. Something has to go first.,Už nie je miesto. Najprv musí niečo preč.
 BAY_BACK,Back to the bay,Späť do zátoky
 BAY_NO_NIGHTS,"Nothing kept yet. Compose a show, and keep it after it has flown.",Zatiaľ nič odložené. Treba zložiť predstavenie a po odlete si ho odložiť.
+BAY_STORY_NIGHTS,"From the story, as they were played","Z príbehu, tak ako odleteli"
+BAY_LOST_NIGHTS,"Some nights flew before anybody thought of writing them down. From now on every show of the story stays here.","Niektoré noci odleteli skôr, než si ich niekto začal zapisovať. Odteraz tu zostane každé predstavenie z príbehu."
+BAY_BY_HAND,By your hand: %d of %d on time.,Tvojou rukou: %d z %d načas.
 BAY_NIGHT_LINE,"%s, %d seconds, %d shells","%s, %d sekúnd, %d gúľ"
 BAY_WHERE,Launch place,Odkiaľ
 BAY_LENGTH,Length,Dĺžka

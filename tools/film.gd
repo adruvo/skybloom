@@ -19,6 +19,9 @@ const TAKES: PackedStringArray = [
 	"heart", "ada", "craft", "people", "store", "board", "show", "ice", "bay", "plates"
 ]
 
+## Frames in which the last sounds are given back. They lie behind the mark at which films are cut.
+const LAST_FRAMES: int = 6
+
 var argument: String = "heart"
 
 var _marks: Dictionary[String, int] = {}
@@ -44,6 +47,9 @@ func _ready() -> void:
 	await takes.play(argument)
 	mark("end")
 	_write_marks()
+	Audio.stop_everything()
+	for frame: int in LAST_FRAMES:
+		await get_tree().process_frame
 	get_tree().quit(0 if takes.eyes.is_fine() else 1)
 
 

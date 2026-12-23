@@ -66,7 +66,7 @@ static func _base() -> Environment:
 	result.background_mode = Environment.BG_SKY
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = SKY_SHADER
-	material.set_shader_parameter(&"clouds", _clouds())
+	material.set_shader_parameter(&"clouds", NoisePicture.of(NoisePicture.Kind.CLOUDS))
 	var sky: Sky = Sky.new()
 	sky.sky_material = material
 	sky.radiance_size = Sky.RADIANCE_SIZE_128
@@ -79,17 +79,3 @@ static func _base() -> Environment:
 	result.tonemap_agx_white = 14.0
 	result.tonemap_agx_contrast = 1.35
 	return result
-
-
-static func _clouds() -> NoiseTexture2D:
-	var noise: FastNoiseLite = FastNoiseLite.new()
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.006
-	noise.fractal_octaves = 6
-	var texture: NoiseTexture2D = NoiseTexture2D.new()
-	texture.width = 1024
-	texture.height = 1024
-	texture.seamless = true
-	texture.generate_mipmaps = true
-	texture.noise = noise
-	return texture

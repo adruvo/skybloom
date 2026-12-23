@@ -3,22 +3,26 @@ extends SceneTree
 ## project turns the unsafe_* and untyped warnings into errors, this is the type check.
 ## Run: tools\lint.cmd (which also runs gdformat and gdlint)
 
-const ROOTS: PackedStringArray = ["res://src", "res://test", "res://tools"]
+## From what needs nothing to what needs everything. The other way round the engine loses track of
+## scripts that need each other and does not let go of them at the end.
+const ROOTS: PackedStringArray = [
+	"res://src/data", "res://src/sim", "res://src", "res://test", "res://tools"
+]
 
 
 func _process(_delta: float) -> bool:
 	var failed: int = 0
-	var total: int = 0
+	var seen: Dictionary[String, bool] = {}
 	for root_path: String in ROOTS:
 		for path: String in _scripts(root_path):
-			if path == "res://tools/check_scripts.gd":
+			if seen.has(path) or path == "res://tools/check_scripts.gd":
 				continue
-			total += 1
+			seen[path] = true
 			var script: GDScript = load(path)
 			if script == null or not script.can_instantiate():
 				failed += 1
 				printerr("FAILED: %s" % path)
-	print("Checked %d scripts, %d failed" % [total, failed])
+	print("Checked %d scripts, %d failed" % [seen.size(), failed])
 	quit(1 if failed > 0 else 0)
 	return true
 

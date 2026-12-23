@@ -10,6 +10,9 @@ extends Node
 ## rounds lie seconds apart, so a program that is busy for a while spoils only one of them.
 ## On an idle card both say the same.
 ##
+## The script time is everything that runs in a frame between the first node and the last one, the
+## sky and the people; the line below it is the sky alone.
+##
 ## Run: tools\bench.cmd [words] [window]          (or: godot --path . -- --bench=words)
 ## Words: "midsummer" is the end of the last show of the story as the game shows it, with the crowd
 ## and with every shell sent up when it is due; "low" and "medium" set the quality, and see
@@ -25,6 +28,17 @@ const ROUNDS: int = 5
 ## Frames until the times of a new moment arrive from the card.
 const SETTLE: int = 6
 const FASTEST: float = 0.1
+const LAST_OF_ALL: int = 4096
+
+
+## The last node of a frame: stops the clock.
+class Last:
+	extends Node
+	var at: int = 0
+
+	func _process(_delta: float) -> void:
+		at = Time.get_ticks_usec()
+
 
 var argument: String = ""
 
@@ -38,6 +52,10 @@ var _stars: int = 0
 var _gpu: PackedFloat32Array = PackedFloat32Array()
 var _cpu: PackedFloat32Array = PackedFloat32Array()
 var _script: PackedFloat32Array = PackedFloat32Array()
+var _sky: PackedFloat32Array = PackedFloat32Array()
+var _begun: int = 0
+var _turned: int = 0
+var _last: Last = Last.new()
 var _held: Array[PackedFloat32Array] = []
 var _held_cpu: PackedFloat32Array = PackedFloat32Array()
 var _most_alive: int = 0
@@ -45,6 +63,9 @@ var _viewports: Array[RID] = []
 
 
 func _ready() -> void:
+	process_priority = -LAST_OF_ALL
+	_last.process_priority = LAST_OF_ALL
+	add_child(_last)
 	get_tree().current_scene.queue_free()
 	Settings.use_path("user://bench.cfg")
 	Settings.set_quality(0 if argument.contains("low") else 1 if argument.contains("medium") else 2)
@@ -92,42 +113,55 @@ func _turn_to(time: float) -> void:
 
 func _process(_delta: float) -> void:
 	_frame += 1
-	var is_held: bool = _time > _span.y
-	@warning_ignore("integer_division")
-	var moment: int = _held_cpu.size() / HOLD % MOMENTS
-	var begin: int = Time.get_ticks_usec()
-	_turn_to(moment_time(moment) if is_held else _time)
-	var spent: float = float(Time.get_ticks_usec() - begin) / 1000.0
-	if _frame <= WARMUP:
+	if _frame > WARMUP and not _measure_last_frame():
 		return
+	_begun = Time.get_ticks_usec()
+	_turn_to(moment_time(_moment()) if _is_held() else _time)
+	_turned = Time.get_ticks_usec()
+
+
+func _is_held() -> bool:
+	return _time > _span.y
+
+
+func _moment() -> int:
+	@warning_ignore("integer_division")
+	return _held_cpu.size() / HOLD % MOMENTS
+
+
+## False when that was the last one.
+func _measure_last_frame() -> bool:
 	var gpu: float = 0.0
 	var cpu: float = 0.0
 	for viewport: RID in _viewports:
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(viewport)
-	if is_held:
-		_hold(moment, gpu, cpu)
-		return
+	if _is_held():
+		return _hold(_moment(), gpu, cpu)
 	_most_alive = maxi(_most_alive, _alive())
 	_time += STEP
-	_script.append(spent)
+	_script.append(float(_last.at - _begun) / 1000.0)
+	_sky.append(float(_turned - _begun) / 1000.0)
 	_gpu.append(gpu)
 	_cpu.append(cpu)
+	return true
 
 
 func moment_time(moment: int) -> float:
 	return lerpf(_span.x, _span.y, float(moment) / float(MOMENTS - 1))
 
 
-func _hold(moment: int, gpu: float, cpu: float) -> void:
+func _hold(moment: int, gpu: float, cpu: float) -> bool:
 	if moment >= _held.size():
 		_held.append(PackedFloat32Array())
 	if _held_cpu.size() % HOLD >= SETTLE:
 		_held[moment].append(gpu)
 	_held_cpu.append(cpu)
-	if _held_cpu.size() >= HOLD * MOMENTS * ROUNDS:
-		_report()
-		get_tree().quit()
+	if _held_cpu.size() < HOLD * MOMENTS * ROUNDS:
+		return true
+	_report()
+	get_tree().quit()
+	return false
 
 
 ## Switches parts off by name (--bench=mirror,smoke,stars,halo,msaa) to see what each costs;
@@ -166,6 +200,11 @@ func _report() -> void:
 	print("BENCH video memory %.0f MB" % (video / 1048576.0))
 	_line("CPU, render setup", _cpu)
 	_line("CPU, script", _script)
+	_line("CPU, script of the sky", _sky)
+	var both: PackedFloat32Array = _cpu.duplicate()
+	for index: int in both.size():
+		both[index] += _script[index]
+	_line("CPU, together", both)
 	_line("GPU as it played", _gpu)
 	var clean: PackedFloat32Array = PackedFloat32Array()
 	for frames: PackedFloat32Array in _held:

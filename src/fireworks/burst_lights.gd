@@ -48,7 +48,7 @@ func follow(sky: FireworkSky) -> void:
 	var weight: float = 0.0
 	for flight: Flight in bright:
 		total += flight.light
-		middle += flight.burst_place() * flight.brightness
+		middle += flight.burst_place * flight.brightness
 		weight += flight.brightness
 	# Eyes and cameras adapt: ten bursts do not light the town ten times as bright.
 	# And in the dark a small shell already lights the pier.
@@ -62,7 +62,7 @@ func follow(sky: FireworkSky) -> void:
 		var lamp: OmniLight3D = _lamps[index]
 		lamp.visible = index < bright.size()
 		if lamp.visible:
-			lamp.position = bright[index].burst_place()
+			lamp.position = bright[index].burst_place
 			_set_light(lamp, bright[index].light, LAMP_ENERGY * ease_off)
 
 

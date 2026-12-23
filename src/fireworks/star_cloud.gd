@@ -32,8 +32,10 @@ func _init(
 	set_instance_shader_parameter(SHARE, share)
 
 
-func show_at(time: float) -> void:
+## True when something of it is in the picture.
+func show_at(time: float) -> bool:
 	visible = _flight.is_alight_at(time) and _is_on_card(time)
+	return visible
 
 
 func _is_on_card(time: float) -> bool:

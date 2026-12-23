@@ -15,6 +15,8 @@ const SMOKE_SHADER: Shader = preload("res://src/fireworks/shaders/smoke.gdshader
 const HALO_SHADER: Shader = preload("res://src/fireworks/shaders/halo.gdshader")
 const TIME_UNIFORM: StringName = &"sky_time"
 const LIGHTS: int = 8
+const LEAST_LIGHT: float = 0.0005
+const LONGEST_STEP: float = 0.5
 const SEGMENTS: Array[int] = [7, 8, 10]
 const CROWD_SEGMENTS: Array[int] = [4, 5, 5]
 ## From this many shells on, tails are drawn with fewer pieces: nobody can tell any more.
@@ -64,13 +66,16 @@ var _flights: Array[Flight] = []
 var _bright: Array[Flight] = []
 var _total: float = 0.0
 var _steady: float = 0.0
+var _crowding: float = 0.0
+## A shell has to be brighter than this to be one of the brightest.
+var _least_bright: float = LEAST_LIGHT
 
 
 func _init() -> void:
 	_star_material = _material(STAR_SHADER, 2)
 	_smoke_material = _material(SMOKE_SHADER, 0)
 	_halo_material = _material(HALO_SHADER, 1)
-	_smoke_material.set_shader_parameter(&"noise", _cloud_noise())
+	_smoke_material.set_shader_parameter(&"noise", NoisePicture.of(NoisePicture.Kind.SMOKE))
 	var quad: QuadMesh = QuadMesh.new()
 	quad.size = Vector2(2.0, 2.0)
 	_smoke = ShellPool.new(quad, _smoke_material, SMOKE_LAYER, SmokePuffs.STRIDE)
@@ -117,6 +122,8 @@ func launch(bloom: Bloom, mortar: Vector3, at: float) -> Flight:
 	var batch: StarStock.Batch = _stock.batch(bloom)
 	var share: float = _points(batch, company)
 	flight.lights = batch.lights(share)
+	flight.glow = batch.glow
+	flight.expect_sound(time)
 	var shape: Mesh = _shape if company.size() < CROWD else _crowd_shape
 	var cloud: StarCloud = StarCloud.new(flight, batch, share, shape, _star_material)
 	cloud.layers = _star_layers
@@ -181,38 +188,62 @@ func cloud_count() -> int:
 	return _clouds.size()
 
 
-## Jumps to a moment. Sounds are only made when time moves forward by less than half a
-## second, so scrubbing stays silent.
+## Jumps to a moment. Sounds are only made when time moves forward by less than LONGEST_STEP, so
+## scrubbing stays silent.
 func set_time(value: float) -> void:
 	var before: float = time
 	time = value
 	RenderingServer.global_shader_parameter_set(TIME_UNIFORM, time)
-	var plays: bool = time > before and time - before < 0.5
-	for index: int in range(_flights.size() - 1, -1, -1):
-		var flight: Flight = _flights[index]
-		if plays:
+	var jumps: bool = time < before or time - before >= LONGEST_STEP
+	var burning: int = 0
+	_total = 0.0
+	_steady = 0.0
+	_bright.clear()
+	_least_bright = LEAST_LIGHT
+	for flight: Flight in _flights:
+		if jumps:
+			flight.expect_sound(time)
+		elif time >= flight.next_sound:
 			_let_hear(flight, before)
-		if not keep_flights:
-			_let_go(flight)
-			if time > flight.ends_at():
-				_flights.remove_at(index)
-	_star_material.set_shader_parameter(&"crowd", crowding())
-	var burning: float = float(_burning())
-	_star_material.set_shader_parameter(&"heads", _head_light(burning))
-	_star_material.set_shader_parameter(&"flood", smoothstep(FLOOD.x, FLOOD.y, burning))
-	for cloud: StarCloud in _clouds.values():
-		cloud.show_at(time)
+		var light: float = flight.measure(time, calm)
+		if (light == Flight.DARK) == flight.is_shown:
+			_show(flight)
+		if light == Flight.DARK:
+			continue
+		burning += int(time >= flight.burst_time)
+		_total += light
+		_steady += flight.steady
+		if light > _least_bright:
+			_line_up(flight)
+	if not keep_flights:
+		_clear_away()
 	_smoke.upload()
-	_measure()
+	_shine(float(burning))
 	_light_air()
 
 
+## Its stars appear or go out. They may need a moment to reach the card.
+func _show(flight: Flight) -> void:
+	flight.is_shown = _clouds.has(flight) and _clouds[flight].show_at(time)
+
+
 ## Takes the numbers of a shell off the card as soon as nothing of them is seen.
-func _let_go(flight: Flight) -> void:
-	if time > flight.stars_end_at():
-		_put_out(flight)
-	if time > flight.ends_at():
-		_smoke.drop(flight)
+func _clear_away() -> void:
+	for index: int in range(_flights.size() - 1, -1, -1):
+		var flight: Flight = _flights[index]
+		if time > flight.stars_end_at:
+			_put_out(flight)
+		if time > flight.ends_at:
+			_smoke.drop(flight)
+			_flights.remove_at(index)
+
+
+## Heads and tails are drawn dimmer in a sky full of them.
+func _shine(burning: float) -> void:
+	_crowding = smoothstep(FILLING, FULL, burning)
+	_star_material.set_shader_parameter(&"crowd", _crowding)
+	_star_material.set_shader_parameter(&"heads", _head_light(burning))
+	_star_material.set_shader_parameter(&"flood", smoothstep(FLOOD.x, FLOOD.y, burning))
 
 
 ## The brightest breaks right now, brightest first. For lamps and smoke.
@@ -230,53 +261,37 @@ func steady_light() -> float:
 	return _steady
 
 
-func _brighter(a: Flight, b: Flight) -> bool:
-	return a.brightness > b.brightness
-
-
 func _let_hear(flight: Flight, before: float) -> void:
 	for noise: ShellSound in flight.bloom.noises:
 		var at: float = flight.launched + noise.at
 		if at > before and at <= time:
 			var from_mortar: bool = noise.kind == ShellSound.Kind.LIFT
-			heard.emit(noise, flight.mortar if from_mortar else flight.burst_place())
+			heard.emit(noise, flight.mortar if from_mortar else flight.burst_place)
+	flight.expect_sound(time)
 
 
 ## 0 for a few shells, 1 for a sky full of them.
 func crowding() -> float:
-	return smoothstep(FILLING, FULL, float(_burning()))
-
-
-func _burning() -> int:
-	var burning: int = 0
-	for flight: Flight in _flights:
-		if time >= flight.burst_time() and time <= flight.stars_end_at():
-			burning += 1
-	return burning
+	return _crowding
 
 
 static func _head_light(burning: float) -> float:
 	return lerpf(1.0, DIMMEST, smoothstep(CROSSING, PACKED, burning))
 
 
-## Adds up the light and picks the brightest bursts. Only those light smoke and air.
-func _measure() -> void:
-	_total = 0.0
-	_steady = 0.0
-	_bright.clear()
-	for flight: Flight in _flights:
-		if not flight.is_alight_at(time):
-			continue
-		flight.measure(time, calm)
-		_total += flight.brightness
-		_steady += flight.steady
-		if flight.brightness > 0.0005:
-			_bright.append(flight)
-	_bright.sort_custom(_brighter)
+## Finds its place among the brightest and lets the last of them go when there are too many.
+func _line_up(flight: Flight) -> void:
+	var place: int = _bright.size()
+	while place > 0 and _bright[place - 1].brightness < flight.brightness:
+		place -= 1
+	_bright.insert(place, flight)
 	if _bright.size() > LIGHTS:
 		_bright.resize(LIGHTS)
+	if _bright.size() == LIGHTS:
+		_least_bright = _bright[-1].brightness
 
 
+## The brightest bursts light smoke and air, and nothing else does.
 func _light_air() -> void:
 	var places: PackedVector3Array = PackedVector3Array()
 	var lights: PackedVector3Array = PackedVector3Array()
@@ -289,8 +304,9 @@ func _light_air() -> void:
 	var share: float = HALO_LIGHT / (1.0 + 0.35 * _total)
 	for index: int in _bright.size():
 		var flight: Flight = _bright[index]
+		flight.shine(time, calm)
 		var light: Vector3 = Vector3(flight.light.r, flight.light.g, flight.light.b)
-		places[index] = flight.burst_place()
+		places[index] = flight.burst_place
 		lights[index] = light * (CALM_SMOKE_LIGHT if calm else SMOKE_LIGHT)
 		glows[index] = light * share
 		radii[index] = flight.bloom.radius * HALO_REACH
@@ -324,19 +340,3 @@ static func _material(shader: Shader, priority: int) -> ShaderMaterial:
 	material.shader = shader
 	material.render_priority = priority
 	return material
-
-
-static func _cloud_noise() -> NoiseTexture2D:
-	var noise: FastNoiseLite = FastNoiseLite.new()
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.011
-	noise.fractal_octaves = 5
-	noise.fractal_gain = 0.55
-	var texture: NoiseTexture2D = NoiseTexture2D.new()
-	texture.width = 512
-	texture.height = 512
-	texture.seamless = true
-	texture.seamless_blend_skirt = 0.3
-	texture.generate_mipmaps = true
-	texture.noise = noise
-	return texture

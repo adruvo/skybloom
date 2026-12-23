@@ -47,14 +47,28 @@ points of light at once, whole bay with its mirror.
   points stay small, the thinnest smoke is not drawn. Four pictures of the finale before and after
   were laid side by side: no difference seen by the one who made the change, mean light within 1
   percent. Nobody else has looked.
-- **Open: the processor.** The bench of this show now has the crowd on the pier in it, as the player
-  does, and that shows 1,089 draw calls instead of 164: 3.0 to 3.4 ms of render setup and 1.9 to
-  2.1 ms of script on High (busy machine, 95 %: 5.2 and 4.0 ms). The budget is 1 ms together. The
-  people have to become one mesh per person or per group; until then a Steam Deck is at risk in the
-  largest shows.
-- Start, from the project on the busy machine: the menu stands after 3.4 to 3.8 s before a still
-  picture of the bay, the living bay follows after about 5 s. Before it was 7.6 s of dark. The
-  exported game was not timed, and from "Continue" to the workshop it still takes about 3.5 s.
+- The processor in that show, 2026-12-23. Everybody in the crowd is one mesh that the card moves, and
+  the bench now counts the scripts of the whole frame. Old and new in turns, two runs each, while other
+  programs used the card and the processor; averages, "card to itself" is the fastest tenth:
+
+  | Quality, size | Draw calls | Script and render setup | 95 % | GPU, card to itself | Video memory |
+  |---|---|---|---|---|---|
+  | High, 1920x1080, before | 1,089 | 5.9 and 6.4 ms | 8.3 and 8.5 ms | 4.9 and 5.2 ms | 881 MB |
+  | High, 1920x1080, now | 232 | 1.8 and 1.9 ms | 3.2 ms, both | 5.6 and 7.1 ms | 790 MB |
+  | Medium, 1280x800, before | 1,065 | 5.6 and 4.3 ms | 8.3 and 5.9 ms | 2.4 and 2.5 ms | 657 MB |
+  | Medium, 1280x800, now | 225 | 1.5 and 2.2 ms | 2.6 and 4.4 ms | 2.8 and 3.0 ms | 566 MB |
+  | Low, 1280x800, before | 570 | 3.3 and 2.7 ms | 5.2 and 3.9 ms | 1.0 ms, both | 565 MB |
+  | Low, 1280x800, now | 170 to 198 | 0.9 and 1.5 ms | 2.0 and 2.5 ms | 1.0 and 2.1 ms | 475 MB |
+
+- **Open: the last millisecond.** The budget of 1 ms together is met on Low in one of two runs, not on
+  High or Medium. What is left is the sky itself, 0.4 to 0.5 ms of script, and 0.8 to 1.0 ms of setup.
+- **Open: the card on High.** The new picture costs it 0.1 to 0.6 ms more in the quieter runs (4.5 against
+  4.2 to 4.4 ms, 5.6 against 4.9 ms); the 7.1 ms come from a run in which another program took the card.
+  Under 6 ms is therefore likely on a card of its own and not proven.
+- Start, from the project on the busy machine (`tools\start_bench.cmd`): "Continue" takes 1.3 to 1.4 s
+  to a workshop that answers, before 4.8 to 5.1 s. Pressed in the moment the bay appears it takes 1.9 to
+  2.4 s, before 6.3 s. The living bay follows 3.6 to 3.9 s after the words of the menu, about 2 s later
+  than before, because the card meets every surface there. The exported game was not timed.
 - Nothing was ever measured on a Steam Deck. Medium and Low at 1280x800 are its size, not its chip.
 
 ### Flashes

@@ -48,11 +48,17 @@ func _ready() -> void:
 ## The game ends: whatever still plays belongs to the sound thread, which has to give it back
 ## before the engine counts what was left behind.
 func _exit_tree() -> void:
+	stop_everything()
+	OS.delay_msec(LAST_MIX_MSEC)
+
+
+## When the engine writes a film it mixes only when a frame is drawn. Films stop here and draw a
+## few.
+func stop_everything() -> void:
 	for player: AudioStreamPlayer in (
 		_sfx_players + _ui_players + [_music, _close, _ambience, _loops]
 	):
 		player.stop()
-	OS.delay_msec(LAST_MIX_MSEC)
 
 
 ## The sound with this name, loaded once. Null when there is no such file.

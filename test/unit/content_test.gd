@@ -58,7 +58,7 @@ func test_every_evening_and_keepsake_has_its_words() -> void:
 		_assert_written(Calendar.page(evening) + "_TITLE")
 		_assert_written(Calendar.page(evening) + "_TEXT")
 		if not Calendar.show_of(evening).is_empty():
-			for part: String in ["TITLE", "TEXT", "AFTER_TITLE", "AFTER_TEXT"]:
+			for part: String in ["TITLE", "TEXT", "WELL", "FAIR", "AFTER_TITLE", "AFTER_TEXT"]:
 				_assert_written(Shows.text_key(Calendar.show_of(evening), part))
 			if Shows.is_optional(Calendar.show_of(evening)):
 				_assert_written(Shows.text_key(Calendar.show_of(evening), "SKIPPED"))

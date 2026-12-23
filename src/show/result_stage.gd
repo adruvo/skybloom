@@ -3,6 +3,8 @@ extends Stage
 ## After the last smoke: what the town says, why, and what it paid.
 
 const HAND_PARTS: int = 3
+## Stars from which a show has gone well.
+const WELL: int = 2
 
 
 func _begin() -> void:
@@ -15,8 +17,14 @@ func _begin() -> void:
 	var stars: int = excitement.stars()
 	var column: VBoxContainer = Ui.column(16)
 	column.custom_minimum_size = Vector2(760.0, 0.0)
-	column.add_child(Ui.label("RESULT_TITLE", &"InkHeaderLabel"))
-	column.add_child(Ui.label("RESULT_TOWN_%d" % stars, &"InkHandLabel", true))
+	var title: String = "RESULT_TITLE"
+	var says: String = "RESULT_TOWN_%d" % stars
+	if not campaign.is_open_bay():
+		var show: String = Calendar.show_of(campaign.evening)
+		title = Shows.text_key(show, "TITLE")
+		says = Shows.text_key(show, "WELL" if stars >= WELL else "FAIR")
+	column.add_child(Ui.label(title, &"InkHeaderLabel"))
+	column.add_child(Ui.label(says, &"InkHandLabel", true))
 	column.add_child(Ui.plain(tr("RESULT_SCORE") % campaign.show_score, &"InkNameLabel"))
 	for rule: int in Excitement.RULE_KEYS.size():
 		var count: int = excitement.count(rule)

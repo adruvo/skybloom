@@ -1156,6 +1156,8 @@ Potom všetko.
 Túto som vždy chcela urobiť."
 SHOW_FIRST_LIGHT_TITLE,First Light,Prvé svetlo
 SHOW_FIRST_LIGHT_TEXT,From the pier. For everybody who was only passing.,"Z móla. Pre všetkých, čo išli len okolo."
+SHOW_FIRST_LIGHT_WELL,"First there was only the water. Then one pair of hands. Then everybody, all the way round the bay.","Najprv bolo počuť len vodu. Potom jeden pár rúk. Potom všetkých, dookola po celom zálive."
+SHOW_FIRST_LIGHT_FAIR,They clapped because they are polite. Marta says the first loaf is always for the birds.,"Tlieskali, lebo sú slušní. Marta vraví, že prvý bochník je vždy pre vtáky."
 SHOW_FIRST_LIGHT_AFTER_TITLE,The morning after,Ráno potom
 SHOW_FIRST_LIGHT_AFTER_TEXT,"Someone has swept the pier. Someone has left a loaf on the workshop step, still warm, and a drawing of a green ring with two very large names on it.
 
@@ -1168,6 +1170,8 @@ Pod kresbou leží strana, ktorá v zápisníku chýbala. Z troch strán je obho
 ""Keď sa spýtajú na Svätojánsku slávnosť, povedz im pravdu. Neprestala som kvôli ohňu."""
 SHOW_THE_WALL_TITLE,The Wall Is Thirty,Múr má tridsať
 SHOW_THE_WALL_TEXT,From the pier. For a hundred and forty metres of concrete and the man who mentioned it. You may leave this one out.,"Z móla. Pre stoštyridsať metrov betónu a muža, ktorý to spomenul. Toto predstavenie sa dá vynechať."
+SHOW_THE_WALL_WELL,Somebody on the harbour wall stamped with both feet. It held. It has held for thirty years.,Niekto na prístavnom múre dupol oboma nohami. Vydržal. Drží už tridsať rokov.
+SHOW_THE_WALL_FAIR,They clapped. Mr. Holm says that the wall was not finished in one night either.,"Zatlieskali. Pán Holm hovorí, že ani múr nebol hotový za jednu noc."
 SHOW_THE_WALL_AFTER_TITLE,"Saturday, low tide","Sobota, odliv"
 SHOW_THE_WALL_AFTER_TEXT,"There is a candle stub on the harbour wall. It has been put on a saucer so that it leaves no stain.
 
@@ -1189,6 +1193,8 @@ Večer pri ňom chvíľu stál s termoskou. Marta ho videla. Mal so sebou dva hr
 Aj na móle bola prichystaná stolička. Niekto ju zložil a odniesol späť."
 SHOW_BOATS_COME_IN_TITLE,The Boats Come In,Lode sa vracajú
 SHOW_BOATS_COME_IN_TEXT,"From the beach. The last boat is behind the headland. Something white and high, early on, so that he can take a bearing.","Z pláže. Posledná loď je za mysom. Niečo biele a vysoko, hneď zo začiatku, aby si podľa toho určil smer."
+SHOW_BOATS_COME_IN_WELL,"The boats were first. Eleven horns, one after the other, and the last one from behind the headland.","Prvé sa ozvali lode. Jedenásť húkačiek, jedna po druhej, a posledná spoza mysu."
+SHOW_BOATS_COME_IN_FAIR,Two boats sounded their horns. One of them may only have wanted its berth.,Zahúkali dve lode. Jedna možno len chcela svoje miesto v prístave.
 SHOW_BOATS_COME_IN_AFTER_TITLE,"Fourteen litres, none left","Štrnásť litrov, nezostalo nič"
 SHOW_BOATS_COME_IN_AFTER_TEXT,"The last berth is taken. The boat in it has a dent in the bow and no radio.
 
@@ -1205,6 +1211,8 @@ Marta zostala umývať riad. Medzi taniere položí obhorenú stranu.
 ""Dala mi ho do pece,"" hovorí. ""Ten zápisník. Nikdy som sa jej nespýtala. Človek by si myslel, že za dvanásť rokov."""
 SHOW_WINTER_FAIR_TITLE,Winter Fair,Zimný trh
 SHOW_WINTER_FAIR_TEXT,From the pier. For the school. They want to be able to say what each one was. You may leave this one out.,"Z móla. Pre školu. Chcú vedieť povedať, čo každá z nich bola. Toto predstavenie sa dá vynechať."
+SHOW_WINTER_FAIR_WELL,"They all had cocoa in both hands. So they stamped, and the whole pier went like a drum.",Všetci držali v oboch rukách kakao. Tak dupali a celé mólo znelo ako bubon.
+SHOW_WINTER_FAIR_FAIR,They clapped and went back to the cocoa. The children are still arguing whether the third one was a star.,"Zatlieskali a vrátili sa ku kakau. Deti sa ešte hádajú, či tá tretia bola hviezda."
 SHOW_WINTER_FAIR_AFTER_TITLE,Twenty-two drawings,Dvadsaťdva kresieb
 SHOW_WINTER_FAIR_AFTER_TEXT,"They hang in the window of the bakery, on a string, with clothes pegs. Most are stars. One is a chair. One shows only the people, from behind, all with their heads back.
 
@@ -1226,6 +1234,8 @@ Marta predala tristodeväťdesiatštyri perníkových hviezd. Zvyšných šesť 
 Ada Lindeová hlási, že trieda držala v prvom rade voľnú stoličku. Nakoniec si na ňu dali kabáty."
 SHOW_QUIETER_TITLE,Quieter Than a Door,Tichšie ako dvere
 SHOW_QUIETER_TEXT,From the beach. For thirty-one animals and Signe. Shells louder than a door stay in the box tonight. You may leave this one out.,Z pláže. Pre tridsaťjeden zvierat a Signe. Gule hlučnejšie ako dvere dnes zostávajú v debne. Toto predstavenie sa dá vynechať.
+SHOW_QUIETER_WELL,"You could hear the last spark go out on the water. From up at the shelter, nothing. That is the applause.","Bolo počuť, ako na vode zhasla posledná iskra. Z útulku hore nič. To je ten potlesk."
+SHOW_QUIETER_FAIR,It was quiet. One dog had a question about the middle part.,Bolo ticho. Jeden pes mal otázku k prostrednej časti.
 SHOW_QUIETER_AFTER_TITLE,Nobody under the bed,Nikto pod posteľou
 SHOW_QUIETER_AFTER_TEXT,"Signe has sent the result. ""Under the bed: 0. In front of the window: 31. On the window sill: Admiral, alone, he does not share.""
 
@@ -1243,6 +1253,8 @@ She says it is all right. The animals had sat down at the window at nine, and at
 Vraví, že je to v poriadku. O deviatej si zvieratá sadli k oknu a o desiatej išli spať. Jedno sa neskôr vrátilo, aby sa uistilo."
 SHOW_LONGEST_NIGHT_TITLE,Longest Night,Najdlhšia noc
 SHOW_LONGEST_NIGHT_TEXT,"From the Grete, in the open channel. Ines at the wheel. People on every side.","Z Grete, vo voľnom kanáli. Pri kormidle Ines. Ľudia na všetkých stranách."
+SHOW_LONGEST_NIGHT_WELL,For a moment the smoke stands over the ice and nobody moves. Ines has taken her cap off.,Dym chvíľu stojí nad ľadom a nikto sa nepohne. Ines si zložila čiapku.
+SHOW_LONGEST_NIGHT_FAIR,"It was a long night, and some of it was only dark. The ice did not mind.",Bola to dlhá noc a kus z nej bola len tma. Ľadu to neprekážalo.
 SHOW_LONGEST_NIGHT_AFTER_TITLE,The toolbox,Kufrík s náradím
 SHOW_LONGEST_NIGHT_AFTER_TEXT,"They clapped. It began on the ice, with one pair of mittens, and it came over from both sides at once, and Ines sounded nothing because she had given you the bell.
 
@@ -2426,6 +2438,8 @@ Dalo by sa to so siedmimi mažiarmi a tie veľké si nechať na koniec. My sa v 
 (Pečiatka: doručené.)"
 SHOW_LAMP_NIGHT_TITLE,The Night Without a Light,Noc bez svetla
 SHOW_LAMP_NIGHT_TEXT,"From the lighthouse mole. For Oda, who is cleaning the lens tonight. Shells that whisper stay in the box, she would not hear them. You may leave this one out.","Z móla pri majáku. Pre Odu, ktorá dnes čistí šošovku. Čo šepká, ostáva v debni, nepočula by to. Môžeš ho vynechať."
+SHOW_LAMP_NIGHT_WELL,Up at the lighthouse there is a hand on the glass. It stays there until the last one has gone out.,"Hore na majáku leží na skle dlaň. Zostane tam, kým nezhasne posledná."
+SHOW_LAMP_NIGHT_FAIR,Up at the lighthouse somebody goes on polishing. Some of it did arrive.,Hore na majáku ktosi ďalej leští. Niečo z toho tam došlo.
 SHOW_LAMP_NIGHT_AFTER_TITLE,Clean on both sides,Čistá z oboch strán
 SHOW_LAMP_NIGHT_AFTER_TEXT,"Oda sat in the lens with the cloth in her hand and felt every one of them in the glass. At half past ten she lit the lamp again. Out in the bay three boats sounded their horns, and she laid her palm on the railing and said, ""Yes, yes. You are welcome.""
 
@@ -2443,6 +2457,8 @@ She says it is all right. She stood on the mole for a while with her shoes off. 
 Vraj to nevadí. Chvíľu stála na móle bosá. Bol tam len trajekt."
 SHOW_TWELVE_STROKES_TITLE,Twelve Strokes,Dvanásť úderov
 SHOW_TWELVE_STROKES_TEXT,"From the castle ruin. The clock up there has not struck midnight since the war. Twelve shells, one every four seconds, not one more. You may leave this one out.","Z hradnej zrúcaniny. Hodiny tam hore od vojny neodbili polnoc. Dvanásť gúľ, každé štyri sekundy jedna, ani o jednu viac. Môžeš ho vynechať."
+SHOW_TWELVE_STROKES_WELL,The pigeons in the ruin fly one round and sit down again. It has struck up there. They will get used to it.,Holuby v zrúcanine spravia jeden kruh a sadnú si späť. Hore to odbilo. Zvyknú si.
+SHOW_TWELVE_STROKES_FAIR,It struck. How often depends on whom you ask.,"Odbilo. Koľkokrát, to závisí od toho, koho sa opýtaš."
 SHOW_TWELVE_STROKES_AFTER_TITLE,One minute past,Minútu po
 SHOW_TWELVE_STROKES_AFTER_TEXT,"They counted. First the children, then everybody, out loud, across the whole bay. At twelve nobody said anything, and then Pim shouted, ""THIRTEEN!"", because somebody had to.
 
@@ -2460,6 +2476,8 @@ At midnight somebody hit a pot twelve times. It was Mr. Holm. He says the pot wa
 O polnoci niekto dvanásťkrát udrel do hrnca. Bol to pán Holm. Vraj sa ten hrniec kýval."
 SHOW_THE_HILL_TITLE,The Hill,Kopec
 SHOW_THE_HILL_TEXT,"From the hill, for both sides at once. Seven mortars, one hundred seconds. In the villages behind it they have heard fireworks for thirty years and never seen one.","Z kopca, naraz pre obe strany. Sedem mažiarov, sto sekúnd. V dedinách za ním tridsať rokov ohňostroje počujú a žiadny nevideli."
+SHOW_THE_HILL_WELL,"In the villages behind the hill it is still dark. They had put out the lamps to see better, and nobody has thought of lighting them again.","V dedinách za kopcom je ešte tma. Zhasli lampy, aby lepšie videli, a nikomu nenapadlo znova zažať."
+SHOW_THE_HILL_FAIR,On the far side somebody asks whether that was all of it. Somebody else says that it was more than last year.,"Na druhej strane sa ktosi pýta, či to bolo všetko. Ktosi iný vraví, že viac ako vlani."
 SHOW_THE_HILL_AFTER_TITLE,"""She always did.""","""Vždy ho tak písala."""
 SHOW_THE_HILL_AFTER_TEXT,"They clapped on both sides. On the far one it took a moment, they had not been sure whether one does that. An old woman from the villages gave you a jar of pickled plums and said, ""So that is what it was.""
 
@@ -2480,6 +2498,8 @@ Držal ho pod lampou. Čítal ho dlho, na jeden riadok.
 Potom poprosil o stoličku."
 SHOW_REGATTA_TITLE,Each Boat Once,Každá loď raz
 SHOW_REGATTA_TEXT,"From the Grete, for the regatta. Every design flies once and not again. Whatever is in the box, down to the mistakes. You may leave this one out.","Z Grete, na regatu. Každá guľa letí raz a potom už nie. Všetko, čo je v debni, aj s chybami. Môžeš ho vynechať."
+SHOW_REGATTA_WELL,They rowed home slowly. In a rowing boat one sits with one's back to where one is going. Tonight that was an advantage.,Domov veslovali pomaly. Vo veslici sa sedí chrbtom k cieľu. Dnes to bola výhoda.
+SHOW_REGATTA_FAIR,"Some of them looked rather alike. The jury has written ""protest"" and crossed it out again.","Niektoré sa na seba dosť podobali. Porota napísala ""protest"" a zase to škrtla."
 SHOW_REGATTA_AFTER_TITLE,"First, second and Pim","Prvá, druhý a Pim"
 SHOW_REGATTA_AFTER_TEXT,"Tove won. Pim came in eleventh, with a duck on board. He says that he had right of way over nobody and gave it to everybody.
 
@@ -2497,6 +2517,8 @@ Ines sounded the Grete's horn once at the finish. It was enough for both.","V pi
 Ines v cieli raz zatrúbila na Grete. Stačilo to pre oboch."
 SHOW_OLD_PROGRAMME_TITLE,The Old Programme,Starý program
 SHOW_OLD_PROGRAMME_TEXT,From the pier. The first minute as it was planned that morning. The last half minute as it was after four o'clock: nothing with a noise. You may leave this one out.,"Z móla. Prvá minúta tak, ako bola naplánovaná ráno. Posledná polminúta tak, ako bola po štvrtej: nič, čo robí hluk. Môžeš ho vynechať."
+SHOW_OLD_PROGRAMME_WELL,The last half minute made no sound. The smoke goes out over the water the way it must have gone then.,"Posledná polminúta bola bez zvuku. Dym odchádza nad vodu tak, ako musel odísť vtedy."
+SHOW_OLD_PROGRAMME_FAIR,"It was not quite the programme. But then, it was not quite the programme that time either.",Nebol to celkom ten program. Lenže ani vtedy to nebol celkom ten program.
 SHOW_OLD_PROGRAMME_AFTER_TITLE,Four sentences,Štyri vety
 SHOW_OLD_PROGRAMME_AFTER_TEXT,"The last light touched the water. Nobody clapped. It was quiet on the harbour side, exactly as quiet as then.
 
@@ -2526,6 +2548,8 @@ Večer sa Anselm Rook postavil v pekárni medzi rožky a pokladňu a povedal to 
 Marta mu dvakrát vydala."
 SHOW_MIDSUMMER_TITLE,Midsummer,Svätojánska noc
 SHOW_MIDSUMMER_TEXT,From the pier. Two minutes. The first one without a sound. After that there are no limits. Everybody is there.,Z móla. Dve minúty. Prvá bez hluku. Potom už žiadne obmedzenia. Sú tu všetci.
+SHOW_MIDSUMMER_WELL,"There is no dark left over the bay, only smoke with light in it. Nobody gets up.","Nad zálivom už nezostala tma, len dym a v ňom svetlo. Nikto nevstáva."
+SHOW_MIDSUMMER_FAIR,"Two minutes are long, and not every second of them was full. Nobody gets up. They are waiting to see whether you come and sit with them.","Dve minúty sú dlhé a nie každá sekunda bola plná. Nikto nevstáva. Čakajú, či si prídeš sadnúť k nim."
 SHOW_MIDSUMMER_AFTER_TITLE,Somebody clapped,Niekto zatlieskal
 SHOW_MIDSUMMER_AFTER_TEXT,"In the silent minute one could hear the water. One could hear a hundred chairs. Then somebody clapped. It was once, quite softly, on the bench by the harbour, and it was nobody's fault, his hands had simply come together.
 

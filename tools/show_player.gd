@@ -24,7 +24,7 @@ func play() -> void:
 	# A run that goes on where another one stopped finds its half of the programme.
 	if not _eyes.campaign().programme.cues.is_empty():
 		await _hands.click_button(_eyes.game(), "PLAN_CLEAR")
-	await _compose(stage)
+	await compose(stage)
 	await _shoot("plan")
 	await _hands.key(KEY_HOME)
 	if not await _hands.click_button(_eyes.game(), "PLAN_FIRE"):
@@ -60,7 +60,8 @@ func _take_card(cards: PlanCards, recipe: int) -> void:
 	await _hands.click(_eyes.on_control(cards, cards.place_of(maxi(place, 0)).get_center()))
 
 
-func _compose(stage: PlanStage) -> void:
+## Puts the best programme of the composer on the board, with the mouse.
+func compose(stage: PlanStage) -> void:
 	var story: Campaign = _eyes.campaign()
 	var goal: ShowProgramme = story.new_programme()
 	ShowComposer.compose(goal, story.show_recipes())

@@ -5,6 +5,7 @@ extends RefCounted
 ##   --bench=all        frame times of the finale (tools/bench.gd)
 ##   --flashes=calm     counts flashes of the finale (tools/flash_check.gd)
 ##   --lab=families     pictures of one part of the look (tools/look_lab.gd)
+##   --film=heart       a scene for the trailer and the store pictures (tools/film.gd)
 ## The tools folder is not in release exports, so those ignore these arguments.
 
 const TOOLS: Dictionary[String, String] = {
@@ -12,6 +13,7 @@ const TOOLS: Dictionary[String, String] = {
 	"--bench": "res://tools/bench.gd",
 	"--flashes": "res://tools/flash_check.gd",
 	"--lab": "res://tools/look_lab.gd",
+	"--film": "res://tools/film.gd",
 }
 
 ## Tests set this so a window that loses focus does not open the pause menu mid-test.

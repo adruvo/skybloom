@@ -66,13 +66,16 @@ three over a quarter of the central field of view can cause seizures (WCAG 2.3.1
 | Photosensitivity mode | 1 | 1 | 1 | 1 | 1 |
 | Normal light | 2 | 2 | 2 | 2 | 2 |
 
+The three willows with which the harbour answers a finale (`calm:answer:show`) flash nowhere, 0 in both.
+
 The numbers in earlier versions of this page (up to 7) came from a check that looked at single pixels
 instead of the light of a whole place. The check is our own measurement, not a certified test (for
 example Harding), which is open for 1.0.
 
 ### Release (needs the owner)
 - Everything in [release.md](release.md), step by step; the page is written in [store-page.md](store-page.md).
-- Somebody listens to the trailer. Its loudness is measured, its sound was never heard.
+- Somebody listens to the trailer. Its loudness is measured, its sound was never heard. The same goes
+  for the horns of the boats after a well fired finale (`boat_horn`, `boat_horns`).
 - A person who plays it: bots prove that wishes can be won and how long the week takes, not
   that it is fun.
 - The exported Linux build was never started, only made.

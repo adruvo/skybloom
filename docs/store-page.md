@@ -222,7 +222,7 @@ run the game.
 | Notes | an SSD is not needed, the first start is slower without one (guess) | |
 
 Linux: Ubuntu 22.04 or SteamOS 3, 64 bit, a Vulkan 1.2 driver, the rest as above. The Linux build is
-made and started by CI on Ubuntu without a graphics card; nobody has played it.
+made by CI on Ubuntu, but the exported program was never started anywhere.
 
 Behind it, measured on 2026-12-23 with the end of the largest show (up to 59,784 lights at once), other
 programs using 91 to 97 percent of the card:

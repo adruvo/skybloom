@@ -75,5 +75,6 @@ example Harding), which is open for 1.0.
 - Somebody listens to the trailer. Its loudness is measured, its sound was never heard.
 - A person who plays it: bots prove that wishes can be won and how long the week takes, not
   that it is fun.
+- The exported Linux build was never started, only made.
 - A run on a real Steam Deck, a real controller test, and ears on real speakers.
 - A native speaker reads the Slovak and the English texts.

@@ -22,7 +22,7 @@ func test_it_recognises_the_figures_of_the_moulds() -> void:
 
 func test_a_handful_of_stars_is_no_shape() -> void:
 	var points: PackedVector3Array = [Vector3.UP, Vector3.LEFT]
-	assert_int(BloomShape.best(BloomShape.fits(points))).is_equal(BloomShape.Id.FREE)
+	assert_int(BloomShape.best(BloomShape.fits(points, points))).is_equal(BloomShape.Id.FREE)
 
 
 ## Whoever pours the outer bowl first has room for only a few stars inside, and they count.

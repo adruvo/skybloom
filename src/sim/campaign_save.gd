@@ -66,9 +66,11 @@ static func read(data: Dictionary) -> Campaign:
 	if gained.size() == 2:
 		result.gained_money = Fields.to_int(gained[0])
 		result.gained_name = Fields.to_int(gained[1])
-	if result.phase == Campaign.Phase.BENCH and result.wish() != null and result.wish().tin != null:
-		result.bench.stock = result.wish().tin
-	result.bench.sheets = result.sheets_at_once()
+	if result.phase == Campaign.Phase.BENCH and result.wish() != null:
+		result.bench.twist = result.wish().twist
+		if result.wish().tin != null:
+			result.bench.stock = result.wish().tin
+	BenchSetup.equip(result)
 	if not result.show_id().is_empty() and result.phase >= Campaign.Phase.SHOW_PLAN:
 		result.programme = result.new_programme()
 	result.programme.read(Fields.table(data, "programme"), result.show_recipes().size())

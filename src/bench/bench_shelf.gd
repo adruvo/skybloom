@@ -80,9 +80,10 @@ func refresh() -> void:
 func hover(point: Vector3, delta: float, is_busy: bool = false) -> void:
 	_near = null
 	var nearest: float = INF
+	var camera: Camera3D = get_viewport().get_camera_3d()
 	for item: ShelfItem in items():
-		var off: float = Vector2(point.x - item.at.x, point.z - item.at.z).length()
-		if not is_busy and off < item.reach and off < nearest:
+		var off: float = item.distance(point, _view.pointer.position, camera)
+		if not is_busy and off < nearest:
 			nearest = off
 			_near = item
 	for item: ShelfItem in items():
@@ -91,11 +92,29 @@ func hover(point: Vector3, delta: float, is_busy: bool = false) -> void:
 	_folds.set_shader_parameter(&"hand", atan2(point.z, point.x))
 
 
+func ring() -> void:
+	_things.ring()
+
+
+## Stars that were bought a moment ago.
+func glint(kinds: Array[int]) -> void:
+	_case.glint(kinds)
+
+
 ## True when the hand was over something and took it.
 func take() -> bool:
 	if _near == null:
 		return false
 	_near.take.call()
+	Audio.play_sfx(&"wood_tap", 0.12)
+	return true
+
+
+## The other button turns some things back.
+func take_back() -> bool:
+	if _near == null or not _near.back.is_valid():
+		return false
+	_near.back.call()
 	Audio.play_sfx(&"wood_tap", 0.12)
 	return true
 

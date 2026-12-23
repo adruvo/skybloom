@@ -11,8 +11,6 @@ const LEAN: Vector3 = Vector3(-0.72, -0.26, 0.0)
 const PIXELS: int = 640
 ## Seconds without a change before the drawing is measured and opens once.
 const REST: float = 0.35
-## Fewer stars have a colour but no shape that anybody could name.
-const FIGURE_FROM: int = 8
 
 ## What the sky would show, in words.
 var words: String = ""
@@ -22,6 +20,8 @@ var _canvas: SubViewport = SubViewport.new()
 var _drawing: SlateDrawing = SlateDrawing.new()
 var _seen: int = 0
 var _waits: float = -1.0
+## Being worked out, one look a frame. The words appear when it is sure.
+var _coming: BloomForecast
 
 
 func _init(view: BenchView) -> void:
@@ -59,38 +59,50 @@ func refresh() -> void:
 	_waits = REST
 	# Old words next to a new bowl would teach something wrong.
 	words = ""
+	_coming = null
 	_draw(false)
 
 
 func _process(delta: float) -> void:
 	if _drawing.is_opening():
 		_canvas.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if _coming != null and _coming.look():
+		_write()
 	if _waits < 0.0:
 		return
 	_waits -= delta
-	if _waits < 0.0:
+	if _waits < 0.0 and not _view.state.design.is_empty():
 		_draw(true)
-		_measure()
+		_coming = BloomForecast.new(_view.state.design, _is_charged(), _is_wrapped())
 
 
 func _draw(opens: bool) -> void:
-	_drawing.show_design(_view.state.design, opens, _is_charged())
+	var design: ShellDesign = BloomForecast.finished_like(
+		_view.state.design, _is_charged(), _is_wrapped()
+	)
+	_drawing.show_design(design, opens, _is_charged())
+	if _is_charged():
+		_drawing.hold_hands(_shown_size())
 	_canvas.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
-func _measure() -> void:
-	var design: ShellDesign = _view.state.design
-	words = ""
-	if design.is_empty():
-		return
-	var said: PackedStringArray = TraitWords.words(
-		BloomAnalyser.measure(BloomBuilder.build(design))
-	)
-	if not _is_charged():
-		# How large, long and loud it gets is not decided yet.
-		said = said.slice(0, 2 if design.positions().size() >= FIGURE_FROM else 1)
-	var colours: String = tr(ShellPalette.word(design))
+## The size somebody shows with their hands, when it may be neither more nor less.
+func _shown_size() -> Vector2:
+	for wanted: WishTrait in _view.wish().traits:
+		if wanted.kind == WishTrait.Kind.SIZE and is_finite(wanted.low) and is_finite(wanted.high):
+			return Vector2(wanted.low, wanted.high)
+	return Vector2.ZERO
+
+
+func _write() -> void:
+	var said: PackedStringArray = TraitWords.forecast(_coming, _is_charged())
+	var colours: String = tr(ShellPalette.word(_view.state.design))
 	words = "%s. %s." % [_opened(", ".join(said)), _opened(colours)]
+	_coming = null
+
+
+func _is_wrapped() -> bool:
+	return _view.state.step > BenchState.Step.WRAP
 
 
 func _is_charged() -> bool:

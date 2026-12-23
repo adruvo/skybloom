@@ -15,8 +15,12 @@ const STEPS: int = 9
 var _lines: Array[PackedVector2Array] = []
 
 
-func _init(figure: BloomShape.Id, wide: float) -> void:
+## is_turned: the way it lies there for the one who sits across from you.
+func _init(figure: BloomShape.Id, wide: float, is_turned: bool = false) -> void:
 	_lines = Figures.lines_of(figure)
+	if is_turned:
+		for index: int in _lines.size():
+			_lines[index] = Transform2D(PI, Vector2.ZERO) * _lines[index]
 	custom_minimum_size = Vector2(wide, wide)
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -28,7 +32,7 @@ static func of_wish(wish: Wish, wide: float) -> Control:
 	if wish.photo != null:
 		return PhotoCard.new(wish.photo, wide)
 	if wish.drawing != BloomShape.Id.FREE:
-		return SketchCard.new(wish.drawing, wide)
+		return SketchCard.new(wish.drawing, wide, wish.twist.is_upside_down)
 	return null
 
 

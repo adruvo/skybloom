@@ -20,6 +20,7 @@ const TOOLS: Array[Array] = [
 	["Ball", Vector3(-0.14, 0.024, 0.085), 0.021, Vector3.ZERO],
 	["CutterFish", Vector3(0.114, 0.005, -0.1), 0.72, Vector3.ZERO],
 	["CutterCrown", Vector3(0.114, 0.005, 0.105), 0.72, Vector3.ZERO],
+	["Scoop", Vector3(-0.01, 0.036, 0.004), 0.75, Vector3.ZERO],
 ]
 ## Gauge parts by layer and where the hand finds them.
 const LAYERS: Dictionary[int, Array] = {
@@ -118,7 +119,9 @@ func _add_wheel() -> void:
 	_times.position = Vector3(0.0, 0.016, 0.0)
 	_times.rotation.x = -PI * 0.38
 	wheel.add_child(_times)
-	items.append(ShelfItem.new(WHEEL, 0.055, wheel, _name_wheel, _view.next_folds))
+	var item: ShelfItem = ShelfItem.new(WHEEL, 0.055, wheel, _name_wheel, _view.turn_folds.bind(1))
+	item.back = _view.turn_folds.bind(-1)
+	items.append(item)
 
 
 func _lay(part: String, at: Vector3) -> MeshInstance3D:

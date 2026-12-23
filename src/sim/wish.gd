@@ -24,6 +24,8 @@ var earlier: String = ""
 var earlier_flies: bool = false
 ## A figure somebody drew on paper, FREE when there is none.
 var drawing: BloomShape.Id = BloomShape.Id.FREE
+## What is different at the bench.
+var twist: BenchTwist = BenchTwist.new()
 
 
 func _init(wish_id: String, from: String, wanted: Array[WishTrait], money: int) -> void:
@@ -31,6 +33,11 @@ func _init(wish_id: String, from: String, wanted: Array[WishTrait], money: int) 
 	person = from
 	traits = wanted
 	pay = money
+
+
+func twisted(by: BenchTwist) -> Wish:
+	twist = by
+	return self
 
 
 func with_guest(other: String) -> Wish:

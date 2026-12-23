@@ -73,6 +73,9 @@ func refresh() -> void:
 	_shown = shown
 	_said = text
 	visible = not text.is_empty()
+	# The rule for the fuse lies on the right half of the bench.
+	var is_at_rule: bool = _campaign.bench.step == BenchState.Step.FUSE
+	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if is_at_rule else Control.SIZE_SHRINK_CENTER
 	if not visible:
 		return
 	_key.set_hints([action], [""])
@@ -93,6 +96,12 @@ func _now() -> Array:
 	var bench: BenchState = _campaign.bench
 	if bench.step == BenchState.Step.READY:
 		return [&"use", ""]
+	var note: String = TwistNote.now(bench, _view.tool)
+	if not note.is_empty():
+		return [&"erase" if note == "TWIST_INES" else &"use", note]
+	var is_before_work: bool = bench.step <= BenchState.Step.STARS and bench.points().is_empty()
+	if not _view.errand.is_empty() and is_before_work:
+		return [&"store", "HELP_STORE"]
 	if bench.step == BenchState.Step.STARS and bench.room_left() < 1:
 		return [&"advance", "HELP_FULL"]
 	var lesson: int = _view.coach.lesson(

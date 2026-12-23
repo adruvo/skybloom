@@ -58,6 +58,17 @@ func clear_arms() -> int:
 	return result
 
 
+## The figure that somebody on the ferry would name.
+func shape_from_behind() -> BloomShape.Id:
+	var result: int = BloomShape.Id.FREE
+	var clearest: float = BloomShape.RECOGNISED
+	for drawn: int in behind_fits:
+		if behind_fits[drawn] >= clearest:
+			clearest = behind_fits[drawn]
+			result = drawn
+	return result as BloomShape.Id
+
+
 ## The strongest colour, or -1 for a dark shell.
 func main_colour() -> int:
 	var result: int = -1

@@ -14,6 +14,12 @@ signal notebook_wanted
 ## hard to work in.
 const BOWL: PackedFloat32Array = [0.15, 0.168, 0.185, 0.2, 0.215]
 const STAND: float = 0.055
+const ALL: int = -1
+const HELP_SOUNDS: Dictionary[int, StringName] = {
+	BenchTwist.Helper.PIM: &"star_pick",
+	BenchTwist.Helper.KITTEN: &"star_pick",
+	BenchTwist.Helper.INES: &"shell_close",
+}
 
 var state: BenchState
 var workshop: Workshop
@@ -29,6 +35,10 @@ var kind: int = 0
 ## Small shells that can go into this one, and the one in the hand.
 var rack: Array[Recipe] = []
 var in_hand: int = 0
+## Only stars of this family lie in the case, or all of them.
+var family: int = ALL
+## What this wish needs from across the pier, until somebody has been there.
+var errand: Array[int] = []
 
 var stars: BenchStars
 var ghosts: BenchStars
@@ -43,6 +53,8 @@ var _steps: Dictionary[BenchState.Step, BenchStep] = {}
 var _current: BenchStep
 var _shown: int = -1
 var _holding: bool = false
+## How often the customer had a hand in it when this was last looked at.
+var _helped: int = 0
 
 
 func _init(campaign: Campaign, room: Workshop) -> void:
@@ -50,7 +62,7 @@ func _init(campaign: Campaign, room: Workshop) -> void:
 	state = campaign.bench
 	workshop = room
 	kinds = campaign.bench_kinds()
-	tools = Catalogue.tools(campaign.evening)
+	tools = BenchSetup.tools(campaign)
 	kind = kinds[0]
 	position = Workshop.BENCH_TOP
 	coach = campaign.coach
@@ -79,6 +91,9 @@ func _ready() -> void:
 	pointer.place(get_viewport().get_visible_rect().size * Vector2(0.5, 0.5))
 	state.changed.connect(refresh)
 	refresh()
+	errand = _errand()
+	if not errand.is_empty():
+		shelf.ring()
 
 
 func _exit_tree() -> void:
@@ -94,6 +109,7 @@ func current() -> BenchStep:
 
 
 func refresh() -> void:
+	_hear_helper()
 	stars.position = centre()
 	ghosts.position = centre()
 	if state.step != _shown:
@@ -115,15 +131,34 @@ func needs_store() -> bool:
 	return not _campaign.is_open_bay()
 
 
-## Something was bought: more in the case, and the step looks at the shelf again.
+## Something was bought: more in the case, and the step looks at the shelf again. New stars lie on
+## top and glint, wherever in the case they belong.
 func restock() -> void:
 	kinds = _campaign.bench_kinds()
+	errand.clear()
+	var fresh: Array[int] = []
+	for bought: Till.Purchase in _campaign.receipt:
+		if bought.shelf == Till.Shelf.STARS and not fresh.has(bought.id):
+			fresh.append(bought.id)
+	if not fresh.is_empty():
+		family = ALL
+		choose_kind(fresh[0])
+		shelf.glint(fresh)
 	hand_changed.emit()
 	if state.step != BenchState.Step.CASING:
 		return
 	_current.leave()
 	_current.enter()
 	_current.refresh()
+
+
+## What is asked of this shell.
+func wish() -> Wish:
+	return _campaign.wish()
+
+
+func has(machine: Goods.Id) -> bool:
+	return _campaign.has(machine)
 
 
 func has_scale() -> bool:
@@ -143,6 +178,7 @@ func choose_shell(index: int) -> void:
 func choose_kind(id: int) -> void:
 	if id != kind:
 		coach.did(BenchCoach.Lesson.STAR)
+		state.other_kind = kind
 	kind = id
 	_tell()
 
@@ -162,11 +198,28 @@ func choose_layer(id: int) -> void:
 	_tell()
 
 
+## The kinds that lie in the case now.
+func shown_kinds() -> Array[int]:
+	if family == ALL:
+		return kinds
+	return kinds.filter(func(one: int) -> bool: return StarKind.family(one) == family)
+
+
+## Leaves only one family in the case, or puts all of them back.
+func show_family(id: int) -> void:
+	family = id
+	var shown: Array[int] = shown_kinds()
+	if not shown.has(kind):
+		choose_kind(shown[0])
+	_tell()
+
+
 func step_kind(way: int) -> void:
 	if holds_shells():
 		choose_shell(posmod(in_hand + way, rack.size()))
 		return
-	choose_kind(kinds[posmod(kinds.find(kind) + way, kinds.size())])
+	var shown: Array[int] = shown_kinds()
+	choose_kind(shown[posmod(shown.find(kind) + way, shown.size())])
 
 
 func step_tool(way: int) -> void:
@@ -182,10 +235,10 @@ func step_folds(way: int) -> void:
 	_turn_wheel(marks[clampi(marks.find(folds) + way, 0, marks.size() - 1)])
 
 
-## The wheel only turns one way and starts again after the last mark.
-func next_folds() -> void:
+## The wheel goes round both ways and starts again after the last mark.
+func turn_folds(way: int) -> void:
 	var marks: PackedInt32Array = _campaign.folds()
-	_turn_wheel(marks[posmod(marks.find(folds) + 1, marks.size())])
+	_turn_wheel(marks[posmod(marks.find(folds) + way, marks.size())])
 
 
 ## Keys for those who do not want to aim at things.
@@ -248,17 +301,10 @@ func hide_stars() -> void:
 func sizes_of(points: PackedVector3Array) -> PackedFloat32Array:
 	var result: PackedFloat32Array = PackedFloat32Array()
 	for point: Vector3 in points:
-		result.append(BenchGeometry.spacing(state.design.casing, layer_of(point)) * 0.46)
+		result.append(
+			BenchGeometry.spacing(state.design.casing, BenchGeometry.layer_of(point)) * 0.46
+		)
 	return result
-
-
-static func layer_of(point: Vector3) -> BenchGeometry.Layer:
-	if absf(point.y) < 0.001:
-		return BenchGeometry.Layer.PLATE
-	var away: float = point.length()
-	if away > 0.76:
-		return BenchGeometry.Layer.OUTER
-	return BenchGeometry.Layer.MIDDLE if away > 0.45 else BenchGeometry.Layer.CORE
 
 
 ## Where the hand points on a level plane, in bench space.
@@ -333,7 +379,27 @@ func handle(event: InputEvent) -> bool:
 		if not (Settings.data.toggle_holds and _current.is_held()):
 			_release()
 		return true
+	if event.is_action_pressed(&"erase") and _current.shot() == "bench" and shelf.take_back():
+		return true
 	return _current.handle(event)
+
+
+## Nothing calls for the store in the open bay, or without the money for any of it.
+func _errand() -> Array[int]:
+	if not needs_store():
+		return []
+	var on_sale: Array[int] = Catalogue.kinds(_campaign.evening)
+	return Errand.wanted(wish(), state.stock, on_sale).filter(
+		func(one: int) -> bool:
+			return Till.price(_campaign, Till.Shelf.STARS, one) <= _campaign.money
+	)
+
+
+## The other pair of hands makes a sound of its own.
+func _hear_helper() -> void:
+	if state.helped > _helped and HELP_SOUNDS.has(state.twist.helper):
+		Audio.play_sfx(HELP_SOUNDS[state.twist.helper], 0.1)
+	_helped = state.helped
 
 
 func _take_shell(index: int) -> void:

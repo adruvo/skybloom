@@ -3,7 +3,7 @@ extends RefCounted
 ## What the workshop can use and from which evening on. Stars come in bags; amber and white
 ## are always there, so no evening can start with an empty bench.
 
-enum Tool { HAND, RING, POUR, HEART, STAR, SPIRAL, LETTER_G, LETTER_R, SHELL, FISH, CROWN }
+enum Tool { HAND, RING, POUR, HEART, STAR, SPIRAL, LETTER_G, LETTER_R, SHELL, FISH, CROWN, PAIR }
 
 const BAG: int = 120
 ## Stars of the basic kinds the harbour store tops up for free every evening.
@@ -24,6 +24,7 @@ const TOOL_KEYS: PackedStringArray = [
 	"TOOL_SHELL",
 	"TOOL_FISH",
 	"TOOL_CROWN",
+	"TOOL_PAIR",
 ]
 ## The figure a mould makes. Other tools make none.
 const MOULDS: Dictionary[int, int] = {
@@ -35,8 +36,9 @@ const MOULDS: Dictionary[int, int] = {
 	Tool.FISH: BloomShape.Id.FISH,
 	Tool.CROWN: BloomShape.Id.CROWN,
 }
-## Evening of the story on which each tool turns up. Beyond the calendar: not in the build.
-const TOOL_EVENING: PackedInt32Array = [0, 0, 0, 1, 2, 12, 8, 17, 26, 30, 42]
+## Evening of the story on which each tool turns up. Beyond the calendar: only bought.
+const TOOL_EVENING: PackedInt32Array = [0, 0, 0, 1, 2, 12, 8, 17, 26, 30, 42, BOUGHT]
+const BOUGHT: int = 1000
 const CASING_EVENING: PackedInt32Array = [0, 1, 3, 18, 34]
 
 const FREE_KINDS: Array[int] = [

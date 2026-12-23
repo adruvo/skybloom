@@ -9,6 +9,7 @@ const ON_SLATE: float = 0.013
 
 ## Height above the bench at which the hand points at a casing.
 const POINTED: float = 0.1
+const REACH: float = 0.24
 
 var _row: Array[int] = []
 var _models: Array[MeshInstance3D] = []
@@ -18,8 +19,10 @@ func help_key() -> String:
 	return "HELP_CASING"
 
 
+## The one under the hand, or the one that is lifted.
 func reads() -> String:
-	var casing: int = view.state.design.casing
+	var under: int = _under_hand()
+	var casing: int = view.state.design.casing if under < 0 else _row[under]
 	var name: String = view.tr(Casings.name_key(casing))
 	var holds: String = view.tr("SHOP_CASING_HOLDS") % Casings.capacity(casing)
 	if not view.needs_store():
@@ -32,6 +35,8 @@ func enter() -> void:
 	view.hide_stars()
 	view.ghosts.visible = false
 	view.hide_part("Turntable")
+	# The half that was being packed would stand among the ones to choose from.
+	view.hide_part("BowlLower")
 	_row.clear()
 	for casing: int in Casings.COUNT:
 		if view.state.stock.casing_count(casing) > 0:
@@ -66,14 +71,7 @@ func hover(delta: float) -> void:
 
 
 func press() -> void:
-	var at: Vector3 = view.on_plane(POINTED)
-	var best: int = -1
-	var nearest: float = 0.24
-	for index: int in _models.size():
-		var off: float = Vector2(at.x, at.z).distance_to(Vector2(_place(index).x, _place(index).z))
-		if off < nearest:
-			nearest = off
-			best = index
+	var best: int = _under_hand()
 	if best < 0:
 		return
 	if _row[best] == view.state.design.casing:
@@ -94,6 +92,18 @@ func handle(event: InputEvent) -> bool:
 				_point_at(index)
 			return true
 	return false
+
+
+func _under_hand() -> int:
+	var at: Vector3 = view.on_plane(POINTED)
+	var best: int = -1
+	var nearest: float = REACH
+	for index: int in _models.size():
+		var off: float = Vector2(at.x, at.z).distance_to(Vector2(_place(index).x, _place(index).z))
+		if off < nearest:
+			nearest = off
+			best = index
+	return best
 
 
 ## The hand goes along with the keys, so that the next press means the casing that was lifted.

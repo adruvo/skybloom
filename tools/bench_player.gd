@@ -136,11 +136,26 @@ func _take_casing(plan: ShellPlan) -> void:
 
 
 func _fill(plan: ShellPlan) -> void:
+	var twist: BenchTwist = _view().state.twist
+	for stone: int in twist.stones:
+		await _choose(Catalogue.Tool.HAND, BenchGeometry.Layer.PLATE, stone)
+		await _click_at(PlanPacker.stone_places(plan.tool, twist.stones[stone]))
 	if plan.balls > 0:
 		await _lay_shells(plan)
-	if plan.count > 0:
+	if plan.scattered > 0:
+		var kinds: Array[int] = PlanPacker.scattered_kinds(plan, _story().wish())
+		for which: int in kinds.size():
+			await _choose(Catalogue.Tool.HAND, plan.layer, kinds[which])
+			await _click_at(
+				PlanPacker.scattered_places(plan.scattered, kinds.size(), which), plan.layer
+			)
+	elif plan.count > 0:
 		await _choose(Catalogue.Tool.HAND, BenchGeometry.Layer.PLATE, plan.kind)
-		await _click_at(PlanPacker.circle_places(plan.count, plan.casing))
+		var missing: int = plan.count - _view().state.old_stars
+		var widest: float = PlanPacker.widest_circle(_view().state)
+		for again: int in 2:
+			if _view().state.design.star_count() < plan.count:
+				await _click_at(PlanPacker.circle_places(missing, plan.casing, widest))
 	elif plan.petals > 0 or plan.figure > 0:
 		await _draw(plan)
 	elif plan.halved:
@@ -148,11 +163,6 @@ func _fill(plan: ShellPlan) -> void:
 			var kind: int = plan.kind if side == PlanPacker.LEFT else plan.inner
 			await _choose(Catalogue.Tool.HAND, plan.layer, kind)
 			await _sweep(Catalogue.Tool.HAND, plan.layer, side)
-	elif plan.emptied:
-		for kind: int in _story().wish().tin.stars:
-			for layer: int in [BenchGeometry.Layer.OUTER, BenchGeometry.Layer.MIDDLE]:
-				await _choose(Catalogue.Tool.POUR, layer as BenchGeometry.Layer, kind)
-				await _sweep(Catalogue.Tool.POUR, layer as BenchGeometry.Layer, ShellPlan.NOTHING)
 	elif plan.kind != ShellPlan.NOTHING:
 		if plan.inner != ShellPlan.NOTHING and not plan.mixed:
 			await _choose(Catalogue.Tool.POUR, plan.inner_layer, plan.inner)
@@ -163,6 +173,9 @@ func _fill(plan: ShellPlan) -> void:
 		await _hands.wait(0.2)
 		await _shoot("ghosts")
 		await _fill_up(plan)
+		if plan.tool != Catalogue.Tool.HAND and plan.tool == twist.broken:
+			await _choose(Catalogue.Tool.HAND, BenchGeometry.Layer.PLATE, plan.kind)
+			await _click_at(PlanPacker.mended_places(plan.tool))
 	await _hands.wait(0.2)
 	await _shoot("stars")
 
@@ -182,9 +195,11 @@ func _fill_up(plan: ShellPlan) -> void:
 			await _sweep(plan.tool, plan.layer, slice)
 
 
-func _click_at(places: PackedVector2Array) -> void:
+func _click_at(
+	places: PackedVector2Array, layer: BenchGeometry.Layer = BenchGeometry.Layer.PLATE
+) -> void:
 	for place: Vector2 in places:
-		await _hands.click(_eyes.in_bowl(BenchGeometry.Layer.PLATE, place))
+		await _hands.click(_eyes.in_bowl(layer, place))
 
 
 ## Takes the small shell of the plan from the case and lays every one of them.
@@ -202,12 +217,22 @@ func _lay_shells(plan: ShellPlan) -> void:
 
 ## Draws with the button held. Repeats round the bowl come from the wheel.
 func _draw(plan: ShellPlan) -> void:
+	var twist: BenchTwist = _view().state.twist
 	await _choose(Catalogue.Tool.HAND, BenchGeometry.Layer.PLATE, plan.kind)
 	for turn: int in BenchState.ALL_FOLDS.size():
-		if _view().folds == maxi(plan.petals, 1):
+		if _view().folds == PlanPacker.folds_of(plan, twist):
 			break
 		await _hands.key(KEY_E)
-	var places: PackedVector2Array = PlanPacker.drawn_places(plan)
+	for turn: int in PlanPacker.turns_of(plan, twist):
+		await _trace(plan, TAU * float(turn) / float(maxi(plan.petals, 1)))
+	while _view().folds > 1:
+		await _hands.key(KEY_Q)
+
+
+func _trace(plan: ShellPlan, turned: float) -> void:
+	var places: PackedVector2Array = PackedVector2Array()
+	for place: Vector2 in PlanPacker.drawn_places(plan):
+		places.append(place.rotated(turned))
 	var at: Vector2 = _eyes.in_bowl(BenchGeometry.Layer.PLATE, places[0])
 	await _hands.move_to(at)
 	await _hands.mouse(at, true)
@@ -220,8 +245,6 @@ func _draw(plan: ShellPlan) -> void:
 		if lifts:
 			await _hands.mouse(at, true)
 	await _hands.mouse(at, false)
-	while _view().folds > 1:
-		await _hands.key(KEY_Q)
 
 
 func _take_tool(tool: Catalogue.Tool) -> void:
@@ -286,26 +309,41 @@ func _sweep(tool: Catalogue.Tool, layer: BenchGeometry.Layer, slice: int) -> voi
 
 func _pour_charge(plan: ShellPlan) -> void:
 	await _hands.wait(0.4)
+	await _pour_to(plan.charge)
+	if _view().state.helped > 0 and _view().state.design.charge > plan.charge + 0.03:
+		await _take_out(plan.charge)
+	await _shoot("charge")
+	await _hands.key(KEY_ENTER)
+	await _step(BenchState.Step.CLOSE)
+
+
+## Holds the button until the bowl has it. The brass scale stops the scoop at every mark, then it
+## takes another press.
+func _pour_to(wanted: float) -> void:
 	var middle: Vector2 = _eyes.window_middle()
 	await _hands.move_to(middle)
-	var is_enough: Callable = func() -> bool:
-		return _view().state.design.charge >= plan.charge - 0.01
-	# The brass scale stops the scoop at every mark, then it takes another press.
+	var is_enough: Callable = func() -> bool: return _view().state.design.charge >= wanted - 0.01
 	for press: int in ChargeStep.MARKS.size() + 1:
 		if is_enough.call():
-			break
+			return
 		await _hands.mouse(middle, true)
 		var from: float = _view().state.design.charge
 		var stopped: Callable = func() -> bool: return is_enough.call() or _stands_on_mark(from)
 		if not await _hands.until(stopped, PlayerEyes.PATIENCE):
 			break
-		if is_enough.call():
-			await _shoot("charge")
 		await _hands.mouse(middle, false)
 	if not is_enough.call():
 		_eyes.fail("%s: the charge does not pour" % _name)
-	await _hands.key(KEY_ENTER)
-	await _step(BenchState.Step.CLOSE)
+
+
+## Somebody has added a scoop. By handfuls below the mark, and then up to it again.
+func _take_out(wanted: float) -> void:
+	await _shoot("too_much")
+	for handful: int in 12:
+		if _view().state.design.charge <= wanted:
+			break
+		await _hands.key(KEY_X)
+	await _pour_to(wanted)
 
 
 ## from: what was in the bowl when the scoop began.
@@ -321,11 +359,14 @@ func _close(plan: ShellPlan) -> void:
 	await _shoot("close")
 	var closed: Callable = func() -> bool: return _view().state.step != BenchState.Step.CLOSE
 	await _hands.hold_key(KEY_SPACE, closed, PlayerEyes.PATIENCE)
-	await _step(BenchState.Step.WRAP)
+	if not _view().state.has_belt:
+		await _step(BenchState.Step.WRAP)
 
 
 func _wrap() -> void:
 	await _hands.wait(0.7)
+	if _view().state.step != BenchState.Step.WRAP:
+		return
 	var middle: Vector2 = _eyes.window_middle()
 	await _hands.mouse(middle, true)
 	var side: float = 1.0
@@ -338,12 +379,22 @@ func _wrap() -> void:
 			await _shoot("wrap")
 	await _hands.mouse(middle, false)
 	await _hands.key(KEY_ENTER)
+	if _view().state.has_clock or _view().state.twist.has_cut_fuse():
+		return
 	await _step(BenchState.Step.FUSE)
 
 
 ## The keys make the fuse a little longer or shorter.
 func _cut(plan: ShellPlan) -> void:
 	await _hands.wait(0.5)
+	if _view().state.step == BenchState.Step.READY and not _view().state.twist.has_cut_fuse():
+		if absf(plan.fuse - _view().state.design.fuse) < 0.03:
+			return
+		if not await _hands.click_button(_eyes.game(), BenchState.STEP_KEYS[BenchState.Step.FUSE]):
+			_eyes.fail("%s: the fuse cannot be opened again" % _name)
+	if _view().state.twist.has_cut_fuse():
+		await _step(BenchState.Step.READY)
+		return
 	for turn: int in MOST_KEYS:
 		var off: float = plan.fuse - _view().state.design.fuse
 		if absf(off) < 0.03:

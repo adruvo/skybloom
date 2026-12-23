@@ -206,4 +206,9 @@ A wish is not only a list of traits. These change what the hands do:
 - **Later.** The second opening on a beat that somebody else is waiting for.
 - **The moment.** Not how, but when: so many seconds after the fuse is lit.
 - **All of it.** A tin in which nothing may be left.
+- **Customers with hands.** Pim, a kitten, Ines and Marta do something to the shell themselves.
+- **Something is missing.** A cut fuse, a wheel without its four, a mould that ends too soon, a lamp
+  that is out, too little powder. The table is in `gdd.md`, "What is different at the bench".
+- **The paper.** Ten of Klara's lists round the shell for the first minute, one to a turn, and the
+  last one says "Come and look."
 - **The first shell.** Somebody else's, flown with yours, without saying which was which.

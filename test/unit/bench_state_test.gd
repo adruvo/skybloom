@@ -238,3 +238,6 @@ func test_a_refused_star_says_why() -> void:
 	assert_int(_bench.refused).is_equal(BenchState.Refusal.TOO_CLOSE)
 	_bench.lay(Catalogue.Tool.HAND, BenchGeometry.Layer.OUTER, Vector2(0.0, -0.6), 9999)
 	assert_int(_bench.refused).is_equal(BenchState.Refusal.NO_STOCK)
+	var beside: Vector2 = Vector2(0.9, 0.9)
+	_bench.lay(Catalogue.Tool.HEART, BenchGeometry.Layer.PLATE, beside, Catalogue.FREE_KINDS[0])
+	assert_int(_bench.refused).is_equal(BenchState.Refusal.BESIDE)

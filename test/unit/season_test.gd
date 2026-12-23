@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 func _verdict(total: float) -> Verdict:
 	var result: Verdict = Verdict.new()
 	result.total = total
+	result.grades = [WishTrait.Grade.HIT if total == 1.0 else WishTrait.Grade.TOO_LITTLE]
 	return result
 
 

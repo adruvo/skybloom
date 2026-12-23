@@ -25,6 +25,7 @@ static func build(design: ShellDesign) -> Bloom:
 	var climb: Vector3 = Vector3.UP * speed_up
 	bloom.burst_point = Ballistics.position(Vector3.ZERO, climb, CLIMB_DRAG, bloom.burst_at)
 	var drift: Vector3 = drift_of(design)
+	bloom.drift = drift
 	bloom.radius = Casings.radius(design.casing) * reach_of_charge(design.charge)
 	_pack_stars(bloom, design, drift, rng)
 	bloom.figure_count = design.positions().size()

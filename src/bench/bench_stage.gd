@@ -136,5 +136,6 @@ func _on_deliver() -> void:
 	if campaign.can_deliver():
 		campaign.deliver()
 	else:
+		var is_kept: bool = campaign.bench.twist.is_kept_by(campaign.bench.design)
 		Audio.play_ui(&"ui_error")
-		Events.toast_requested.emit("BENCH_NOT_ENOUGH")
+		Events.toast_requested.emit("BENCH_NOT_ENOUGH" if is_kept else "TWIST_LEFT_OUT")

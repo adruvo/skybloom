@@ -17,6 +17,7 @@ var _fill: MeshInstance3D
 var _marks: Array[MeshInstance3D] = []
 var _grains: CPUParticles3D
 var _pouring: bool = false
+var _dogs: DogEars = DogEars.new()
 
 
 func help_key() -> String:
@@ -92,7 +93,8 @@ func hold(delta: float) -> void:
 	var mark: float = mark_between(before, view.state.design.charge) if view.has_scale() else 0.0
 	if mark > 0.0:
 		view.state.pour_charge(mark - view.state.design.charge)
-	if mark > 0.0 or view.state.design.charge >= FULL:
+	var most: float = minf(FULL, view.state.twist.powder)
+	if mark > 0.0 or view.state.design.charge >= most:
 		_stop()
 		Audio.play_sfx(&"wood_tap", 0.02)
 
@@ -124,7 +126,12 @@ func handle(event: InputEvent) -> bool:
 
 
 func reads() -> String:
-	return view.tr(word(view.state.design.charge))
+	var charge: float = view.state.design.charge
+	if view.state.twist.powder < 1.0 and charge >= view.state.twist.powder:
+		return view.tr("CHARGE_ALL")
+	if view.state.twist.helper == BenchTwist.Helper.DOGS:
+		return "%s. %s" % [view.tr(word(charge)), view.tr(_dogs.says(view.state.design))]
+	return view.tr(word(charge))
 
 
 ## Text key for an amount: nine words from nothing to full, exact at the marks.

@@ -24,6 +24,7 @@ const PAPER_SHADE: Color = Color("d8c49c")
 const INK: Color = Color("2a2019")
 const INK_DIM: Color = Color("665240")
 const INK_RED: Color = Color("93371f")
+const BRASS_INK: Color = Color("7d5310")
 const TEAL_INK: Color = Color("1f6b66")
 ## Meaning is carried by blue against orange and always by a word or sign as well.
 const GOOD: Color = Color("6fd0c8")

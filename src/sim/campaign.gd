@@ -121,7 +121,7 @@ func try_again(id: String) -> bool:
 	if phase != Phase.PAGE or not nail().has(id):
 		return false
 	again = id
-	_open_bench()
+	BenchSetup.open(self)
 	phase = Phase.BENCH
 	moved.emit()
 	return true
@@ -136,9 +136,7 @@ func can_put_back() -> bool:
 func put_back() -> bool:
 	if not can_put_back():
 		return false
-	if wish().old_shell != null:
-		# Its parts were put on the shelf for the repair and leave with the slip.
-		stock.take(wish().old_shell)
+	BenchSetup.give_back(self)
 	again = ""
 	phase = Phase.PAGE
 	moved.emit()
@@ -154,7 +152,7 @@ func go_on() -> void:
 			else:
 				_open_board()
 		Phase.VISIT:
-			_open_bench()
+			BenchSetup.open(self)
 			phase = Phase.BENCH
 		Phase.REACTION when not again.is_empty():
 			again = ""
@@ -226,7 +224,12 @@ func show_recipes() -> Array[Recipe]:
 ## The repeats the brass wheel knows.
 func folds() -> PackedInt32Array:
 	var has_disc: bool = helped_by(Keepsakes.Effect.ALL_FOLDS) > 0.0
-	return BenchState.ALL_FOLDS if has_disc else BenchState.FOLDS
+	var marks: PackedInt32Array = BenchState.ALL_FOLDS if has_disc else BenchState.FOLDS
+	return PackedInt32Array(Array(marks).filter(_has_mark))
+
+
+func _has_mark(mark: int) -> bool:
+	return mark != bench.twist.lost_fold
 
 
 ## Small shells that can go into a big one: those that were made in the smallest casing, the
@@ -281,6 +284,7 @@ func can_deliver() -> bool:
 		phase == Phase.BENCH
 		and bench.step == BenchState.Step.READY
 		and bench.stock.covers(bench.design)
+		and bench.twist.is_kept_by(bench.design)
 	)
 
 
@@ -372,21 +376,6 @@ static func from_dict(data: Dictionary) -> Campaign:
 	return CampaignSave.read(data)
 
 
-## The bench is cleared for what this customer brought.
-func _open_bench() -> void:
-	var asked: Wish = wish()
-	bench.stock = stock if asked.tin == null else asked.tin
-	bench.open()
-	bench.sheets = sheets_at_once()
-	if asked.old_shell != null:
-		# The parts of the old shell go on the shelf and leave again inside it.
-		var parts: Dictionary[int, int] = asked.old_shell.used()
-		for kind: int in parts:
-			stock.add_stars(kind, parts[kind])
-		stock.add_casings(asked.old_shell.casing, 1)
-		bench.open(asked.old_shell)
-
-
 func _open_board() -> void:
 	programme = new_programme()
 	show_score = 0
@@ -405,13 +394,6 @@ func new_programme() -> ShowProgramme:
 			result.loudness.append(recipe.traits().loudness)
 	result.reload -= helped_by(Keepsakes.Effect.FASTER_RELOAD)
 	return result
-
-
-## Sheets of paper that one turn of the shell takes up.
-func sheets_at_once() -> int:
-	if has(Goods.Id.WINDER):
-		return ShellDesign.MAX_WRAPS
-	return 1 + roundi(helped_by(Keepsakes.Effect.DOUBLE_WRAP))
 
 
 func _next_evening() -> void:

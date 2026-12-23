@@ -32,6 +32,16 @@ static func on_layer(layer: Layer, point: Vector2) -> Vector3:
 	return Vector3(held.x, -sqrt(maxf(radius * radius - held.length_squared(), 0.0)), held.y)
 
 
+## The layer a place in the open half belongs to.
+static func layer_of(place: Vector3) -> Layer:
+	if absf(place.y) < 0.001:
+		return Layer.PLATE
+	var away: float = place.length()
+	if away > 0.76:
+		return Layer.OUTER
+	return Layer.MIDDLE if away > 0.45 else Layer.CORE
+
+
 ## Smallest distance between two stars of a casing on a layer.
 static func spacing(casing: int, layer: Layer) -> float:
 	var half: float = float(Casings.capacity(casing)) * 0.5
@@ -53,7 +63,7 @@ static func slots(
 
 static func _places(tool: Catalogue.Tool, casing: int, layer: Layer) -> PackedVector3Array:
 	match tool:
-		Catalogue.Tool.POUR:
+		Catalogue.Tool.POUR, Catalogue.Tool.PAIR:
 			return _filled(casing, layer)
 		Catalogue.Tool.HEART:
 			return _heart(casing)

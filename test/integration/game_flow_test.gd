@@ -172,7 +172,7 @@ func test_stars_and_tools_are_taken_from_the_bench_itself() -> void:
 		assert_int(view.tool).is_equal(tool)
 	view.shelf.hover(view.centre(), 0.1)
 	assert_bool(view.shelf.take()).is_false()
-	view.next_folds()
+	view.turn_folds(1)
 	assert_int(view.folds).is_equal(BenchState.FOLDS[1])
 	view.step_folds(-1)
 	assert_int(view.folds).is_equal(BenchState.FOLDS[0])

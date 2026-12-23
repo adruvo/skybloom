@@ -121,6 +121,15 @@ least by then (`PoorestStory`). When a wish or the physics change, `tools\find_p
 that a wish can be won, also by a hand that lets go of the charge 0.04 too early or too late. It
 does not prove that it is fun.
 
+## The judge
+
+`judge_table_test.gd` takes the known shell of every commission through `JudgeTable`: every casing
+with three charges, five careless hands and ten honest mistakes, about 2,400 shells. What each may and
+may not do to the answer is written there without asking the judge. The test compares the verdict, the
+card and the lines the customer says. `shape_table_test.gd` does the same for every mould in every
+casing. `tools\judge_report.gd` writes the whole table with all spoken lines to `out\judge_table.txt`
+for reading.
+
 ## Visual playtest
 
 ```

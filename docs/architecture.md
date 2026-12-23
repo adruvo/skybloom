@@ -46,12 +46,24 @@ BenchState  --design-->  ShellDesign  --BloomBuilder-->  Bloom  --BloomBuffer-->
   functions, and fails when the saved include is out of date.
 - `BenchState` holds the shell and its step, `UndoHistory` the way back. A shell can go to any step
   it has already seen; steps without a decision (one size of casing) are left out.
+- `BenchTwist` is what a commission changes at the bench, `BenchHelper` what a customer does with
+  their own hands, `BenchSetup` lays both and the bought machines out for a shell. `Laying` is one
+  touch of a tool. `TwistNote` picks the one sentence about it for the hint.
 - `BloomBuilder` is deterministic: the scatter is seeded by the design's fingerprint, and
   stars lie on a grid of 0.0001 so a shell read from a save file blooms like the original.
 - Coordinates in the bowl: x to the right, z toward the player, y up out of the bowl. The
   packed half is y <= 0. `BloomBuilder.to_sky` turns it so the player sees it from below.
 - `BloomAnalyser` samples the bloom (positions, light, sounds). It never sees which tool or
   button made it. `SolverBot` in `tools/` proves each wish solvable on its evening.
+
+## From the bloom to the answer
+
+- `BloomAnalyser` gives `BloomShape` two views of the stars: where they are, for bodies, and the lines
+  they draw, for figures. Both are measured in shares of the shell, so a casing or a charge cannot
+  turn one shape into another. `BloomSpiral` and `BloomPetals` read what needs its own eye.
+- `TraitReading` is one number, its limits and whether it is met. `WishTrait` takes the grade from it,
+  `ReadingWords` the words. Card, slip and verdict therefore cannot disagree.
+- `BloomForecast` is the picture on the slate. `names_shape()` is false until three charges agree.
 
 ## The sky
 

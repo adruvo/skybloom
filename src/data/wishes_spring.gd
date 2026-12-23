@@ -35,9 +35,9 @@ static func find(id: String) -> Wish:
 ## He does not look up. It has to come down to where he is: touch the water, not drown in it.
 static func _torvald_low() -> Wish:
 	var wanted: Array[WishTrait] = [
-		WishTrait.ranged(WishTrait.Kind.LOWEST, -14.0, 6.0),
-		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.42),
-		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.65),
+		WishTrait.ranged(WishTrait.Kind.LOWEST, 0.0, 8.0),
+		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.46),
+		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.6),
 	]
 	return Wish.new("TORVALD_LOW", "torvald", wanted, 112)
 
@@ -46,7 +46,7 @@ static func _torvald_low() -> Wish:
 static func _lene_spec() -> Wish:
 	var wanted: Array[WishTrait] = [
 		WishTrait.exactly(60),
-		WishTrait.ranged(WishTrait.Kind.SIZE, 48.0, 56.0),
+		WishTrait.ranged(WishTrait.Kind.SIZE, 50.0, 54.0),
 		WishTrait.ranged(WishTrait.Kind.HEIGHT, 86.0, 94.0),
 	]
 	return Wish.new("LENE_SPEC", "lene", wanted, 124)
@@ -55,9 +55,9 @@ static func _lene_spec() -> Wish:
 ## She hears with her feet. Loud, and low enough that the rock passes it on.
 static func _oda_feet() -> Wish:
 	var wanted: Array[WishTrait] = [
-		WishTrait.ranged(WishTrait.Kind.LOUDNESS, 0.85),
-		WishTrait.ranged(WishTrait.Kind.LOWEST, -INF, 25.0),
-		WishTrait.ranged(WishTrait.Kind.SIZE, 70.0),
+		WishTrait.ranged(WishTrait.Kind.LOUDNESS, 0.8),
+		WishTrait.ranged(WishTrait.Kind.LOWEST, -INF, 30.0),
+		WishTrait.ranged(WishTrait.Kind.SIZE, 65.0),
 	]
 	return Wish.new("ODA_FEET", "oda", wanted, 128)
 
@@ -66,7 +66,7 @@ static func _oda_feet() -> Wish:
 static func _signe_form() -> Wish:
 	var wanted: Array[WishTrait] = [
 		WishTrait.turning(StarColours.Id.LEMON, StarColours.Id.GREEN, 0.5),
-		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.42),
+		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.46),
 	]
 	return Wish.new("SIGNE_FORM", "signe", wanted, 118)
 
@@ -83,8 +83,8 @@ static func _twins_flag() -> Wish:
 ## Dough rises twice. The first shell with another one inside it.
 static func _marta_twice() -> Wish:
 	var wanted: Array[WishTrait] = [
-		WishTrait.ranged(WishTrait.Kind.OPENINGS, 2.0),
-		WishTrait.ranged(WishTrait.Kind.WARMTH, 0.5),
+		WishTrait.ranged(WishTrait.Kind.OPENINGS, 2.0, 2.0),
+		WishTrait.ranged(WishTrait.Kind.WARMTH, 0.4),
 	]
 	return Wish.new("MARTA_TWICE", "marta", wanted, 132)
 
@@ -93,7 +93,7 @@ static func _marta_twice() -> Wish:
 static func _anselm_clock() -> Wish:
 	var wanted: Array[WishTrait] = [
 		WishTrait.in_shape(BloomShape.Id.CLOCK),
-		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.42),
+		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.46),
 	]
 	return Wish.new("ANSELM_CLOCK", "anselm", wanted, 128).with_drawing(BloomShape.Id.CLOCK)
 
@@ -110,7 +110,7 @@ static func _ada_petals() -> Wish:
 ## The harbour lights change every five seconds. She wants it to open on the change.
 static func _ines_lights() -> Wish:
 	var wanted: Array[WishTrait] = [
-		WishTrait.ranged(WishTrait.Kind.MOMENT, 4.9, 5.1),
+		WishTrait.ranged(WishTrait.Kind.MOMENT, 4.8, 5.2),
 		WishTrait.in_colours([StarColours.Id.WHITE], 0.5),
 	]
 	return Wish.new("INES_LIGHTS", "ines", wanted, 130)
@@ -120,17 +120,19 @@ static func _ines_lights() -> Wish:
 static func _rasmus_half() -> Wish:
 	var wanted: Array[WishTrait] = [
 		WishTrait.in_shape(BloomShape.Id.BALL),
-		WishTrait.ranged(WishTrait.Kind.CONTRAST, 0.35),
+		WishTrait.ranged(WishTrait.Kind.CONTRAST, 0.3),
 		WishTrait.ranged(WishTrait.Kind.LOUDNESS, 0.3),
 	]
 	return Wish.new("RASMUS_HALF", "rasmus", wanted, 126).repairing(OldShells.apprentice_half())
 
 
-## A herring. He says it is not for him.
+## A herring. He says it is not for him. How big it was he shows with his hands, and that is how
+## big it has to be.
 static func _torvald_hook() -> Wish:
 	var wanted: Array[WishTrait] = [
 		WishTrait.in_shape(BloomShape.Id.FISH),
 		WishTrait.in_colours([StarColours.Id.SILVER], 0.5),
+		WishTrait.ranged(WishTrait.Kind.SIZE, 58.0, 66.0),
 	]
 	return Wish.new("TORVALD_HOOK", "torvald", wanted, 130)
 
@@ -138,9 +140,9 @@ static func _torvald_hook() -> Wish:
 ## A nest under the harbour wall. The big one opens and then the little ones do.
 static func _signe_eggs() -> Wish:
 	var wanted: Array[WishTrait] = [
-		WishTrait.ranged(WishTrait.Kind.OPENINGS, 5.0),
-		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.55),
-		WishTrait.ranged(WishTrait.Kind.LATER, 0.9),
+		WishTrait.ranged(WishTrait.Kind.OPENINGS, 5.0, 5.0),
+		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.6),
+		WishTrait.ranged(WishTrait.Kind.LATER, 0.8),
 	]
 	return Wish.new("SIGNE_EGGS", "signe", wanted, 146)
 
@@ -158,8 +160,8 @@ static func _lene_seven() -> Wish:
 static func _edvin_both() -> Wish:
 	var wanted: Array[WishTrait] = [
 		WishTrait.ranged(WishTrait.Kind.HEIGHT, 145.0),
-		WishTrait.ranged(WishTrait.Kind.LOWEST, -16.0, 10.0),
-		WishTrait.ranged(WishTrait.Kind.DURATION, 4.5),
+		WishTrait.ranged(WishTrait.Kind.LOWEST, 0.0, 12.0),
+		WishTrait.ranged(WishTrait.Kind.DURATION, 4.0),
 	]
 	return Wish.new("EDVIN_BOTH", "edvin", wanted, 158).with_guest("torvald")
 
@@ -167,8 +169,8 @@ static func _edvin_both() -> Wish:
 ## The old signal of the light: one, a pause, and then the others.
 static func _oda_signal() -> Wish:
 	var wanted: Array[WishTrait] = [
-		WishTrait.ranged(WishTrait.Kind.OPENINGS, 3.0),
-		WishTrait.ranged(WishTrait.Kind.LATER, 1.1),
+		WishTrait.ranged(WishTrait.Kind.OPENINGS, 3.0, 3.0),
+		WishTrait.ranged(WishTrait.Kind.LATER, 1.0),
 		WishTrait.in_colours([StarColours.Id.WHITE], 0.5),
 	]
 	return Wish.new("ODA_SIGNAL", "oda", wanted, 152)
@@ -177,26 +179,28 @@ static func _oda_signal() -> Wish:
 ## The first shell you ever made for her flies again, and wants company.
 static func _marta_first() -> Wish:
 	var wanted: Array[WishTrait] = [
-		WishTrait.ranged(WishTrait.Kind.WARMTH, 0.4),
-		WishTrait.ranged(WishTrait.Kind.SURPRISE, 0.4),
+		WishTrait.ranged(WishTrait.Kind.WARMTH, 0.3),
+		WishTrait.ranged(WishTrait.Kind.SURPRISE, 0.35),
 	]
 	return Wish.new("MARTA_FIRST", "marta", wanted, 140).meeting_own("MARTA_OVEN")
 
 
-## An item for the agenda that nobody wants to read aloud: a question mark.
+## An item for the agenda that nobody wants to read aloud: a question mark. She has drawn it from
+## her side of the table.
 static func _birgit_question() -> Wish:
 	var wanted: Array[WishTrait] = [
 		WishTrait.in_shape(BloomShape.Id.QUESTION),
 		WishTrait.ranged(WishTrait.Kind.SIZE, 55.0),
 	]
-	return Wish.new("BIRGIT_QUESTION", "birgit", wanted, 142).with_drawing(BloomShape.Id.QUESTION)
+	var result: Wish = Wish.new("BIRGIT_QUESTION", "birgit", wanted, 142)
+	return result.with_drawing(BloomShape.Id.QUESTION).twisted(BenchTwist.upside_down())
 
 
 ## The first twelve inch shell in twelve years. As wide as it goes and still polite.
 static func _holm_twelve() -> Wish:
 	var wanted: Array[WishTrait] = [
-		WishTrait.ranged(WishTrait.Kind.SIZE, 118.0),
-		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.62),
-		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.6),
+		WishTrait.ranged(WishTrait.Kind.SIZE, 120.0),
+		WishTrait.ranged(WishTrait.Kind.LOUDNESS, -INF, 0.66),
+		WishTrait.ranged(WishTrait.Kind.SOFTNESS, 0.55),
 	]
 	return Wish.new("HOLM_TWELVE", "holm", wanted, 240)

@@ -115,13 +115,37 @@ HELP_WRAP,Hold and turn the shell. Every sheet of paper makes the bloom rounder.
 HELP_FUSE,Short: it opens on the way up. Long: on the way down. The cut snaps at the very top.,Krátka: otvorí sa cestou hore. Dlhá: cestou dole. Rez zacvakne presne na vrchole.
 HELP_READY,It looks like nothing. That is the best part.,Vyzerá ako nič. To je na tom to najlepšie.
 BENCH_MORE_STARS,More stars below,Ďalšie hviezdy pod nimi
+STARS_ALL,All stars,Všetky hviezdy
 HELP_TAKE_STAR,Every star has its place in the case. Take another colour.,Každá hviezda má v kazete svoje miesto. Vezmi si inú farbu.
 HELP_TAKE_TOOL,The tools lie on the leather. Take another one.,Nástroje ležia na koži. Vezmi si iný.
 HELP_WHEEL,Turn the brass wheel. What you lay repeats all the way round.,"Otoč mosadzným kolieskom. Čo položíš, zopakuje sa dookola."
 HELP_ERASE,Take a star out again. They do not mind.,Vyber hviezdu von. Neurazí sa.
 HELP_LAYER,Stars can lie deeper. Tap a ring on the drawing of the shell.,Hviezdy môžu ležať aj hlbšie. Ťukni na kruh v nákrese gule.
 HELP_FULL,That is all the room there is. On to the next step.,Viac sa sem nezmestí. Poď na ďalší krok.
+HELP_STORE,Something for this one is not on the bench. The store across the pier still has light. Take the telephone.,Niečo na túto na stole chýba. Obchod na druhej strane móla ešte svieti. Zdvihni telefón.
+TWIST_FUSE,"Torvald has cut the fuse already, and short. This one opens low, whatever you do.","Torvald už zápalnicu odrezal, a krátko. Táto sa otvorí nízko, nech robíš čokoľvek."
+TWIST_POWDER,There is only a little of Holm's powder. The width has to come from the casing.,Holmovho prachu je len trocha. O šírku sa musí postarať obal.
+TWIST_PIM,Pim throws one in whenever you let go. His stars count as well.,"Pim hodí jednu vždy, keď pustíš. Aj tie jeho sa rátajú."
+TWIST_KITTEN,The angry one has taken a star. It is not giving it back. Lay another.,To nahnevané si vzalo hviezdu. Už ju nevráti. Polož ďalšiu.
+TWIST_INES,"Ines has added a spoonful. If it is too much, take a handful back.","Ines prisypala lyžičku. Ak je to priveľa, odober za hrsť."
+TWIST_MARTA,"Marta lays with you, always from the biggest heap. One sweep of the cup mixes everything.","Marta kladie s tebou, vždy z najväčšej kôpky. Jeden ťah naberačkou všetko premieša."
+TWIST_DOGS,Six dogs under the bench hear every pinch of powder. Watch what they do.,"Šesť psov pod stolom počuje každú štipku prachu. Sleduj, čo robia."
+TWIST_PAPER,"Ten of Klara's lists are the paper for this one. Turn slowly, they are easy to read.","Papier na túto je desať Klariných zoznamov. Otáčaj pomaly, dobre sa čítajú."
+TWIST_BY_HAND,Only the hand tonight. Anselm is watching how you put them down.,"Dnes len rukou. Anselm sa díva, ako ich kladieš."
+TWIST_BROKEN,The brass did not reach. The end of the leg is up to your hand.,Mosadz nevyšla. Koniec nohy je na tvojej ruke.
+TWIST_WHEEL,The wheel has lost its four. Two and then two across makes four as well.,Koliesko prišlo o štvorku. Dva a potom dva naprieč sú tiež štyri.
+TWIST_STONES,The five stones of the chain are in the case. They all have to go in.,Päť kameňov z reťaze leží v kazete. Dnu musia všetky.
+TWIST_DRAWING,Birgit drew it from her side of the table. For you it stands on its head.,Birgit to kreslila zo svojej strany stola. Pre teba to stojí na hlave.
+TWIST_LAMP,The lamp is out. Anselm holds his own over your hand.,Lampa zhasla. Anselm ti nad rukou drží svoju.
+TWIST_COUNT,Casimir has brought a small cup. He wants to see every one of them go in.,"Casimir priniesol malú naberačku. Chce vidieť každú jednu, ako ide dnu."
+TWIST_COUNT_100,Casimir: One hundred. In the factory that is the sound of a belt. Here it is a sound.,Casimir: Sto. Vo fabrike je to zvuk pásu. Tu je to zvuk.
+TWIST_COUNT_250,Casimir: Two hundred and fifty. May I sit down? I am not doing anything and it is tiring.,Casimir: Dvestopäťdesiat. Smiem si sadnúť? Nič nerobím a unavuje ma to.
+TWIST_COUNT_500,Casimir: Five hundred. This is where I would have rounded up.,Casimir: Päťsto. Tu by som už zaokrúhlil.
+TWIST_COUNT_750,Casimir: Seven hundred and fifty. She did this every June. I sent her a brochure.,Casimir: Sedemstopäťdesiat. Toto robila každý jún. Poslal som jej prospekt.
+TWIST_COUNT_900,Casimir: Nine hundred. Do not stop on my account.,Casimir: Deväťsto. Kvôli mne neprestávajte.
+TWIST_LEFT_OUT,Something that was brought along for it is not in there yet.,"Ešte v nej chýba niečo, čo na ňu priniesli."
 BENCH_LAYER,Layer,Vrstva
+BENCH_IN_LAYER,Now in: %s,Vrstva: %s
 BENCH_FOLDS,Repeat around,Opakovať dokola
 BENCH_CLEAR,Tip the bowl out,Vysypať misku
 BENCH_UNDO,Undo,Vrátiť
@@ -216,9 +240,9 @@ COLOUR_LILAC,lilac,orgovánová
 COLOUR_CRIMSON,crimson,karmínová
 COLOUR_INDIGO,indigo,indigová
 SHAPE_FREE,no shape at all,žiadny tvar
-SHAPE_BALL,a ball,guľa
+SHAPE_BALL,a ball,guľatá
 SHAPE_RING,a ring,kruh
-SHAPE_DOUBLE,a ball in a ball,guľa v guli
+SHAPE_DOUBLE,a ball in a ball,kvet v kvete
 SHAPE_HEART,a heart,srdce
 SHAPE_STAR,a star,hviezda
 SHAPE_SPIRAL,a spiral,špirála
@@ -284,6 +308,7 @@ SHOP_NEW,new,nové
 SHOP_YOURS,Yours. It is waiting in the workshop.,Tvoje. Čaká to v dielni.
 SHOP_TOO_DEAR,not enough money,nestačia peniaze
 HINT_TAKE,Take it,Vziať
+HINT_SHELF,Next shelf,Ďalšia polica
 KEEPSAKE_LEFT,Left on the bench,Zostalo na stole
 PLAN_CURVE,how the town holds its breath,ako mesto tají dych
 HELP_STARS_RING_ONCE,Press once and go round. Press again to stop.,Stlač raz a obíď dokola. Ďalším stlačením prestaneš.
@@ -300,6 +325,7 @@ BENCH_COUNT,%d of %d stars,%d z %d hviezd
 REFUSED_FULL,The bowl is full,Miska je plná
 REFUSED_NO_STOCK,No more of these in the case,Týchto už v kazete niet
 REFUSED_TOO_CLOSE,No room between the stars,Medzi hviezdami nie je miesto
+REFUSED_BESIDE,No place for a star here. You are working in: %s,Tu hviezda nemá miesto. Pracuješ vo vrstve: %s
 CHARGE_0,No charge yet,Zatiaľ bez náplne
 CHARGE_1,A handful,Hrsť
 CHARGE_2,A quarter,Štvrtina
@@ -309,28 +335,74 @@ CHARGE_5,Over half,Vyše polovice
 CHARGE_6,Three quarters,Tri štvrtiny
 CHARGE_7,Nearly full,Skoro plno
 CHARGE_8,Full. No more goes in.,Plno. Viac sa nezmestí.
+CHARGE_ALL,That was all of it,To bolo všetko
+DOGS_SLEEP,All six are asleep,Všetkých šesť spí
+DOGS_LOOK,One lifts an ear,Jeden dvihol ucho
+DOGS_STAND,They are up and looking at you,Stoja a pozerajú na teba
+DOGS_HIDE,The small one has crawled into the big one,Ten malý zaliezol pod veľkého
 WRAP_COUNT,%d of %d sheets,%d z %d hárkov
 WRAP_DONE,Fully wrapped. It will not get any rounder.,Celkom obalená. Guľatejšia už nebude.
+WRAP_NONE,"Not one strip of paper? Then it bursts early and on one side. If you mean it, go on.","Ani jeden pásik papiera? Potom praskne skoro a na jednu stranu. Ak to tak má byť, pokračuj."
+WRAP_LIST_1,"""Bread. Onions. Thread, black.""","""Chlieb. Cibuľa. Niť, čierna."""
+WRAP_LIST_2,"""Buttons. Lemons. Do not forget your hat.""","""Gombíky. Citróny. Nezabudni si klobúk."""
+WRAP_LIST_3,"""Ring the doctor.""","""Zavolať lekárovi."""
+WRAP_LIST_4,"""Ring the doctor.""","""Zavolať lekárovi."""
+WRAP_LIST_5,"""It does not matter. Buy strawberries.""","""Na tom nezáleží. Kúp jahody."""
+WRAP_LIST_6,"""Lamp oil. The good scissors are at Marta's.""","""Olej do lampy. Dobré nožnice sú u Marty."""
+WRAP_LIST_7,"""Ask him about the roof. Not at dinner.""","""Spýtať sa ho na strechu. Nie pri večeri."""
+WRAP_LIST_8,"""Peaches, if there are any. If not, say nothing.""","""Broskyne, ak budú. Ak nie, nič nehovor."""
+WRAP_LIST_9,"""Cake, for the bench. Two pieces.""","""Koláč, na lavičku. Dva kúsky."""
+WRAP_LIST_10,"""Come and look.""","""Poď sa pozrieť."""
 FUSE_TOP,Opens at the very top,Otvorí sa úplne hore
 FUSE_EARLY,Opens on the way up,Otvorí sa cestou hore
 FUSE_LATE,Opens on the way down,Otvorí sa cestou dole
 PLAN_ALL,All,Všetky
-NUMBER_LIGHTS,%d lights,svetiel: %d
-NUMBER_ARMS,%d arms,ramien: %d
-NUMBER_ARMS_NONE,no clear arms,žiadne jasné ramená
-NUMBER_BREAKS,opens %d times,otvorí sa %d-krát
-NUMBER_LATER,the last one %.1f s after the first,posledná %.1f s po prvej
-NUMBER_MOMENT,opens after %.1f s,otvorí sa po %.1f s
-NUMBER_HEIGHT,%d m up,vo výške %d m
-NUMBER_WIDE,%d m across,priemer %d m
-NUMBER_LOWEST,ends %d m above the water,končí %d m nad vodou
-NUMBER_LOWEST_UNDER,goes %d m into the water,končí %d m pod vodou
-NUMBER_LONG,burns for %.1f s,horí %.1f s
-NUMBER_LOUD,"loudness %d, a door is 53","hlučnosť %d, dvere majú 53"
+DECIMAL_POINT,.,","
+UNIT_METRES,%s m,%s m
+UNIT_SECONDS,%s s,%s s
+UNIT_SHARE,%s %%,%s %%
+LIMIT_LEAST,at least %s,aspoň %s
+LIMIT_MOST,at most %s,najviac %s
+LIMIT_EXACT,exactly %s,presne %s
+LIMIT_BETWEEN,%s to %s,%s až %s
+LIMIT_FIGURE,asked for: %s,žiadané: %s
+READING_WARMTH,warmth,teplo
+READING_SHAPE,shape,tvar
+READING_SIZE,width,šírka
+READING_DURATION,burns for,horí
+READING_SOFTNESS,softness,mäkkosť
+READING_LOUDNESS,loudness (a door is 53),hlučnosť (dvere majú 53)
+READING_DENSITY,fullness,plnosť
+READING_SYMMETRY,evenness,súmernosť
+READING_SURPRISE,change,premena
+READING_CONTRAST,contrast,kontrast
+READING_COLOURS,colours,farby
+READING_COUNT,lights,počet svetiel
+READING_HEIGHT,height,výška
+READING_BEHIND,seen from the ferry,pohľad z trajektu
+READING_LIKENESS,likeness,podoba
+READING_LIKENESS_LEAST,differs most: %s,najviac sa líši: %s
+READING_MEETING,metres apart,odstup
+READING_MEETING_LATE,seconds apart,časový odstup
+READING_OPENINGS,times it opens,počet otvorení
+READING_LATER,last bloom after the first,posledný kvet po prvom
+READING_MOMENT,opens after,otvorí sa po
+READING_LOWEST,lowest light above the water,najnižšie svetlo nad vodou
+READING_PETALS,clear arms,zreteľné ramená
+READING_NONE,none,žiadne
+PART_BEGINNING,"%s, at first","%s, na začiatku"
+PART_ENDING,"%s, at the end","%s, na konci"
+PART_LEFT,"%s, on the left","%s, vľavo"
+PART_RIGHT,"%s, on the right","%s, vpravo"
+READY_ASKED,What was asked for:,Čo bolo žiadané:
+READY_GAUGE,What the gauge says it will be:,Merač ešte pred letom ukazuje:
 SHOP_BAG,%d stars for %d crowns,%d hviezd za %d korún
 SHOP_HAVE_CASINGS,%d on the shelf,na polici: %d
 SHOP_NAME_FIRST,Only for a good name of %d,Len pre dobré meno od %d
 SHOP_RETURN,Give the last one back,Vrátiť posledný nákup
+SHOP_STARS,Stars,Hviezdy
+SHOP_CASINGS,Casings,Obaly
+SHOP_GOODS,For the workshop,Do dielne
 HINT_RETURN,Give back,Vrátiť
 HINT_SLOW,Slow glass,Pomalé sklo
 NAIL_TITLE,On the nail: these would come back for a better one.,Na klinci: títo by si prišli po lepšiu.
@@ -351,11 +423,13 @@ RESULT_HAND,"By your hand: %d of %d on time, %+d crowns.","Tvojou rukou: %d z %d
 TOOL_SHELL,Small shell,Malá guľa
 TOOL_FISH,Fish mould,Forma s rybou
 TOOL_CROWN,Crown mould,Forma s korunou
+TOOL_PAIR,Double cup,Dvojitá naberačka
 HELP_STARS_SHELL,"A small finished shell goes in whole, before the stars. It takes its stars from the colour you hold.","Malá hotová guľa ide dnu celá, ešte pred hviezdami. Hviezdy do nej idú z farby, ktorú držíš."
 HELP_STARS_FISH,The fish mould lies on paper. Hold and follow its edge.,Forma s rybou leží na papieri. Drž a choď po jej okraji.
 HELP_STARS_FISH_ONCE,The fish mould lies on paper. Press once and follow its edge.,Forma s rybou leží na papieri. Stlač raz a choď po jej okraji.
 HELP_STARS_CROWN,The crown mould lies on paper. Hold and follow its edge.,Forma s korunou leží na papieri. Drž a choď po jej okraji.
 HELP_STARS_CROWN_ONCE,The crown mould lies on paper. Press once and follow its edge.,Forma s korunou leží na papieri. Stlač raz a choď po jej okraji.
+HELP_STARS_PAIR,"Two bowls, two kinds: the star you hold and the one you held before, turn about.","Dve misky, dva druhy: hviezda, ktorú držíš, a tá predošlá, na striedačku."
 SHAPE_CLOCK,a clock face,ciferník
 SHAPE_FISH,a fish,ryba
 SHAPE_QUESTION,a question mark,otáznik
@@ -389,6 +463,16 @@ GOOD_CAROUSEL,The carousel,Kolotoč
 GOOD_CAROUSEL_TEXT,For the town. It has been in a barn since the last festival. One horse is missing and Tove has a list of suspects.,Pre mesto. Od poslednej slávnosti stál v stodole. Jeden kôň chýba a Tove má zoznam podozrivých.
 GOOD_CASTLE_PATH,Lamps up to the castle,Lampy až k hradu
 GOOD_CASTLE_PATH_TEXT,"For the town. A lamp at every bend and one in each window that is left. Mr. Holm has counted the steps. Twice, because he had to come down again.","Pre mesto. Lampa v každej zákrute a jedna v každom okne, ktoré ešte stojí. Pán Holm spočítal schody. Dvakrát, lebo musel aj dolu."
+GOOD_PRESS,A book press,Knihársky lis
+GOOD_PRESS_TEXT,"For the bench. One touch and the halves are together. It used to press hymn books. They were less trouble, says Rasmus.","Na stôl. Jeden dotyk a polovice držia. Kedysi lisoval spevníky. S tými vraj bolo menej práce, hovorí Rasmus."
+GOOD_TURNTABLE,A motor under the bowl,Motorček pod misku
+GOOD_TURNTABLE_TEXT,"From a sewing machine. Hold the cup, the ring or a mould still, and the bowl comes round by itself.","Zo šijacieho stroja. Podrž naberačku, kruh alebo formu na mieste a miska obíde dookola sama."
+GOOD_BELT,A transmission belt,Hnací remeň
+GOOD_BELT_TEXT,It runs from the press to the paper. Close the shell and it comes out wrapped. Whoever likes wrapping still may.,"Vedie od lisu k papieru. Guľu zavrieš a vyjde obalená. Kto balí rád, stále môže."
+GOOD_PAIR_CUP,A double cup,Dvojitá naberačka
+GOOD_PAIR_CUP_TEXT,"Two bowls on one handle. It lays two kinds of star turn about, in one sweep. New on the roll of tools.",Dve misky na jednej rúčke. Kladie dva druhy hviezd na striedačku jediným ťahom. Pribudne k nástrojom.
+GOOD_CLOCK_KNIFE,A clock with a knife,Hodiny s nožom
+GOOD_CLOCK_KNIFE_TEXT,"Anselm built it. It cuts every fuse to the top of the climb while you are still reaching for it. Another length you cut yourself, as before.","Postavil ich Anselm. Každú zápalnicu odrežú na vrchol letu skôr, než po nej siahneš. Inú dĺžku si odrežeš po starom."
 KEEPSAKE_DIVIDING_DISC,A dividing disc,Deliaci kotúč
 KEEPSAKE_DIVIDING_DISC_TEXT,"From Lene Vane. The repeat wheel can now do five, seven and nine.","Od Lene Vaneovej. Koliesko už vie aj päť, sedem a deväť."
 KEEPSAKE_LAMP_HORN,A fog horn,Hmlový roh
@@ -488,3 +572,22 @@ ACTION_REPLAY_PHOTO,Take a photo,Odfotiť
 ACTION_REPLAY_LONG,Long exposure,Dlhá expozícia
 ACTION_REPLAY_HIDE,Only the picture,Len obraz
 ACTION_REPLAY_SPEED,Speed,Rýchlosť
+KEY_SPACE,Space,Medzerník
+KEY_ENTER,Enter,Enter
+KEY_ESCAPE,Escape,Esc
+KEY_TAB,Tab,Tab
+KEY_BACKSPACE,Backspace,Backspace
+KEY_SHIFT,Shift,Shift
+KEY_CTRL,Ctrl,Ctrl
+KEY_ALT,Alt,Alt
+KEY_UP,Up,Hore
+KEY_DOWN,Down,Dole
+KEY_LEFT,Left,Vľavo
+KEY_RIGHT,Right,Vpravo
+KEY_DELETE,Delete,Delete
+KEY_INSERT,Insert,Insert
+KEY_HOME,Home,Home
+KEY_END,End,End
+KEY_PAGEUP,Page up,Strana hore
+KEY_PAGEDOWN,Page down,Strana dole
+KEY_CAPSLOCK,Caps lock,Caps lock

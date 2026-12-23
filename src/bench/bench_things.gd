@@ -4,18 +4,24 @@ extends Node3D
 ## and the tin for stars that go back.
 
 const PHONE: Vector3 = Vector3(-0.195, 0.0, -0.455)
-## The telephone is tall: seen from the chair, its middle covers this place of the bench.
-const PHONE_SEEN: Vector3 = Vector3(-0.2, 0.0, -0.65)
+const TURNED: float = 0.5
 const TIN: Vector3 = Vector3(0.285, 0.0, 0.265)
-const RING_SECONDS: float = 0.5
+## It rings this often for something that is missing on the bench.
+const RINGS: int = 3
+const RING_EVERY: float = 1.4
+const RING_SECONDS: float = 0.7
+const SHAKE: float = 0.05
 
 var items: Array[ShelfItem]:
 	get:
-		return _items if _view.state.step == BenchState.Step.STARS else _items.slice(0, 2)
+		return _items if _view.state.step == BenchState.Step.STARS else _items.slice(1)
 
 var _items: Array[ShelfItem] = []
 var _view: BenchView
 var _tin: MeshInstance3D
+var _phone: MeshInstance3D
+var _rung: int = RINGS
+var _wait: float = 0.0
 
 
 func _init(view: BenchView) -> void:
@@ -23,11 +29,11 @@ func _init(view: BenchView) -> void:
 
 
 func _ready() -> void:
-	var phone: MeshInstance3D = _view.workshop.copy_of("Telephone")
-	phone.position = PHONE
-	phone.rotation.y = 0.5
-	phone.scale = Vector3.ONE * 0.92
-	add_child(phone)
+	_phone = _view.workshop.copy_of("Telephone")
+	_phone.position = PHONE
+	_phone.rotation.y = TURNED
+	_phone.scale = Vector3.ONE * 0.92
+	add_child(_phone)
 	var book: MeshInstance3D = _view.workshop.part("Notebook")
 	var book_at: Vector3 = book.position - Workshop.BENCH_TOP
 	_tin = _view.workshop.copy_of("Tin")
@@ -40,11 +46,35 @@ func _ready() -> void:
 		)
 		note.base = book.position.y
 		_items.append(note)
-		_items.append(
-			ShelfItem.new(
-				PHONE_SEEN, 0.11, phone, _say.bind("BENCH_STORE"), _view.store_wanted.emit
-			)
+		var call: ShelfItem = ShelfItem.new(
+			PHONE, 0.11, _phone, _say.bind("BENCH_STORE"), _view.store_wanted.emit
 		)
+		call.is_tall = true
+		_items.append(call)
+
+
+## Rasmus calls: something for this wish is still across the pier.
+func ring() -> void:
+	_rung = 0
+	_wait = 0.0
+
+
+func hush() -> void:
+	_rung = RINGS
+
+
+func _process(delta: float) -> void:
+	if _phone == null:
+		return
+	_wait -= delta
+	if _wait <= 0.0 and _rung < RINGS:
+		_rung += 1
+		_wait = RING_EVERY
+		Audio.play_sfx(&"telephone")
+	var shaken: float = clampf((_wait - RING_EVERY + RING_SECONDS) / RING_SECONDS, 0.0, 1.0)
+	if Juice.reduced_motion:
+		shaken = 0.0
+	_phone.rotation.z = sin(_wait * 70.0) * SHAKE * shaken
 
 
 func refresh() -> void:

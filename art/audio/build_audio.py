@@ -246,6 +246,21 @@ def door_bell(rng):
     return loud(fade_out(room(total, 1.0, 0.2, rng, 0.25), 0.5), 0.34)
 
 
+def telephone(rng):
+    """Two brass bells and a clapper that goes between them."""
+    length = 1.6
+    t = seconds(length)
+    total = np.zeros(len(t))
+    strikes = int(0.95 * 24)
+    for strike in range(strikes):
+        at = int(strike / 24 * RATE)
+        base = 1180.0 if strike % 2 else 1420.0
+        tail = t[: len(t) - at]
+        ring = sum(np.sin(2 * np.pi * base * k * tail) * np.exp(-tail / h) * a for k, h, a in ((1, 0.16, 1), (2.32, 0.09, 0.5), (4.1, 0.03, 0.25)))
+        total[at:] += attack(ring, 0.001) * rng.uniform(0.85, 1.0)
+    return loud(fade_out(room(total, 0.8, 0.12, rng, 0.2), 0.4), 0.26)
+
+
 def ui(base, length, half, peak):
     def make(rng):
         t = seconds(length)
@@ -465,7 +480,7 @@ def show_end(rng):
 
 SOUNDS = {
     "star_pick": star_pick, "wood_tap": wood_tap, "shell_close": shell_close, "paper_strip": paper_strip,
-    "snip": snip, "coins": coins, "match": match, "page": page, "door_bell": door_bell, "applause": applause,
+    "snip": snip, "coins": coins, "match": match, "page": page, "door_bell": door_bell, "telephone": telephone, "applause": applause,
     "stars_back": stars_back, "ring_done": ring_done, "pour": pour, "bay": bay,
     "ui_hover": ui(720, 0.07, 0.01, 0.12), "ui_click": ui(480, 0.12, 0.018, 0.26), "ui_confirm": ui(590, 0.3, 0.06, 0.3),
     "ui_back": ui(330, 0.16, 0.025, 0.26), "ui_error": ui(170, 0.24, 0.05, 0.34),

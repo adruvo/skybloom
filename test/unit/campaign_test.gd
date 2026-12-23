@@ -20,10 +20,14 @@ func _pack(story: Campaign) -> void:
 	for fold: int in 2:
 		var at: Vector2 = Vector2(0.15 * float(fold), 0.0)
 		bench.lay(Catalogue.Tool.HAND, BenchGeometry.Layer.OUTER, at, star, 4)
+	for stone: int in bench.twist.stones:
+		bench.lay(Catalogue.Tool.HAND, BenchGeometry.Layer.PLATE, Vector2(0.0, 0.8), stone, 5)
 	bench.advance()
 	bench.pour_charge(0.4)
 	bench.advance()
 	bench.close()
+	while not bench.can_advance():
+		bench.wrap()
 	bench.advance()
 	bench.advance()
 

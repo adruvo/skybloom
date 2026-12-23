@@ -6,7 +6,7 @@ extends RefCounted
 signal changed
 
 ## Why a star found no place.
-enum Refusal { NONE, FULL, NO_STOCK, TOO_CLOSE, NO_ROOM_FOR_SHELL, NO_CASING }
+enum Refusal { NONE, FULL, NO_STOCK, TOO_CLOSE, NO_ROOM_FOR_SHELL, NO_CASING, BESIDE }
 enum Step { CASING, STARS, CHARGE, CLOSE, WRAP, FUSE, READY }
 
 const STEP_KEYS: PackedStringArray = [
@@ -33,11 +33,22 @@ var stock: Stock
 var old_stars: int = 0
 ## Sheets of paper that one turn of the shell takes up.
 var sheets: int = 1
+## Closing wraps the shell as well, and the fuse is cut to the top of the climb.
+var has_belt: bool = false
+var has_clock: bool = false
+## The star the hand held before this one, for the cup with two bowls.
+var other_kind: int = -1
+## What is different this time.
+var twist: BenchTwist = BenchTwist.new()
+## How often the one who helps has already done something to this shell.
+var helped: int = 0
 
 ## The small shell the hand would lay next, or null while there is none.
 var small_shell: ShellDesign
 
 var _in_stroke: bool = false
+## Stars that found a place in this stroke.
+var _laid_now: int = 0
 
 
 func _init(shelf: Stock) -> void:
@@ -46,25 +57,20 @@ func _init(shelf: Stock) -> void:
 
 ## Stars of the half that lies open.
 func points() -> PackedVector3Array:
-	return _half().points()
+	return half().points()
 
 
 func kinds() -> PackedInt32Array:
-	return _half().kinds()
+	return half().kinds()
 
 
 func room_left() -> int:
-	return _half().room_left()
+	return half().room_left()
 
 
 ## Stars of a kind still on the shelf, counting what the finished shell will use.
 func left_of(kind: int) -> int:
 	return stock.star_count(kind) - _used(kind)
-
-
-## Small casings on the shelf, without those in this shell.
-func shells_left() -> int:
-	return stock.casing_count(Casings.Id.THREE) - design.inner_at.size()
 
 
 func choose_casing(casing: int) -> bool:
@@ -83,9 +89,12 @@ func choose_casing(casing: int) -> bool:
 func begin_stroke() -> void:
 	_record()
 	_in_stroke = true
+	_laid_now = 0
 
 
 func end_stroke() -> void:
+	if _in_stroke and BenchHelper.act(self, _laid_now):
+		changed.emit()
 	_in_stroke = false
 	history.drop_if_same(_snapshot())
 
@@ -100,29 +109,18 @@ func lay(
 	folds: int = 1,
 	ring: float = 0.0
 ) -> int:
-	if step != Step.STARS:
+	if step != Step.STARS or not twist.allows(tool):
 		return 0
 	if not _in_stroke:
 		_record()
-	if tool == Catalogue.Tool.SHELL:
-		return _lay_shells(BenchGeometry.on_layer(BenchGeometry.Layer.PLATE, point), folds)
 	var laid: int = 0
-	# Counting what is used means looking at every star, so it is only done when one was laid.
-	var left: int = left_of(kind)
-	var half: OpenHalf = _half()
-	if tool == Catalogue.Tool.HAND:
-		laid = half.lay(BenchGeometry.on_layer(layer, point), layer, kind, folds, left)
+	if tool == Catalogue.Tool.SHELL:
+		var place: Vector3 = BenchGeometry.on_layer(BenchGeometry.Layer.PLATE, point)
+		laid = Laying.shells(self, place, folds)
 	else:
-		var on: BenchGeometry.Layer = BenchGeometry.layer_for(tool, layer)
-		var reach: float = POUR_WIDTH if tool == Catalogue.Tool.POUR else SNAP
-		for slot: Vector3 in BenchGeometry.slots(tool, design.casing, on, ring):
-			if Vector2(slot.x, slot.z).distance_to(point) <= reach:
-				var more: int = half.lay(slot, on, kind, folds, left)
-				if more > 0:
-					laid += more
-					left = left_of(kind)
-	refused = Refusal.NONE if laid > 0 else _why_not(kind)
+		laid = Laying.stars(self, tool, layer, point, kind, folds, ring)
 	if laid > 0:
+		_laid_now += laid
 		changed.emit()
 	return laid
 
@@ -137,7 +135,7 @@ func pick_up(layer: BenchGeometry.Layer, point: Vector2, folds: int = 1) -> int:
 	var middle: Vector3 = BenchGeometry.on_layer(layer, point)
 	var taken: int = 0
 	for fold: int in folds:
-		taken += _half().take(BenchGeometry.turned(middle, fold, folds), reach, _kept())
+		taken += half().take(BenchGeometry.turned(middle, fold, folds), reach, _kept())
 	if taken > 0:
 		changed.emit()
 	return taken
@@ -149,7 +147,7 @@ func clear_half() -> void:
 		return
 	_record()
 	design.inner_at.clear()
-	_half().keep_first(kept)
+	half().keep_first(kept)
 	changed.emit()
 
 
@@ -169,7 +167,7 @@ func pour_charge(amount: float) -> void:
 		return
 	if not _in_stroke:
 		_record()
-	design.charge = clampf(design.charge + amount, 0.0, 1.0)
+	design.charge = clampf(design.charge + amount, 0.0, twist.powder)
 	changed.emit()
 
 
@@ -179,7 +177,12 @@ func close() -> bool:
 	if step != Step.CLOSE:
 		return false
 	_record()
-	_enter(Step.WRAP)
+	if has_belt and not twist.wants_all_paper:
+		design.wraps = ShellDesign.MAX_WRAPS
+		_enter(Step.WRAP)
+		_enter(_after_wrap())
+	else:
+		_enter(Step.WRAP)
 	changed.emit()
 	return true
 
@@ -198,7 +201,7 @@ func open_other_half() -> bool:
 
 ## Throws the second half away again.
 func use_mirror() -> void:
-	if design.mirrored:
+	if design.mirrored or old_stars > 0:
 		return
 	_record()
 	design.mirrored = true
@@ -231,9 +234,13 @@ func can_advance() -> bool:
 		Step.CASING:
 			return stock.casing_count(design.casing) > 0
 		Step.STARS:
-			return not points().is_empty() or not design.inner_at.is_empty()
+			if points().is_empty() and design.inner_at.is_empty():
+				return false
+			return twist.has_all_stones(design)
 		Step.CLOSE, Step.READY:
 			return false
+		Step.WRAP:
+			return twist.has_all_paper(design)
 	return true
 
 
@@ -243,6 +250,8 @@ func advance() -> bool:
 	_record()
 	if step == Step.STARS and on_upper:
 		_enter(Step.CLOSE)
+	elif step == Step.WRAP:
+		_enter(_after_wrap())
 	else:
 		_enter((step + 1) as Step)
 	changed.emit()
@@ -257,6 +266,8 @@ func first_step() -> Step:
 
 func can_go_to(wanted: Step) -> bool:
 	if wanted < first_step() or wanted > reached:
+		return false
+	if wanted == Step.FUSE and twist.has_cut_fuse():
 		return false
 	# The two halves of a shell take turns under the same name.
 	var other_half: bool = step == Step.STARS and not design.mirrored
@@ -296,6 +307,9 @@ func load_design(source: ShellDesign) -> void:
 		return
 	_record()
 	design = source.copy()
+	if twist.has_cut_fuse():
+		design.fuse = twist.fuse
+	design.charge = minf(design.charge, twist.powder)
 	on_upper = false
 	_enter(Step.READY)
 	changed.emit()
@@ -305,9 +319,13 @@ func load_design(source: ShellDesign) -> void:
 ## old shell brings its casing and its stars, and the gaps are the work.
 func open(old: ShellDesign = null) -> void:
 	reset()
+	if twist.has_cut_fuse():
+		design.fuse = twist.fuse
 	if old != null:
 		design = old.copy()
 		old_stars = design.lower.size()
+		# One whole half: what is missing is the other one.
+		on_upper = not design.mirrored
 	elif first_step() == Step.CASING:
 		return
 	else:
@@ -323,6 +341,7 @@ func reset() -> void:
 	reached = Step.CASING
 	refused = Refusal.NONE
 	on_upper = false
+	helped = 0
 	history.clear()
 	changed.emit()
 
@@ -334,6 +353,7 @@ func to_dict() -> Dictionary:
 		"reached": reached,
 		"on_upper": on_upper,
 		"old_stars": old_stars,
+		"helped": helped,
 	}
 
 
@@ -343,7 +363,12 @@ func read(data: Dictionary) -> void:
 	reached = clampi(Fields.whole(data, "reached"), step, Step.READY) as Step
 	on_upper = Fields.flag(data, "on_upper") and not design.mirrored
 	old_stars = clampi(Fields.whole(data, "old_stars"), 0, design.lower.size())
+	helped = maxi(Fields.whole(data, "helped"), 0)
 	history.clear()
+
+
+func _after_wrap() -> Step:
+	return Step.READY if has_clock or twist.has_cut_fuse() else Step.FUSE
 
 
 func _enter(next: Step) -> void:
@@ -351,48 +376,13 @@ func _enter(next: Step) -> void:
 	reached = maxi(reached, next) as Step
 
 
-func _why_not(kind: int) -> Refusal:
-	if room_left() < 1:
-		return Refusal.FULL
-	return Refusal.NO_STOCK if left_of(kind) < 2 else Refusal.TOO_CLOSE
-
-
 func _used(kind: int) -> int:
 	return design.used().get(kind, 0)
 
 
-func _half() -> OpenHalf:
+## The half that lies open.
+func half() -> OpenHalf:
 	return OpenHalf.new(design, on_upper)
-
-
-func _lay_shells(place: Vector3, folds: int) -> int:
-	if small_shell == null:
-		refused = Refusal.NO_STOCK
-		return 0
-	if design.inner == null or design.inner.fingerprint() != small_shell.fingerprint():
-		design.inner = small_shell.copy()
-	var laid: int = 0
-	var has_casings: bool = true
-	for fold: int in folds:
-		if _half().lay_shell(BenchGeometry.turned(place, fold, folds)):
-			laid += 1
-			has_casings = stock.covers(design)
-			if not has_casings:
-				design.inner_at.remove_at(design.inner_at.size() - 1)
-				laid -= 1
-				break
-	refused = _why_no_shell(has_casings) if laid == 0 else Refusal.NONE
-	if laid > 0:
-		changed.emit()
-	return laid
-
-
-func _why_no_shell(has_casings: bool) -> Refusal:
-	if not has_casings:
-		return Refusal.NO_CASING
-	if design.inner_at.size() >= InnerShells.MOST[design.casing]:
-		return Refusal.NO_ROOM_FOR_SHELL
-	return Refusal.TOO_CLOSE
 
 
 ## Stars at the start of the open half that cannot be taken out.
@@ -406,7 +396,7 @@ func _record() -> void:
 
 
 func _snapshot() -> Dictionary:
-	return {"design": design.to_dict(), "step": step, "on_upper": on_upper}
+	return {"design": design.to_dict(), "step": step, "on_upper": on_upper, "helped": helped}
 
 
 func _restore(past: Dictionary) -> void:
@@ -414,4 +404,5 @@ func _restore(past: Dictionary) -> void:
 	var was: Step = past["step"]
 	_enter(was)
 	on_upper = past["on_upper"]
+	helped = past["helped"]
 	changed.emit()

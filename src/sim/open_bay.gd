@@ -133,7 +133,7 @@ func make_shell(from: ShellDesign = null) -> void:
 	if phase != Phase.BAY:
 		return
 	_fill_up()
-	_open_bench()
+	BenchSetup.open(self)
 	if from != null:
 		bench.load_design(from)
 	phase = Phase.BENCH
@@ -353,5 +353,5 @@ static func open(data: Dictionary, in_demo: bool) -> OpenBay:
 	if Fields.whole(data, "phase") == Phase.BENCH:
 		result.phase = Phase.BENCH
 		result.bench.read(Fields.table(data, "bench"))
-	result.bench.sheets = result.sheets_at_once()
+	BenchSetup.equip(result)
 	return result

@@ -7,11 +7,22 @@ signal left
 
 ## Columns the mouse walks with one turn of the wheel.
 const STRIDE: float = 0.5
-const CARD_WIDE: float = 560.0
-const WISH_WIDE: float = 460.0
+## Everything to read stands in one column on the right, so no card lies on a jar somebody wants.
+const CARD_WIDE: float = 500.0
 const WISH_TEXT: int = 24
-## How far the eye may stand from the ends of the shelf.
-const ENDS: Vector2 = Vector2(0.72, StorePlan.WIDE - 0.85)
+const MARGIN: int = 30
+## Metres of shelf that the camera sees from side to side, and the part that Rasmus covers.
+const SEEN: float = 4.05
+const BOY: float = 0.21
+## The eye never stands further left than this.
+const START: float = 0.72
+## Seconds after the door opens in which a key that was still being pressed buys nothing.
+const AT_THE_DOOR: float = 0.9
+const JUMPS: Dictionary[Till.Shelf, String] = {
+	Till.Shelf.STARS: "SHOP_STARS",
+	Till.Shelf.CASINGS: "SHOP_CASINGS",
+	Till.Shelf.GOODS: "SHOP_GOODS",
+}
 
 var _campaign: Campaign
 var _plan: StorePlan
@@ -23,6 +34,8 @@ var _goods: Array[StoreGood] = []
 var _chosen: StoreGood
 var _along: float = 0.0
 var _return: Button
+var _column: VBoxContainer = Ui.column(16)
+var _open_for: float = 0.0
 
 
 func _init(world: World, campaign: Campaign, leave_text: String) -> void:
@@ -47,43 +60,19 @@ func _ready() -> void:
 	for good: StoreGood in _goods:
 		prices.append(good.price() * (-1 if good.is_new() else 1))
 	_world.store.stock_up(_plan, _goods.slice(_plan.kinds.size()), prices)
-	var head: VBoxContainer = Ui.column(4)
-	head.add_child(_money)
-	head.add_child(Ui.label(GoodName.title_key(_campaign.reputation), &"DimLabel"))
-	Ui.place(self, Ui.panel(&"HudPanel", head), Ui.START, Ui.START, 30)
-	if _campaign.phase == Campaign.Phase.BENCH:
-		_add_wish()
-	var foot: VBoxContainer = Ui.column(18)
-	_card.custom_minimum_size = Vector2(CARD_WIDE, 0.0)
-	foot.add_child(Ui.panel(&"SlipPanel", _card))
-	_return = Ui.button("SHOP_RETURN", _on_returned, &"SmallButton")
-	_return.focus_mode = Control.FOCUS_NONE
-	_leave.custom_minimum_size = Vector2(0.0, 74.0)
-	var doors: HBoxContainer = Ui.row(14)
-	doors.alignment = BoxContainer.ALIGNMENT_END
-	doors.add_child(_return)
-	doors.add_child(_leave)
-	foot.add_child(doors)
-	Ui.place(self, foot, Ui.END, Ui.END, 30)
-	var arrows: HBoxContainer = Ui.row(10)
-	for way: int in [-1, 1]:
-		var arrow: Button = Ui.button("<" if way < 0 else ">", _walk.bind(way), &"SmallButton")
-		arrow.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		arrow.focus_mode = Control.FOCUS_NONE
-		arrow.custom_minimum_size = Vector2(76.0, 60.0)
-		arrows.add_child(arrow)
-	var hints: HintBar = HintBar.new()
-	hints.set_hints([&"ui_accept", &"erase"], ["HINT_TAKE", "HINT_RETURN"])
-	arrows.add_child(hints)
-	Ui.place(self, arrows, Ui.START, Ui.END, 30)
+	_add_column()
+	_add_ways()
 	_link(_plan.kinds.size())
 	_show_money()
-	var first: int = _first_new()
-	_look_at(StorePlan.jar_at(_plan.cells[first]).x, true)
+	var first: int = _first()
+	# The column knows its width only when it has been laid out once.
+	await get_tree().process_frame
+	_look_at(_place_of(first), true)
 	UiOverlay.focus(_goods[first])
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_open_for += delta
 	var camera: Camera3D = _world.rig.camera
 	for index: int in _goods.size():
 		_goods[index].cover(_world.store.good(index), camera)
@@ -100,9 +89,40 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"erase") and _return.visible:
+	if event.is_action_pressed(&"tool_next"):
+		get_viewport().set_input_as_handled()
+		_jump(_next_shelf())
+	elif event.is_action_pressed(&"erase") and _return.visible:
 		get_viewport().set_input_as_handled()
 		_on_returned()
+
+
+## Money, the wish, what lies under the hand and the door, from top to bottom.
+func _add_column() -> void:
+	_column.custom_minimum_size = Vector2(CARD_WIDE, 0.0)
+	var head: VBoxContainer = Ui.column(4)
+	head.add_child(_money)
+	head.add_child(Ui.label(GoodName.title_key(_campaign.reputation), &"DimLabel", true))
+	_column.add_child(Ui.panel(&"HudPanel", head))
+	if _campaign.phase == Campaign.Phase.BENCH:
+		_add_wish()
+	var gap: Control = Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_column.add_child(gap)
+	_column.add_child(Ui.panel(&"SlipPanel", _card))
+	_return = Ui.button("SHOP_RETURN", _on_returned, &"SmallButton")
+	_return.focus_mode = Control.FOCUS_NONE
+	_leave.custom_minimum_size = Vector2(0.0, 74.0)
+	var doors: HFlowContainer = HFlowContainer.new()
+	doors.alignment = FlowContainer.ALIGNMENT_END
+	doors.add_theme_constant_override("h_separation", 14)
+	doors.add_theme_constant_override("v_separation", 10)
+	doors.add_child(_return)
+	doors.add_child(_leave)
+	_column.add_child(doors)
+	_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Ui.place(self, _column, Ui.END, Ui.FILL, MARGIN)
 
 
 ## What the bag is for, so that nobody has to walk back to read it.
@@ -111,10 +131,34 @@ func _add_wish() -> void:
 	var words: VBoxContainer = Ui.column(2)
 	words.add_child(Ui.label(VisitStage.person_key(wish.person), &"InkDimLabel"))
 	var ask: Label = Ui.label(wish.text_key("ASK"), &"InkHandLabel", true)
-	ask.custom_minimum_size = Vector2(WISH_WIDE, 0.0)
 	ask.add_theme_font_size_override("font_size", WISH_TEXT)
 	words.add_child(ask)
-	Ui.place(self, Ui.panel(&"SlipPanel", words), Ui.END, Ui.START, 30)
+	_column.add_child(Ui.panel(&"SlipPanel", words))
+
+
+## The wall is long: a step to either side, or straight to one kind of goods.
+func _add_ways() -> void:
+	var ways: HBoxContainer = Ui.row(10)
+	for way: int in [-1, 1]:
+		var arrow: Button = Ui.button("<" if way < 0 else ">", _walk.bind(way), &"SmallButton")
+		arrow.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		arrow.focus_mode = Control.FOCUS_NONE
+		arrow.custom_minimum_size = Vector2(76.0, 60.0)
+		ways.add_child(arrow)
+	for shelf: Till.Shelf in JUMPS:
+		if _first_of(shelf) < 0:
+			continue
+		var jump: Button = Ui.button(JUMPS[shelf], _jump.bind(shelf), &"SmallButton")
+		jump.focus_mode = Control.FOCUS_NONE
+		ways.add_child(jump)
+	var hints: HintBar = HintBar.new()
+	hints.set_hints(
+		[&"tool_next", &"ui_accept", &"erase"], ["HINT_SHELF", "HINT_TAKE", "HINT_RETURN"]
+	)
+	var foot: VBoxContainer = Ui.column(10)
+	foot.add_child(Ui.panel(&"HudPanel", hints))
+	foot.add_child(ways)
+	Ui.place(self, foot, Ui.START, Ui.END, MARGIN)
 
 
 ## The good that sells a kind of star, a casing or a comfort, or null.
@@ -155,17 +199,51 @@ func _link(jars: int) -> void:
 			_goods[index].set_focus_neighbor(sides[way], _goods[index].get_path_to(other))
 
 
-func _first_new() -> int:
-	for index: int in _plan.kinds.size():
+## Where to look first: at what the wish needs and the bench does not have, at the sizes when a
+## size is being chosen, and otherwise at what came in today.
+func _first() -> int:
+	if _campaign.phase == Campaign.Phase.BENCH:
+		for kind: int in Errand.wanted(_campaign.wish(), _campaign.stock, _plan.kinds):
+			return _plan.kinds.find(kind)
+		if _campaign.bench.step == BenchState.Step.CASING:
+			return _first_of(Till.Shelf.CASINGS)
+	for index: int in _goods.size():
 		if _goods[index].is_new():
 			return index
 	return 0
 
 
+## Index of the first thing of a kind of goods, or -1.
+func _first_of(shelf: Till.Shelf) -> int:
+	for index: int in _goods.size():
+		if _goods[index].shelf() == shelf:
+			return index
+	return -1
+
+
+func _jump(shelf: Till.Shelf) -> void:
+	var index: int = _first_of(shelf)
+	_goods[index].grab_focus()
+	_look_at(_place_of(index))
+
+
+func _next_shelf() -> Till.Shelf:
+	for step: int in range(1, JUMPS.size()):
+		var shelf: Till.Shelf = ((_chosen.shelf() + step) % JUMPS.size()) as Till.Shelf
+		if _first_of(shelf) >= 0:
+			return shelf
+	return _chosen.shelf()
+
+
+## Where a thing stands along the wall.
+func _place_of(index: int) -> float:
+	return _world.store.good(index).position.x
+
+
 func _on_focused(index: int) -> void:
 	_choose(index)
 	if not _goods[index].is_hovered():
-		_look_at(_world.store.good(index).position.x)
+		_look_at(_place_of(index))
 
 
 ## The mark goes where the mouse is, so the card and the mark never speak of two jars.
@@ -189,12 +267,17 @@ func _walk(way: int) -> void:
 	_look_at(_along + float(way) * STRIDE)
 
 
+## Brings a place of the shelf into the middle of what is free between Rasmus and the cards.
 func _look_at(along: float, cut: bool = false) -> void:
-	_along = clampf(along, ENDS.x, ENDS.y)
-	_world.look_along_shelf(_along, cut)
+	var free: float = 1.0 - (_column.size.x + float(MARGIN)) / size.x
+	var aside: float = (BOY + free - 1.0) * 0.5 * SEEN
+	_along = clampf(along, START + aside, StorePlan.WIDE - 0.3)
+	_world.look_along_shelf(_along - aside, cut)
 
 
 func _on_taken(index: int) -> void:
+	if _open_for < AT_THE_DOOR and not _goods[index].is_hovered():
+		return
 	if not _goods[index].buy():
 		Audio.play_ui(&"ui_error")
 		return

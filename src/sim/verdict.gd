@@ -4,7 +4,6 @@ extends RefCounted
 
 enum Mood { MOVED, HAPPY, KIND, PUZZLED }
 
-const MOVED_FROM: float = 0.88
 const HAPPY_FROM: float = 0.68
 const KIND_FROM: float = 0.42
 ## A wish that nobody recognises pays for the paper. The rest is on the nail.
@@ -21,8 +20,10 @@ var money: int = 0
 var reputation: int = 0
 
 
+## Only somebody who got everything is moved. A shell that misses one thing is good, and they say
+## which thing it was.
 func mood() -> Mood:
-	if total >= MOVED_FROM:
+	if not grades.is_empty() and hits() == grades.size():
 		return Mood.MOVED
 	if total >= HAPPY_FROM:
 		return Mood.HAPPY
@@ -48,7 +49,9 @@ static func from_dict(data: Dictionary) -> Verdict:
 	for value: Variant in Fields.list(data, "scores"):
 		result.scores.append(Fields.to_float(value))
 	for value: Variant in Fields.list(data, "grades"):
-		result.grades.append(clampi(Fields.to_int(value), 0, 2) as WishTrait.Grade)
+		result.grades.append(
+			clampi(Fields.to_int(value), 0, WishTrait.Grade.NEARLY) as WishTrait.Grade
+		)
 	result.total = Fields.number(data, "total")
 	result.money = Fields.whole(data, "money")
 	result.reputation = Fields.whole(data, "reputation")

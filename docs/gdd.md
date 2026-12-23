@@ -113,6 +113,19 @@ sky. They are measured from the bloom in the same way.
 A ball inside a ball counts as one from about one star in twenty-four inside the outer one, whoever
 was laid first. It is still round, so it also answers a wish for a ball.
 
+The edge of a wish is hard. What the card shows as the limit is the limit: "nine lights" are nine, and
+80 m are not 79. Who is outside by very little hears a sentence of its own for it ("nearly a door"),
+and is not paid for a hit. Somebody is moved only when every part was met, and no line of praise names
+a part that failed.
+
+A shape is read in every casing and at every charge alike. A ball needs stars on all sides, a spiral
+has to go round and a flower needs all its petals; who drew half of one has drawn something else. The
+slate over the bench says a word only when it is sure of it: the same shape at a light, a middling and
+a strong charge. Before that it only shows the picture.
+
+The card of the test flight lists what this wish asks, nothing else: the measured value, the limit
+beside it and a mark. The customer's slip after the launch repeats the same numbers.
+
 How long a shell stays is read from the light of all its stars together, with their average burn:
 two shells that look alike get the same words, also when one has a grain more charge.
 
@@ -122,6 +135,35 @@ each word meant once it was discovered ("quiet" = no crackle, no whistle, low ch
 
 Reward: money, reputation, the next page of that person's story, sometimes a keepsake for the
 workshop that also has a use (thirteen of them, see `src/data/keepsakes.gd`).
+
+### What is different at the bench
+
+Twenty commissions of the middle would be a colour and a size without something of their own, so
+each has one small thing at the bench that no other has (`BenchTwist`, `BenchHelper`). It is said once
+by the customer and once by the hint, at the step where it matters.
+
+| Commission | What is different | What it asks of the hand |
+|---|---|---|
+| The Wall Is Thirty | only a little of Holm's powder | width from the casing |
+| Half a Loaf | a mouse has eaten round holes | patch without a trace |
+| The Plan for Snow | Pim throws a star in after every stroke | his count, too |
+| Icebreaker | the locker of the ferry, one box of it warm | leave something out |
+| Forty-Seven Lists | nothing but the hand | a number that divides by nothing |
+| R | the brass mould ends before the leg does | finish it by hand |
+| Salt and Pepper | Ines adds a spoonful of powder | plan for it or take it out |
+| The Drawer with the Invoices | a kitten takes a star | count again |
+| The Midsummer That Did Not Come | one half is whole and Ilse's | pack the other |
+| On a Long Lead | six dogs hear the powder | read their ears |
+| Willow, Winter Coat | your own first willow flies beside it | same casing, same fuse |
+| Not for Me | Torvald's hands on the slate | a size between two hands |
+| Any Other Business | drawn from the other side of the table | turn it round |
+| One Letter | the lamp is out, Anselm holds his | find the line in a circle of light |
+| Ninety-Nine Chairs | the first thirty-five are laid | sixty-four more, inside |
+| What Is Left | Marta lays every other star | one sweep mixes four kinds |
+| For People Who Go to Bed Early | the fuse is cut, and short | casing and charge decide the depth |
+| In Place of the Chain | five stones that have to go in | corners before lines |
+| Four Points | the wheel has lost its four | two and two across |
+| The First Minute | wrapped in ten of Klara's lists | turn and read |
 
 ## Show night
 
@@ -185,20 +227,23 @@ stopped.
 
 ## Progress
 
-Money buys casings, stars and seventeen things that stay (`src/data/goods.gd`), of three kinds:
+Money buys casings, stars and twenty-two things that stay (`src/data/goods.gd`), of three kinds:
 
 - *comforts* make the workshop a place to sit in (geranium, kettle, ship's lamp, rug, radio, a model
   of the ferry) and help with nothing;
-- *machines* change how the hands work: a scale that stops the charge at a mark, a winder that wraps
-  in one turn, a rack that sends every test flight up beside the one before it, a glass that slows
-  the test flight, the
-  sixth and the seventh mortar;
+- *machines* change how the hands work, one every few weeks until the last ones, and the handwork
+  gets shorter with them: a scale that stops the charge at a mark, a press that closes at one touch, a
+  winder that wraps in one turn, a rack that sends every test flight up beside the one before it, a
+  glass that slows the test flight, a motor that brings the bowl round under the cup, a belt that
+  wraps while the shell closes, a cup that lays two kinds turn about, a clock that cuts the fuse to
+  the top. With belt and clock a shell goes from the charge to the test flight in one touch, and both
+  steps can still be opened by hand. The sixth and the seventh mortar are for the shows;
 - *gifts* change what the town looks like, every evening and in every show: lamps on the water, lit
   boats, a bandstand, a carousel, and for the last weeks a lamp-lit way up to the castle ruin.
 
 None of them is a percentage. Machines and gifts are only sold to somebody with a good name, so
-the good name opens something. All seventeen cost 8785 crowns. Only somebody who hits nearly every
-wish can pay for all of them, and for the last one only in the last week; everybody else chooses.
+the good name opens something. All of them cost 11735 crowns, more than the best season
+brings in: everybody chooses between their own hands and the town.
 Moulds, tools, people and places to launch from (beach, pier, boat, hill, lighthouse, castle ruin)
 come with the story, and better mortars from people who build them. Reason: a mould that had to be
 bought first would only stand between the player and a wish that asks for it. Everything has a place

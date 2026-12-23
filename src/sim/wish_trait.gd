@@ -27,7 +27,8 @@ enum Kind {
 	HALVES,
 	PETALS,
 }
-enum Grade { HIT, TOO_LITTLE, TOO_MUCH }
+## NEARLY: outside an exact wish, but by so little that everybody can see what was meant.
+enum Grade { HIT, TOO_LITTLE, TOO_MUCH, NEARLY }
 
 const KEYS: PackedStringArray = [
 	"COLOURS",
@@ -54,8 +55,10 @@ const KEYS: PackedStringArray = [
 	"HALVES",
 	"PETALS",
 ]
-const GRADE_KEYS: PackedStringArray = ["HIT", "LESS", "MORE"]
-const HIT_FROM: float = 0.8
+const GRADE_KEYS: PackedStringArray = ["HIT", "LESS", "MORE", "NEARLY"]
+## What a part of a wish that is not met is worth at the most. The edge is hard: what the card
+## shows as the limit is the limit.
+const MISSED: float = 0.79
 ## Distance outside the wanted range at which nothing is left of the score.
 const MARGINS: Dictionary[int, float] = {
 	Kind.WARMTH: 0.8,
@@ -79,6 +82,27 @@ const PLAIN_KINDS: Array[int] = [
 	Kind.HALVES,
 	Kind.PETALS,
 ]
+## How far outside an exact wish people still say "nearly", in what the card shows.
+const NEAR: Dictionary[int, float] = {
+	Kind.COUNT: 2.0,
+	Kind.SIZE: 8.0,
+	Kind.HEIGHT: 6.0,
+	Kind.LOUDNESS: 6.0,
+	Kind.MOMENT: 0.3,
+	Kind.LOWEST: 8.0,
+	Kind.LATER: 0.3,
+	Kind.DURATION: 0.4,
+}
+## One light more or less is nearly fifty, but it is not nearly nine.
+const COUNTED_FROM: float = 20.0
+## What a copy is made of, and how much each part counts.
+const LIKE_PARTS: Dictionary[Kind, float] = {
+	Kind.COLOURS: 0.36,
+	Kind.SHAPE: 0.22,
+	Kind.SIZE: 0.16,
+	Kind.DURATION: 0.14,
+	Kind.SURPRISE: 0.12,
+}
 ## Metres and seconds between two bursts at which nobody would call it a meeting.
 const FAR_APART: float = 40.0
 const FAR_IN_TIME: float = 1.2
@@ -163,44 +187,38 @@ static func beside(other: Bloom) -> WishTrait:
 	return result
 
 
-## 0 to 1.
+## What the bloom shows of this trait, each value beside its limits.
+func readings(traits: BloomTraits) -> Array[TraitReading]:
+	return TraitReading.of(self, traits)
+
+
+func is_met(traits: BloomTraits) -> bool:
+	return readings(traits).all(func(line: TraitReading) -> bool: return line.is_met())
+
+
+## Asked for as a number and not as a direction: there is too little and too much.
+func is_exact() -> bool:
+	return low > -INF and high < INF and not PLAIN_KINDS.has(kind)
+
+
+## 1 for what is met. The rest is worth less the farther away it is.
 func score(traits: BloomTraits) -> float:
-	var result: float = 1.0
-	match kind:
-		Kind.COLOURS:
-			for colour: int in colours:
-				result = minf(result, StarColours.share(traits.palette, colour) / low)
-		Kind.SHAPE:
-			var is_named: bool = BloomShape.counts_as(traits.shape, shape)
-			result = minf(traits.shape_fits[shape] / BloomShape.READ, 1.0 if is_named else 0.6)
-		Kind.BEHIND:
-			var behind: float = traits.behind_fits.get(shape, 0.0)
-			result = behind / BloomShape.READ
-		Kind.TURNS:
-			var begins: float = StarColours.share(traits.early, colours[0]) / low
-			result = minf(begins, StarColours.share(traits.late, colours[1]) / low)
-		Kind.HALVES:
-			result = _halves(traits)
-		Kind.PETALS:
-			result = traits.arms[int(low)] / BloomShape.READ if traits.arms.size() > 0 else 0.0
-		Kind.LIKENESS:
-			result = _likeness(traits)
-		Kind.MEETING:
-			var away: float = absf(traits.height - model.height) / FAR_APART
-			var later: float = absf(traits.moment - model.moment) / FAR_IN_TIME
-			result = 1.15 - maxf(away, later)
-		_:
-			var value: float = measured(traits)
-			result = 1.0 - maxf(maxf(low - value, value - high), 0.0) / margin()
-	return clampf(result, 0.0, 1.0)
+	return 1.0 if is_met(traits) else clampf(_closeness(traits), 0.0, MISSED)
 
 
 func grade(traits: BloomTraits) -> Grade:
-	if score(traits) >= HIT_FROM:
+	if is_met(traits):
 		return Grade.HIT
 	if PLAIN_KINDS.has(kind):
 		return Grade.TOO_LITTLE
-	return Grade.TOO_LITTLE if measured(traits) < low else Grade.TOO_MUCH
+	var line: TraitReading = readings(traits)[0]
+	if knows_nearly() and line.off() <= NEAR[kind] + 0.001:
+		return Grade.NEARLY
+	return Grade.TOO_LITTLE if line.value < line.low else Grade.TOO_MUCH
+
+
+func knows_nearly() -> bool:
+	return is_exact() and NEAR.has(kind) and (kind != Kind.COUNT or low >= COUNTED_FROM)
 
 
 ## Grades this wish can get; each needs its own line of text.
@@ -210,7 +228,33 @@ func possible_grades() -> Array[Grade]:
 		result.append(Grade.TOO_LITTLE)
 	if high < INF:
 		result.append(Grade.TOO_MUCH)
+	if knows_nearly():
+		result.append(Grade.NEARLY)
 	return result
+
+
+func _closeness(traits: BloomTraits) -> float:
+	match kind:
+		Kind.COLOURS, Kind.TURNS, Kind.HALVES:
+			var least: float = 1.0
+			for line: TraitReading in readings(traits):
+				least = minf(least, line.value / line.low)
+			return least * MISSED
+		Kind.SHAPE:
+			return minf(traits.shape_fits[shape] / BloomShape.READ, 0.6)
+		Kind.BEHIND:
+			var clear_behind: float = traits.behind_fits.get(shape, 0.0)
+			return minf(clear_behind / BloomShape.READ, 0.6)
+		Kind.PETALS:
+			var clear: float = traits.arms[int(low)] if traits.arms.size() > 0 else 0.0
+			return clear / BloomTraits.CLEAR * MISSED
+		Kind.LIKENESS:
+			return likeness(traits)
+		Kind.MEETING:
+			var away: float = absf(traits.height - model.height) / FAR_APART
+			return 1.15 - maxf(away, absf(traits.moment - model.moment) / FAR_IN_TIME)
+	var value: float = measured(traits)
+	return MISSED - maxf(maxf(low - value, value - high), 0.0) / margin()
 
 
 func margin() -> float:
@@ -253,27 +297,37 @@ func measured(traits: BloomTraits) -> float:
 	return result
 
 
-## Both colours are there, each on its own side.
-func _halves(traits: BloomTraits) -> float:
-	if traits.left.is_empty():
-		return 0.0
-	var there: float = 1.0
-	for colour: int in colours:
-		there = minf(there, StarColours.share(traits.palette, colour) / low)
-	var apart: float = minf(traits.left[colours[0]], 1.0 - traits.left[colours[1]])
-	return there * clampf((apart - 0.5) / 0.38, 0.0, 1.0)
-
-
 ## Colour counts most, then the figure, then how wide, how long and how it ends.
-func _likeness(traits: BloomTraits) -> float:
+func likeness(traits: BloomTraits) -> float:
+	var result: float = 0.0
+	var parts: Dictionary[Kind, float] = _alike(traits)
+	for part: Kind in LIKE_PARTS:
+		result += LIKE_PARTS[part] * parts[part]
+	return result
+
+
+## What keeps a copy away from its model more than anything else.
+func least_alike(traits: BloomTraits) -> Kind:
+	var parts: Dictionary[Kind, float] = _alike(traits)
+	var result: Kind = Kind.COLOURS
+	for part: Kind in LIKE_PARTS:
+		if LIKE_PARTS[part] * (1.0 - parts[part]) > LIKE_PARTS[result] * (1.0 - parts[result]):
+			result = part
+	return result
+
+
+## How near each part of a copy comes, 0 to 1.
+func _alike(traits: BloomTraits) -> Dictionary[Kind, float]:
 	var colours: float = 0.0
 	for colour: int in traits.palette.size():
 		colours += minf(traits.palette[colour], model.palette[colour])
-	var figure: float = 1.0 if traits.shape == model.shape else 0.0
-	var width: float = _near(traits.size, model.size, 30.0)
-	var time: float = _near(traits.duration, model.duration, 2.5)
-	var turn: float = _near(traits.surprise, model.surprise, 0.6)
-	return 0.36 * colours + 0.22 * figure + 0.16 * width + 0.14 * time + 0.12 * turn
+	return {
+		Kind.COLOURS: colours,
+		Kind.SHAPE: 1.0 if BloomShape.counts_as(traits.shape, model.shape) else 0.0,
+		Kind.SIZE: _near(traits.size, model.size, 30.0),
+		Kind.DURATION: _near(traits.duration, model.duration, 2.5),
+		Kind.SURPRISE: _near(traits.surprise, model.surprise, 0.6),
+	}
 
 
 static func _near(value: float, goal: float, reach: float) -> float:

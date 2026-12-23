@@ -345,7 +345,7 @@ shadow 2 px down.
 Everything is synthesised by `art/audio/build_audio.py` (numpy, scipy), no recordings.
 
 - Workshop and bench: `star_pick`, `star_lay_0` to `_4` (tuned steps), `ring_done`, `stars_back`, `wood_tap`, `pour` (grain), `shell_close`,
-  `paper_strip`, `snip`, `match`, `page`, `coins`, `door_bell`.
+  `paper_strip`, `snip`, `match`, `page`, `coins`, `door_bell`, `telephone`.
 - Fireworks: three variants each of `lift`, `break`, `crackle`, `whistle`, `split`;
   `applause`; `bay` ambience. Bangs arrive by distance at 343 m/s, pitch falls with size.
 - UI: short tones, hover 720 Hz, click 480 Hz, confirm 590 Hz, back 330 Hz, error 170 Hz.

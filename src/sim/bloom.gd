@@ -37,6 +37,8 @@ var openings: PackedFloat32Array = PackedFloat32Array()
 var opened_at: PackedVector3Array = PackedVector3Array()
 var burst_at: float = 0.0
 var burst_point: Vector3 = Vector3.ZERO
+## Speed of the closed shell when it opened. Every star keeps it, so nobody sees it in the figure.
+var drift: Vector3 = Vector3.ZERO
 ## Metres the bloom reaches.
 var radius: float = 0.0
 var duration: float = 0.0
@@ -79,6 +81,19 @@ func position(index: int, time: float) -> Vector3:
 		var hz: float = StarFamilies.number(family, "sway_hz")
 		place += Ballistics.sway(size_of_sway, hz, seeds[index], age)
 	return place
+
+
+## Where a star of the big shell is, seen from the middle of the bloom: without the fall and the
+## drift that all stars have in common.
+func from_middle(index: int, age: float) -> Vector3:
+	return (velocities[index] - drift) * Ballistics.reach(drags[index], age)
+
+
+## The place a star has in the figure, in units of the shell. Slow stars and fast ones draw the
+## same line, only not at the same moment, and the eye puts it together.
+func in_figure(index: int) -> Vector3:
+	var reach: float = StarFamilies.number(StarKind.family(kinds[index]), "reach")
+	return (velocities[index] - drift) / (drags[index] * radius * reach)
 
 
 ## 0 dark to 1 full. Strobes count with their average.

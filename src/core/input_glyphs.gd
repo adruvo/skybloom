@@ -89,8 +89,7 @@ static func device_for_event(event: InputEvent) -> int:
 static func event_text(event: InputEvent, pad: Pad = Pad.XBOX) -> String:
 	if event is InputEventKey:
 		var key: InputEventKey = event
-		var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
-		return OS.get_keycode_string(code)
+		return _key_name(key)
 	if event is InputEventJoypadButton:
 		var button: InputEventJoypadButton = event
 		var fallback: String = "Btn %d" % button.button_index
@@ -113,6 +112,20 @@ static func event_text(event: InputEvent, pad: Pad = Pad.XBOX) -> String:
 		var mouse: InputEventMouseButton = event
 		return "Mouse %d" % mouse.button_index
 	return ""
+
+
+## What is printed on the key: the letter of this keyboard, and long names in the language of the
+## player.
+static func _key_name(event: InputEventKey) -> String:
+	var code: Key = event.keycode
+	if event.physical_keycode != KEY_NONE:
+		code = DisplayServer.keyboard_get_label_from_physical(event.physical_keycode)
+		if code == KEY_NONE:
+			code = event.physical_keycode
+	var name: String = OS.get_keycode_string(code)
+	var key: String = "KEY_" + name.to_upper()
+	var known: String = TranslationServer.translate(key)
+	return name if known == key else known
 
 
 ## Text of the first binding of an action that matches the device. Empty when nothing is bound.

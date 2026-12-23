@@ -9,8 +9,11 @@ const CHARGES: PackedFloat32Array = [0.0, 0.15, 0.3, 0.45, 0.65, 0.85, 1.0]
 const FUSES: PackedFloat32Array = [0.5, 0.0, 0.2, 0.35, 0.65, 0.8, 0.95]
 const ROUNDS: int = 3
 const CLEAR_ENOUGH: float = 0.985
-## How far a hand may miss the mark of the charge.
-const SLIPS: PackedFloat32Array = [-0.04, -0.02, 0.02, 0.04]
+## How far a hand may miss the mark of the charge: without any harm, and with one part at most that
+## is not quite what was asked.
+const SMALL_SLIPS: PackedFloat32Array = [-0.02, 0.02]
+const SLIPS: PackedFloat32Array = [-0.04, 0.04]
+const STILL_GOOD: float = 0.88
 ## Stands for the first kind in a remembered layout, one more for the second.
 const MARK: int = 1
 
@@ -70,18 +73,31 @@ static func _climb(start: ShellPlan, wish: Wish, story: Campaign, measure: Calla
 
 ## The customer is moved, the parts can be paid, and a hand may let go a little early or late.
 static func is_sure(plan: ShellPlan, wish: Wish, story: Campaign) -> bool:
-	return steady(plan, wish, story) >= Verdict.MOVED_FROM
+	if judged(plan, wish, story) < 1.0 or _worst_of(SMALL_SLIPS, plan, wish, story) < 1.0:
+		return false
+	return _worst_of(SLIPS, plan, wish, story) >= STILL_GOOD
 
 
 ## The worst of a charge that slips a little to either side.
 static func steady(plan: ShellPlan, wish: Wish, story: Campaign) -> float:
 	var result: float = judged(plan, wish, story)
-	for slip: float in SLIPS:
-		if result <= 0.0:
-			break
-		var slipped: ShellPlan = plan.with(&"charge", clampf(plan.charge + slip, 0.0, 1.0))
-		result = minf(result, judged(slipped, wish, story))
+	if result > 0.0:
+		result = minf(result, _worst_of(SMALL_SLIPS, plan, wish, story))
+		result = minf(result, _worst_of(SLIPS, plan, wish, story))
 	return result
+
+
+static func _worst_of(
+	slips: PackedFloat32Array, plan: ShellPlan, wish: Wish, story: Campaign
+) -> float:
+	var result: float = 1.0
+	for slip: float in slips:
+		result = minf(result, _slipped(plan, slip, wish, story))
+	return result
+
+
+static func _slipped(plan: ShellPlan, slip: float, wish: Wish, story: Campaign) -> float:
+	return judged(plan.with(&"charge", clampf(plan.charge + slip, 0.0, 1.0)), wish, story)
 
 
 ## What the customer would say, and less for every crown that is not there.
@@ -98,7 +114,7 @@ static func judged(plan: ShellPlan, wish: Wish, story: Campaign) -> float:
 
 ## The shell of a plan without packing it again when only colours, charge or fuse differ.
 static func _guess(plan: ShellPlan, wish: Wish) -> ShellDesign:
-	if plan.turned or plan.emptied or wish.tin != null or wish.old_shell != null:
+	if plan.turned or wish.tin != null or wish.old_shell != null or not wish.twist.is_plain():
 		return PlanPacker.pack(plan, wish).design
 	var laid: String = str(
 		[plan.casing, plan.tool, plan.layer, plan.inner == ShellPlan.NOTHING, plan.inner_layer]
@@ -143,7 +159,7 @@ static func bags_for(design: ShellDesign, wish: Wish, story: Campaign) -> Dictio
 	var result: Dictionary[int, int] = {}
 	var used: Dictionary[int, int] = design.used()
 	for kind: int in used:
-		var old: int = given.get(kind, 0)
+		var old: int = given.get(kind, 0) + wish.twist.stones.get(kind, 0)
 		var missing: int = used[kind] - story.stock.star_count(kind) - old
 		if missing > 0:
 			result[kind] = ceili(float(missing) / float(Catalogue.BAG))
@@ -163,9 +179,8 @@ static func _kinds(wish: Wish, story: Campaign) -> Array[int]:
 	return result
 
 
-static func _tools(evening: int) -> Array[int]:
-	var result: Array[int] = []
-	result.assign(Catalogue.tools(evening))
+static func _tools(wish: Wish, evening: int) -> Array[int]:
+	var result: Array[int] = Catalogue.tools(evening).filter(wish.twist.allows)
 	result.erase(Catalogue.Tool.HAND)
 	result.erase(Catalogue.Tool.SHELL)
 	return result
@@ -197,7 +212,7 @@ static func _starts(wish: Wish, story: Campaign) -> Array[ShellPlan]:
 		var shape: int = wanted.shape
 		if wanted.kind == WishTrait.Kind.LIKENESS:
 			shape = wanted.model.shape
-		for tool: int in _tools(evening):
+		for tool: int in _tools(wish, evening):
 			if Catalogue.MOULDS.get(tool, BloomShape.Id.FREE) == shape and shape > 0:
 				result.append(plain.with(&"tool", tool))
 		if Figures.STROKES.has(shape) and result.is_empty():
@@ -210,7 +225,22 @@ static func _starts(wish: Wish, story: Campaign) -> Array[ShellPlan]:
 			result.append(double.with(&"inner_layer", BenchGeometry.Layer.MIDDLE))
 	for casing: int in _casings(wish, evening):
 		result.append(plain.with(&"casing", casing))
-	return _in_pairs(result, wish, story) + result
+	result = _in_pairs(result, wish, story) + result
+	return _scattered(result, wish) + result
+
+
+## The same shells with everything from the tin spread thinly over the bowl.
+static func _scattered(plans: Array[ShellPlan], wish: Wish) -> Array[ShellPlan]:
+	var result: Array[ShellPlan] = []
+	if wish.tin == null:
+		return result
+	var stars: int = 0
+	for kind: int in wish.tin.stars:
+		stars += wish.tin.stars[kind]
+	for plan: ShellPlan in plans:
+		# The other half of the shell takes as many as the bowl.
+		result.append(plan.with(&"scattered", floori(float(stars) * 0.5)))
+	return result
 
 
 ## Small shells of every kind the rack has, in the smallest casing with room for them.
@@ -312,7 +342,7 @@ static func _choices(field: StringName, wish: Wish, story: Campaign) -> Array:
 		&"casing":
 			return _casings(wish, evening)
 		&"tool":
-			return _tools(evening)
+			return _tools(wish, evening)
 		&"kind":
 			return _kinds(wish, story)
 		&"inner":

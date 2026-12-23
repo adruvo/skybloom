@@ -19,6 +19,8 @@ var _next: Button
 var _other: Button
 var _turn: Button
 var _ready_card: ReadyCard
+var _was_asked: bool = false
+var _filter: StarFilter
 
 
 func _init(campaign: Campaign, view: BenchView) -> void:
@@ -79,6 +81,7 @@ func refresh() -> void:
 	_turn.visible = _other.visible and bench.design.has_plate() and bench.old_stars == 0
 	_other.text = "BENCH_OTHER_HALF" if bench.design.mirrored else "BENCH_USE_MIRROR"
 	_next.text = "BENCH_DONE" if _is_correcting() else "BENCH_NEXT"
+	_filter.refresh()
 	_trail.refresh()
 	_hint.refresh()
 
@@ -109,7 +112,14 @@ func _add_bottom() -> void:
 	_trail.size_flags_vertical = Control.SIZE_SHRINK_END
 	var row: HBoxContainer = Ui.row(12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(_corner([_back, _undo, _redo], BoxContainer.ALIGNMENT_BEGIN))
+	var left: VBoxContainer = Ui.column(10)
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_vertical = Control.SIZE_SHRINK_END
+	_filter = StarFilter.new(_view)
+	left.add_child(_filter)
+	left.add_child(_corner([_back, _undo, _redo], BoxContainer.ALIGNMENT_BEGIN))
+	row.add_child(left)
 	row.add_child(_trail)
 	row.add_child(_corner([_turn, _other, _next], BoxContainer.ALIGNMENT_END))
 	var column: VBoxContainer = Ui.column(12)
@@ -163,10 +173,20 @@ func _on_back() -> void:
 func _on_next() -> void:
 	if _campaign.bench.step == BenchState.Step.CLOSE and not _is_correcting():
 		_on_other()
+	elif _is_bare() and not _was_asked:
+		_was_asked = true
+		Audio.play_ui(&"ui_error")
+		Events.toast_requested.emit("WRAP_NONE")
 	elif _advance():
 		Audio.play_sfx(&"wood_tap", 0.05)
 	elif _campaign.bench.step != BenchState.Step.READY:
 		Audio.play_ui(&"ui_error")
+
+
+## Without a strip of paper the shell bursts early on one side. That is allowed, but once
+## somebody asks whether it was meant.
+func _is_bare() -> bool:
+	return _campaign.bench.step == BenchState.Step.WRAP and _campaign.bench.design.wraps == 0
 
 
 func _advance() -> bool:

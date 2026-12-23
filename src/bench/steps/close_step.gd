@@ -44,6 +44,12 @@ func hover(delta: float) -> void:
 	lid.position = lid.position.lerp(Workshop.BENCH_TOP + _lid_place(), 1.0 - exp(-delta * 16.0))
 
 
+## With the iron press one touch is enough.
+func press() -> void:
+	if view.has(Goods.Id.PRESS):
+		_pressed = 1.0
+
+
 func hold(delta: float) -> void:
 	_pressed += delta / PRESS_SECONDS
 	if _pressed >= 1.0:

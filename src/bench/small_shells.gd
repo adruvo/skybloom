@@ -37,10 +37,17 @@ func clear_ghosts() -> void:
 	_show(_ghosts, PackedVector3Array())
 
 
+## All small shells in one bowl are of one kind: the ones that lie there, or the one in the hand.
+func _design() -> ShellDesign:
+	var laid: ShellDesign = _view.state.design.inner
+	return _view.state.small_shell if laid == null else laid
+
+
 func _show(pool: Array[MeshInstance3D], places: PackedVector3Array) -> void:
 	while pool.size() < places.size():
 		var ball: MeshInstance3D = _view.workshop.copy_of("Ball")
 		add_child(ball)
+		ShellBand.round(ball)
 		pool.append(ball)
 	var radius: float = InnerShells.RADIUS[_view.state.design.casing] * 0.96
 	for index: int in pool.size():
@@ -48,3 +55,4 @@ func _show(pool: Array[MeshInstance3D], places: PackedVector3Array) -> void:
 		if pool[index].visible:
 			pool[index].position = places[index] * _view.bowl()
 			pool[index].scale = Vector3.ONE * radius * _view.bowl()
+			ShellBand.paint(pool[index], _design())

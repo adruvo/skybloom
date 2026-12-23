@@ -98,10 +98,15 @@ func _on_line_started() -> void:
 func _add_mark(index: int) -> void:
 	var grade: WishTrait.Grade = _verdict.grades[index]
 	var row: HBoxContainer = Ui.row(14)
-	row.add_child(GradeMark.new(grade))
-	var note: Label = Ui.label(_wish.note_key(index), &"InkDimLabel", true)
-	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(note)
+	var lines: Array[TraitReading] = _wish.traits[index].readings(campaign.recipes[-1].traits())
+	row.add_child(GradeMark.new(grade, 38.0, lines[0].has_direction()))
+	var words: VBoxContainer = Ui.column(0)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(Ui.label(_wish.note_key(index), &"InkDimLabel", true))
+	# The same words and numbers as on the card after a test.
+	for line: TraitReading in lines:
+		words.add_child(Ui.plain(ReadingWords.sentence(line), &"InkLabel", true))
+	row.add_child(words)
 	_card.add_child(row)
 	Juice.fade_in(row, 0.3)
 	Audio.play_ui(&"ui_confirm" if grade == WishTrait.Grade.HIT else &"ui_back")

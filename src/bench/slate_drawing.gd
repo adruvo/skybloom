@@ -13,12 +13,18 @@ const LARGEST: float = 1.42
 const SPREAD: float = 0.84
 const TRAIL_STEPS: int = 4
 const STRIP_HIGH: float = 0.035
+const HANDS: Color = Color("e8e2d0")
+const PALM: float = 0.17
+const PALM_STEPS: int = 10
+const FINGERS: int = 4
 
 var _bloom: Bloom
 var _palette: PackedFloat32Array = PackedFloat32Array()
 var _reach: float = 1.0
 var _best: float = 0.0
 var _age: float = 0.0
+## Metres from the middle between which somebody holds their hands, zero when nobody does.
+var _hands: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -31,6 +37,7 @@ func _ready() -> void:
 func show_design(design: ShellDesign, opens: bool, to_scale: bool) -> void:
 	_bloom = null if design.is_empty() else BloomBuilder.build(design)
 	_palette = ShellPalette.of(design)
+	_hands = Vector2.ZERO
 	_reach = Casings.radius(design.casing) * LARGEST
 	if _bloom != null:
 		if not to_scale:
@@ -38,6 +45,12 @@ func show_design(design: ShellDesign, opens: bool, to_scale: bool) -> void:
 		_best = BloomPicture.best_moment(_bloom)
 	_age = 0.0 if opens and not Juice.reduced_motion else OPENING
 	set_process(_age < OPENING)
+	queue_redraw()
+
+
+## "This big." Two hands beside the drawing, once it is drawn to scale.
+func hold_hands(metres: Vector2) -> void:
+	_hands = metres
 	queue_redraw()
 
 
@@ -77,6 +90,25 @@ func _draw() -> void:
 		else:
 			draw_circle(line[0], size.x * 0.0095, chalk)
 	_draw_strip()
+	if _hands.y > 0.0:
+		_draw_hands(middle, zoom)
+
+
+## A palm on either side, as thick as the wish is wide.
+func _draw_hands(middle: Vector2, zoom: float) -> void:
+	for side: float in [-1.0, 1.0]:
+		var inner: float = middle.x + side * _hands.x * zoom
+		var outer: float = middle.x + side * _hands.y * zoom
+		var high: float = size.y * PALM
+		var palm: PackedVector2Array = PackedVector2Array()
+		for step: int in PALM_STEPS + 1:
+			var along: float = float(step) / float(PALM_STEPS) * 2.0 - 1.0
+			var bend: float = lerpf(outer, inner, along * along)
+			palm.append(Vector2(bend, middle.y + along * high))
+		draw_polyline(palm, HANDS, size.x * 0.011, true)
+		for finger: int in FINGERS:
+			var y: float = middle.y + (float(finger) / float(FINGERS - 1) - 0.5) * high * 1.1
+			draw_line(Vector2(inner, y), Vector2(outer, y), Color(HANDS, 0.5), size.x * 0.006, true)
 
 
 func _flat(index: int, time: float) -> Vector2:

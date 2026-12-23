@@ -44,6 +44,10 @@ func is_new() -> bool:
 	return not Catalogue.kinds(before).has(_id)
 
 
+func shelf() -> Till.Shelf:
+	return _shelf
+
+
 func price() -> int:
 	return Till.price(_campaign, _shelf, _id)
 

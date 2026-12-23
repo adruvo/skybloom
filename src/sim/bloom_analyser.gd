@@ -24,14 +24,15 @@ static func measure(bloom: Bloom) -> BloomTraits:
 	if bloom.packed_count == 0:
 		return traits
 	var points: PackedVector3Array = figure(bloom)
-	traits.shape_fits = BloomShape.fits(points)
+	var lines: PackedVector3Array = drawing(bloom)
+	traits.shape_fits = BloomShape.fits(points, lines)
 	traits.shape = BloomShape.best(traits.shape_fits)
 	traits.symmetry = BloomShape.symmetry(points)
 	if traits.shape_fits[BloomShape.Id.FLAT] > 0.0:
 		for drawn: int in Figures.STROKES:
-			traits.behind_fits[drawn] = BloomShape.fit_from_behind(points, drawn as BloomShape.Id)
+			traits.behind_fits[drawn] = BloomShape.fit_from_behind(lines, drawn as BloomShape.Id)
 	for number: int in BloomTraits.MOST_ARMS + 1:
-		traits.arms.append(BloomShape.petals(points, number) if number > 1 else 0.0)
+		traits.arms.append(BloomPetals.fit(lines, number) if number > 1 else 0.0)
 	traits.lights = bloom.packed_count
 	traits.openings = bloom.openings.size()
 	traits.later = bloom.openings[-1] - bloom.openings[0]
@@ -51,17 +52,31 @@ static func measure(bloom: Bloom) -> BloomTraits:
 	traits.early = _palette_between(bloom, 0.0, length * BEGINNING)
 	traits.late = _palette_between(bloom, length * END, length)
 	traits.softness = _softness(bloom)
-	traits.loudness = _loudness(bloom)
+	traits.loudness = loudness(bloom)
 	traits.surprise = _surprise(bloom)
 	return traits
 
 
-## Where the stars of the big shell are when the figure is read, in bench axes, without the
-## common fall of the whole bloom. A shell that holds only small ones is read from those.
+## Where the stars of the big shell are when the figure is read, in bench axes, seen from the
+## middle of the bloom. A shell that holds only small ones is read from those.
 static func figure(bloom: Bloom) -> PackedVector3Array:
 	var result: PackedVector3Array = PackedVector3Array()
-	var count: int = bloom.figure_count if bloom.figure_count > 0 else bloom.packed_count
-	for index: int in count:
+	for index: int in bloom.figure_count:
+		result.append(BloomBuilder.from_sky(bloom.from_middle(index, LOOK_AT)))
+	return result if bloom.figure_count > 0 else _small_ones(bloom)
+
+
+## The same stars where they lie on the lines they draw, however far their kind flies.
+static func drawing(bloom: Bloom) -> PackedVector3Array:
+	var result: PackedVector3Array = PackedVector3Array()
+	for index: int in bloom.figure_count:
+		result.append(BloomBuilder.from_sky(bloom.in_figure(index)))
+	return result if bloom.figure_count > 0 else _small_ones(bloom)
+
+
+static func _small_ones(bloom: Bloom) -> PackedVector3Array:
+	var result: PackedVector3Array = PackedVector3Array()
+	for index: int in bloom.packed_count:
 		var place: Vector3 = bloom.position(index, bloom.births[index] + LOOK_AT)
 		result.append(BloomBuilder.from_sky(place - bloom.burst_point))
 	return result
@@ -214,7 +229,7 @@ static func _bang(bloom: Bloom) -> float:
 	return 0.0
 
 
-static func _loudness(bloom: Bloom) -> float:
+static func loudness(bloom: Bloom) -> float:
 	var result: float = _bang(bloom) * 0.6
 	for noise: ShellSound in bloom.noises:
 		match noise.kind:

@@ -8,7 +8,11 @@ const MOST_STEPS: int = 24
 const HANDS: Dictionary[int, String] = {
 	Catalogue.Tool.RING: "Template",
 	Catalogue.Tool.POUR: "Scoop",
+	Catalogue.Tool.PAIR: "Scoop",
 }
+const CUPS: Array[int] = [Catalogue.Tool.POUR, Catalogue.Tool.PAIR]
+## How fast the bowl comes round under a hand that keeps still, with a motor below it.
+const COMES_ROUND: float = 2.6
 ## The size a ghost has when the hand is not over its place.
 const FAINT: float = 0.45
 const FRONT: Shader = preload("res://src/bench/shaders/bowl_front.gdshader")
@@ -31,6 +35,7 @@ const REFUSALS: Dictionary[int, String] = {
 	BenchState.Refusal.TOO_CLOSE: "REFUSED_TOO_CLOSE",
 	BenchState.Refusal.NO_ROOM_FOR_SHELL: "REFUSED_NO_ROOM",
 	BenchState.Refusal.NO_CASING: "REFUSED_NO_CASING",
+	BenchState.Refusal.BESIDE: "REFUSED_BESIDE",
 }
 
 var _front: ShaderMaterial = _make_front()
@@ -42,6 +47,10 @@ var _last: Vector2 = Vector2.ZERO
 var _hand: MeshInstance3D
 var _laid: int = 0
 var _has_rung: bool = false
+## How far the motor has brought the bowl round in this stroke.
+var _turned: float = 0.0
+## The wheel of the mouse changes the layer, too. Nobody should find that out from the stars.
+var _told_layer: BenchGeometry.Layer = BenchGeometry.Layer.OUTER
 
 
 func help_key() -> String:
@@ -53,6 +62,7 @@ func is_held() -> bool:
 
 
 func enter() -> void:
+	_told_layer = _layer()
 	view.put("BowlLower", view.centre(), view.bowl())
 	_take_tool()
 	view.ghosts.visible = true
@@ -83,6 +93,9 @@ func hover(delta: float) -> void:
 	var screen: Vector2 = view.get_viewport().get_visible_rect().size
 	_front.set_shader_parameter(&"hand", view.pointer.position / screen)
 	var layer: BenchGeometry.Layer = _layer()
+	if layer != _told_layer:
+		_told_layer = layer
+		_tell(view.tr("BENCH_IN_LAYER") % _layer_name())
 	var point: Vector2 = view.on_layer(layer)
 	view.shells.clear_ghosts()
 	if not _in_reach(point):
@@ -110,13 +123,17 @@ func press() -> void:
 	_last = view.on_layer(_layer())
 	view.state.begin_stroke()
 	_laid = 0
+	_turned = 0.0
 	_has_rung = false
 	_lay_at(_last)
 
 
 ## A quick hand leaves no gaps: the way since the last frame is walked in small steps.
-func hold(_delta: float) -> void:
+func hold(delta: float) -> void:
 	var point: Vector2 = view.on_layer(_layer())
+	if view.has(Goods.Id.TURNTABLE) and view.tool != Catalogue.Tool.HAND:
+		_turned += COMES_ROUND * delta
+		point = point.rotated(_turned)
 	var steps: int = clampi(ceili(_last.distance_to(point) / STRIDE), 1, MOST_STEPS)
 	var from: Vector2 = _last
 	for step: int in steps:
@@ -127,7 +144,10 @@ func hold(_delta: float) -> void:
 func release() -> void:
 	view.state.end_stroke()
 	if _laid == 0 and _in_reach(_last) and view.state.refused != BenchState.Refusal.NONE:
-		_tell(view.tr(REFUSALS[view.state.refused]))
+		var why: String = view.tr(REFUSALS[view.state.refused])
+		if view.state.refused == BenchState.Refusal.BESIDE:
+			why = why % _layer_name()
+		_tell(why)
 		Audio.play_sfx(&"wood_tap", 0.2)
 	if _laid > 0:
 		view.coach.used_tool(view.tool)
@@ -193,11 +213,11 @@ func _tell(text: String) -> void:
 func _is_complete() -> bool:
 	if view.state.room_left() < 1:
 		return true
-	if view.tool in [Catalogue.Tool.HAND, Catalogue.Tool.POUR, Catalogue.Tool.SHELL]:
+	if view.tool in CUPS or view.tool in [Catalogue.Tool.HAND, Catalogue.Tool.SHELL]:
 		return false
 	var casing: int = view.state.design.casing
 	var gap: float = BenchGeometry.spacing(casing, _layer()) * 0.5
-	for slot: Vector3 in BenchGeometry.slots(view.tool, casing, _layer(), _ring):
+	for slot: Vector3 in Laying.slots(view.state, view.tool, _layer(), _ring):
 		if _is_free(slot, gap):
 			return false
 	return true
@@ -205,6 +225,10 @@ func _is_complete() -> bool:
 
 func _layer() -> BenchGeometry.Layer:
 	return BenchGeometry.layer_for(view.tool, view.layer)
+
+
+func _layer_name() -> String:
+	return view.tr(BenchGeometry.LAYER_KEYS[_layer()])
 
 
 func _in_reach(point: Vector2) -> bool:
@@ -218,7 +242,7 @@ func _show_ghosts(layer: BenchGeometry.Layer, point: Vector2) -> void:
 	else:
 		var held: bool = Input.is_action_pressed(&"use")
 		var ring: float = _ring if held else point.length()
-		places = BenchGeometry.slots(view.tool, view.state.design.casing, layer, ring)
+		places = Laying.slots(view.state, view.tool, layer, ring)
 	var all: PackedVector3Array = PackedVector3Array()
 	var gap: float = BenchGeometry.spacing(view.state.design.casing, layer) * 0.9
 	for place: Vector3 in places:
@@ -229,15 +253,16 @@ func _show_ghosts(layer: BenchGeometry.Layer, point: Vector2) -> void:
 	var kinds: PackedInt32Array = PackedInt32Array()
 	kinds.resize(all.size())
 	kinds.fill(view.kind)
+	if view.tool == Catalogue.Tool.PAIR and view.state.other_kind >= 0:
+		for index: int in range(1, kinds.size(), 2):
+			kinds[index] = view.state.other_kind
 	var sizes: PackedFloat32Array = view.sizes_of(all)
 	for index: int in sizes.size():
 		var near: bool = view.tool == Catalogue.Tool.HAND
 		if not near:
 			var off: float = Vector2(all[index].x, all[index].z).distance_to(point)
-			near = (
-				off
-				< (BenchState.POUR_WIDTH if view.tool == Catalogue.Tool.POUR else BenchState.SNAP)
-			)
+			var cup: float = BenchState.POUR_WIDTH * view.state.twist.cup
+			near = off < (cup if view.tool in CUPS else BenchState.SNAP)
 		sizes[index] *= 1.0 if near else FAINT
 	view.ghosts.show_stars(all, kinds, sizes, view.bowl())
 

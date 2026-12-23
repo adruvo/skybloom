@@ -15,9 +15,11 @@ static func walk(meet: Callable) -> void:
 		if not night.is_empty() and not Shows.is_optional(night):
 			story.money += roundi(float(Shows.pay(night)) * Campaign.LEAST_SHOW_PAY)
 		for id: String in Calendar.visits(evening):
-			var wish: Wish = Wishes.find(id)
+			var wish: Wish = story.commission(id)
 			var plan: ShellPlan = meet.call(wish, story)
-			_pay(PlanPacker.pack(plan, wish).design, wish, story)
+			var design: ShellDesign = PlanPacker.pack(plan, wish).design
+			_pay(design, wish, story)
+			story.recipes.append(Recipe.new(id, design, 1.0))
 			story.money += roundi(float(wish.pay) * Verdict.LEAST_PAY)
 
 

@@ -20,7 +20,7 @@ func test_every_commission_is_in_the_calendar_once() -> void:
 
 func test_old_shells_have_gaps_that_can_be_filled() -> void:
 	for shell: ShellDesign in [
-		OldShells.torn_loaf(), OldShells.last_willow(), OldShells.apprentice_half()
+		OldShells.eaten_loaf(), OldShells.last_willow(), OldShells.apprentice_half()
 	]:
 		assert_bool(shell.is_empty()).is_false()
 		assert_int(shell.lower.size()).is_less(shell.half_capacity())

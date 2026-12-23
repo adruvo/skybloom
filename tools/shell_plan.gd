@@ -20,6 +20,7 @@ const FIELDS: Array[StringName] = [
 	&"figure",
 	&"halved",
 	&"emptied",
+	&"scattered",
 	&"balls",
 	&"rack",
 	&"casing",
@@ -47,6 +48,8 @@ var figure: BloomShape.Id = BloomShape.Id.FREE
 var halved: bool = false
 ## Everything that is in the tin.
 var emptied: bool = false
+## So many stars laid one by one, evenly over the whole bowl: a few that have to look like many.
+var scattered: int = 0
 ## Small shells inside, and which one of the rack.
 var balls: int = 0
 var rack: ShellDesign

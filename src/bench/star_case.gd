@@ -20,6 +20,8 @@ const SHARE: float = 7.0
 const BALL: float = 0.021
 const BALL_AT: Vector3 = Vector3(0.0, 0.029, -0.0095)
 const FRAME_AT: Vector3 = Vector3(0.0, 0.0275, -0.0095)
+## Seconds for which new stars glint in the case.
+const GLINTS: float = 4.0
 const PULL_AT: Vector3 = Vector3(0.0, 0.018, 0.205)
 
 ## What the hand can take: the places with something in them, and the pull.
@@ -39,6 +41,8 @@ var _counts: Array[Label3D] = []
 var _lights: Array[MeshInstance3D] = []
 ## A small shell in every place, seen while the hand lays shells.
 var _balls: Array[MeshInstance3D] = []
+var _fresh: Array[int] = []
+var _glint: float = 0.0
 
 
 func _init(view: BenchView) -> void:
@@ -72,6 +76,7 @@ func _ready() -> void:
 		var ball: MeshInstance3D = _view.workshop.copy_of("Ball")
 		ball.position = place + BALL_AT
 		ball.scale = Vector3.ONE * BALL
+		ShellBand.round(ball)
 		add_child(ball)
 		_balls.append(ball)
 		var item: ShelfItem = ShelfItem.new(
@@ -96,6 +101,8 @@ func refresh() -> void:
 	var has_shells: bool = _view.holds_shells()
 	for index: int in PAGE:
 		_balls[index].visible = has_shells and index < shown.size()
+		if _balls[index].visible:
+			ShellBand.paint(_balls[index], _view.rack[shown[index]].design)
 		_counts[index].visible = index < shown.size() and _view.needs_store()
 		if index >= shown.size():
 			continue
@@ -117,10 +124,27 @@ func refresh() -> void:
 ## A bright frame round the kind in the hand, and a fainter one round what it could take.
 func show_near() -> void:
 	var shown: Array[int] = _shown()
+	var beat: float = 0.5 + 0.5 * cos(_glint * TAU)
 	for index: int in PAGE:
-		var is_ours: bool = index < shown.size() and shown[index] == _chosen()
-		_lights[index].visible = is_ours or (index < shown.size() and _items[index].is_near)
-		_lights[index].transparency = 0.0 if is_ours else 0.6
+		var is_there: bool = index < shown.size()
+		var is_ours: bool = is_there and shown[index] == _chosen()
+		var is_new: bool = is_there and _glint > 0.0 and _fresh.has(shown[index])
+		_lights[index].visible = is_ours or is_new or (is_there and _items[index].is_near)
+		_lights[index].transparency = 0.6
+		if is_new:
+			_lights[index].transparency = 1.0 - beat
+		elif is_ours:
+			_lights[index].transparency = 0.0
+
+
+## The frames round these kinds breathe for a while.
+func glint(kinds: Array[int]) -> void:
+	_fresh = kinds
+	_glint = GLINTS
+
+
+func _process(delta: float) -> void:
+	_glint = maxf(_glint - delta, 0.0)
 
 
 func place_of(kind: int) -> Vector3:
@@ -143,7 +167,7 @@ func _shown() -> Array[int]:
 ## What the places hold: kinds of stars, or the numbers of the small shells.
 func _all() -> Array[int]:
 	if not _view.holds_shells():
-		return _view.kinds
+		return _view.shown_kinds()
 	var result: Array[int] = []
 	result.assign(range(_view.rack.size()))
 	return result
@@ -154,7 +178,7 @@ func _chosen() -> int:
 
 
 func _left_of(kind: int) -> int:
-	return _view.state.shells_left() if _view.holds_shells() else _view.state.left_of(kind)
+	return Laying.shells_left(_view.state) if _view.holds_shells() else _view.state.left_of(kind)
 
 
 ## The seal of a shell has the colour that most of its stars have.

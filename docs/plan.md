@@ -4,6 +4,7 @@ What is open up to 1.0. Something that is not finished is not in the build.
 All four seasons with their ending are in the build: 78 commissions, 12 shows, every casing up to
 12 inch, shells in shells, seven mortars and shows of 120 seconds. So are the open bay with its
 weekly themes, replay, photographs and share codes, and the demo with its small bay.
+The version is 0.9.0: complete, and not yet played by a person. 1.0.0 is what the store gets.
 
 ## Open for 1.0
 

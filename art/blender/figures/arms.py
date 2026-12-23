@@ -28,15 +28,17 @@ def arm(name, body, shoulder, wrist, elbow_to, length, radii, material, skin, ha
     shoulder, wrist = Vector(shoulder), Vector(wrist)
     r0, r1, r2 = radii
     # Round and shut at the elbow, so that an arm bent far shows a joint and not a pipe.
-    over = (elbow - shoulder).normalized() * r1 * (0.45 if bare else 0.75)
+    over = (elbow - shoulder).normalized() * r1 * 0.75
     upper = sleeve(name, [shoulder, shoulder.lerp(elbow, 0.5), elbow + over], [r0, (r0 + r1) / 2 + 0.003, r1, r1 * 0.97], material, body, seed, dome=True)
     if bare:
-        lower = clay("Fore" + name[3:], [limb(elbow, elbow.lerp(wrist, 0.35), 0.04, 0.042), limb(elbow.lerp(wrist, 0.35), wrist, 0.042, 0.027)], skin, 0.007, 6, elbow, upper)
+        # The skin begins inside the rolled edge, or the elbow comes through the cloth.
+        begin = elbow + (wrist - elbow).normalized() * 0.028
+        lower = clay("Fore" + name[3:], [limb(begin, elbow.lerp(wrist, 0.35), 0.035, 0.042), limb(elbow.lerp(wrist, 0.35), wrist, 0.042, 0.0255)], skin, 0.007, 6, elbow, upper)
         _pushed_up("Cuff" + name[3:], lower, elbow, wrist, material, r1)
     else:
         back = (wrist - elbow).normalized() * r1 * 0.5
         lower = sleeve("Fore" + name[3:], [elbow - back, elbow.lerp(wrist, 0.5), wrist], [r1, r1 * 0.98, r2], material, upper, seed + 5, cuff=cuff)
-    return make_hand(name + "Hand", lower, wrist, skin=skin, **hand)
+    return make_hand(name + "Hand", lower, wrist, skin=skin, root=0.006 if bare else 0.04, **hand)
 
 
 def _pushed_up(name, fore, elbow, wrist, material, thick):
@@ -50,9 +52,10 @@ def _pushed_up(name, fore, elbow, wrist, material, thick):
     attach(name, part.mesh_data(), elbow, fore)
 
 
-def make_hand(name, parent, wrist, ahead, palm, thumb, curl=0.4, skin="skin_fair", size=1.0, spread=1.0):
+def make_hand(name, parent, wrist, ahead, palm, thumb, curl=0.4, skin="skin_fair", size=1.0, spread=1.0, root=0.04):
     """ahead: where the fingers point. palm: where the palm looks. thumb: side of the thumb,
-    1 or -1. curl: 0 flat, 1 a fist."""
+    1 or -1. curl: 0 flat, 1 a fist. root: how far the hand goes on into the sleeve; next to
+    nothing on a bare arm, where a turned hand would show it."""
     d = Vector(ahead).normalized()
     n = Vector(palm)
     n = (n - d * n.dot(d)).normalized()
@@ -62,7 +65,7 @@ def make_hand(name, parent, wrist, ahead, palm, thumb, curl=0.4, skin="skin_fair
     def spot(along, side, out=0.0):
         return wrist + (d * along + across * side + n * out) * size
 
-    lumps = [limb(spot(-0.04, 0), spot(0.02, 0), 0.018 * size, 0.026 * size)]
+    lumps = [limb(spot(-root, 0), spot(0.02, 0), (0.018 if root > 0.02 else 0.0235) * size, 0.026 * size)]
     for index in range(4):
         side = (index - 1.5) * 0.0215
         lumps.append(limb(spot(0.015, side * 0.7), spot(0.075, side), 0.0165 * size, 0.0145 * size))

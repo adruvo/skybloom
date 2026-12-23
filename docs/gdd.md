@@ -210,8 +210,8 @@ A shell pays between 70 and 105 percent of what was promised, a show between 50 
 its fee, plus up to half of that for firing by hand and for keepsakes. Reason: with 45 to 135
 percent a good player was on the way to 7000 crowns at the end of season two, with nothing to spend
 them on, while a poor one could hardly buy the next bag. Now the worst answers still pay for all
-parts (`content_test.gd` proves it), and the best ones pay for the parts and the six comforts, one
-after the other.
+parts (`content_test.gd` proves it), and the best ones pay for the parts and everything
+that stays, one after the other, up to the last week.
 
 The store is a wall of shelves. You walk along it, look at a jar, take it, and it lands in the crate
 that Rasmus carries along. Reason: a list with buttons sold the same goods and told nothing.

@@ -39,7 +39,6 @@ func _begin() -> void:
 	world.travel(campaign.show_place())
 	world.gather_crowd(4)
 	world.go("pier")
-	add_status()
 	add_child(_sky)
 	_sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -9,7 +9,7 @@ the main choices are in [architecture-decisions.md](architecture-decisions.md).
 src/sim/        Pure rules. RefCounted only. No Node, no singletons, no engine time.
 src/data/       Tables (star families, casings, wishes, calendar, shows, keepsakes), save store, settings data, ids.
 src/core/       Engine helpers without game rules: motion presets, pointer, input glyphs, dev tools.
-src/platform/   PlatformBackend, NullBackend (local), SteamBackend (GodotSteam adapter).
+src/platform/   PlatformBackend, NullBackend (local), SteamBackend (GodotSteam adapter), Clipboard.
 src/store/      Entitlements: full game, demo, DLC.
 src/autoload/   Thin singletons that connect the layers to the engine.
 src/fireworks/  Draws blooms: star, smoke and halo shaders, light on the surroundings, sound delay.
@@ -177,6 +177,11 @@ not switched off (`--no-steam`, `NO_STEAM=1`) and the client answers; otherwise 
 which keeps achievements and stats in a local file. Skybloom is a premium game: buying it is the
 unlock. The demo is a separate export with the feature tag `demo`; DLC is asked from the
 platform. Cloud saves are Steam Auto-Cloud, no code. Details: [steam-integration.md](steam-integration.md).
+
+`Platform.clipboard` is the only way to the clipboard. A player gets `SystemClipboard`. Whatever a
+script drives (tests, autoplay, labs, films) gets `Clipboard`, which only remembers the text, so a
+run never takes away what somebody had copied. `clipboard_test.gd` reads every script and fails when
+another one asks `DisplayServer` for it.
 
 ## Save file
 

@@ -155,7 +155,7 @@ func _hang() -> void:
 
 
 func _copy() -> void:
-	DisplayServer.clipboard_set(ShareCode.of_show(_chosen))
+	Platform.clipboard.copy(ShareCode.of_show(_chosen))
 	Events.toast_requested.emit("CODE_COPIED")
 
 

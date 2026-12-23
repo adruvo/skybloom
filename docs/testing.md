@@ -92,6 +92,8 @@ test/fixtures/       saves/v1.json ... one file per save version, broken files, 
   `DevTools.force_automated = true`.
 - Save format: every version has a fixture and a test that loads it
   (`test_every_version_has_a_fixture` fails when one is missing).
+- The clipboard of the computer is never touched: test runs get the one that lives inside the game
+  (`Platform.clipboard`). `clipboard_test.gd` fails when a script goes around it.
 - Platform code is tested against `NullBackend` and, for the Steam adapter, against
   `test/fixtures/fake_steam.gd`, which mirrors the GodotSteam method and signal names.
   Test runs set `NO_STEAM=1` and never use a real Steam account. The real client is

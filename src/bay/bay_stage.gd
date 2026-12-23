@@ -147,7 +147,7 @@ func _on_changed() -> void:
 
 
 func _on_paste() -> void:
-	take_code(DisplayServer.clipboard_get())
+	take_code(Platform.clipboard.paste())
 
 
 ## What a friend has sent: a shell goes into the box and up, a show hangs with the others.

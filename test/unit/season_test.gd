@@ -36,3 +36,29 @@ func test_snow_lies_from_the_winter_fair_on_and_ice_from_the_week_the_ferry_stop
 	assert_array(Calendar.visits(story.evening)).contains(["INES_ICE"])
 	assert_float(Season.snow(story)).is_equal(1.0)
 	assert_float(Season.ice(story)).is_equal(1.0)
+
+
+## Hills under a cold break must never look like snow in June.
+func test_the_hills_turn_green_in_spring_and_are_greenest_at_midsummer() -> void:
+	var story: Campaign = Campaign.new()
+	var before: float = 0.0
+	for evening: int in Calendar.size():
+		story.evening = evening
+		var green: float = Season.green(story)
+		assert_float(green).is_greater_equal(before)
+		assert_bool(green > 0.0).is_equal(evening >= Season.THAW)
+		before = green
+	assert_str(Calendar.show_of(story.evening)).is_equal("MIDSUMMER")
+	assert_float(before).is_equal(1.0)
+
+
+func test_the_town_brings_a_few_chairs_to_a_show_and_a_hundred_at_midsummer() -> void:
+	var story: Campaign = Campaign.new()
+	assert_int(Season.chairs(story)).is_equal(0)
+	story.evening = Beacon.DARK_EVENINGS
+	story.phase = Campaign.Phase.SHOW_PLAN
+	assert_int(Season.chairs(story)).is_equal(Season.FEW_CHAIRS)
+	story.evening = Calendar.size() - 1
+	assert_int(Season.chairs(story)).is_equal(100)
+	story.phase = Campaign.Phase.ENDING
+	assert_int(Season.chairs(story)).is_equal(100)

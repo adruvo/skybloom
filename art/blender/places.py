@@ -60,7 +60,7 @@ def build_beach(rng):
 
 
 def build_boat(rng):
-    """The Grete in the channel with rafts on both sides, and people on the ice."""
+    """The Grete in the channel with rafts on both sides, and in winter people on the ice."""
     part = kit.Part("PlaceBoat")
     x0, y0 = BOAT
     rows, low = [], []
@@ -94,19 +94,21 @@ def build_boat(rng):
         if abs(x - x0) > 20:
             part.box((9, 5, 0.9), (x, y0, 0.25), "deck", 0.1)
         tube_rack(part, (x, y0, 0.7 if abs(x - x0) > 20 else 3.2))
-    # Ice on both sides of the channel, with those who walked out on it.
+    part.done()
+    # Ice on both sides of the channel, with those who walked out on it. The Grete goes in summer, too.
+    ice = kit.Part("PlaceBoatIce")
     for side in (-1, 1):
         sheet = []
         for r in range(27):
             y = 26 + r * 13
             inner = 34 + 7 * math.sin(r * 0.9 + side) + 3 * math.sin(r * 2.7)
             sheet.append([(side * (inner + c * 14.5), y, 0.07 + 0.03 * math.sin(c * 2.1 + r)) for c in range(9)])
-        part.sheet(sheet if side > 0 else [row[::-1] for row in sheet], "ice")
+        ice.sheet(sheet if side > 0 else [row[::-1] for row in sheet], "ice")
         for _ in range(26):
             x, y = side * rng.uniform(46, 120), rng.uniform(60, 330)
-            people(part, rng, x, y, 0.05, rng.randrange(1, 4))
-            part.lathe([(0, 0), (0.1, 0.03), (0.13, 0.25), (0, 0.34)], (x + 0.5, y - 1.3, 0.9), "paper_lamp", 8)
-    part.done()
+            people(ice, rng, x, y, 0.05, rng.randrange(1, 4))
+            ice.lathe([(0, 0), (0.1, 0.03), (0.13, 0.25), (0, 0.34)], (x + 0.5, y - 1.3, 0.9), "paper_lamp", 8)
+    ice.done()
 
 
 def build_mole(rng):

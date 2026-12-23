@@ -192,8 +192,10 @@ Anti-aliasing: SMAA, FXAA at Low; MSAA 2x in 3D only at High (`bay.gd` `set_qual
   oak, paper, plaster, shingles, slate, stone, whitewash.
 - The town is one material (`src/world/shaders/one_surface.gdshader`, `OneSurface`): textures
   in arrays, layer, tint and glow written into vertices at import. Snow lies on what faces up
-  (`snow` uniform), with drifts from the ground texture and a trodden lane in the middle of the
-  pier.
+  (`snow` uniform), with drifts of three sizes made by a formula, because a texture shows its tiles on
+  a hill of a kilometre, and a trodden lane in the middle of the pier. Hills are brown grass in autumn
+  and green in summer (`green` uniform). Grass has nearly no sheen (0.03): with more, a cold break
+  over the bay turned the hills of June white.
 - People: skin has a painted texture (pores, freckles, a flush, fine normal map) and subsurface
   scattering 0.35 (skin mode); knit, linen, twill and creases are textures of their own, drawn by
   `cloth.gdshader` with a little fuzz at the edge so cloth never looks like rubber;
@@ -274,7 +276,8 @@ Ada, Anselm, Ines, Signe, Holm, Rasmus, Birgit, Casimir, and from spring on Torv
 
 - Lantern Bay (`art/blender/town.py`, `src/world/bay.gd`): hills with snow-ready ground,
   houses on the slopes with lit windows, a pier with railings, lamp posts and festoons of paper
-  lanterns, boats, a lighthouse, the barge 330 m out. Launch places: barge off the pier, beach
+  lanterns, folding chairs for a show and a hundred odd ones for the last (`chairs.py`), boats, a
+  lighthouse whose lamp can go out, the barge 330 m out. Launch places: barge off the pier, beach
   with four fires, ferry, breakwater, castle ruin, bald hill (`art/blender/places.py`); only the one of
   tonight has mortars and people. What the workshop gives the town (`gifts.py`: lamps on the water,
   fleet, bandstand, carousel, lamps up to the castle with light on its walls) is there from the evening it was paid for.
@@ -287,7 +290,7 @@ Ada, Anselm, Ines, Signe, Holm, Rasmus, Birgit, Casimir, and from spring on Torv
   lids and paper labels, sacks, lanterns and tins; the shopkeeper's boy stands left. Browsed by
   focusable buttons over each jar, an amber frame marks the chosen one, a paper card names
   family, colour, stock and price. Also reached from the bench ("Call the store").
-- Season (`src/data/season.gd`): snow amount and ice amount 0 to 1 drive the town material,
+- Season (`src/data/season.gd`): snow, ice and green from 0 to 1 drive the town material,
   water ice and `Snowfall` flakes in a box around the camera.
 
 ## Typography

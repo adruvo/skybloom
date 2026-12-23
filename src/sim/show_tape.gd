@@ -26,6 +26,7 @@ class Shot:
 var place: Shows.Place = Shows.Place.PIER
 var mortars: int = 3
 var shots: Array[Shot] = []
+var beacon: Beacon = Beacon.new(Beacon.Rule.LIT)
 
 
 ## Tonight's show, the way it flew. After a pause only the board remembers it, without the hand.
@@ -49,10 +50,12 @@ static func of_run(
 	var result: ShowTape = ShowTape.new()
 	result.place = from
 	result.mortars = programme.mortars
+	result.beacon = Beacon.new(programme.beacon)
 	for shot: ShowRun.Shot in run.shots:
 		var at: float = shot.fired_at if is_finite(shot.fired_at) else shot.due
 		var bloom: Bloom = recipes[shot.cue.recipe].bloom()
 		result.shots.append(Shot.new(bloom, shot.cue.mortar, shot.cue.volley, at))
+		result.beacon.note(at, at + bloom.burst_at, recipes[shot.cue.recipe].traits().loudness)
 	return result
 
 

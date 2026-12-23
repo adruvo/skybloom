@@ -31,9 +31,28 @@ func test_only_what_is_near_the_moment_is_in_the_sky() -> void:
 	assert_int(world.bay.sky.flights().size()).is_equal(3)
 	sky.show_at(6.0)
 	assert_int(world.bay.sky.flights().size()).is_equal(1)
+	sky.show_at(tape.ends_at() + 60.0)
+	assert_int(world.bay.sky.flights().size()).is_equal(0)
+	sky.show_at(50.0)
+	assert_int(world.bay.sky.flights().size()).is_equal(3)
 	sky.close()
 	assert_int(world.bay.sky.flights().size()).is_equal(0)
 	assert_bool(world.bay.sky.keep_flights).is_false()
+
+
+func test_the_lighthouse_of_a_replay_does_what_it_did_and_is_given_back() -> void:
+	var world: World = auto_free(World.new())
+	add_child(world)
+	var tape: ShowTape = _tape()
+	tape.beacon = Beacon.new(Beacon.Rule.SILENT)
+	tape.beacon.note(6.0, 9.0, 1.0)
+	var sky: ReplaySky = ReplaySky.new(world, tape)
+	for moment: Vector2 in [Vector2(5.0, 1.0), Vector2(8.5, 0.0), Vector2(20.0, 1.0)]:
+		sky.show_at(moment.x)
+		assert_float(world.bay.beacon).is_equal(moment.y)
+	sky.show_at(8.5)
+	sky.close()
+	assert_float(world.bay.beacon).is_equal(1.0)
 
 
 func test_the_sheets_of_a_long_exposure_take_turns() -> void:

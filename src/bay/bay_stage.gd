@@ -8,9 +8,6 @@ const EDGE: float = 24.0
 const THEME_WIDE: float = 520.0
 const VERDICT_SECONDS: float = 9.0
 
-## The page that is open, kept while the bench or the board is in between.
-static var _on_nights: bool = false
-
 var box: ShellBox
 var shelf: NightShelf
 
@@ -37,7 +34,7 @@ func _begin() -> void:
 	cork.offset_left = EDGE
 	cork.offset_top = EDGE
 	cork.offset_bottom = -EDGE
-	_open_page(_on_nights)
+	_open_page(_bay.is_on_nights)
 	_add_slip()
 	if _bay.last_verdict != null and not _bay.recipes.is_empty():
 		_show_new(_bay.recipes[-1])
@@ -66,7 +63,7 @@ func _make_tabs() -> Control:
 func _open_page(nights: bool) -> void:
 	var first: Callable
 	var actions: HFlowContainer
-	_on_nights = nights
+	_bay.is_on_nights = nights
 	_tabs[0].button_pressed = not nights
 	_tabs[1].button_pressed = nights
 	if _page != null:
@@ -146,7 +143,7 @@ func _on_watch(tape: ShowTape) -> void:
 
 func _on_changed() -> void:
 	_bay.touched.emit()
-	_open_page(_on_nights)
+	_open_page(_bay.is_on_nights)
 
 
 func _on_paste() -> void:
@@ -162,13 +159,13 @@ func take_code(text: String) -> void:
 		says = "BAY_FULL"
 		if got != null:
 			says = tr("CODE_GOT_SHELL") % tr(got.name_key())
-			_on_nights = false
+			_bay.is_on_nights = false
 			_send(got)
 	elif code.show != null:
 		says = "BAY_FULL"
 		if _bay.book.add(code.show):
 			says = tr("CODE_GOT_NIGHT") % tr(Recipe.title_key(code.show.title))
-			_on_nights = true
+			_bay.is_on_nights = true
 	else:
 		Audio.play_ui(&"ui_error")
 	Events.toast_requested.emit(says)

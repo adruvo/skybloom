@@ -76,6 +76,30 @@ func test_a_shell_goes_from_the_bench_into_the_box() -> void:
 	assert_int(Fields.list(kept, "shells").size()).is_equal(1)
 
 
+func test_a_new_shell_is_seen_in_the_box_from_wherever_one_left() -> void:
+	var runner: GdUnitSceneRunner = await _open_bay()
+	var bay: OpenBay = _game(runner).campaign
+	(_game(runner).stage as BayStage)._open_page(true)
+	bay.make_shell()
+	bay.put_back()
+	assert_object((_game(runner).stage as BayStage).shelf).is_not_null()
+	bay.make_shell()
+	bay.make_shell()
+	bay.bench.load_design(Shells.recipes(1)[0].design)
+	bay.deliver()
+	bay.deliver()
+	var stage: BayStage = _game(runner).stage
+	assert_int(bay.recipes.size()).is_equal(1)
+	assert_object(stage.box.chosen()).is_same(bay.recipes[0])
+
+
+func test_the_bay_opens_with_the_box_after_the_menu() -> void:
+	var runner: GdUnitSceneRunner = await _open_bay()
+	(_game(runner).stage as BayStage)._open_page(true)
+	runner = await _open_bay()
+	assert_object((_game(runner).stage as BayStage).box).is_not_null()
+
+
 func test_codes_from_a_friend() -> void:
 	var runner: GdUnitSceneRunner = await _open_bay()
 	var bay: OpenBay = _game(runner).campaign

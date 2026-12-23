@@ -30,6 +30,8 @@ var is_foretaste: bool = false
 var is_small: bool = false
 ## What the last shell was to the theme of the week. Null when none was made since the door opened.
 var last_verdict: Verdict
+## The page that is open, kept while the bench or the board is in between.
+var is_on_nights: bool = false
 
 ## Shells that were made in the story, and how the save file holds them.
 var _guests: Array[Recipe] = []
@@ -148,6 +150,7 @@ func deliver() -> Verdict:
 	if last_verdict.mood() == Verdict.Mood.MOVED and not met.has(week):
 		met.append(week)
 	_keep_shell(recipe)
+	is_on_nights = false
 	phase = Phase.BAY
 	moved.emit()
 	return last_verdict

@@ -21,7 +21,7 @@ import shell_parts  # noqa: E402
 from figures.arms import arm  # noqa: E402
 
 RADIUS = 0.135
-TILT = 38.0
+TILT = 46.0
 STAR = 0.0088
 GOLD, ROSE, TEAL = (1.0, 0.36, 0.06), (1.0, 0.012, 0.075), (0.05, 0.75, 0.6)
 
@@ -74,7 +74,7 @@ def build(pattern, tilt=TILT, with_hands=True):
         polygon.use_smooth = True
     for index, (places, colour) in enumerate(PATTERNS[pattern]()):
         mesh = ball.copy()
-        mesh.materials.append(surfaces.glowing(f"burning_{index}", colour, 1.15))
+        mesh.materials.append(surfaces.glowing(f"burning_{index}", colour, 1.5))
         for place in places:
             star = bpy.data.objects.new("Star", mesh)
             star.location, star.parent = (place.x, place.y, 0.03), shell
@@ -92,9 +92,10 @@ def hands():
     body["origin"] = (0, 0, 0)
     cuff = [(0.02, "cloth_cream", 0.06)]
     for side, name in ((-1, "Left"), (1, "Right")):
-        wrist = (side * (RADIUS + 0.035), -0.07, -0.15)
-        shoulder = (side * 0.34, -0.36, -0.44)
-        grip = {"ahead": (-side * 0.05, 0.8, 0.55), "palm": (-side, 0.1, 0.35), "thumb": side, "curl": 0.42, "size": 1.12, "spread": 0.8}
+        # Thumbs in front, fingers up the far side: from every size it has to read as a grip.
+        wrist = (side * (RADIUS - 0.02), -0.06, -0.2)
+        shoulder = (side * 0.34, -0.36, -0.5)
+        grip = {"ahead": (side * 0.35, 0.3, 1.0), "palm": (-side * 0.8, 0.5, 0.3), "thumb": side, "curl": 0.45, "size": 1.12, "spread": 1.4}
         arm("Arm" + name, body, shoulder, wrist, (side * 0.8, -0.2, -0.6), 0.25, (0.075, 0.064, 0.05), "cloth_rust", "skin_fair", grip, bare=True, cuff=cuff, seed=side * 4)
 
 
@@ -112,7 +113,7 @@ def lamp(kind, at, colour, power, size):
 def light():
     """The burst over the bay from above and behind, a workshop lamp from the left, night."""
     lamp("AREA", (0.1, 0.9, 0.75), (1.0, 0.42, 0.45), 40.0, 0.6)
-    lamp("AREA", (-0.9, -0.5, 0.35), (1.0, 0.72, 0.46), 20.0, 0.5)
+    lamp("AREA", (-0.9, -0.5, 0.35), (1.0, 0.76, 0.52), 30.0, 0.5)
     lamp("AREA", (0.9, -0.6, 0.5), (0.25, 0.55, 0.75), 7.0, 0.9)
     world = bpy.data.worlds.new("Night")
     world.use_nodes = True

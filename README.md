@@ -53,7 +53,8 @@ place. Lint needs `pip install "gdtoolkit==4.5.0"`.
 - [docs/architecture.md](docs/architecture.md): layers and how the pieces connect
 - [docs/architecture-decisions.md](docs/architecture-decisions.md): decisions and why
 - [docs/testing.md](docs/testing.md): tests, autoplay, bench, CI
-- [docs/release.md](docs/release.md): Steam builds, demo, AI disclosure
+- [docs/release.md](docs/release.md): what the owner does on Steam, step by step
+- [docs/store-page.md](docs/store-page.md): texts and answers for the Steam page
 - [docs/steam-integration.md](docs/steam-integration.md): the Steam adapter
 
 ## License

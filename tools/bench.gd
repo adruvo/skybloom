@@ -160,6 +160,10 @@ func _report() -> void:
 	print("BENCH %s at %s window %s" % [argument, size, DisplayServer.window_get_size()])
 	print("BENCH stars laid %d, most points of light at once %d" % [_stars, _most_alive])
 	print("BENCH draws %d" % _draws())
+	var video: float = RenderingServer.get_rendering_info(
+		RenderingServer.RENDERING_INFO_VIDEO_MEM_USED
+	)
+	print("BENCH video memory %.0f MB" % (video / 1048576.0))
 	_line("CPU, render setup", _cpu)
 	_line("CPU, script", _script)
 	_line("GPU as it played", _gpu)

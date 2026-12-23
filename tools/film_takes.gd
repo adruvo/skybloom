@@ -7,7 +7,7 @@ const HEART: String = "ADA_SCHOOL"
 const HEART_EVENING: String = "ADA_CLASS"
 const HEART_STARS: int = 42
 ## How much of the picture a single bloom fills in a film, compared with the game.
-const CLOSER: float = 0.74
+const CLOSER: float = 0.55
 ## A shell with several colours and everything the bench has to offer.
 const CRAFT: String = "HOLM_MORTAR"
 const ASKING: PackedStringArray = ["EDVIN_FLARE", "ANSELM_WILLOW", "CASIMIR_HAND"]
@@ -18,6 +18,8 @@ const HEART_REACH: float = 0.8
 const STOCKED: int = 60
 const NAME_FROM_ONE: int = 8
 const LONGEST: float = 200.0
+## Seconds after which the sweep of the bench player has filled half of the bowl.
+const SWEPT: float = 3.4
 ## The shell of the box that flies while we look, and where the replay is watched from.
 const FLOWN: int = 28
 const FROM_THE_WATER: Array = [Vector3(-70.0, 3.0, -150.0), -28.0, 27.0, 70.0]
@@ -70,7 +72,15 @@ func play(take: String) -> void:
 ## The bot of the week tells what it sees; here every one of its pictures is a place to cut.
 func _seen(what: String) -> void:
 	_mark.call(what)
+	if what == "craft_ghosts":
+		_look_into_the_sweep()
 	await _still.call(what)
+
+
+## The bowl half full, while the hand is still at it.
+func _look_into_the_sweep() -> void:
+	await _wait(SWEPT)
+	await _still.call("craft_sweep")
 
 
 func _wait(seconds: float) -> void:
@@ -112,6 +122,10 @@ func _story_until(id: String) -> Campaign:
 
 
 func _enter(story: Campaign) -> Game:
+	# A game that is left writes its own story down, so it has to be gone before the next one.
+	if eyes.tree.current_scene is Game:
+		SceneRouter.go_to_menu()
+		await SceneRouter.scene_changed
 	Save.data = SaveMigrations.defaults()
 	Save.data["story"] = story.to_dict()
 	SceneRouter.go_to_game()
@@ -149,8 +163,7 @@ func _heart() -> void:
 	_mark.call("laid")
 	await _still.call("heart_laid")
 	await _wait(1.2)
-	state.pour_charge(0.55)
-	await _fly(game, BloomBuilder.build(state.design), "heart")
+	await _fly(game, _heart_bloom(), "heart")
 
 
 func _heart_bloom() -> Bloom:
@@ -184,12 +197,18 @@ func _heart_places() -> PackedVector2Array:
 func _fly(game: Game, bloom: Bloom, name: String) -> void:
 	game.stage.visible = false
 	game.world.go("crowd", true)
-	eyes.view().visible = false
+	var view: BenchView = eyes.view()
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	view.visible = false
+	for tool_name: String in Workshop.TOOLS:
+		view.hide_part(tool_name)
 	await _wait(1.0)
 	var burst: float = game.world.launch_wish(game.campaign.wish(), bloom, 0.4)
 	_mark.call(name + "_launch")
 	await _wait(burst - 0.6)
-	eyes.world().rig.camera.fov *= CLOSER
+	var camera: Camera3D = eyes.world().rig.camera
+	camera.fov *= CLOSER
+	camera.look_at(Bay.mortar(1, 3) + bloom.burst_point)
 	await _wait(0.6)
 	_mark.call(name + "_burst")
 	await _wait(1.1)
@@ -290,7 +309,9 @@ func _show(id: String) -> void:
 	story.programme = story.new_programme()
 	ShowComposer.compose(story.programme, story.show_recipes())
 	var game: Game = await _enter(story)
-	await _hands.click_button(game, "PLAN_FIRE")
+	while game.campaign.phase == Campaign.Phase.SHOW_PLAN:
+		await _hands.click_button(game, "PLAN_FIRE")
+		await _wait(1.0)
 	await eyes.expect(Campaign.Phase.SHOW_RUN)
 	_mark.call("show")
 	var stage: ShowStage = game.stage

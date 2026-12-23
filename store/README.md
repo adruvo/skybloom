@@ -1,0 +1,52 @@
+# Store pictures and films
+
+Everything that stands on the Steam page, made by scripts from the running game and from the model
+scripts of the game. What it is for and by which rule: [docs/store-page.md](../docs/store-page.md).
+
+```
+python store/make.py --plates     film the game, render the hands, then draw everything (about 40 minutes)
+python store/make.py              only draw again from the plates that are there (1 minute)
+tools\film.cmd heart ada craft people store board bay show ice     the takes for the films
+python store/trailer.py           trailer, short cut and loops
+```
+
+| Variable | Meaning |
+|---|---|
+| `STORE_WORK` | folder for plates, takes and films, several GB, by default `out/store` |
+| `FILM_OUT` | folder where `film.cmd` puts the takes; `trailer.py` looks into `STORE_WORK\film` |
+| `BLENDER_BIN`, `GODOT_BIN`, `FFMPEG_BIN` | the programs: Blender 5.2, Godot 4.7.2, ffmpeg 7 |
+
+Python needs numpy and Pillow. The films are not in git; the pictures are, in `pictures/` and
+`screenshots/`.
+
+| File | What it does |
+|---|---|
+| `logotype.py` | draws the word with strokes of its own, no typeface |
+| `paint.py` | light, tint, glow, shadow |
+| `scenes/` | the hands with the shell in Blender, with the surfaces of the game |
+| `concepts.py` | the five ideas for the capsule |
+| `capsule.py` | the chosen one in every shape |
+| `make.py` | writes all pictures, the app icon and the word in the menu |
+| `cuts.py`, `trailer.py` | what is shown when, and the cutting |
+
+## Why this capsule
+
+A capsule has one second, mostly at 231x87 between other games. It has to say: you make fireworks by
+hand, and they are beautiful. Five ideas were drawn and laid beside the best sellers at 231x87,
+184x69 and 120x45 (`pictures/concepts.png`; the capsules of other games are not in this repository).
+
+| Idea | What it says in a second | Verdict |
+|---|---|---|
+| A heart in the shell, the same heart in the sky | what I lay is what opens | **chosen** |
+| One circle, half shell, half burst | the same thought, but it has to be read; small it is a pie or a coin | second |
+| A golden burst behind the word | fireworks, nothing about hands; looks like any celebration | no |
+| The plate on the bench, near | craft without fireworks; pale beside the others | no |
+| A golden burst over the harbour | beautiful, and a picture of a hundred other games | no |
+
+The heart is the only shape that is still the same shape twice at 120x45. For the final picture both
+hearts grew and moved to the word, the harbour with its lamps came in behind the word because the left
+half was black, and the hands took hold from below with thumbs in front, so that they are hands and
+not two orange spots.
+
+Known weak points: at 120x45 the stars in the shell melt into a line and the hands are only colour;
+the shell is a plain disc from this angle.

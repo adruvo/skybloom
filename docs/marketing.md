@@ -22,13 +22,13 @@ brief for store texts, images, trailer and demo. Market data: [research.md](rese
 
 ## Calendar
 
-Steam event dates from Steamworks (checked 2026-12-22): the February 2027 Next Fest is cancelled;
+Steam event dates from Steamworks (checked 2026-12-23): the February 2027 Next Fest is cancelled;
 June 2027 Next Fest runs June 14-21 with registration by April 25, 2027; the next is October 2027
 (dates not published yet).
 
 | When | What |
 |---|---|
-| As soon as the owner has paid Steam Direct (100 USD) and set up the account | Coming Soon page live with capsule, 5 screenshots, a 30-second teaser. Every week the page is up collects wishlists. |
+| As soon as the owner has paid Steam Direct (100 USD) and set up the account | Coming Soon page live with everything in `store/` and [store-page.md](store-page.md). Every week the page is up collects wishlists. |
 | From page launch | One short clip a week (Reddit r/CozyGamers, r/IndieGaming, TikTok, YouTube Shorts): a shell packed, the same pattern in the sky. |
 | Spring 2027 | Apply to cozy showcases (Wholesome Direct, Cozy Quest style events) with the trailer. |
 | Summer 2027 | Public demo; streamer and curator outreach with demo keys. |
@@ -40,20 +40,10 @@ The date moves if the kill criteria in [decision.md](decision.md) say so. Scope 
 
 ## Store page
 
-- **Capsule (all sizes):** night bay, one large bloom shaped like the pattern visible in the
-  open half shell in the foreground; the logo in the sky's negative space. Readable at 184x69.
-- **Screenshots (in this order):** 1 shell packing close-up, 2 the same pattern over the water,
-  3 a customer telling a wish, 4 the composed show from the harbour, 5 the workshop growing,
-  6 the town in winter, 7 the programme board, 8 Steam Deck shot. No UI-free fakes: every shot
-  from the real build.
-- **Trailer (60-75 s):** 0-5 s the hook (hand packs a ring, cut, ring opens over the water);
-  5-25 s craft steps; 25-45 s people and wishes; 45-65 s a composed show; end card with
-  "Wishlist now". Music and sound from the game.
-- **Short description:** "Run a small fireworks workshop by the sea. Pack every shell by hand,
-  listen to what people want to feel, and light up the bay with shows you compose yourself."
-- **Tags (first five weigh most):** Crafting, Cozy, Simulation, Relaxing, Management; then
-  Colorful, Story Rich, Singleplayer, Atmospheric, Casual, Building, Sandbox.
-- **Steam Deck:** aim for Verified before Next Fest.
+Texts, tags, requirements, survey and the order of the screenshots are in
+[store-page.md](store-page.md); why the capsule looks as it does is in `store/README.md`. Aim for
+Steam Deck Verified before the festival. No "wishlist now" on capsules, Valve does not allow it, and
+none in the trailer: it ends with the word and the bay.
 
 ## Demo
 

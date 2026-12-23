@@ -27,7 +27,7 @@ func show_wish(wish: Wish, traits: BloomTraits, more: Array[WishTrait.Kind] = []
 
 
 func _add(line: TraitReading, mark: Control, limit: String) -> void:
-	var words: VBoxContainer = Ui.column(-4)
+	var words: VBoxContainer = Ui.column(-2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var first: HBoxContainer = Ui.row(12)
 	var what: Label = Ui.plain(ReadingWords.name(line), &"InkLabel", true)

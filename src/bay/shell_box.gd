@@ -118,6 +118,7 @@ func _change() -> void:
 
 func _copy() -> void:
 	Platform.clipboard.copy(ShareCode.of_shell(chosen()))
+	Platform.note([Feats.POST_OUT])
 	Events.toast_requested.emit("CODE_COPIED")
 
 

@@ -146,6 +146,7 @@ func _show_shows() -> void:
 
 func _copy(show: StoryShow) -> void:
 	Platform.clipboard.copy(ShareCode.of_show(show.night))
+	Platform.note([Feats.POST_OUT])
 	Events.toast_requested.emit("CODE_COPIED")
 
 

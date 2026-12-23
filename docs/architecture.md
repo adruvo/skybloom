@@ -211,6 +211,11 @@ which keeps achievements and stats in a local file. Skybloom is a premium game: 
 unlock. The demo is a separate export with the feature tag `demo`; DLC is asked from the
 platform. Cloud saves are Steam Auto-Cloud, no code. Details: [steam-integration.md](steam-integration.md).
 
+`Feats` (sim) says what is an achievement. `earned()` reads it from the story or the open bay as they
+stand, `Game` hands the list to `Platform.note()` after every step, and what is new goes to the
+backend. An older save therefore gets its due the first time it is opened. What cannot be read from
+a save (a test flight, a code that came or went) is noted where it happens.
+
 `Platform.clipboard` is the only way to the clipboard. A player gets `SystemClipboard`. Whatever a
 script drives (tests, autoplay, labs, films) gets `Clipboard`, which only remembers the text, so a
 run never takes away what somebody had copied. `clipboard_test.gd` reads every script and fails when
@@ -239,6 +244,10 @@ To change the format: bump `CURRENT_VERSION`, add one migration step, a fixture
   Next for the easy-to-read option.
 - Every screen works with keyboard, gamepad and mouse. On the bench a stick moves the hand
   (`Pointer`). Holding can be switched to pressing once. Nothing needs timing.
+- What may grow taller than the screen (the card after a test, what the customer says part by part)
+  lies in a `ReadingScroll`: it takes the room that is left above or below its neighbour and
+  scrolls when that is not enough. `ScreenFit` (tests) looks at every screen at five sizes, on two
+  windows and in every language: nothing leaves the screen, covers something else or is cut.
 - `UiOverlay` locks the screen below a modal and gives the focus back on close.
 - Motion goes through `Juice` and respects reduced motion.
 

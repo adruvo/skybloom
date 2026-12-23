@@ -68,13 +68,46 @@ Ids are not secret. Passwords and `config.vdf` are and never go into git.
 
 **Achievements** (Stats & Achievements). The api names have to match letter by letter:
 
-| Api name | Name EN / SK | Description EN / SK | Pictures |
-|---|---|---|---|
-| `ACH_FIRST_BLOOM` | First Bloom / Prvý kvet | Deliver a shell and see it open. / Odovzdaj guľu a pozri sa, ako sa otvorí. | `store/pictures/achievements/ACH_FIRST_BLOOM.png`, `..._locked.png` |
-| `ACH_FIRST_SHOW` | The Whole Bay / Celá zátoka | Finish your first show. / Dokonči prvé predstavenie. | `store/pictures/achievements/ACH_FIRST_SHOW.png`, `..._locked.png` |
+| Api name | Name EN / SK | Description EN / SK |
+|---|---|---|
+| `ACH_FIRST_BLOOM` | First Bloom / Prvý kvet | Deliver a shell and see it open. / Odovzdaj guľu a pozri sa, ako sa otvorí. |
+| `ACH_FIRST_SHOW` | The Whole Bay / Celá zátoka | Finish your first show. / Dokonči prvé predstavenie. |
+| `ACH_AUTUMN` | Only Passing / Len prechádzam | Bring the boats in at the end of autumn. / Na konci jesene priveď lode domov. |
+| `ACH_WINTER` | The Long Dark / Dlhá tma | Get the town through the longest night. / Preveď mesto najdlhšou nocou. |
+| `ACH_SPRING` | No Application Received / Žiadosť nedošla | Play the show from the hill. / Odohraj predstavenie z kopca. |
+| `ACH_SUMMER` | What For / Načo | Play Midsummer. / Odohraj slnovrat. |
+| `ACH_MOVED` | Something in My Eye / Niečo mi padlo do oka | Make somebody a shell that leaves nothing to wish for. / Urob niekomu guľu, ktorej nič nechýba. |
+| `ACH_PRACTICE` | One of Them Is Practice / Jedna je cvičná | Send a shell up over the bay before you hand it over. / Vyskúšaj guľu nad zálivom skôr, než ju odovzdáš. |
+| `ACH_HEART` | Even on Both Sides / Z oboch strán rovnaké | Make a heart that Mr. Holm would not have to straighten. / Urob srdce, ktoré by pán Holm nemusel vyrovnávať. |
+| `ACH_SPIRAL` | Round the Lighthouse / Okolo majáka | Make a spiral. / Urob špirálu. |
+| `ACH_LETTER` | Signed / Podpísané | Write a letter in the sky. / Napíš na oblohu písmeno. |
+| `ACH_NO_MOULD` | There Is No Mould for That / Forma na to nie je | Draw a figure by hand, star by star: a clock, a question mark or a K. / Nakresli rukou, hviezdu po hviezde, ciferník, otáznik alebo K. |
+| `ACH_FROM_BEHIND` | Ines Can Read It Too / Aj Ines to prečíta | Write a letter that reads right from the ferry. / Napíš písmeno, ktoré sa dá správne prečítať z trajektu. |
+| `ACH_DOLL` | And Again / A ešte raz | Make a shell that opens three times. / Urob guľu, ktorá sa otvorí trikrát. |
+| `ACH_THOUSAND` | By the Thousand / Na tisíce | Put nine hundred stars into one shell. Casimir rounds up. / Daj do jednej gule deväťsto hviezd. Casimir zaokrúhľuje. |
+| `ACH_TWELVE_INCH` | Mind Your Back / Pozor na chrbát | Make a shell in the twelve inch casing. / Urob guľu v dvanásťpalcovom obale. |
+| `ACH_WHISPER` | You Can Hear the Water / Počuť vodu | Make a full shell that hardly makes a sound. / Urob poriadnu guľu, ktorú takmer nepočuť. |
+| `ACH_THUNDER` | With Your Feet / Nohami | Make a shell that Oda can hear in the rock. / Urob guľu, ktorú Oda ucíti v skale. |
+| `ACH_TURNS` | First One, Then the Other / Najprv jedno, potom druhé | Make a shell that ends in another colour than it began. / Urob guľu, ktorá skončí inou farbou, než začala. |
+| `ACH_WATER` | All the Way Down / Až dolu | Make a shell whose last lights reach the water. / Urob guľu, ktorej posledné svetlá siahnu po vodu. |
+| `ACH_SIXTY` | Not One More / Ani o jedno viac | Make a shell with exactly sixty lights. / Urob guľu s presne šesťdesiatimi svetlami. |
+| `ACH_WHEEL` | The Wheel Has Teeth / Koliesko má zuby | Make a shell with at least five clear arms. / Urob guľu aspoň s piatimi zreteľnými ramenami. |
+| `ACH_BY_HAND` | Your Own Match / Vlastná zápalka | Fire a show by your own hand. / Odpáľ predstavenie vlastnou rukou. |
+| `ACH_ANSWER` | The Harbour Answers / Prístav odpovedá | Fire a finale by hand so well that somebody answers. / Odpáľ finále rukou tak dobre, že niekto odpovie. |
+| `ACH_THREE_HORNS` | Three Horns / Tri húkačky | Fire a whole finale by hand with nothing late in it. / Odpáľ rukou celé finále a s ničím nemeškaj. |
+| `ACH_FULL_HOUSE` | Not a Cough / Nikto ani nezakašlal | Play a show that the town gives 90 points. / Odohraj predstavenie, za ktoré dá mesto 90 bodov. |
+| `ACH_SIX_PLACES` | Six Places to Stand / Šesť miest na státie | Play a show from every place round the bay. / Odohraj predstavenie z každého miesta okolo zátoky. |
+| `ACH_OPEN_BAY` | Nobody Is Waiting / Nikto nečaká | Open the bay after the story. / Otvor po príbehu voľnú zátoku. |
+| `ACH_THEME` | Something for the Week / Niečo na tento týždeň | Meet a theme of the week in the open bay. / Splň vo voľnej zátoke tému týždňa. |
+| `ACH_OWN_NIGHT` | A Night of Your Own / Vlastná noc | Keep a show that you made in the open bay. / Odlož si predstavenie, ktoré vzniklo vo voľnej zátoke. |
+| `ACH_POST_OUT` | By Post / Poštou | Copy the code of a shell or a show for somebody. / Skopíruj pre niekoho kód gule alebo predstavenia. |
+| `ACH_POST_IN` | From Somebody Else / Od niekoho iného | Take in a shell or a show that came as a code. / Prijmi guľu alebo predstavenie, ktoré prišlo ako kód. |
 
-Two are few for a game of this length. More would need code first. Do not create
-`stat_shells_launched`: the constant exists, but the game never writes it.
+The same table for every language of the game is `store/achievements.csv`, from which they can be
+copied into Steamworks. The pictures are `store/pictures/achievements/<api name>.png` and
+`<api name>_locked.png`. `src/sim/feats.gd` says when each of them is given. None is hidden, none
+needs a leaderboard, and whatever is not done in the story can be done later: a new story keeps the
+open bay, and the open bay has every star, tool and place. There are no statistics to create.
 
 **Cloud** (Application > Steam Cloud), files without code:
 

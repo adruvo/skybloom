@@ -4,10 +4,6 @@ extends GdUnitTestSuite
 ## and no text is cut. The sizes change while the screen is open, as they do in the settings.
 
 const GAME: String = "res://src/game/game.tscn"
-const SCALES: Array[float] = [1.0, 1.1, 1.25, 1.3, 1.5]
-const WINDOWS: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(1280, 800)]
-## Edges may touch.
-const SLACK: float = 2.0
 
 var _dir: String
 var _window: Vector2i
@@ -67,7 +63,7 @@ func _fire_all(run: ShowRun, programme: ShowProgramme) -> void:
 
 
 func test_the_board() -> void:
-	for locale: String in ["en", "sk"]:
+	for locale: String in GameConfig.SUPPORTED_LOCALES:
 		TranslationServer.set_locale(locale)
 		var room: Game = await _open(_story("MIDSUMMER", Campaign.Phase.SHOW_PLAN))
 		var stage: PlanStage = room.stage
@@ -80,7 +76,7 @@ func test_the_board() -> void:
 
 
 func test_the_night_and_its_result() -> void:
-	for locale: String in ["en", "sk"]:
+	for locale: String in GameConfig.SUPPORTED_LOCALES:
 		TranslationServer.set_locale(locale)
 		var story: Campaign = _story("MIDSUMMER", Campaign.Phase.SHOW_PLAN)
 		var room: Game = await _open(story)
@@ -100,7 +96,7 @@ func test_the_night_and_its_result() -> void:
 
 
 func test_the_credits() -> void:
-	for locale: String in ["en", "sk"]:
+	for locale: String in GameConfig.SUPPORTED_LOCALES:
 		TranslationServer.set_locale(locale)
 		var story: Campaign = _story("MIDSUMMER", Campaign.Phase.CREDITS)
 		var room: Game = await _open(story)
@@ -112,7 +108,7 @@ func test_the_credits() -> void:
 
 
 func test_the_kept_shows() -> void:
-	for locale: String in ["en", "sk"]:
+	for locale: String in GameConfig.SUPPORTED_LOCALES:
 		TranslationServer.set_locale(locale)
 		var story: Campaign = PlayedShows.story()
 		Save.data["bay"] = OpenBay.opened_by(story, {})
@@ -140,70 +136,17 @@ func _longest_name(recipes: Array[Recipe]) -> int:
 
 
 func _assert_fits(screen: Node, where: String) -> void:
-	for window: Vector2i in WINDOWS:
+	for window: Vector2i in ScreenFit.WINDOWS:
 		get_window().size = window
-		for scale: float in SCALES:
+		for scale: float in ScreenFit.SCALES:
 			Settings.set_ui_scale(scale)
 			await _runner.simulate_frames(4)
 			var place: String = "%s, %s at %d %%" % [where, window, roundi(scale * 100.0)]
 			(
-				assert_array(_faults(screen))
-				. override_failure_message("%s:\n%s" % [place, "\n".join(_faults(screen))])
+				assert_array(ScreenFit.faults(screen))
+				. override_failure_message("%s:\n%s" % [place, "\n".join(ScreenFit.faults(screen))])
 				. is_empty()
 			)
 	Settings.set_ui_scale(1.0)
-	get_window().size = WINDOWS[0]
+	get_window().size = ScreenFit.WINDOWS[0]
 	await _runner.simulate_frames(2)
-
-
-## Everything wrong with what is on the screen now.
-func _faults(screen: Node) -> PackedStringArray:
-	var result: PackedStringArray = PackedStringArray()
-	var parts: Array[Control] = []
-	for node: Node in screen.find_children("*", "Control", true, false):
-		var part: Control = node
-		if _is_seen(part) and _area(part).has_area():
-			parts.append(part)
-	for part: Control in parts:
-		if not part.get_viewport_rect().grow(SLACK).encloses(_area(part)):
-			result.append("%s leaves the screen: %s" % [_name(part), _area(part)])
-		var least: Vector2 = part.get_combined_minimum_size()
-		if part.size.x + SLACK < least.x or part.size.y + SLACK < least.y:
-			result.append("%s is cut: %s of %s" % [_name(part), part.size, least])
-	for one: int in parts.size():
-		for other: int in range(one + 1, parts.size()):
-			var both: Rect2 = _area(parts[one]).intersection(_area(parts[other]))
-			if both.size.x > SLACK and both.size.y > SLACK:
-				if not parts[one].is_ancestor_of(parts[other]):
-					result.append(
-						"%s covers %s: %s" % [_name(parts[other]), _name(parts[one]), both]
-					)
-	return result
-
-
-## What is read, pressed or looked at. Papers and rows only hold these.
-func _is_seen(part: Control) -> bool:
-	if not part.is_visible_in_tree():
-		return false
-	if part is Label:
-		return not (part as Label).text.is_empty()
-	return part is Button or part is PlanBoard or part is PlanCards or part is GlyphIcon
-
-
-## Its place on the screen, without what a scroll hides.
-func _area(part: Control) -> Rect2:
-	var result: Rect2 = part.get_global_rect()
-	var above: Node = part.get_parent()
-	while above is Control:
-		if above is ScrollContainer:
-			result = result.intersection((above as Control).get_global_rect())
-		above = above.get_parent()
-	return result
-
-
-func _name(part: Control) -> String:
-	if part is Label:
-		return '"%s"' % (part as Label).text.left(40)
-	if part is Button:
-		return "[%s]" % (part as Button).text
-	return str(part)

@@ -8,6 +8,11 @@ const SPEED: float = 900.0
 
 ## Height that is kept whatever lies on the sheet; 0 follows the text.
 var fixed_height: float = 0.0
+## Something at the bottom of the screen that the sheet must not reach.
+var stays_above: Control:
+	set(value):
+		stays_above = value
+		value.minimum_size_changed.connect(_fit)
 
 var _content: Control
 var _sheet: Control
@@ -64,5 +69,7 @@ func _fit() -> void:
 	if wanted <= 0.0:
 		wanted = _content.get_combined_minimum_size().y
 	var around: float = _sheet.get_combined_minimum_size().y - custom_minimum_size.y
+	if stays_above != null:
+		around += stays_above.get_combined_minimum_size().y + _margin
 	var room: float = maxf(get_viewport_rect().size.y - _margin * 2.0 - around, 0.0)
 	custom_minimum_size.y = minf(wanted, room)

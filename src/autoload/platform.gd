@@ -17,6 +17,13 @@ func _ready() -> void:
 	print("Platform: %s, demo: %s" % [backend.backend_name(), entitlements.is_demo()])
 
 
+## Remembers what somebody has done, once each. See Feats.
+func note(feats: PackedStringArray) -> void:
+	for feat: String in feats:
+		if not backend.is_achievement_unlocked(feat):
+			backend.unlock_achievement(feat)
+
+
 func _process(_delta: float) -> void:
 	backend.tick()
 

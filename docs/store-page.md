@@ -184,7 +184,7 @@ exact names have to be checked in the wizard, which needs the login.
 
 ## Features to tick
 
-- Single-player. Full controller support. Steam Achievements (2). Steam Cloud. Family Sharing is on
+- Single-player. Full controller support. Steam Achievements (32). Steam Cloud. Family Sharing is on
   by default.
 - Not: Steam Leaderboards, Workshop, Trading Cards, Remote Play Together, captions, commentary. The
   build has none of them.

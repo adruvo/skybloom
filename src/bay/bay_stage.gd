@@ -183,6 +183,7 @@ func take_code(text: String) -> void:
 		Audio.play_ui(&"ui_error")
 	Events.toast_requested.emit(says)
 	if code.problem == ShareCode.Problem.NONE:
+		Platform.note([Feats.POST_IN])
 		_on_changed()
 
 

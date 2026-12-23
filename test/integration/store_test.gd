@@ -45,9 +45,32 @@ func test_what_is_given_back_is_what_leaves_the_crate() -> void:
 	assert_int(_world.store.in_crate()).is_equal(1)
 
 
+func test_a_press_that_was_meant_for_the_door_buys_nothing() -> void:
+	var view: StoreView = _open()
+	view._open_for = 0.0
+	var rug: StoreGood = view.good_of(Goods.Id.RUG, Till.Shelf.GOODS)
+	rug.grab_focus()
+	rug.pressed.emit()
+	assert_int(_story.money).is_equal(PLENTY)
+	view._open_for = StoreView.AT_THE_DOOR
+	rug.pressed.emit()
+	assert_int(_story.money).is_less(PLENTY)
+
+
+func test_one_press_leads_to_every_kind_of_shelf() -> void:
+	var view: StoreView = _open()
+	for shelf: Till.Shelf in StoreView.JUMPS:
+		view._jump(shelf)
+		assert_int(view._chosen.shelf()).is_equal(shelf)
+	view._jump(Till.Shelf.STARS)
+	view._jump(view._next_shelf())
+	assert_int(view._chosen.shelf()).is_not_equal(Till.Shelf.STARS)
+
+
 func _open() -> StoreView:
 	var view: StoreView = auto_free(StoreView.new(_world, _story, "SHOP_LEAVE"))
 	add_child(view)
+	view._open_for = StoreView.AT_THE_DOOR
 	return view
 
 

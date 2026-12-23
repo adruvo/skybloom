@@ -22,6 +22,8 @@ var night: OpenNight = OpenNight.new()
 var book: NightBook = NightBook.new()
 ## Weeks whose theme was met, by number of the week.
 var met: Array[int] = []
+## Places a show has gone up from.
+var places: Array[int] = []
 var week: int = 0:
 	set(value):
 		week = value
@@ -257,6 +259,8 @@ func finish_show(run: ShowRun) -> void:
 		return
 	show_score = Excitement.of(programme, show_recipes()).score
 	tape = ShowTape.of_run(run, programme, show_recipes(), show_place())
+	if not places.has(show_place()):
+		places.append(show_place())
 	_from_board()
 	phase = Phase.SHOW_RESULT
 	moved.emit()
@@ -355,6 +359,7 @@ func to_dict() -> Dictionary:
 		"night": "" if night.cues.is_empty() else ShareCode.of_show(night),
 		"nights": book.to_codes(),
 		"met": met,
+		"places": places,
 		"story": _story,
 		"foretaste": is_foretaste,
 	}
@@ -377,6 +382,8 @@ static func open(data: Dictionary, in_demo: bool) -> OpenBay:
 		result.night = last
 	for number: Variant in Fields.list(data, "met"):
 		result.met.append(Fields.to_int(number))
+	for number: Variant in Fields.list(data, "places"):
+		result.places.append(Fields.to_int(number))
 	if Fields.whole(data, "phase") == Phase.BENCH:
 		result.phase = Phase.BENCH
 		result.bench.read(Fields.table(data, "bench"))

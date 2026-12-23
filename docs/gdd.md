@@ -277,6 +277,11 @@ that stays, one after the other, up to the last week.
 The store is a wall of shelves. You walk along it, look at a jar, take it, and it lands in the crate
 that Rasmus carries along. Reason: a list with buttons sold the same goods and told nothing.
 
+The telephone on the bench rings when a wish needs a colour or a noise nobody has a bag of, and the
+store opens at that jar (`Errand`). Whoever comes through the door with the thumb still on the
+button buys nothing for the first second. Reason: in the review a player had a wish that could not
+be met with what lay on the bench and was not told, and another one had bought a bag by accident.
+
 ### Length and money
 
 From the log of `tools\autoplay.cmd 1280x800 story`, one run without a stop: a bot that gives the best answers, buys all
@@ -332,6 +337,14 @@ names and patterns on all stars on the bench and in the interface for colour-bli
 full rebinding, hold or toggle, no timed input required anywhere, full controller play on the bench,
 an easy to read typeface (Atkinson Hyperlegible, made for low vision; we do not claim that it helps
 with dyslexia).
+
+## Achievements
+
+Thirty-two, listed with their words in `store/achievements.csv` and judged by `Feats`. They follow
+what the game is about: the seasons, a figure drawn by hand, a shell for the ferry, a night of one's
+own, a code sent by post. No counters, no leaderboards, nothing for hours of the same, and nothing
+that a wrong answer closes for good: every one about a shell or a show can also be had in the open
+bay, which stays when a new story begins.
 
 ## Performance budget
 

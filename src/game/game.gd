@@ -44,6 +44,7 @@ func _ready() -> void:
 	campaign.bench.changed.connect(_on_touched)
 	Audio.play_ambience(&"bay")
 	_show_stage()
+	Platform.note(Feats.earned(campaign))
 
 
 func _open_story() -> Campaign:
@@ -128,6 +129,7 @@ func _on_moved() -> void:
 		Save.data["bay"] = OpenBay.opened_by(campaign, before, Platform.entitlements.is_demo())
 	store()
 	_show_stage()
+	Platform.note(Feats.earned(campaign))
 
 
 func _on_touched() -> void:

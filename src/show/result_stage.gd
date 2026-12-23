@@ -54,7 +54,6 @@ func _begin() -> void:
 	Ui.place(self, paper, Ui.MIDDLE, Ui.MIDDLE, 0)
 	Juice.fade_in(paper, 0.4)
 	UiOverlay.focus(go_on)
-	Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_SHOW)
 
 
 ## First what the hand did and what it got for it, then what the town felt and why.

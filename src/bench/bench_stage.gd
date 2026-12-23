@@ -53,6 +53,7 @@ func test_flight() -> void:
 	if campaign.bench.design.is_empty() or _flying > 0.0:
 		return
 	var bloom: Bloom = BloomBuilder.build(campaign.bench.design)
+	Platform.note([Feats.PRACTICE])
 	Audio.play_sfx(&"match")
 	world.go("crowd")
 	var other: Bloom = _before if campaign.has(Goods.Id.TWIN_RACK) else null

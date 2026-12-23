@@ -9,6 +9,8 @@ const LOOK_SECONDS: float = 1.0
 const LONGEST_LOOK: float = 5.5
 ## How long we look at the face before it turns round to us.
 const AWE_SECONDS: float = 2.8
+const WIDE: float = 520.0
+const MARGIN: int = 44
 
 var _beat: Beat = Beat.FLIGHT
 var _wait: float = 0.0
@@ -16,6 +18,7 @@ var _wish: Wish
 var _verdict: Verdict
 var _speech: SpeechBox
 var _card: VBoxContainer
+var _scroll: ReadingScroll
 var _said: int = -1
 var _skip: HintBar
 
@@ -67,15 +70,19 @@ func _speak() -> void:
 	world.turn_customer(campaign.recipes.size())
 	world.customers_feel(_verdict.mood())
 	_card = Ui.column(16)
-	_card.custom_minimum_size = Vector2(520.0, 0.0)
 	_card.add_child(Ui.label(_wish.text_key("SHELL"), &"InkHeaderLabel", true))
-	var paper: PanelContainer = Ui.panel(&"SlipPanel", _card)
-	Ui.place(self, paper, Ui.END, Ui.START, 44)
+	var paper: PanelContainer = PanelContainer.new()
+	paper.theme_type_variation = &"SlipPanel"
+	paper.custom_minimum_size = Vector2(WIDE, 0.0)
+	_scroll = ReadingScroll.new(_card, paper, float(MARGIN))
+	paper.add_child(_scroll)
+	Ui.place(self, paper, Ui.END, Ui.START, MARGIN)
 	_speech = SpeechBox.new()
 	_speech.line_started.connect(_on_line_started)
 	_speech.line_ended.connect(world.hush)
 	_speech.finished.connect(_on_words_over)
-	Ui.place(self, _speech, Ui.MIDDLE, Ui.END, 44)
+	Ui.place(self, _speech, Ui.MIDDLE, Ui.END, MARGIN)
+	_scroll.stays_above = _speech
 	var mood: String = Verdict.Mood.keys()[_verdict.mood()]
 	var lines: PackedStringArray = [_wish.text_key(mood)]
 	for index: int in _wish.traits.size():
@@ -110,6 +117,13 @@ func _add_mark(index: int) -> void:
 	_card.add_child(row)
 	Juice.fade_in(row, 0.3)
 	Audio.play_ui(&"ui_confirm" if grade == WishTrait.Grade.HIT else &"ui_back")
+	_show_last.call_deferred()
+
+
+## What was written last is what the voice speaks of.
+func _show_last() -> void:
+	await get_tree().process_frame
+	_scroll.scroll_vertical = int(_card.size.y)
 
 
 func _add_pay() -> void:
@@ -128,7 +142,7 @@ func _add_pay() -> void:
 		_card.add_child(Ui.label("KEEPSAKE_" + left, &"InkNameLabel", true))
 		_card.add_child(Ui.label("KEEPSAKE_%s_TEXT" % left, &"InkDimLabel", true))
 	Audio.play_sfx(&"coins")
-	Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_BLOOM)
+	_show_last.call_deferred()
 
 
 func _on_words_over() -> void:

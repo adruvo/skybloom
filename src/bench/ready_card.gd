@@ -13,7 +13,7 @@ const GAUGED: Array[WishTrait.Kind] = [
 	WishTrait.Kind.LOUDNESS,
 ]
 const WIDE: float = 470.0
-const MARGIN: float = 40.0
+const MARGIN: float = 26.0
 ## What is worth another try after a test. The trail below opens the other steps.
 const CHANGES: Array[int] = [BenchState.Step.STARS, BenchState.Step.CHARGE, BenchState.Step.FUSE]
 
@@ -24,10 +24,13 @@ var _seen: VBoxContainer = Ui.column(10)
 var _shown: BloomTraits
 var _has_flown: bool = false
 var _change: HBoxContainer = Ui.row(8)
+var _trail: Control
 
 
-func _init(campaign: Campaign) -> void:
+## trail is the way of the shell at the bottom of the screen, which stays free.
+func _init(campaign: Campaign, trail: Control) -> void:
 	_campaign = campaign
+	_trail = trail
 	theme_type_variation = &"PaperPanel"
 
 
@@ -37,7 +40,9 @@ func _ready() -> void:
 	add_child(column)
 	column.add_child(Ui.label("READY_TITLE", &"InkHeaderLabel", true))
 	# However much there is to read, the buttons below stay on the screen.
-	column.add_child(ReadingScroll.new(_seen, self, MARGIN))
+	var scroll: ReadingScroll = ReadingScroll.new(_seen, self, MARGIN)
+	scroll.stays_above = _trail
+	column.add_child(scroll)
 	_test = Ui.button("READY_TEST", test_requested.emit, &"PaperButton")
 	column.add_child(_test)
 	var ready: String = "BAY_READY" if _campaign.is_open_bay() else "READY_DELIVER"

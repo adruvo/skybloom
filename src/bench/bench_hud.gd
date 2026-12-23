@@ -35,10 +35,11 @@ func _ready() -> void:
 	_cursor = BenchCursor.new(_view)
 	add_child(_cursor)
 	Ui.place(self, WishSlip.new(_campaign.wish(), _view), Ui.START, Ui.START, 26)
-	_ready_card = ReadyCard.new(_campaign)
+	_trail = StepTrail.new(_campaign.bench)
+	_ready_card = ReadyCard.new(_campaign, _trail)
 	_ready_card.test_requested.connect(test_requested.emit)
 	_ready_card.deliver_requested.connect(deliver_requested.emit)
-	Ui.place(self, _ready_card, Ui.END, Ui.MIDDLE, 60)
+	Ui.place(self, _ready_card, Ui.END, Ui.START, 26)
 	_add_bottom()
 	_campaign.bench.changed.connect(refresh)
 	refresh()
@@ -108,7 +109,6 @@ func _add_bottom() -> void:
 	_next = _quiet_button("BENCH_NEXT", _on_next, &"PrimaryButton")
 	_hint = BenchHint.new(_campaign, _view)
 	_hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_trail = StepTrail.new(_campaign.bench)
 	_trail.size_flags_vertical = Control.SIZE_SHRINK_END
 	var row: HBoxContainer = Ui.row(12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE

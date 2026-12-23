@@ -19,7 +19,7 @@ func test_the_demo_never_owns_dlc() -> void:
 func test_ids_are_well_formed() -> void:
 	assert_str(GameConfig.GAME_ID).is_equal(GameConfig.GAME_ID.to_snake_case())
 	assert_int(GameConfig.STEAM_APP_ID).is_greater(0)
-	assert_str(GameConfig.ACHIEVEMENT_FIRST_BLOOM).starts_with("ACH_")
-	assert_str(GameConfig.ACHIEVEMENT_FIRST_SHOW).starts_with("ACH_")
+	assert_str(Feats.FIRST_BLOOM).starts_with("ACH_")
+	assert_str(Feats.FIRST_SHOW).starts_with("ACH_")
 	for locale: String in GameConfig.SUPPORTED_LOCALES:
 		assert_array(Array(TranslationServer.get_loaded_locales())).contains([locale])

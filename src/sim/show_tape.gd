@@ -26,6 +26,8 @@ class Shot:
 var place: Shows.Place = Shows.Place.PIER
 var mortars: int = 3
 var shots: Array[Shot] = []
+## Whether somebody held the match.
+var by_hand: bool = false
 ## What the harbour sent up after it. Its shells are the last ones in shots.
 var answer: FinaleAnswer.Kind = FinaleAnswer.Kind.NONE
 
@@ -54,6 +56,7 @@ static func of_run(
 	var result: ShowTape = ShowTape.new()
 	result.place = from
 	result.mortars = programme.mortars
+	result.by_hand = run.by_hand
 	for shot: ShowRun.Shot in run.shots:
 		var at: float = shot.fired_at if is_finite(shot.fired_at) else shot.due
 		var bloom: Bloom = recipes[shot.cue.recipe].bloom()

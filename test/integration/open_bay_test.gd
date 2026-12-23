@@ -115,6 +115,71 @@ func test_codes_from_a_friend() -> void:
 	assert_object(stage.shelf).is_not_null()
 
 
+func test_shows_of_the_story_hang_beside_the_own_ones() -> void:
+	var runner: GdUnitSceneRunner = await _open_bay(_played())
+	var bay: OpenBay = _game(runner).campaign
+	var stage: BayStage = _game(runner).stage
+	stage._open_page(true)
+	await runner.simulate_frames(2)
+	var show: StoryShow = bay.story_shows()[0]
+	assert_bool(_action(stage, "BAY_THROW").disabled).is_true()
+	assert_bool(_action(stage, "BAY_RENAME").disabled).is_true()
+	_action(stage, "BAY_COPY").pressed.emit()
+	assert_str(Platform.clipboard.paste()).is_equal(ShareCode.of_show(show.night))
+	_action(stage, "BAY_PASTE").pressed.emit()
+	await runner.simulate_frames(2)
+	assert_int(bay.book.nights.size()).is_equal(1)
+	assert_str(bay.book.nights[0].story).is_equal("FIRST_LIGHT")
+	assert_bool(_action(stage, "BAY_THROW").disabled).is_false()
+	assert_int(bay.story_shows().size()).is_equal(1)
+
+
+func test_a_show_of_the_story_flies_under_its_own_weather() -> void:
+	var runner: GdUnitSceneRunner = await _open_bay(_played())
+	var room: Game = _game(runner)
+	(room.stage as BayStage)._open_page(true)
+	await runner.simulate_frames(2)
+	_action(room.stage as BayStage, "BAY_WATCH").pressed.emit()
+	await runner.simulate_frames(3)
+	var replay: Replay = room.find_child("Replay", true, false)
+	assert_int(room.world.bay.place).is_equal(Shows.place("FIRST_LIGHT"))
+	replay.close()
+	await runner.simulate_frames(2)
+	assert_object(room.stage).is_instanceof(BayStage)
+
+
+func test_a_story_from_before_brings_its_last_show_into_the_bay() -> void:
+	var story: Campaign = _played()
+	story.phase = Campaign.Phase.SHOW_RESULT
+	var old: Dictionary = story.to_dict()
+	old.erase("kept_shows")
+	var ended: Campaign = Campaign.from_dict(old)
+	ended.phase = Campaign.Phase.CREDITS
+	old = ended.to_dict()
+	old.erase("kept_shows")
+	Save.data["story"] = old
+	Save.data["bay"] = OpenBay.opened_by(ended, {})
+	Fields.table(Fields.table(Save.data, "bay"), "story").erase("kept_shows")
+	scene_runner(MENU).invoke("_open_bay_for_good")
+	var bay: OpenBay = OpenBay.open(Fields.table(Save.data, "bay"), false)
+	assert_int(bay.story_shows().size()).is_equal(1)
+
+
+func test_the_notebook_has_the_shows_of_the_story() -> void:
+	var book: Notebook = Notebook.new(_played())
+	auto_free(book)
+	add_child(book)
+	book._show_tab(Notebook.Tab.SHOWS)
+	var texts: PackedStringArray = PackedStringArray()
+	for label: Label in book.find_children("*", "Label", true, false):
+		texts.append(label.text)
+	assert_array(Array(texts)).contains(["SHOW_FIRST_LIGHT_TITLE"])
+	for button: Button in book.find_children("*", "Button", true, false):
+		if button.text == "BAY_COPY":
+			button.pressed.emit()
+	assert_int(ShareCode.read(Platform.clipboard.paste()).problem).is_equal(ShareCode.Problem.NONE)
+
+
 func test_the_replay_turns_time_both_ways() -> void:
 	var runner: GdUnitSceneRunner = await _open_bay()
 	var room: Game = _game(runner)
@@ -164,11 +229,30 @@ func test_photographs_never_overwrite_each_other() -> void:
 	assert_str(PhotoAlbum.keep(null)).is_empty()
 
 
-func _open_bay() -> GdUnitSceneRunner:
-	Save.data["bay"] = OpenBay.opened_by(_story(), {})
+func _open_bay(story: Campaign = _story()) -> GdUnitSceneRunner:
+	Save.data["bay"] = OpenBay.opened_by(story, {})
 	var runner: GdUnitSceneRunner = scene_runner(GAME)
 	await runner.simulate_frames(3)
 	return runner
+
+
+## Its first show was played by hand.
+func _played() -> Campaign:
+	var story: Campaign = _story()
+	story.evening = Calendar.evening_of("FIRST_LIGHT")
+	story.phase = Campaign.Phase.SHOW_PLAN
+	story.programme = story.new_programme()
+	for index: int in 5:
+		story.programme.add(index % 3, 4.0 + float(index) * 3.0, index % 3, 1)
+	PlayedShows.play(story, true)
+	return story
+
+
+func _action(stage: BayStage, text: String) -> Button:
+	for button: Node in stage.shelf.actions.get_children():
+		if (button as Button).text == text:
+			return button
+	return null
 
 
 func _story() -> Campaign:

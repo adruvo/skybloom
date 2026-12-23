@@ -140,18 +140,26 @@ board, show and result work in it without knowing more than `is_open_bay()`. Its
 its place, length, season and the shells it needs, so it can be sent away whole; `NightBook` keeps
 them.
 
+A `StoryShow` is a show of the story as it was played: an `OpenNight` that belongs to that evening
+(`OpenNight.story` gives it the board of `Shows`, so 48 or 100 seconds are no trouble), the score, and
+how late every entry left the hand. `ShowRun.lateness` writes that down and `ShowRun.recall` makes the
+same run of it again. The save names shells by their place in the story and never copies them: a show
+takes about 2 to 4 kB. `OpenBay.opened_by` takes them along; `OpenNight.as_own` turns one into a show of
+the player's own on the shortest board that holds all of it.
+
 A `ShowTape` is what flew in a show: bloom, mortar, second. `ReplaySky` keeps only the shells near
 the moment on the graphics card, launching and removing them when time is turned either way.
 `LongExposure` adds pictures of the screen up on the card, brightest light wins.
 
 ### Share codes
 
-`SKY1S-` or `SKY1P-` and base64url of: FNV-1a check sum, unpacked size, deflated body.
+`SKY1S-` (shell) or `SKY2P-` (show) and base64url of: FNV-1a check sum, unpacked size, deflated body.
 `ShareWriter` stores places on the grain of 0.0001 as whole numbers and heights as the difference to
 the bowl they lie on, worked out in whole numbers so that every computer agrees. `ShareReader`
 trusts nothing: the size is bounded before anything is unpacked, no count is believed before there
 are bytes for it, every number has a range, cues are laid with the rules of the board, and one
-broken value refuses the whole code. `share_code_test.gd` feeds it 4000 damaged bodies with a
+broken value refuses the whole code. Shows are written in version 2, which knows the nights of the
+story and rails that load faster; version 1 is still read. `share_code_test.gd` feeds it 4000 damaged bodies with a
 correct check sum. A new format gets a new number after `SKY`; old ones stay readable.
 
 ## Autoloads

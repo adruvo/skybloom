@@ -135,7 +135,9 @@ func _turn_to_night() -> void:
 	world.bay.set_season(Season.snow(_bay), Season.ice(_bay))
 
 
-func _on_watch(tape: ShowTape) -> void:
+## Under the weather that it had.
+func _on_watch(tape: ShowTape, evening: int) -> void:
+	world.bay.set_season(Season.snow_on(evening), Season.ice_on(evening))
 	var replay: Replay = Replay.new(world, tape)
 	replay.closed.connect(_turn_to_night)
 	overlay_wanted.emit(replay)
@@ -164,7 +166,7 @@ func take_code(text: String) -> void:
 	elif code.show != null:
 		says = "BAY_FULL"
 		if _bay.book.add(code.show):
-			says = tr("CODE_GOT_NIGHT") % tr(Recipe.title_key(code.show.title))
+			says = tr("CODE_GOT_NIGHT") % tr(code.show.name_key())
 			_bay.is_on_nights = true
 	else:
 		Audio.play_ui(&"ui_error")

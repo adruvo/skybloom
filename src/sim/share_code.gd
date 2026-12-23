@@ -12,7 +12,9 @@ extends RefCounted
 enum Problem { NONE, NOT_A_CODE, DAMAGED, TOO_NEW }
 
 const PROBLEM_KEYS: PackedStringArray = ["", "CODE_NOT_ONE", "CODE_DAMAGED", "CODE_TOO_NEW"]
-const VERSION: int = 1
+## Newest version of each kind. Version 2 of a show knows the nights of the story and boards that
+## load faster; a shell is still written as in the first one.
+const VERSIONS: Dictionary[String, int] = {SHELL: 1, SHOW: 2}
 const HEAD: String = "SKY"
 const SHELL: String = "S"
 const SHOW: String = "P"
@@ -57,7 +59,7 @@ func _open(text: String) -> Problem:
 	var kind: String = text[dash - 1]
 	if not version.is_valid_int() or version.to_int() < 1 or not kind in [SHELL, SHOW]:
 		return Problem.NOT_A_CODE
-	if version.to_int() > VERSION:
+	if version.to_int() > VERSIONS[kind]:
 		return Problem.TOO_NEW
 	var body: PackedByteArray = _unsealed(text.substr(dash + 1))
 	if body.is_empty():
@@ -66,7 +68,7 @@ func _open(text: String) -> Problem:
 	if kind == SHELL:
 		shell = reader.recipe()
 	else:
-		show = reader.night()
+		show = reader.night(version.to_int())
 	return Problem.NONE if reader.is_fine() else Problem.DAMAGED
 
 
@@ -79,7 +81,7 @@ static func sealed(kind: String, body: PackedByteArray) -> String:
 	all.encode_u32(0, check_of(all))
 	var text: String = Marshalls.raw_to_base64(all)
 	text = text.replace("+", "-").replace("/", "_").rstrip("=")
-	return "%s%d%s-%s" % [HEAD, VERSION, kind, text]
+	return "%s%d%s-%s" % [HEAD, VERSIONS[kind], kind, text]
 
 
 ## Empty when the text was cut, mistyped or made up.

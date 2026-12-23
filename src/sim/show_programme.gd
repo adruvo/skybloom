@@ -5,6 +5,8 @@ extends RefCounted
 const GRID: float = 0.25
 ## Two shells from one mortar need time to reload.
 const RELOAD: float = 1.5
+## With everything that anybody has built for the rails.
+const LEAST_RELOAD: float = 1.25
 ## A shell this loud or less can open in a quiet passage.
 const SILENT: float = 0.3
 ## How many shells of one design may leave together.

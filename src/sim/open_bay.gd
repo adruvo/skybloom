@@ -2,7 +2,8 @@ class_name OpenBay
 extends Campaign
 ## The bay after the story: every part, every tool, every place, no money and nobody waiting. It
 ## answers the same questions as a campaign, so bench, board and show work in it as they are.
-## The shells of the story are in the box too; they stay in the story and cannot be thrown away.
+## The shells of the story are in the box too; they stay in the story and cannot be thrown away. So
+## do its shows, which hang next to the player's own.
 
 const PLENTY: int = 9999
 const PLENTY_OF_CASINGS: int = 99
@@ -12,6 +13,8 @@ const MOST_SHELLS: int = 120
 const DEMO_FAMILIES: PackedInt32Array = [
 	StarFamilies.Id.PEONY, StarFamilies.Id.CHRYSANTHEMUM, StarFamilies.Id.WILLOW
 ]
+## What comes along from the story.
+const LEGACY: PackedStringArray = ["recipes", "verdicts", "comforts", "shows", "kept_shows"]
 const DEMO_EVENING: int = Calendar.WEEK - 1
 
 ## The show on the board, and its place, length and season.
@@ -56,10 +59,10 @@ func _init(in_demo: bool = false) -> void:
 static func opened_by(story: Campaign, before: Dictionary, in_demo: bool = false) -> Dictionary:
 	var result: Dictionary = before.duplicate()
 	var whole: Dictionary = story.to_dict()
-	var kept: Dictionary = {}
-	for key: String in ["recipes", "verdicts", "comforts"]:
-		kept[key] = whole[key]
-	result["story"] = kept
+	var legacy: Dictionary = {}
+	for key: String in LEGACY:
+		legacy[key] = whole[key]
+	result["story"] = legacy
 	result["foretaste"] = in_demo and (before.is_empty() or Fields.flag(before, "foretaste"))
 	return result
 
@@ -69,13 +72,37 @@ static func is_open(data: Dictionary, in_demo: bool) -> bool:
 	return not data.is_empty() and (in_demo or not Fields.flag(data, "foretaste"))
 
 
+## Whether the story in it still lacks its shows, because an earlier version of the game has put it
+## there. Then it is worth asking the story once more, as long as it is the same one.
+static func lacks_shows(data: Dictionary) -> bool:
+	return not data.is_empty() and not Fields.table(data, "story").has("kept_shows")
+
+
+## The shows of the story that can be seen again, in the order in which they were played.
+func story_shows() -> Array[StoryShow]:
+	var result: Array[StoryShow] = []
+	for evening_of_it: int in Calendar.size():
+		var id: String = Calendar.show_of(evening_of_it)
+		if kept.has(id):
+			result.append(kept[id])
+	return result
+
+
+## Whether something is missing there which was played before the game began to keep it. Every
+## story has a first show, and one that was left out has no score.
+func has_lost_shows() -> bool:
+	return not _story.is_empty() and (kept.is_empty() or kept.size() < shows.size())
+
+
 ## Lets the shells of a story into the box and hangs its keepsakes on the wall.
-func _invite(kept: Dictionary) -> void:
-	_story = kept
-	var story: Campaign = Campaign.from_dict(kept)
+func _invite(legacy: Dictionary) -> void:
+	_story = legacy
+	var story: Campaign = Campaign.from_dict(legacy)
 	_guests = story.recipes
 	verdicts = story.verdicts
 	goods = story.goods
+	shows = story.shows
+	kept = story.kept
 
 
 func is_open_bay() -> bool:
@@ -256,15 +283,15 @@ func keep_night() -> bool:
 	_from_board()
 	if night.cues.is_empty():
 		return false
-	var kept: OpenNight = night.copy()
-	kept.title = (book.nights.size() * 7 + night.shells[0].title) % Recipe.TITLES
-	return book.add(kept)
+	var copy: OpenNight = night.copy()
+	copy.title = (book.nights.size() * 7 + night.shells[0].title) % Recipe.TITLES
+	return book.add(copy)
 
 
-## Hangs another show on the board: a kept one, one that somebody sent, or an empty one. Shells
-## that came with it and are not in the box go into it, as far as there is room.
+## Hangs another show on the board: a kept one, one of the story, one that somebody sent, or an
+## empty one. Shells that came with it and are not in the box go into it, as far as there is room.
 func hang(other: OpenNight) -> void:
-	night = other.copy()
+	night = other.as_own()
 	_borrow(night.shells)
 	_onto_board()
 

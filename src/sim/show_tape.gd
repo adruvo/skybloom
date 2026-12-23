@@ -28,9 +28,12 @@ var mortars: int = 3
 var shots: Array[Shot] = []
 
 
-## Tonight's show, the way it flew. After a pause only the board remembers it, without the hand.
+## Tonight's show, the way it flew. After a pause in the open bay only the board remembers it,
+## without the hand.
 static func of_tonight(story: Campaign) -> ShowTape:
-	if story.tape == null:
+	if story.tape == null and story.kept.has(story.show_id()):
+		story.tape = story.kept[story.show_id()].tape()
+	elif story.tape == null:
 		story.tape = of_programme(story.programme, story.show_recipes(), story.show_place())
 	return story.tape
 

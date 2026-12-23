@@ -75,6 +75,14 @@ static func show_of(evening: int) -> String:
 	return EVENINGS[evening].get("show", "")
 
 
+## The evening of a show.
+static func evening_of(show: String) -> int:
+	for evening: int in EVENINGS.size():
+		if show_of(evening) == show:
+			return evening
+	return -1
+
+
 ## Weeks count from 0.
 static func week_of(evening: int) -> int:
 	@warning_ignore("integer_division")

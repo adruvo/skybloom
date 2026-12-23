@@ -143,6 +143,7 @@ SHOP_BUY,%d crowns,%d korún
 SHOP_CASING_HOLDS,holds %d stars,zmestí sa %d hviezd
 BOOK_WISH,The wish,Prianie
 BOOK_SHELLS,Your shells,Tvoje gule
+BOOK_SHOWS,Your shows,Tvoje predstavenia
 BOOK_WORDS,What they meant,Čo tým mysleli
 BOOK_PAGES,Ilse's pages,Ilsine strany
 BOOK_HINT,In the margin:,Na okraji:
@@ -425,6 +426,9 @@ BAY_KEPT,Kept. It hangs in the bay with the others.,Odložené. Visí v zátoke 
 BAY_FULL,There is no more room. Something has to go first.,Už nie je miesto. Najprv musí niečo preč.
 BAY_BACK,Back to the bay,Späť do zátoky
 BAY_NO_NIGHTS,"Nothing kept yet. Compose a show, and keep it after it has flown.",Zatiaľ nič odložené. Treba zložiť predstavenie a po odlete si ho odložiť.
+BAY_STORY_NIGHTS,"From the story, as they were played","Z príbehu, tak ako odleteli"
+BAY_LOST_NIGHTS,"Some nights flew before anybody thought of writing them down. From now on every show of the story stays here.","Niektoré noci odleteli skôr, než si ich niekto začal zapisovať. Odteraz tu zostane každé predstavenie z príbehu."
+BAY_BY_HAND,By your hand: %d of %d on time.,Tvojou rukou: %d z %d načas.
 BAY_NIGHT_LINE,"%s, %d seconds, %d shells","%s, %d sekúnd, %d gúľ"
 BAY_WHERE,Launch place,Odkiaľ
 BAY_LENGTH,Length,Dĺžka

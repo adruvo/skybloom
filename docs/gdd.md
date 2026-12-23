@@ -165,6 +165,11 @@ waits, nothing runs out, nobody pays.
   shell up beside the board. A shell can go back on the bench, get another of 60 names, be thrown
   away, or become a code.
 - **Shows**: six launch places, 30 to 120 seconds, 3 to 7 mortars, four seasons. Up to 40 are kept.
+- **The shows of the story** hang on the same page exactly as they were played: programme, place,
+  length, mortars, weather, score, and what the hand did early or late. They can be watched, sent as a
+  code and hung on the board, and take no room from the 40. Playing an evening again replaces its
+  show; one that was left out is not there. The notebook lists them during the story. Shows played in
+  a version before this one are gone except for the last, and the page says so.
 - **Theme of the week**: 26 of them, spoken by the people of the town, one for each week of the
   real calendar and the same for everybody. Meeting it is said in a line. Nothing is lost by
   leaving it alone.

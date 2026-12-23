@@ -12,8 +12,10 @@ extends RefCounted
 ## v4: story.goods names what was bought for the workshop
 ## v5: story.coach counts what the player has already done at the bench
 ## v6: bay is what OpenBay.to_dict() says, empty until the story has ended once
+## v7: story.kept_shows holds every show as it was played, by id, see StoryShow; bay.story takes it
+##     along with the scores
 
-const CURRENT_VERSION: int = 6
+const CURRENT_VERSION: int = 7
 
 
 static func defaults() -> Dictionary:
@@ -54,6 +56,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 		_v4_to_v5(result)
 	if version_of(result) < 6:
 		_v5_to_v6(result)
+	if version_of(result) < 7:
+		_v6_to_v7(result)
 	return _fill_missing(result, defaults())
 
 
@@ -100,6 +104,15 @@ static func _v4_to_v5(data: Dictionary) -> void:
 static func _v5_to_v6(data: Dictionary) -> void:
 	data["bay"] = {}
 	data["version"] = 6
+
+
+## Shows are kept whole from here on. What can still be told about earlier ones is worked out where
+## a story is read, see CampaignSave.
+static func _v6_to_v7(data: Dictionary) -> void:
+	var story: Dictionary = Fields.table(data, "story")
+	if not story.is_empty():
+		story["kept_shows"] = {}
+	data["version"] = 7
 
 
 static func _widen_design(design: Dictionary) -> void:

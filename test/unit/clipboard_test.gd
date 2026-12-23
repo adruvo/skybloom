@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Codes go through one small door, and nobody who tests or films the game goes through the real one.
+## Codes go through one small door, and nobody who tests or films the game uses the real one.
 
 const REAL: String = "res://src/platform/system_clipboard.gd"
 const FOLDERS: PackedStringArray = ["res://src", "res://tools", "res://test"]

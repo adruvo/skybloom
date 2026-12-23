@@ -31,7 +31,16 @@ static func write(story: Campaign) -> Dictionary:
 		"show_money": story.show_money,
 		"show_hand": Array(story.show_hand),
 		"shows": story.shows.duplicate(),
+		"kept_shows": shows_of(story),
 	}
+
+
+## Every show that was kept, by its id.
+static func shows_of(story: Campaign) -> Dictionary:
+	var result: Dictionary = {}
+	for id: String in story.kept:
+		result[id] = story.kept[id].to_dict(story.recipes)
+	return result
 
 
 static func read(data: Dictionary) -> Campaign:
@@ -77,7 +86,21 @@ static func read(data: Dictionary) -> Campaign:
 	for value: Variant in Fields.list(data, "show_hand"):
 		result.show_hand.append(maxi(Fields.to_int(value), 0))
 	_repair(result)
+	_read_shows(result, Fields.table(data, "kept_shows"))
 	return result
+
+
+## A story from before shows were kept still knows one of them: tonight's hangs on the board until
+## another evening begins. The hand that fired it is gone, what it was worth is not.
+static func _read_shows(story: Campaign, stored: Dictionary) -> void:
+	for id: String in story.shows:
+		var show: StoryShow = StoryShow.from_dict(id, Fields.table(stored, id), story.recipes)
+		if show != null:
+			story.kept[id] = show
+	var tonight: String = story.show_id()
+	var is_over: bool = story.phase >= Campaign.Phase.SHOW_RESULT and story.shows.has(tonight)
+	if is_over and not story.kept.has(tonight) and not story.programme.cues.is_empty():
+		story.kept[tonight] = StoryShow.of(story, null)
 
 
 ## A show that was running starts again from its plan; a damaged file never locks the story.

@@ -7,6 +7,7 @@ extends Node
 ##   single     small shells as the game frames them
 ##   bay        the bay from every place outside     and those of the stage lab
 ##   seasons    the bay in autumn, snow and ice, and the three views of a reaction
+##   nights     the kept shows in the bay and in the notebook (tools/show_lab.gd)
 ##   gifts      the bay with every gift of the workshop, and with all of them
 ##   families   every star family at its best moment      sequence:FAMILY  12 frames of one
 
@@ -43,6 +44,9 @@ func _ready() -> void:
 	if BayLab.LABS.has(argument):
 		stages.free()
 		stages = BayLab.new()
+	elif ShowLab.ROOMS.has(argument):
+		stages.free()
+		stages = ShowLab.new()
 	add_child(stages)
 	stages.language = _language
 	if stages.has(argument):

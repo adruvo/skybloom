@@ -70,3 +70,20 @@ func test_a_used_casing_leaves_the_shelf() -> void:
 	stock.take(design)
 	assert_int(stock.largest_casing()).is_equal(Casings.Id.THREE)
 	assert_bool(stock.casings.has(Casings.Id.FOUR)).is_false()
+
+
+func test_a_new_size_from_the_store_asks_once_and_only_over_an_empty_bowl() -> void:
+	var story: Campaign = _rich(20, 0)
+	story.bench.open()
+	assert_int(story.bench.step).is_equal(BenchState.Step.STARS)
+	assert_bool(Till.leave(story, 1)).is_false()
+	Till.buy(story, Till.Shelf.CASINGS, Casings.Id.EIGHT)
+	assert_bool(Till.leave(story, 1)).is_true()
+	assert_int(story.bench.step).is_equal(BenchState.Step.CASING)
+	story.bench.advance()
+	var kind: int = Catalogue.FREE_KINDS[0]
+	story.stock.refill()
+	story.bench.lay(Catalogue.Tool.HAND, BenchGeometry.Layer.OUTER, Vector2.ZERO, kind)
+	Till.buy(story, Till.Shelf.CASINGS, Casings.Id.SIX)
+	assert_bool(Till.leave(story, 2)).is_false()
+	assert_int(story.bench.step).is_equal(BenchState.Step.STARS)

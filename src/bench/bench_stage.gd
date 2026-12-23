@@ -120,12 +120,13 @@ func _on_store() -> void:
 		return
 	hud.visible = false
 	var store: ShopOverlay = ShopOverlay.new(world, campaign)
-	store.closed.connect(_on_store_left)
+	store.closed.connect(_on_store_left.bind(campaign.stock.casings_to_choose()))
 	overlay_wanted.emit(store)
 
 
-func _on_store_left() -> void:
+func _on_store_left(sizes_before: int) -> void:
 	hud.visible = true
+	Till.leave(campaign, sizes_before)
 	world.go(view.current().shot(), true)
 	view.restock()
 	campaign.bench.changed.emit()

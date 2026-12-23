@@ -85,3 +85,14 @@ static func give_back(story: Campaign, shelf: Shelf, id: int) -> bool:
 		Shelf.GOODS:
 			story.goods.remove_at(story.goods.find(Goods.name_of(id)))
 	return true
+
+
+## Out of the door and back to the bench. sizes_before: how many kinds of casing there were to
+## choose from. With a new one and an empty bowl the size is an open question again.
+static func leave(story: Campaign, sizes_before: int) -> bool:
+	var bench: BenchState = story.bench
+	if bench.step != BenchState.Step.STARS or not bench.design.is_empty():
+		return false
+	if story.stock.casings_to_choose() <= sizes_before:
+		return false
+	return bench.go_to(BenchState.Step.CASING)

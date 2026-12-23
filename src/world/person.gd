@@ -162,6 +162,16 @@ func disguise(look: int) -> void:
 				piece.set_surface_override_material(surface, Materials.named(choice[pick]))
 
 
+## Where the hair or the hat ends, in the world.
+func crown() -> float:
+	var result: float = -INF
+	for face: Face in _faces:
+		for node: Node in face.head.find_children("*", "MeshInstance3D", true, false):
+			var piece: MeshInstance3D = node
+			result = maxf(result, (piece.global_transform * piece.get_aabb()).end.y)
+	return result
+
+
 func stand_at_hatch() -> void:
 	position = Workshop.PLACE + AT_HATCH
 	if id != "twins":

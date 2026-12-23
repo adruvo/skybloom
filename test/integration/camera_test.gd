@@ -64,6 +64,30 @@ func test_after_a_glide_the_picture_stands_still_even_when_a_shell_bursts() -> v
 	assert_float(Engine.time_scale).is_equal(1.0)
 
 
+## Hats and towers of hair belong into the picture of a face.
+func test_nobody_loses_their_hat_in_the_reaction() -> void:
+	Settings.set_reduced_motion(true)
+	var world: World = auto_free(World.new())
+	add_child(world)
+	await get_tree().process_frame
+	for who: String in ["edvin", "torvald", "casimir", "birgit", "oda", "lene", "marta", "twins"]:
+		world.welcome(who)
+		world.take_to_rail()
+		for number: int in World.FACES.size():
+			world.turn_customer(number)
+			await get_tree().create_timer(0.05).timeout
+			var person: Person = world.customer
+			var top: Vector3 = Vector3(
+				person.global_position.x, person.crown(), person.global_position.z
+			)
+			var at: Vector2 = world.rig.camera.unproject_position(top)
+			(
+				assert_float(at.y)
+				. override_failure_message("%s in view %d: %.0f" % [who, number, at.y])
+				. is_greater(4.0)
+			)
+
+
 func test_narrow_screens_still_see_the_whole_bench() -> void:
 	assert_float(CameraRig.fitted(43.0, 16.0 / 9.0)).is_equal(43.0)
 	assert_float(CameraRig.fitted(43.0, 21.0 / 9.0)).is_equal(43.0)

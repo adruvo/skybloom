@@ -64,6 +64,9 @@ const OUTSIDE: Dictionary[String, Array] = {
 ## The store stands somewhere else.
 const STORE: Array = [Vector3(0.0, 1.92, 1.55), Vector3(0.16, 1.5, -1.0), 47.0]
 const ALONG_SECONDS: float = 0.4
+const FACE: String = "face"
+## Share of the picture over its middle that a head may take, hat included.
+const HEADROOM: float = 0.455
 ## Workshop shots keep the width of the bench in the picture on narrower screens.
 const DRAWN_FOR: float = 16.0 / 9.0
 ## How a view looks at the other launch places: its name with the place behind it.
@@ -85,6 +88,8 @@ var camera: Camera3D
 ## Launch place of tonight. The views over the bay turn to it.
 var site: Shows.Place = Shows.Place.PIER
 var shot: String = ""
+## Metres the view of a face stands higher for somebody tall.
+var raised: float = 0.0
 
 var _tween: Tween
 
@@ -177,7 +182,7 @@ func cut_to(shot_name: String) -> void:
 	shot = shot_name
 	if _tween != null:
 		_tween.kill()
-	global_transform = place(shot_name)
+	global_transform = _raised_place(shot_name)
 	camera.fov = _view_of(shot_name)
 
 
@@ -188,7 +193,20 @@ func glide_to(shot_name: String, seconds: float = SECONDS) -> void:
 		cut_to(shot_name)
 		return
 	shot = shot_name
-	_glide(place(shot_name), _view_of(shot_name), seconds)
+	_glide(_raised_place(shot_name), _view_of(shot_name), seconds)
+
+
+## How much higher the view has to stand so that a head that ends at this point is seen whole.
+static func lift_for(shot_name: String, crown: Vector3) -> float:
+	var view: Transform3D = place(shot_name)
+	var up: float = asin(-view.basis.z.y) + deg_to_rad(field_of_view(shot_name)) * HEADROOM
+	var away: float = Vector2(crown.x - view.origin.x, crown.z - view.origin.z).length()
+	return maxf(crown.y - view.origin.y - tan(up) * away, 0.0)
+
+
+func _raised_place(shot_name: String) -> Transform3D:
+	var higher: float = raised if shot_name.begins_with(FACE) else 0.0
+	return place(shot_name).translated(Vector3.UP * higher)
 
 
 ## Walks sideways past the shelves of the store.

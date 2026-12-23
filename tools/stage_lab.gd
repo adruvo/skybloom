@@ -4,6 +4,7 @@ extends Node
 ##   bench      the bench from the first star to the fuse, first and last evening
 ##   rooms      workshop and store, first and last       scales    interface at 100 and 150 percent
 ##   boards     programme board and launch place of every show
+##   faces      everybody as they stand after their shell
 ##   splash     the picture of the first seconds, written to assets/icon
 ##   ending     slips on the nail, a second try, the last morning and the end
 
@@ -11,12 +12,29 @@ extends Node
 const PHOTO_EVENING: int = 12
 const OUT: String = "res://out/lab"
 const SPLASH: String = "res://assets/icon/splash.png"
+const PEOPLE: PackedStringArray = [
+	"marta",
+	"twins",
+	"edvin",
+	"anselm",
+	"ines",
+	"signe",
+	"holm",
+	"birgit",
+	"rasmus",
+	"casimir",
+	"torvald",
+	"oda",
+	"lene",
+	"ada",
+	"jonas"
+]
 
 var language: String = "en"
 
 
 func has(lab: String) -> bool:
-	return lab in ["bench", "rooms", "scales", "boards", "ending", "splash"]
+	return lab in ["bench", "rooms", "scales", "boards", "ending", "splash", "faces"]
 
 
 func run(lab: String) -> void:
@@ -31,6 +49,8 @@ func run(lab: String) -> void:
 			await _boards()
 		"ending":
 			await _ending()
+		"faces":
+			await _faces()
 		"splash":
 			await _splash()
 
@@ -102,6 +122,18 @@ func _make_comfortable(room: Game) -> void:
 	for comfort: int in Goods.TABLE.size():
 		room.campaign.goods.append(Goods.name_of(comfort))
 	room.world.workshop.furnishing.show_story(room.campaign)
+
+
+func _faces() -> void:
+	var world: World = World.new()
+	add_child(world)
+	for who: int in PEOPLE.size():
+		world.welcome(PEOPLE[who])
+		world.take_to_rail()
+		world.customers_feel(Verdict.Mood.MOVED)
+		world.turn_customer(who)
+		await get_tree().create_timer(2.6).timeout
+		await _screen("face_%s" % PEOPLE[who])
 
 
 ## The menu with nothing but its title, so that the game seems to be there at once.

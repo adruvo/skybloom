@@ -313,6 +313,10 @@ func turn_customer(number: int) -> void:
 	var shot: String = str(face[0]) + ("_near" if is_alone else "")
 	var degrees: float = face[1]
 	var turn: float = deg_to_rad(degrees)
+	rig.raised = 0.0
+	for person: Person in _visitors():
+		var top: Vector3 = Vector3(AT_RAIL.x, person.crown(), AT_RAIL.z)
+		rig.raised = maxf(rig.raised, CameraRig.lift_for(shot, top))
 	go(shot, rig.shot == "awe")
 	_rail_light.omni_range = 4.0
 	_rail_light.light_energy = 1.7

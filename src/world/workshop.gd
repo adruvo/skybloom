@@ -59,6 +59,7 @@ const PUT_AWAY: PackedStringArray = [
 	"JarFill2",
 	"JarFill3",
 	"ComfortRolled_RUG",
+	"ComfortRolled_BELT",
 	"GiftModel_WATER_LAMPS",
 	"GiftModel_FLEET",
 	"GiftModel_BANDSTAND",
@@ -94,6 +95,8 @@ func _init() -> void:
 	for row: Array in Keepsakes.TABLE:
 		var id: String = row[0]
 		part("Keep_" + id).visible = false
+	for bought: Node in _model.find_children("Comfort*", "MeshInstance3D", false, false):
+		part(bought.name).visible = false
 	furnishing = Furnishing.new(self)
 	add_child(furnishing)
 	_add_lights()

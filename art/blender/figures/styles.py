@@ -27,9 +27,9 @@ def bun_and_band(head, surface):
     for ring in range(3):
         for index in range(9):
             a = 2 * math.pi * index / 9 + ring * 0.35
-            wide = (0.047, 0.036, 0.018)[ring]
+            wide = (0.047, 0.036, 0.016)[ring]
             line = [knot + Vector((math.cos(b) * wide, 0.004 + ring * 0.017, math.sin(b) * wide)) for b in (a, a + 0.5, a + 1.0, a + 1.5)]
-            hair.lock(line, 0.017 - ring * 0.002, 0.011, middle=knot - Vector((0, 0.03, 0)), root=0.5, tip=0.3)
+            hair.lock(line, 0.018, 0.011, middle=knot - Vector((0, 0.03, 0)), root=0.5, tip=0.3)
     for side in (-1, 1):
         hair.lock([(side * 62, 30, 0.004), (side * 70, 8, 0.009), (side * 64, -14, 0.012), (side * 70, -24, 0.01)], 0.006, 0.0035)
     hair.done()

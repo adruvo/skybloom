@@ -99,6 +99,8 @@ func stock_up(plan: StorePlan, others: Array[StoreGood], prices: PackedInt32Arra
 			piece.scale = Vector3.ONE * lift.y
 		else:
 			piece = _room.furnishing.on_shelf(others[place].id())
+			# What hangs on a wall at home stands on the board here.
+			lift.y = -piece.get_aabb().position.y * piece.scale.y
 		_put(piece, StorePlan.low_at(place) + lift)
 	for index: int in prices.size():
 		var price: Label3D = _lettering(str(absi(prices[index])), PRICE_HIGH, Palette.INK_RED)

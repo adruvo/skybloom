@@ -41,7 +41,7 @@ def signe():
     jumper.lay(knit, "cloth_wool")
     roll(knit, "cloth_wool", (0, -0.004, tall + 0.03), (0.055, 0.054), 0.019, 0.004, 2, 1.0)
     finish(knit, root)
-    poncho = Garment([(0.78, 0.4, 0.32, 0.01, 2.0), (0.92, 0.36, 0.285, 0.005, 2.0), (1.1, 0.3, 0.225, 0, 2.1), (tall - 0.08, 0.232, 0.17, 0, 2.2), (tall - 0.01, 0.165, 0.128, 0, 2.1), (tall + 0.03, 0.092, 0.088, -0.002, 2.0)], drape(0.026, 3.0, 0.8, 1.42, 0.9))
+    poncho = Garment([(0.78, 0.4, 0.32, 0.01, 2.0), (0.92, 0.36, 0.285, 0.005, 2.0), (1.1, 0.332, 0.255, 0, 2.1), (tall - 0.08, 0.268, 0.19, 0, 2.2), (tall - 0.01, 0.182, 0.134, 0, 2.1), (tall + 0.03, 0.092, 0.088, -0.002, 2.0)], drape(0.026, 3.0, 0.8, 1.42, 0.9))
     part = kit.Part("Coat")
     hem = lambda a, z: 0.0  # noqa: E731
     poncho.lay(part, "cloth_moss", lift=hem, thick=0.012)
@@ -60,9 +60,9 @@ def signe():
     band = kit.Part("Band")
     roll(band, "cloth_red", (0, 0.066, 0.146), (0.0165, 0.0155), 0.0068)
     head.part(band)
-    hold = arm("ArmHold", root, (0.165, 0, tall - 0.058), (0.02, -0.29, tall - 0.245), (0.8, 0.2, -1), 0.245, (0.06, 0.054, 0.045), "cloth_wool", "skin_fair", {"ahead": (-0.95, -0.15, 0.2), "palm": (0, 0.8, 0.5), "thumb": -1, "curl": 0.35}, seed=3)
+    hold = arm("ArmHold", root, (0.165, 0, tall - 0.058), (0.02, -0.29, tall - 0.245), (0.45, 0.2, -1), 0.245, (0.06, 0.054, 0.045), "cloth_wool", "skin_fair", {"ahead": (-0.95, -0.15, 0.2), "palm": (0, 0.8, 0.5), "thumb": -1, "curl": 0.35}, seed=3)
     pet = props.cat(hold, (0.085, -0.275, tall - 0.165), (0, 6, -14))
-    arm("ArmFree", root, (-0.165, 0, tall - 0.058), (-0.2, -0.29, tall - 0.21), (-0.8, 0.2, -1), 0.245, (0.06, 0.054, 0.045), "cloth_wool", "skin_fair", {"ahead": (0.4, -0.7, 0.4), "palm": (0.6, 0.1, -0.5), "thumb": 1, "curl": 0.3}, seed=5)
+    arm("ArmFree", root, (-0.165, 0, tall - 0.058), (-0.2, -0.29, tall - 0.21), (-0.2, 0.2, -1), 0.245, (0.06, 0.054, 0.045), "cloth_wool", "skin_fair", {"ahead": (0.4, -0.7, 0.4), "palm": (0.6, 0.1, -0.5), "thumb": 1, "curl": 0.3}, seed=5)
     shade(root, head.blushes + props.tabby(pet))
 
 
@@ -142,19 +142,20 @@ def birgit():
     dress.lay(part, "cloth_wine")
     roll(part, "cloth_cream", (0, -0.006, tall + 0.03), (0.057, 0.056), 0.011, 0.003, 2, 2.0)
     finish(part, root)
-    cape = Garment([(tall - 0.36, 0.33, 0.262, 0.004, 2.0), (tall - 0.2, 0.292, 0.222, 0.002, 2.1), (tall - 0.07, 0.23, 0.165, 0, 2.2), (tall - 0.01, 0.16, 0.124, -0.002, 2.1), (tall + 0.03, 0.086, 0.084, -0.006, 2.0)], drape(0.014, 1.0, tall - 0.36, tall + 0.05))
+    # As long as the upper arm and wide enough for it: sleeves come out under the hem, not through the cloth.
+    cape = Garment([(tall - 0.27, 0.338, 0.262, 0.004, 2.0), (tall - 0.17, 0.312, 0.232, 0.002, 2.1), (tall - 0.07, 0.262, 0.182, 0, 2.2), (tall - 0.01, 0.178, 0.13, -0.002, 2.1), (tall + 0.03, 0.086, 0.084, -0.006, 2.0)], drape(0.014, 1.0, tall - 0.27, tall + 0.05))
     over = kit.Part("Cardigan")
     front = lambda z: cape.angle_of(0.03 + 0.16 * max(tall - z, 0), min(z, tall))  # noqa: E731
     cape.lay(over, "cloth_plum", None, None, front, lambda z: 360 - front(z), 0.0, 0.014)
     cape.lay(over, "fur", tall - 0.03, None, front, lambda z: 360 - front(z), lambda a, z: 0.014 + 0.004 * math.sin(a * 1.3), 0.02, 3.0)
     finish(over, root)
+    # The chain of the town lies on the cape and begins under the fur.
     chain = kit.Part("Chain")
     for index in range(23):
         t = index / 22 * 2 - 1
-        spot = dress.at(t * 62, tall - 0.045 - 0.13 * (1 - t * t), 0.018)
-        chain.lathe([(0, 0.004), (0.012, 0.003), (0.014, 0.0), (0.012, -0.003), (0, -0.004)], spot, "brass", 12, (90, 0, t * 55))
-    chain.lathe([(0, 0.008), (0.018, 0.007), (0.024, 0.004), (0.034, 0.003), (0.036, 0.0), (0.034, -0.003), (0, -0.004)], dress.at(0, tall - 0.205, 0.022), "brass", 20, (90, 0, 0))
-    chain.lathe([(0, 0.0115), (0.013, 0.009), (0.015, 0.007)][::-1], dress.at(0, tall - 0.205, 0.022), "glaze", 16, (90, 0, 0))
+        cape.stud(chain, t * 46, tall - 0.035 - 0.095 * (1 - t * t), [(0, -0.004), (0.012, -0.003), (0.014, 0.0), (0.012, 0.003), (0, 0.004)], "brass", 12, 0.011)
+    cape.stud(chain, 0, tall - 0.155, [(0, -0.004), (0.034, -0.003), (0.036, 0.0), (0.034, 0.003), (0.024, 0.004), (0.018, 0.007), (0, 0.008)], "brass", 20, 0.012)
+    cape.stud(chain, 0, tall - 0.155, [(0.015, 0.007), (0.013, 0.009), (0, 0.0115)], "glaze", 16, 0.012)
     finish(chain, root)
     legs(root, 0.4, "cloth_coal", 0.07, 0.065, 0.95)
     look = Look(wide=0.091, high=0.096, jaw=0.066, jaw_low=-0.037, chin=0.0165, chin_at=(-0.063, -0.078), cheek=0.035, cheek_at=(0.044, -0.054, -0.028), nose=0.0104, nose_wide=0.0068, nose_out=0.0175, nose_tip=-0.0205, eye=0.0248, eye_at=(0.0372, 0.001), open_up=0.0136, open_low=0.0108, eye_wide=0.021, eye_tilt=0.0012, mouth=0.0215, mouth_at=-0.053, lip_up=0.0052, lash=0.0016, age=0.5)
@@ -165,9 +166,9 @@ def birgit():
     for side in (-1, 1):
         drops.lathe([(0, -0.016), (0.0075, -0.011), (0.0055, 0.0), (0, 0.004)], (side * 0.1, 0.004, -0.048), "glaze", 12)
     head.part(drops)
-    hold = arm("ArmHold", root, (0.168, -0.006, tall - 0.055), (0.045, -0.26, tall - 0.29), (0.8, 0.3, -1), 0.215, (0.058, 0.05, 0.04), "cloth_wine", "skin_pale", {"ahead": (-0.9, -0.2, 0.2), "palm": (0, 1, 0.1), "thumb": 1, "curl": 0.3, "size": 0.9}, seed=2)
-    props.minutes(hold, (0.08, -0.23, tall - 0.23), (-8, 0, 5))
-    arm("ArmFree", root, (-0.168, -0.006, tall - 0.055), (-0.17, -0.26, tall - 0.19), (-0.8, 0.3, -1), 0.215, (0.058, 0.05, 0.04), "cloth_wine", "skin_pale", {"ahead": (0.2, -0.6, 0.7), "palm": (0.7, -0.2, 0.2), "thumb": 1, "curl": 0.2, "size": 0.9}, seed=7)
+    hold = arm("ArmHold", root, (0.168, -0.006, tall - 0.055), (0.045, -0.32, tall - 0.29), (0.45, 0.3, -1), 0.215, (0.058, 0.05, 0.04), "cloth_wine", "skin_pale", {"ahead": (-0.9, -0.2, 0.2), "palm": (0, 1, 0.1), "thumb": 1, "curl": 0.3, "size": 0.9}, seed=2)
+    props.minutes(hold, (0.08, -0.29, tall - 0.23), (-8, 0, 5))
+    arm("ArmFree", root, (-0.168, -0.006, tall - 0.055), (-0.17, -0.31, tall - 0.27), (-0.35, 0.3, -1), 0.215, (0.058, 0.05, 0.04), "cloth_wine", "skin_pale", {"ahead": (0.2, -0.6, 0.7), "palm": (0.7, -0.2, 0.2), "thumb": 1, "curl": 0.2, "size": 0.9}, seed=7)
     shade(root, head.blushes)
 
 

@@ -126,7 +126,7 @@ def anselm():
     jacket.lay(part, "tweed", None, None, gap, lambda z: 360 - gap(z), 0.004, 0.014)
     for side in (-1, 1):
         lapel(jacket, part, "tweed", side, tall - 0.3, tall + 0.012, gap, 26)
-        jacket.pocket(part, "tweed", side * 0.145, 0.86, 0.105, 0.11, 0.04)
+        jacket.pocket(part, "tweed", side * 0.145, 0.86, 0.105, 0.11, 0.04, 0.011)
     jacket.pocket(part, "tweed", 0.125, tall - 0.125, 0.075, 0.012)
     jacket.lay(part, "cloth_red", tall - 0.128, tall - 0.098, lambda z: jacket.angle_of(0.107, z), lambda z: jacket.angle_of(0.142, z), lambda a, z: 0.005 + 0.003 * math.sin(a * 0.9), 0.006)
     collar(part, "tweed", (0, -bend * 0.9, tall + 0.014), (0.074, 0.072), 0.04, 0.045, 34, 0.014, 0.036)
@@ -142,7 +142,7 @@ def anselm():
         tie.sheet([[(x, y + 0.01, z) for x, y, z in row[::-1]] for row in (wing if side < 0 else [row[::-1] for row in wing])], "cloth_red")
     tie.box((0.014, 0.013, 0.018), (0, -bend - 0.093, tall + 0.012), "cloth_red", 0.004)
     finish(tie, root)
-    legs(root, 0.68, "cloth_grey", 0.082, 0.075, 1.0)
+    legs(root, 0.68, "cloth_grey", 0.082, 0.075, 1.0, seat=(0.178, 0.138))
     look = Look(wide=0.085, high=0.11, jaw=0.053, jaw_low=-0.046, chin=0.0185, chin_at=(-0.07, -0.094), cheek=0.0235, cheek_at=(0.043, -0.055, -0.024), nose=0.0128, nose_wide=0.0075, nose_out=0.027, nose_tip=-0.03, bridge=0.0072, brow_bone=0.005, eye=0.0232, eye_at=(0.036, 0.002), open_up=0.0128, open_low=0.0102, eye_wide=0.0202, eye_tilt=-0.0022, mouth=0.022, mouth_at=-0.0625, lip_up=0.0032, lip_low=0.0046, ear=1.3, ear_out=10, age=0.95, rest_smile=0.15)
     head = Head(root, (0, -bend - 0.05, tall + 0.18), 1.1, "skin_pale", (0, -bend, tall), look, "lip_dark", "iris_blue", 0.04)
     brows(head, "hair_white", 0.0055, 0.0165, 0.004, 0.0045, 0.002, 0.003)

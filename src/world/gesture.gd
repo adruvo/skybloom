@@ -37,19 +37,18 @@ const WAYS: Dictionary[String, Array] = {
 
 var nod: float
 var tilt: float
-
-var _wrist: Vector3
-var _elbow: Vector3
-var _sway: float
-var _pace: float
+var wrist: Vector3
+var elbow: Vector3
+var sway: float
+var pace: float
 
 
 func _init(who: String) -> void:
 	var way: Array = WAYS[who]
-	_wrist = way[0]
-	_elbow = way[1]
-	_sway = way[2]
-	_pace = way[3]
+	wrist = way[0]
+	elbow = way[1]
+	sway = way[2]
+	pace = way[3]
 	nod = way[4]
 	tilt = way[5]
 
@@ -59,15 +58,15 @@ func _init(who: String) -> void:
 func reach(
 	shoulder: Vector3, neck: Vector3, upper: Vector3, lower: Vector3, time: float
 ) -> Array[Quaternion]:
-	var sway: Vector3 = Vector3(0.4, 1.0, 0.3) * sin(time * _pace) * _sway
-	var way: Vector3 = neck + _wrist + sway - shoulder
+	var swayed: Vector3 = Vector3(0.4, 1.0, 0.3) * sin(time * pace) * sway
+	var way: Vector3 = neck + wrist + swayed - shoulder
 	var a: float = upper.length()
 	var b: float = lower.length()
 	var far: float = clampf(way.length(), absf(a - b) * 1.05, (a + b) * 0.98)
 	var along: Vector3 = way.normalized()
-	var aside: Vector3 = (_elbow - along * _elbow.dot(along)).normalized()
+	var aside: Vector3 = (elbow - along * elbow.dot(along)).normalized()
 	var part: float = (a * a - b * b + far * far) / (2.0 * far)
-	var elbow: Vector3 = along * part + aside * sqrt(maxf(a * a - part * part, 0.0))
-	var arm: Quaternion = Quaternion(upper.normalized(), elbow.normalized())
-	var rest: Vector3 = arm.inverse() * (along * far - elbow)
+	var bend: Vector3 = along * part + aside * sqrt(maxf(a * a - part * part, 0.0))
+	var arm: Quaternion = Quaternion(upper.normalized(), bend.normalized())
+	var rest: Vector3 = arm.inverse() * (along * far - bend)
 	return [arm, Quaternion(lower.normalized(), rest.normalized())]

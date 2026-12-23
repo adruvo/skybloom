@@ -123,10 +123,14 @@ class Garment:
             self.lay(part, material, z - flap, z + 0.012, side(-1.08), side(1.08), lift + 0.006, 0.008)
 
     def button(self, part, angle, z, material, size=0.012, lift=0.004):
+        self.stud(part, angle, z, [(0, 0.0035), (size * 0.6, 0.003), (size * 0.75, 0.0055), (size, 0.004), (size, 0)][::-1], material, 14, lift)
+
+    def stud(self, part, angle, z, profile, material, sides, lift):
+        """Something round that lies flat on the cloth, whichever way the cloth faces there."""
         spot = self.at(angle, z, lift)
         ahead = (self.at(angle, z, lift + 0.01) - spot).normalized()
         turn = ahead.to_track_quat("Z", "Y").to_euler()
-        part.lathe([(0, 0.0035), (size * 0.6, 0.003), (size * 0.75, 0.0055), (size, 0.004), (size, 0)][::-1], spot, material, 14, [math.degrees(t) for t in turn])
+        part.lathe(profile, spot, material, sides, [math.degrees(t) for t in turn])
 
 
 def lapel(garment, part, material, side, low, high, open_at, wide, notch=True):

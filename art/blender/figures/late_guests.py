@@ -111,7 +111,7 @@ def oda():
     for side in (-1, 1):
         coat.pocket(part, "cloth_signal", side * 0.13, 0.94, 0.13, 0.14, 0.03)
     finish(part, root)
-    shawl = Garment([(tall - 0.25, 0.268, 0.212, 0.004, 2.0), (tall - 0.12, 0.248, 0.182, 0, 2.1), (tall - 0.03, 0.198, 0.142, -0.002, 2.1), (tall + 0.02, 0.11, 0.1, -0.006, 2.0), (tall + 0.045, 0.078, 0.076, -0.006, 2.0)], drape(0.016, 7.0, tall - 0.25, tall + 0.05))
+    shawl = Garment([(tall - 0.25, 0.322, 0.232, 0.004, 2.0), (tall - 0.12, 0.288, 0.2, 0, 2.1), (tall - 0.03, 0.216, 0.15, -0.002, 2.1), (tall + 0.02, 0.11, 0.1, -0.006, 2.0), (tall + 0.045, 0.078, 0.076, -0.006, 2.0)], drape(0.016, 7.0, tall - 0.25, tall + 0.05))
     wrap = kit.Part("Cardigan")
     ribs = lambda a, z: 0.0035 * abs(math.sin(math.radians(a * 12)))  # noqa: E731
     shawl.lay(wrap, "knit_cream", None, None, lambda z: 4 + 40 * max(tall - 0.02 - z, 0), lambda z: 356 - 30 * max(tall - 0.02 - z, 0), ribs, 0.014, 2.0)
@@ -127,7 +127,7 @@ def oda():
     brows(head, "hair_white", 0.0048, 0.018, 0.003, 0.0055)
     long_braid(head, "hair_white")
     cuff = [(0.012, "knit_cream", 0.05)]
-    hold = arm("ArmHold", root, (0.172, -0.004, tall - 0.06), (0.15, -0.26, tall - 0.12), (0.9, 0.2, -1), 0.265, (0.06, 0.053, 0.046), "cloth_signal", "skin_rosy", {"ahead": (-0.35, -0.55, 0.75), "palm": (-0.8, 0.2, 0.2), "thumb": 1, "curl": 0.75}, cuff=cuff, seed=8)
+    hold = arm("ArmHold", root, (0.172, -0.004, tall - 0.06), (0.15, -0.26, tall - 0.12), (0.4, 0.2, -1), 0.265, (0.06, 0.053, 0.046), "cloth_signal", "skin_rosy", {"ahead": (-0.35, -0.55, 0.75), "palm": (-0.8, 0.2, 0.2), "thumb": 1, "curl": 0.75}, cuff=cuff, seed=8)
     props.trumpet(hold, (0.13, -0.315, tall - 0.05), (-18, 24, 0))
-    arm("ArmFree", root, (-0.172, -0.004, tall - 0.06), (-0.21, -0.27, tall - 0.24), (-0.8, 0.3, -1), 0.265, (0.06, 0.053, 0.046), "cloth_signal", "skin_rosy", {"ahead": (0.4, -0.72, 0.35), "palm": (0.6, 0.1, -0.5), "thumb": 1, "curl": 0.25}, cuff=cuff, seed=3)
+    arm("ArmFree", root, (-0.172, -0.004, tall - 0.06), (-0.21, -0.27, tall - 0.24), (-0.3, 0.3, -1), 0.265, (0.06, 0.053, 0.046), "cloth_signal", "skin_rosy", {"ahead": (0.4, -0.72, 0.35), "palm": (0.6, 0.1, -0.5), "thumb": 1, "curl": 0.25}, cuff=cuff, seed=3)
     shade(root, head.blushes)

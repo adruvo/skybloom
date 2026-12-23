@@ -30,7 +30,8 @@ const CUTTERS: Dictionary[int, String] = {
 
 ## Tallest thing that stands on a board of the store.
 const HIGHEST: float = 0.34
-const RUG: String = "RUG"
+## What lies on a board of the store in another form than in the workshop.
+const ROLLED: PackedStringArray = ["RUG", "BELT"]
 const BOAT: String = "MODEL_BOAT"
 const LAMP: String = "SHIP_LAMP"
 const LAMP_LIGHT: Vector3 = Vector3(-1.95, 2.3, 0.2)
@@ -71,14 +72,14 @@ func show_story(story: Campaign) -> void:
 	_hang_moulds(story.evening)
 
 
-## Something as it stands in the store. The rug is rolled up there, big things are only there
+## Something as it stands in the store. Rug and belt are rolled up there, big things are only there
 ## as a small model.
 func on_shelf(good: int) -> MeshInstance3D:
 	var part: String = Goods.name_of(good)
 	if Goods.group(good) == Goods.Group.GIFT:
 		return _room.copy_of("GiftModel_" + part)
 	var piece: MeshInstance3D = _room.copy_of(
-		("ComfortRolled_" if part == RUG else "Comfort_") + part
+		("ComfortRolled_" if ROLLED.has(part) else "Comfort_") + part
 	)
 	var high: float = piece.get_aabb().size.y
 	if high > HIGHEST:

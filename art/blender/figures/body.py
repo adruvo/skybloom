@@ -32,13 +32,17 @@ def finish(part, body):
     return attach(part.name, part.mesh_data(), (0, 0, 0), body)
 
 
-def legs(body, hip, cloth, apart, thick, size=1.0):
-    """Trousers with a crease at the knee, and boots with a sole."""
+def legs(body, hip, cloth, apart, thick, size=1.0, seat=None):
+    """Trousers with a crease at the knee, and boots with a sole. seat: half width and depth of the
+    trousers at the hip, for whoever wears a coat open."""
     part = kit.Part("Legs")
     for side in (-1, 1):
         x = side * apart
         rings = [(0.1, thick * 0.8, thick * 0.86, 0.01, 2.1, x), (0.2, thick * 0.74, thick * 0.8, 0.01, 2.1, x), (hip * 0.5, thick * 0.84, thick * 0.92, -0.008, 2.1, x), (hip * 0.8, thick, thick * 1.06, 0, 2.1, x), (hip, thick * 1.05, thick * 1.15, 0, 2.2, x * 0.95)]
         Garment(rings, drape(0.007, side * 3.0, 0.05, hip * 1.4, 0.35)).lay(part, cloth)
+    if seat:
+        wide, deep = seat
+        Garment([(hip - 0.075, wide * 0.96, deep * 0.96, 0, 2.4), (hip, wide, deep, 0, 2.4), (hip + 0.12, wide, deep, 0, 2.2)]).lay(part, cloth)
     finish(part, body)
     lumps = []
     for side in (-1, 1):

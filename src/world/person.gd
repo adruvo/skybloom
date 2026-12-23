@@ -40,37 +40,12 @@ const GLANCE_SECONDS: Vector2 = Vector2(0.7, 2.6)
 const GLANCE_TURN: Vector2 = Vector2(0.24, 0.1)
 ## Everyone stands so that their face is near this height in the hatch; differences stay.
 const FACE_HEIGHT: float = 1.4
-## What people hold, and what townspeople in other clothes leave at home.
-const PROPS: PackedStringArray = [
-	"Loaf",
-	"Flag",
-	"ToyBoat",
-	"Lantern",
-	"Books",
-	"Watch",
-	"Binoculars",
-	"Crate",
-	"Level",
-	"Minutes",
-	"Cane",
-	"Cat",
-	"CatFace",
-	"Chain",
-	"Soup",
-	"Gauge",
-	"Trumpet",
-]
 ## So far a head turns to follow somebody, and this share of the way the head does; the eyes do
 ## the rest.
 const MOST_TURN: Vector2 = Vector2(0.75, 0.35)
 ## From the neck to between the eyes.
 const EYES: Vector3 = Vector3(0.0, 0.17, 0.08)
 const HEAD_SHARE: float = 0.62
-## Clothes and hair for the crowd, so that nobody meets their own double.
-const WARDROBE: PackedStringArray = [
-	"cloth_teal", "cloth_grey", "cloth_plum", "cloth_navy", "cloth_rust", "cloth_denim", "tweed"
-]
-const HAIR: PackedStringArray = ["hair_black", "hair_copper", "hair_grey", "hair_silver"]
 const TALK_PACE: float = 11.0
 
 
@@ -140,25 +115,6 @@ func _init(who: String) -> void:
 		_add_face(body.get_node("Tove"), 1.7)
 	else:
 		_add_face(body, 0.0)
-
-
-## A townsperson of the same build in other clothes, without the thing in the hand.
-func disguise(look: int) -> void:
-	for node: Node in find_children("*", "MeshInstance3D", true, false):
-		var piece: MeshInstance3D = node
-		if PROPS.has(String(piece.name).rstrip("_0123456789")):
-			piece.visible = false
-			continue
-		for surface: int in piece.mesh.get_surface_count():
-			var worn: String = piece.mesh.surface_get_material(surface).resource_name
-			var choice: PackedStringArray = PackedStringArray()
-			if worn.begins_with("cloth_") or worn == "oilskin":
-				choice = WARDROBE
-			elif worn.begins_with("hair_"):
-				choice = HAIR
-			if not choice.is_empty():
-				var pick: int = posmod(hash(worn) + look, choice.size())
-				piece.set_surface_override_material(surface, Materials.named(choice[pick]))
 
 
 ## Where the hair or the hat ends, in the world.
@@ -347,10 +303,10 @@ func _turn_to_seen(face: Face) -> Vector2:
 func _add_face(root: Node, offset: float) -> void:
 	var face: Face = Face.new()
 	face.offset = offset
-	face.head = _part(root, "Head")
-	face.arm = _part(root, "ArmFree")
-	face.fore = _part(face.arm, "Fore")
-	var hand: Node3D = _part(face.fore, "ArmFreeHand")
+	face.head = part(root, "Head")
+	face.arm = part(root, "ArmFree")
+	face.fore = part(face.arm, "Fore")
+	var hand: Node3D = part(face.fore, "ArmFreeHand")
 	face.upper = face.fore.position
 	face.lower = hand.position
 	if hand.get_child_count() > 0:
@@ -361,8 +317,8 @@ func _add_face(root: Node, offset: float) -> void:
 	for key: int in mesh.get_blend_shape_count():
 		face.keys[mesh.get_blend_shape_name(key)] = key
 	for side: String in ["R", "L"]:
-		face.eyes.append(_part(face.head, "Eye" + side))
-		var brow: Node3D = _part(face.head, "Brow" + side)
+		face.eyes.append(part(face.head, "Eye" + side))
+		var brow: Node3D = part(face.head, "Brow" + side)
 		face.brows.append(brow)
 		face.brow_rest.append(brow.position.y)
 	for child: Node in root.get_children():
@@ -373,7 +329,7 @@ func _add_face(root: Node, offset: float) -> void:
 
 
 ## Blender numbers repeated names (Head, Head_001), so parts are found by how they begin.
-static func _part(root: Node, begins: String) -> Node:
+static func part(root: Node, begins: String) -> Node:
 	for child: Node in root.get_children():
 		if String(child.name).begins_with(begins):
 			return child

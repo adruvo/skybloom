@@ -109,6 +109,11 @@ def _sphere(vertices, faces, centre, matrix, radius):
             faces.append((first + r * sides + s, first + (r + 1) * sides + s, first + (r + 1) * sides + n, first + r * sides + n))
 
 
+# The free arm goes anywhere, so it leaves no shadow on the body and takes along only a little.
+MOVING = ("ArmFree", "ForeFree", "CuffFree")
+MOVING_SHADE = 0.2
+
+
 def shade(root, blushes=()):
     """Writes contact shadow and blush into the vertex colours of everything below root.
     A blush is (place, radius, colour, strength) and touches skin, or what a fifth value
@@ -117,6 +122,8 @@ def shade(root, blushes=()):
     pieces = [item for item in root.children_recursive if item.type == "MESH"]
     points, faces = [], []
     for item in pieces:
+        if item.name.startswith(MOVING):
+            continue
         first = len(points)
         points += [item.matrix_world @ v.co for v in item.data.vertices]
         faces += [[first + i for i in p.vertices] for p in item.data.polygons]
@@ -147,6 +154,7 @@ def _shade_piece(item, tree, rays, blushes):
     colours = data.color_attributes.new("Shade", "FLOAT_COLOR", "POINT")
     data.color_attributes.active_color = colours
     turn = item.matrix_world.to_3x3()
+    depth = MOVING_SHADE if item.name.startswith(MOVING) else 1.0
     for vertex in data.vertices:
         spot = item.matrix_world @ vertex.co
         normal = (turn @ vertex.normal).normalized()
@@ -157,7 +165,7 @@ def _shade_piece(item, tree, rays, blushes):
             hit = tree.ray_cast(spot + normal * 0.003, frame @ ray, SHADE_REACH)
             if hit[0] is not None:
                 dark += ray.z * (1 - hit[3] / SHADE_REACH) ** 0.7
-        dark = min(dark / weight * 1.25, 1.0) ** 1.15
+        dark = min(dark / weight * 1.25, 1.0) ** 1.15 * depth
         material = surface.get(vertex.index, "")
         tint = SKIN_SHADE if material.startswith("skin_") else CLOTH_SHADE
         colour = [base * (1 + (c - 1) * dark) for base, c in zip(TINTED.get(material, (1, 1, 1)), tint)]

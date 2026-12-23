@@ -26,8 +26,7 @@ const PEOPLE: PackedStringArray = [
 	"torvald",
 	"oda",
 	"lene",
-	"ada",
-	"jonas"
+	"ada"
 ]
 
 var language: String = "en"

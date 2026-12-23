@@ -62,7 +62,7 @@ func _long_texts() -> Array[PackedStringArray]:
 
 
 func test_every_letter_of_the_story_is_seen_whole() -> void:
-	for locale: String in ["en", "sk"]:
+	for locale: String in GameConfig.SUPPORTED_LOCALES:
 		TranslationServer.set_locale(locale)
 		for keys: PackedStringArray in _long_texts():
 			var letter: Letter = _letter(keys[0], keys[1])
@@ -130,7 +130,7 @@ func test_the_bay_fits_on_the_biggest_interface() -> void:
 	story.recipes = Shells.recipes(12)
 	Save.data["story"] = story.to_dict()
 	Save.data["bay"] = OpenBay.opened_by(story, {})
-	for locale: String in ["en", "sk"]:
+	for locale: String in GameConfig.SUPPORTED_LOCALES:
 		TranslationServer.set_locale(locale)
 		SceneRouter.to_bay = true
 		var runner: GdUnitSceneRunner = scene_runner(GAME)

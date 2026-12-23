@@ -109,7 +109,7 @@ func test_every_refusal_has_words_in_both_languages() -> void:
 		if refusal == ShowProgramme.Refusal.NONE:
 			continue
 		var key: String = PlanBoard.REFUSALS[refusal]
-		for language: String in ["en", "sk"]:
+		for language: String in GameConfig.SUPPORTED_LOCALES:
 			TranslationServer.set_locale(language)
 			assert_str(tr(key)).is_not_equal(key)
 	TranslationServer.set_locale("en")

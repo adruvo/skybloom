@@ -12,7 +12,7 @@ func _traits() -> BloomTraits:
 
 func test_every_part_of_every_wish_has_a_name_a_value_and_a_limit() -> void:
 	var traits: BloomTraits = _traits()
-	for language: String in ["en", "sk"]:
+	for language: String in GameConfig.SUPPORTED_LOCALES:
 		TranslationServer.set_locale(language)
 		for id: String in Wishes.ids() + Themes.ids():
 			var wish: Wish = Wishes.find(id) if Wishes.ids().has(id) else Themes.find(id)

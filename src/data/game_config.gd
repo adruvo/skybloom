@@ -17,8 +17,9 @@ const DLC_APP_IDS: Dictionary[String, int] = {}
 const LOCALE_NAMES: Dictionary[String, String] = {
 	"en": "English",
 	"sk": "Slovenčina",
+	"de": "Deutsch",
 }
-const SUPPORTED_LOCALES: PackedStringArray = ["en", "sk"]
+const SUPPORTED_LOCALES: PackedStringArray = ["en", "sk", "de"]
 
 
 ## False as long as there is no store page of our own to send anybody to.

@@ -5,6 +5,7 @@ Without options it takes the plates that are there. --plates makes them first: t
 programs, STORE_WORK the folder for everything large, by default out/store.
 """
 
+import csv
 import os
 import shutil
 import subprocess
@@ -40,6 +41,15 @@ SCREENSHOTS = (
     ("replay_52", "replay_from_the_water"),
     ("ada_thanks_moved", "he_never_takes_off_his_cap"),
 )
+# The demo has a page of its own, with nothing on it that is not in the demo.
+DEMO_SCREENSHOTS = (
+    ("ada_heart", "the_heart_over_the_bay"),
+    ("anselm_ask", "anselm_asks_for_a_willow"),
+    ("demo_ready", "a_finished_shell"),
+    ("demo_store", "the_store"),
+    ("demo_board", "the_programme_of_a_night"),
+    ("first_light_058", "the_first_night"),
+)
 
 
 def make_plates():
@@ -49,7 +59,7 @@ def make_plates():
     subprocess.run(film + ["plates"], check=True, env={**os.environ, "FILM_OUT": films, "FILM_WIDTH": "3840", "FILM_HEIGHT": "2160"})
     subprocess.run(film + ["heart"], check=True, env={**os.environ, "FILM_OUT": films})
     for name in os.listdir(STILLS):
-        if name.startswith(("still_bay_", "still_burst_", "still_together")) and "bay_box" not in name:
+        if name.startswith(("still_bay_", "still_burst_", "still_together", "still_ACH_")) and "bay_box" not in name:
             shutil.copy(os.path.join(STILLS, name), os.path.join(PLATES, name[6:]))
     shutil.copy(os.path.join(STILLS, "still_heart_laid.png"), os.path.join(PLATES, "bench_heart.png"))
     blender = os.environ.get("BLENDER_BIN", "blender")
@@ -72,9 +82,29 @@ def store_capsules():
     keep(capsule.with_word((920, 430), **capsule.HEADER), "store/header_capsule_920x430.png")
     keep(capsule.with_word((1232, 706), **capsule.MAIN), "store/main_capsule_1232x706.png")
     keep(capsule.with_word((748, 896), **capsule.VERTICAL), "store/vertical_capsule_748x896.png")
-    back = paint.cover(concepts.plate("bay_low"), (1438, 810), (0.5, 0.5), 1.0)
-    back = paint.shade(paint.dim(back, 0.85), "bottom", 0.5, 0.8)
-    keep(back, "store/page_background_1438x810.png")
+    keep(page_background((1438, 810)), "store/page_background_1438x810.png")
+
+
+def page_background(size):
+    """The bay at dusk. The page covers its middle, so what is to be seen stands at both sides."""
+    wide, high = size
+    back = paint.dim(paint.cover(concepts.plate("bay_low"), size), 2.0)
+    back = paint.add(back, paint.tint(size, (wide * 0.5, high * 0.62), wide * 0.6, (74, 52, 116), 0.55))
+    for name, across, down, large in (("willow", 0.09, 0.3, 0.75), ("teal", 0.92, 0.24, 0.62)):
+        back = paint.add(back, paint.tint(size, (wide * across, high * down), high * 0.5, (150, 96, 90), 0.25))
+        back = paint.shine(back, concepts.plate("burst_" + name), (wide * across, high * down), high * large * 16 / 9, 0.8)
+    return back
+
+
+def demo():
+    """The demo has a page of its own, whose capsules say so in a corner that no word needs."""
+    small = capsule.with_word((924, 348), **capsule.SMALL)
+    small = capsule.with_ribbon(small, 0.2).resize((462, 174), Image.LANCZOS)
+    keep(small, "demo/small_capsule_462x174.png")
+    keep(capsule.with_ribbon(capsule.with_word((920, 430), **capsule.HEADER), 0.15), "demo/header_capsule_920x430.png")
+    keep(capsule.with_ribbon(capsule.with_word((1232, 706), **capsule.MAIN), 0.1), "demo/main_capsule_1232x706.png")
+    keep(capsule.with_ribbon(capsule.with_word((748, 896), **capsule.VERTICAL), 0.085), "demo/vertical_capsule_748x896.png")
+    keep(capsule.with_ribbon(capsule.with_word((600, 900), **capsule.TALL), 0.085), "demo/library_capsule_600x900.png")
 
 
 def library():
@@ -125,12 +155,13 @@ def icons():
 
 
 def achievements():
-    """Colour when it is done, slate grey before."""
-    pictures = {
-        "ACH_FIRST_BLOOM": paint.cover(concepts.plate("burst_heart"), (256, 256), (0.5, 0.5), 2.1),
-        "ACH_FIRST_SHOW": paint.cover(concepts.plate("together"), (256, 256), (0.36, 0.42), 1.7),
-    }
-    for name, picture in pictures.items():
+    """One for every line of achievements.csv: colour when it is done, slate grey before."""
+    folder = os.path.join(OUT, "achievements")
+    shutil.rmtree(folder, ignore_errors=True)
+    with open(os.path.join(HERE, "achievements.csv"), encoding="utf-8", newline="") as file:
+        names = [row["id"] for row in csv.DictReader(file)]
+    for name in names:
+        picture = paint.cover(concepts.plate(name), (256, 256))
         done = paint.bloom(paint.add(picture, paint.tint((256, 256), (128, 128), 150, (60, 40, 90), 0.8)), 0.03, 0.8)
         keep(done, f"achievements/{name}.png")
         keep(paint.dim(done.convert("L").convert("RGB"), 0.55), f"achievements/{name}_locked.png")
@@ -139,10 +170,14 @@ def achievements():
 def screenshots():
     """Stills of the takes, untouched, in the order of the page."""
     folder = os.path.join(HERE, "screenshots")
-    os.makedirs(folder, exist_ok=True)
-    for name in os.listdir(folder):
-        os.remove(os.path.join(folder, name))
-    for index, (still, name) in enumerate(SCREENSHOTS, 1):
+    shutil.rmtree(folder, ignore_errors=True)
+    _screenshots_to(folder, SCREENSHOTS)
+    _screenshots_to(os.path.join(folder, "demo"), DEMO_SCREENSHOTS)
+
+
+def _screenshots_to(folder, wanted):
+    os.makedirs(folder)
+    for index, (still, name) in enumerate(wanted, 1):
         picture = Image.open(os.path.join(STILLS, f"still_{still}.png")).convert("RGB")
         if picture.size != (1920, 1080):
             sys.exit(f"{still} is {picture.size}, a screenshot has to be 1920x1080")
@@ -168,6 +203,7 @@ def main():
         make_plates()
     store_capsules()
     library()
+    demo()
     events()
     icons()
     into_the_game()

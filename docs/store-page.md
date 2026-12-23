@@ -88,7 +88,8 @@ or you fire every shell by hand.
 [*]Holding a button can be replaced by pressing it
 [/list]
 
-The texts are in English and Slovak. Nobody speaks aloud. The story talks about growing old, about
+The texts are in English, Slovak and eight more languages. Those eight were translated by a machine.
+Nobody speaks aloud. The story talks about growing old, about
 going deaf and about people who have died. There is no violence in it.
 ```
 
@@ -145,7 +146,8 @@ alebo každú guľu odpáliš vlastnou rukou.
 [*]Namiesto držania tlačidla stačí stlačiť
 [/list]
 
-Texty sú v angličtine a slovenčine. Nikto nehovorí nahlas. Príbeh je aj o starnutí, o strate sluchu a
+Texty sú v angličtine, slovenčine a ďalších ôsmich jazykoch. Tých osem preložil stroj. Nikto nehovorí
+nahlas. Príbeh je aj o starnutí, o strate sluchu a
 o ľuďoch, ktorí zomreli. Násilie v ňom nie je.
 ```
 
@@ -188,8 +190,12 @@ exact names have to be checked in the wizard, which needs the login.
   by default.
 - Not: Steam Leaderboards, Workshop, Trading Cards, Remote Play Together, captions, commentary. The
   build has none of them.
-- Languages: English and Slovak, interface only. Subtitles and full audio stay empty: there is no
+- Languages, interface only: English, Slovak, German, French, Spanish (Spain), Portuguese (Brazil),
+  Polish, Czech, Simplified Chinese, Japanese. Subtitles and full audio stay empty: there is no
   speech.
+- **The eight languages after Slovak were translated by a machine, and no native speaker has read
+  them.** The page says so. Ask one for each before tagging it here; `docs/languages/` has the lexicon
+  and the tone of each. A language that nobody has read can also stay untagged: the game has it anyway.
 - Accessibility ([list](https://partner.steamgames.com/doc/store/accessibility_features)):
 
 | Feature | Answer | What it stands on |
@@ -275,13 +281,13 @@ Text for the field that customers read:
 > **English.** Skybloom was made by one person together with an AI language model. The model wrote the
 > program, and it wrote the scripts from which the 3D models, the textures, the sounds and the music
 > are computed. No image, sound or voice generator was used, and no recordings or pictures by others.
-> The English and Slovak texts of the story were written with the same model. The pictures and films on
+> The texts of the story were written with the same model and translated by it. The pictures and films on
 > this page come from the game and from the same scripts. Nothing is generated while you play.
 
 > **Slovak.** Skybloom vytvoril jeden človek spolu s jazykovým modelom AI. Model písal program aj
 > skripty, z ktorých sa počítajú 3D modely, textúry, zvuky a hudba. Generátor obrázkov, zvuku ani
-> hlasu sa nepoužil, ani cudzie nahrávky či obrázky. Anglické a slovenské texty príbehu vznikli s tým
-> istým modelom. Obrázky a filmy na tejto stránke pochádzajú z hry a z tých istých skriptov. Počas
+> hlasu sa nepoužil, ani cudzie nahrávky či obrázky. Texty príbehu vznikli s tým
+> istým modelom a on ich aj preložil. Obrázky a filmy na tejto stránke pochádzajú z hry a z tých istých skriptov. Počas
 > hrania sa nič negeneruje.
 
 The owner has to say whether "one person" is true and what part a person had in the texts before this
@@ -293,7 +299,8 @@ their licences are in the build.
 | Models (town, workshop, people) | Blender scripts in `art/blender/` |
 | Textures | numpy scripts `art/textures/` |
 | Sounds and music | numpy script `art/audio/build_audio.py`, no samples |
-| Texts, English and Slovak | written with an AI model, `locale/*.csv` |
+| Texts, English and Slovak | written with an AI model, `locale/strings.csv`, `locale/story.csv` |
+| Eight more languages | translated by an AI model, one file each in `locale/` |
 | Code and shaders | written with an AI model |
 | Capsules, logo, trailer | scripts in `store/` from the game and the same models |
 
@@ -307,6 +314,7 @@ Files without a folder of their own are in `store/pictures/`.
 | Header capsule | 920x430 | `store/header_capsule_920x430.png` |
 | Main capsule | 1232x706 | `store/main_capsule_1232x706.png` |
 | Vertical capsule | 748x896 | `store/vertical_capsule_748x896.png` |
+| Demo capsules | the same sizes; "clearly indicate that the app is a demo" ([demos](https://partner.steamgames.com/doc/store/application/demos)) | `demo/` |
 | Page background | 1438x810, quiet, optional | `store/page_background_1438x810.png` |
 | Library capsule | 600x900 | `library/library_capsule_600x900.png` |
 | Library header | 920x430 | `library/library_header_920x430.png` |
@@ -317,7 +325,7 @@ Files without a folder of their own are in `store/pictures/`.
 | Achievement icons | 256x256 advised, one done and one locked | `achievements/` |
 | Event cover, event header | 800x450, 1920x622, only when an event is announced | `events/` |
 | Screenshots | at least 5, 1920x1080 or larger, 16:9, no words added | `store/screenshots/` |
-| Trailer | up to 1920x1080, 30 or 60 frames, over 5 Mbit/s, H.264 and AAC, sound at 44 or 48 kHz | `skybloom_trailer.mp4` (50 s), `skybloom_short.mp4` (15 s), not in git |
+| Trailer | up to 1920x1080, 30 or 60 frames, over 5 Mbit/s, H.264 and AAC, sound at 44 or 48 kHz | `skybloom_trailer.mp4` (43 s), `skybloom_short.mp4` (15 s), `skybloom_demo.mp4` (20 s), not in git |
 | Loops in the text | under 5 MB each, 15 MB together, at most 12 s, 1170 wide | `loop_heart.mp4`, `loop_show.mp4`, not in git |
 
 Sizes from [standard assets](https://partner.steamgames.com/doc/store/assets/standard),
@@ -326,6 +334,10 @@ Sizes from [standard assets](https://partner.steamgames.com/doc/store/assets/sta
 [trailer](https://partner.steamgames.com/doc/store/trailer). "Old dimensions are no longer
 accepted." Capsules hold artwork and the name, nothing else; the library hero holds no word at all
 ([rules](https://partner.steamgames.com/doc/store/assets/rules)).
+
+The demo has a page of its own for its reviews. It needs "a trailer and at least five screenshots that
+are specific to your demo content": `store/screenshots/demo/` and
+`skybloom_demo.mp4` (20 s) show nothing but the first week.
 
 ### Screenshots, in this order
 

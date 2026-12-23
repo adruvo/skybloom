@@ -51,6 +51,8 @@ func take(heart: Bloom) -> void:
 		await _picture(3.0, "bay_" + view)
 	await _over_the_bay(heart)
 	await _all_together(heart)
+	var feats: FilmFeats = FilmFeats.new(_bay, _camera, _still)
+	await feats.over_the_bay()
 	for node: Node in _bay.get_children():
 		if node is Node3D and node != _bay.sky:
 			(node as Node3D).visible = false
@@ -63,6 +65,7 @@ func take(heart: Bloom) -> void:
 	await _burst(heart, HEART_AFTER, "heart")
 	for burst: String in BURSTS:
 		await _burst(_ball(burst), _after(burst), burst)
+	await feats.alone()
 
 
 static func _ball(burst: String) -> Bloom:

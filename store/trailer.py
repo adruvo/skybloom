@@ -1,6 +1,7 @@
-"""Cuts the films of tools\\film.cmd to the trailer, the short cut and the loops of the page.
+"""Cuts the films of tools\\film.cmd to the trailer, the short cut, the film of the demo and
+the loops of the page.
 
-python store/trailer.py [trailer] [short] [loops]     without a name all of them
+python store/trailer.py [trailer] [short] [demo] [loops]     without a name all of them
 
 FFMPEG_BIN names ffmpeg, STORE_WORK the folder with the films (film/) and for the results (video/).
 Every number below is a frame that the game wrote down itself (out/film/*.json), so the cuts stay
@@ -188,11 +189,13 @@ def loop(name, parts, blend=0.6, rate=30):
 
 
 def main():
-    wanted = sys.argv[1:] or ["trailer", "short", "loops"]
+    wanted = sys.argv[1:] or ["trailer", "short", "demo", "loops"]
     if "trailer" in wanted:
         make(cuts.TRAILER)
     if "short" in wanted:
         make(cuts.SHORT)
+    if "demo" in wanted:
+        make(cuts.DEMO)
     if "loops" in wanted:
         os.makedirs(VIDEO, exist_ok=True)
         for name, parts in cuts.LOOPS.items():

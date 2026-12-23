@@ -162,7 +162,8 @@ set up; they would need the upload account's `config.vdf` as a secret.
 
 1. Basic info: name, developer, publisher, genres Simulation and Casual (Indie as well),
    single-player, release date shown as "Q4 2027" or "to be announced".
-2. Texts in English and Slovak from [store-page.md](store-page.md). A native speaker reads both first.
+2. Texts in English and Slovak from [store-page.md](store-page.md). A native speaker reads both first,
+   and one for each of the eight translated languages, or that language is not promised on the page.
 3. System requirements, languages, accessibility: tables in the same file.
 4. Tags with the Tag Wizard. They are published apart from the page.
 5. Content survey, with the AI section. Read our answer, correct what is not true, then send it.

@@ -1,9 +1,14 @@
 """The chosen picture: the heart in the shell and the same heart in the sky, for every shape."""
 
-from PIL import Image
+import os
+
+from PIL import Image, ImageDraw, ImageFont
 
 import paint
 from concepts import layer, plate, put_word
+from logotype import AMBER
+
+FONT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "fonts", "Fraunces-Variable.ttf")
 
 ROSE = (255, 74, 118)
 DUSK = (110, 58, 140)
@@ -38,6 +43,22 @@ def scene(size, heart_at, heart_high, shell_at, hands_wide, bay=(0.36, 0.55, 1.1
 def with_word(size, word_at, word_wide, **parts):
     picture = scene(size, **parts)
     return put_word(picture, (word_at[0] * size[0], word_at[1] * size[1]), word_wide * size[0])
+
+
+def with_ribbon(picture, high):
+    """A strip of the amber of the word along the lower left with "DEMO" on it. high: a share of
+    the height of the picture."""
+    tall = round(picture.height * high)
+    face = ImageFont.truetype(FONT, round(tall * 0.72))
+    face.set_variation_by_axes([700 if axis["name"] == b"Weight" else axis["default"] for axis in face.get_variation_axes()])
+    left, top, right, bottom = face.getbbox("DEMO")
+    wide = right - left + tall
+    strip = Image.new("RGBA", (wide, tall), (*AMBER, 255))
+    ImageDraw.Draw(strip).text(((wide - right - left) / 2, (tall - bottom - top) / 2), "DEMO", font=face, fill=(26, 18, 34, 255))
+    under, room = paint.shadow(strip, max(tall // 6, 2), 0.7)
+    corner = (0, picture.height - tall - round(picture.height * 0.07))
+    picture = paint.lay(picture, under, (corner[0] - room, corner[1] - room))
+    return paint.lay(picture, strip, corner)
 
 
 SMALL = dict(word_at=(0.336, 0.42), word_wide=0.645, heart_at=(0.812, 0.275), heart_high=0.56, shell_at=(0.812, 0.7), hands_wide=1.3)

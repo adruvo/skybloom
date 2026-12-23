@@ -65,49 +65,46 @@ BEAT = BAR / 4
 
 HOOK = [
     Cut("heart", "laid", -2.35, 3 * BEAT, loud=1.2),
-    Cut("heart", "heart_burst", 0.05, 3 * BEAT),
+    # Cut while the heart still glows: afterwards there would be only a dark sky.
+    Cut("heart", "heart_burst", 0.05, 2 * BEAT),
 ]
-SWEEP = Cut("craft", "craft_ghosts", 0.8, 3 * BEAT)
-POUR = Cut("craft", "craft_charge", -1.6, HALF)
-PRESS = Cut("craft", "craft_close", -0.5, HALF)
 
 TRAILER = Film(
     name="skybloom_trailer",
     cuts=[
         *HOOK,
-        SWEEP,
-        POUR,
-        PRESS,
+        Cut("craft", "craft_ghosts", 0.8, HALF),
+        Cut("craft", "craft_charge", -1.6, HALF),
+        Cut("craft", "craft_close", -0.5, HALF),
         Cut("craft", "craft_fuse", -0.65, BEAT),
         Cut("craft", "craft_test", -1.3, BAR),
-        Cut("ada", "ada_says_ASK", 1.0, BAR),
         Cut("people", "anselm_says_ASK", 2.8, 3 * BEAT),
         Cut("people", "casimir_says_ASK", 3.4, HALF),
         Cut("ada", "ada_thanks_says_MOVED", 0.2, 3 * BEAT),
         Cut("store", "store", 0.1, HALF),
-        Cut("board", "board_full", -3.0, BAR),
-        Cut("ice", "at_84", 0.0, BAR),
+        Cut("board", "board_full", -2.2, 3 * BEAT),
+        Cut("ice", "at_84", 0.0, 3 * BEAT),
         # The chord two bars into the close and the widest volley are the same frame.
         Cut("show", "at_114", 0.55 - 2 * BAR, 5 * BAR),
     ],
     captions=[
         (0.15, 2.2, "What you lay in the shell", False),
-        (2.65, 2.3, "is what opens in the sky.", False),
-        (5.05, 2.4, "Stars, charge, paper, fuse. All by hand.", False),
-        (12.3, 2.5, "Every shell is for somebody.", False),
-        (26.9, 2.9, "Plan the whole night", True),
-        (33.5, 3.2, "and light up the bay.", True),
+        (2.6, 1.55, "is what opens in the sky.", False),
+        (4.35, 2.4, "Stars, charge, paper, fuse. All by hand.", False),
+        (10.9, 2.3, "Every shell is for somebody.", False),
+        (21.85, 2.2, "Plan the whole night", True),
+        (26.85, 3.2, "and light up the bay.", True),
     ],
     music=Music(
         layers={
-            "show_air": [(0, 0.0), (0.6, 1.0), (33.1, 1.0), (33.5, 0.0)],
-            "show_steps": [(4.6, 0.0), (5.0, 1.0), (14.9, 1.0), (15.6, 0.55), (24.6, 0.55), (25.0, 1.0), (33.1, 1.0), (33.5, 0.0)],
-            "show_drums": [(24.6, 0.0), (25.0, 0.9), (33.1, 1.0), (33.5, 0.0)],
-            "show_full": [(29.6, 0.0), (30.0, 0.9), (33.1, 1.0), (33.5, 0.0)],
+            "show_air": [(0, 0.0), (0.6, 1.0), (26.4, 1.0), (26.8, 0.0)],
+            "show_steps": [(3.8, 0.0), (4.2, 1.0), (13.2, 1.0), (13.9, 0.55), (19.6, 0.55), (20.0, 1.0), (26.4, 1.0), (26.8, 0.0)],
+            "show_drums": [(19.6, 0.0), (20.0, 0.9), (26.4, 1.0), (26.8, 0.0)],
+            "show_full": [(23.8, 0.0), (24.2, 0.9), (26.4, 1.0), (26.8, 0.0)],
         },
-        close_at=10 * BAR,
+        close_at=8 * BAR,
     ),
-    card=(45.3, 15 * BAR - 45.3),
+    card=(38.6, 13 * BAR - 38.6),
     dark=1.2,
 )
 
@@ -129,6 +126,28 @@ SHORT = Film(
     music=Music(layers={"show_air": [(0, 0.0), (0.4, 1.0), (4.8, 1.0), (5.2, 0.0)]}, close_at=5.0),
     card=(12.2, 2.8),
     dark=0.5,
+)
+
+# Only what is in the demo.
+DEMO = Film(
+    name="skybloom_demo",
+    cuts=[
+        Cut("demo", "demo_ghosts", 0.8, HALF, loud=1.2),
+        Cut("demo", "demo_charge", -1.6, HALF),
+        Cut("demo", "demo_close", -0.5, HALF),
+        Cut("ada", "ada_heart", -2.6, BAR),
+        Cut("people", "anselm_says_ASK", 2.8, 3 * BEAT),
+        Cut("demo", "demo_board", -2.0, 3 * BEAT),
+        Cut("demo", "at_54", 0.0, 2 * BAR),
+    ],
+    captions=[
+        (0.15, 2.4, "Lay it by hand,", False),
+        (5.4, 2.6, "see it over the bay,", False),
+        (11.0, 2.3, "and fire the first night.", True),
+    ],
+    music=Music(layers={"show_air": [(0, 0.0), (0.4, 1.0), (13.0, 1.0), (13.4, 0.0)]}, close_at=4 * BAR),
+    card=(17.2, 2.8),
+    dark=0.8,
 )
 
 LOOPS = {

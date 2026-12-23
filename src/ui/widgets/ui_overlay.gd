@@ -30,5 +30,6 @@ static func close(overlay: Control) -> void:
 
 ## Moves focus without the hover sound, for focus a screen sets by itself.
 static func focus(control: Control) -> void:
-	Audio.quiet_ui()
-	control.grab_focus()
+	if control.is_visible_in_tree():
+		Audio.quiet_ui()
+		control.grab_focus()

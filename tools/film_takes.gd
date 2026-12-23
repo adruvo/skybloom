@@ -28,6 +28,7 @@ const REPLAYED: PackedFloat32Array = [25.0, 52.0, 66.0]
 const WORTH: Dictionary[String, Array] = {
 	"MIDSUMMER": [Vector2(26.0, 36.0), Vector2(98.0, 126.0)],
 	"LONGEST_NIGHT": [Vector2(30.0, 38.0), Vector2(76.0, 95.0)],
+	"FIRST_LIGHT": [Vector2(20.0, 30.0), Vector2(46.0, 66.0)],
 }
 const HURRY: float = 6.0
 
@@ -65,6 +66,8 @@ func play(take: String) -> void:
 			await _show("LONGEST_NIGHT")
 		"bay":
 			await _bay()
+		"demo":
+			await _demo()
 		"plates":
 			await FilmPlates.new(eyes.tree, _still).take(_heart_bloom())
 
@@ -343,6 +346,20 @@ func _press_fire() -> void:
 		event.physical_keycode = KEY_SPACE
 		event.pressed = down
 		Input.parse_input_event(event)
+
+
+## Only what the demo has: its first week and the night at the end of it.
+func _demo() -> void:
+	await _open("ANSELM_WILLOW", Campaign.Phase.BENCH)
+	await BenchPlayer.new(eyes).pack("demo")
+	await _open("INES_FERRY", Campaign.Phase.SHOP)
+	await _still.call("demo_store")
+	var game: Game = await _open("FIRST_LIGHT", Campaign.Phase.SHOW_PLAN)
+	await ShowPlayer.new(eyes).compose(game.stage as PlanStage)
+	_mark.call("demo_board")
+	await _wait(0.6)
+	await _still.call("demo_board")
+	await _show("FIRST_LIGHT")
 
 
 ## The bay after the story: the box of shells, one of them in the air, a night from the water.

@@ -54,6 +54,17 @@ func test_new_story_is_focused_first() -> void:
 	assert_str(_focused()).is_equal("New")
 
 
+func test_the_menu_shows_the_town_as_the_story_left_it() -> void:
+	var story: Campaign = Campaign.new()
+	story.goods = ["CASTLE_PATH"]
+	Save.data["story"] = story.to_dict()
+	var runner: GdUnitSceneRunner = scene_runner(MENU)
+	await runner.simulate_frames(2)
+	var town: Bay = runner.scene().find_children("*", "Bay", true, false)[0]
+	assert_bool((town.find_child("Gift_CASTLE_PATH", true, false) as Node3D).visible).is_true()
+	assert_bool((town.find_child("Gift_FLEET", true, false) as Node3D).visible).is_false()
+
+
 func test_keyboard_moves_focus_down_and_up() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)

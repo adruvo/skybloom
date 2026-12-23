@@ -308,6 +308,12 @@ func _ending() -> void:
 	for picture: int in 16:
 		await get_tree().create_timer(3.0).timeout
 		await _screen("ending_credits_%02d" % picture)
+	_make_comfortable(room)
+	room.world.bay.set_gifts(room.campaign.goods)
+	(room.stage as CreditsStage)._close()
+	room.stage.set_process(false)
+	await get_tree().create_timer(9.0).timeout
+	await _screen("ending_card")
 	room.free()
 
 

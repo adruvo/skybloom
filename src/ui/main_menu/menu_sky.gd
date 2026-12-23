@@ -43,6 +43,7 @@ func _ready() -> void:
 	if not saved.is_empty():
 		var story: Campaign = Campaign.from_dict(saved)
 		_world.bay.set_season(Season.snow(story), Season.ice(story))
+		_world.bay.set_gifts(story.goods)
 	for row: Array in SHELLS:
 		_blooms.append(BloomBuilder.build(_design(row)))
 	set_process(false)

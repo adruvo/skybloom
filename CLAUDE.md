@@ -64,7 +64,7 @@ tools\steam_check.cmd                check the Steam adapter against the running
 2. `tools\lint.cmd`, then `tools\run_tests.cmd --headless`.
 3. Anything visible changed: run `tools\autoplay.cmd` and look at the PNG files yourself.
    The UI must look deliberate at 1920x1080 and at 1280x800.
-   New commissions, prices or shows: `tools\autoplay.cmd 1920x1080 story` (more than an hour).
+   New commissions, prices or shows: `tools\autoplay.cmd 1920x1080 story` (about two hours).
 4. After adding a script with `class_name`, the class cache must be refreshed
    (`godot --headless --path . --import`); the tool scripts do it for you.
 

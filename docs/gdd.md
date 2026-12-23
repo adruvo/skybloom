@@ -219,25 +219,31 @@ that Rasmus carries along. Reason: a list with buttons sold the same goods and t
 ### Length and money
 
 From the log of `tools\autoplay.cmd 1280x800 story`, one run without a stop: a bot that gives the best answers, buys all
-six comforts and fires every show by hand. Crowns at the end of each evening, the fourth one is
-the show night.
+seventeen things that stay and fires every show by hand. Crowns at the end of each evening, the fourth one is
+the show night. A second run at 1920x1080 ends within 50 crowns of it.
 
-| Week | Evening 1 | Evening 2 | Evening 3 | Show night | Bot plays for |
-| --- | --- | --- | --- | --- | --- |
-| 1, First Light | 127 | 144 | 126 | 306 | 7.6 min |
-| 2, The Wall Is Thirty | 300 | 305 | 263 | 454 | 9.7 min |
-| 3, The Boats Come In | 505 | 346 | 451 | 722 | 9.2 min |
-| 4, Winter Fair | 815 | 681 | 777 | 1064 | 9.5 min |
-| 5, Quieter Than a Door | 1154 | 957 | 796 | 1099 | 9.6 min |
-| 6, Longest Night | 1206 | 1313 | 1364 | 1810 | 9.2 min |
+| Week | Evening 1 | Evening 2 | Evening 3 | Show night | Show, of 100 | Bot plays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1, First Light | 127 | 144 | 185 | 363 | 83 | 8.4 min |
+| 2, The Wall Is Thirty | 357 | 244 | 313 | 498 | 82 | 9.7 min |
+| 3, The Boats Come In | 365 | 256 | 361 | 626 | 84 | 9.4 min |
+| 4, Winter Fair | 503 | 252 | 380 | 664 | 86 | 9.7 min |
+| 5, Quieter Than a Door | 493 | 385 | 224 | 533 | 87 | 9.7 min |
+| 6, Longest Night | 244 | 351 | 392 | 830 | 87 | 9.4 min |
+| 7, The Night Without a Light | 200 | 406 | 630 | 1028 | 87 | 9.2 min |
+| 8, Twelve Strokes | 619 | 276 | 452 | 875 | 79 | 7.9 min |
+| 9, The Hill | 858 | 1036 | 341 | 1111 | 89 | 10.0 min |
+| 10, Each Boat Once | 1296 | 294 | 262 | 742 | 89 | 12.4 min |
+| 11, The Old Programme | 946 | 1076 | 1307 | 1854 | 96 | 10.5 min |
+| 12, Midsummer | 567 | 805 | 591 | 1785 | 85 | 12.8 min |
 
-- Money is tight for two weeks and stops being a question in week six: after the last comfort
-  there is nothing left to save for. The 12 inch casing and the mortars of season three have to
-  take that up.
-- The bot needs 55 minutes, knows every answer and reads nothing. What a person needs is an
-  estimate, nobody has measured it: 13,100 words at 180 a minute are 73 minutes; 40 shells at 2.5
-  to 4 minutes with one or two tests, 100 to 160 minutes; six programmes at 5 to 10 minutes, 30 to
-  60; the shows themselves and the store, 25. Together about 4 to 5 hours for two seasons.
+- There is something to save for up to the last week. The bot has the carousel in week ten, and the
+  lamps up to the castle after the first evening of week twelve; 591 crowns are left before midsummer.
+  A player who misses some wishes has to choose between them.
+- The bot needs two hours, knows every answer and reads nothing. What a person needs is an
+  estimate, nobody has measured it: 36,500 words of story, hints included, at 180 a minute are up to
+  200 minutes; 78 shells at 2.5 to 4 minutes with one or two tests, 195 to 310; twelve programmes at
+  5 to 10 minutes, 60 to 120; the shows themselves and the store, 60. Together about 8 to 11 hours.
 
 ## Look and sound
 

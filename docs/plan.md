@@ -33,13 +33,13 @@ points of light at once, whole bay with its mirror.
 
   | Quality, size | GPU, average | Script |
   |---|---|---|
-  | High, 1920x1080 | 8.7 ms | 1.2 ms |
+  | High, 1920x1080 | 6.5 ms (95 %: 7.3) | 1.1 ms |
   | Medium, 1280x800 | 5.8 ms (95 %: 7.8) | 2.2 ms |
   | Low, 1280x800 | 1.3 ms (95 %: 1.5) | 1.7 ms |
 
-  At the same hour the finale of the table above needed 10.1 ms instead of 5.0 to 5.2, so the
-  midsummer is the lighter of the two. Both numbers of High are over the budget as they stand; a
-  measurement on a quiet machine is missing.
+  High is the better of two runs, the other one says 8.7 ms; in that hour the finale of the table
+  above needed 10.1 ms instead of 5.0 to 5.2. As they stand both numbers of High are a little over
+  the budget; a measurement on a quiet machine is missing.
 - Nothing was ever measured on a Steam Deck. Medium and Low at 1280x800 are its size, not its chip.
 
 ### Flashes

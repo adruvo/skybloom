@@ -13,12 +13,14 @@ const FAST: int = 12
 const DARK: float = 4.5
 const AFTER: float = 6.0
 const MORTARS: int = 5
+const SKY_MARGIN: int = 96
 
 var _next: int = 0
 var _until: float = FIRST_AT
 var _title: Label = Ui.label("", &"HeaderLabel")
 var _person: Label = Ui.label("", &"DimLabel")
 var _words: VBoxContainer = Ui.column(2)
+var _hints: HintBar = HintBar.new()
 
 
 func _begin() -> void:
@@ -30,9 +32,8 @@ func _begin() -> void:
 	_words.add_child(_title)
 	_words.add_child(_person)
 	Ui.place(self, _words, Ui.START, Ui.END, 60)
-	var hints: HintBar = HintBar.new()
-	hints.set_hints([&"advance"], ["HINT_SKIP"])
-	Ui.place(self, hints, Ui.END, Ui.END, 26)
+	_hints.set_hints([&"advance"], ["HINT_SKIP"])
+	Ui.place(self, _hints, Ui.END, Ui.END, 26)
 
 
 func music() -> StringName:
@@ -79,6 +80,7 @@ func _send(recipe: Recipe) -> void:
 
 func _close() -> void:
 	_words.visible = false
+	_hints.visible = false
 	var column: VBoxContainer = Ui.column(18)
 	column.add_child(_centred(Ui.plain("Skybloom", &"TitleLabel")))
 	column.add_child(_centred(Ui.label("ENDING_THANKS", &"HeaderLabel")))
@@ -86,7 +88,8 @@ func _close() -> void:
 	var leave: Button = Ui.button("PAUSE_TO_MENU", SceneRouter.go_to_menu, &"PrimaryButton")
 	leave.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(leave)
-	Ui.place(self, column, Ui.MIDDLE, Ui.MIDDLE, 0)
+	# In the sky: the lamps of the town are where the middle is.
+	Ui.place(self, column, Ui.MIDDLE, Ui.START, SKY_MARGIN)
 	Juice.fade_in(column, 1.2)
 	UiOverlay.focus(leave)
 

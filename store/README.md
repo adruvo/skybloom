@@ -50,3 +50,13 @@ not two orange spots.
 
 Known weak points: at 120x45 the stars in the shell melt into a line and the hands are only colour;
 the shell is a plain disc from this angle.
+
+## What was checked in the films
+
+One frame in every second and both sides of every cut were looked at. Loudness by measurement
+(EBU R128): trailer -15.6 LUFS with a peak of -1.4 dBTP, short cut -16.3 LUFS. Flashes counted after
+WCAG 2.3.1 in 48x27 places: at most 3 in a second in the trailer and the short cut (a cut counts as
+one, too), 2 in the loops; the limit is three.
+
+**Nobody has listened to them.** The mix was made by numbers. The heart in the hook is filmed with a
+camera nearer than the one of the game; everything else is what a player sees.

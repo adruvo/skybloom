@@ -65,7 +65,7 @@ BEAT = BAR / 4
 
 HOOK = [
     Cut("heart", "laid", -2.35, 3 * BEAT, loud=1.2),
-    Cut("heart", "heart_burst", -0.2, 3 * BEAT),
+    Cut("heart", "heart_burst", 0.05, 3 * BEAT),
 ]
 SWEEP = Cut("craft", "craft_ghosts", 0.8, 3 * BEAT)
 POUR = Cut("craft", "craft_charge", -1.6, HALF)
@@ -83,7 +83,7 @@ TRAILER = Film(
         Cut("ada", "ada_says_ASK", 1.0, BAR),
         Cut("people", "anselm_says_ASK", 2.8, 3 * BEAT),
         Cut("people", "casimir_says_ASK", 3.4, HALF),
-        Cut("ada", "ada_thanks_says_MOVED", 0.5, 3 * BEAT),
+        Cut("ada", "ada_thanks_says_MOVED", 0.2, 3 * BEAT),
         Cut("store", "store", 0.1, HALF),
         Cut("board", "board_full", -3.0, BAR),
         Cut("ice", "at_84", 0.0, BAR),
@@ -93,7 +93,7 @@ TRAILER = Film(
     captions=[
         (0.15, 2.2, "What you lay in the shell", False),
         (2.65, 2.3, "is what opens in the sky.", False),
-        (5.2, 3.6, "Stars, charge, paper, fuse. All by hand.", False),
+        (5.05, 2.4, "Stars, charge, paper, fuse. All by hand.", False),
         (12.3, 2.5, "Every shell is for somebody.", False),
         (26.9, 2.9, "Plan the whole night", True),
         (33.5, 3.2, "and light up the bay.", True),
@@ -115,7 +115,7 @@ SHORT = Film(
     name="skybloom_short",
     cuts=[
         Cut("heart", "laid", -2.35, 3 * BEAT, loud=1.2),
-        Cut("heart", "heart_burst", -0.2, 3 * BEAT),
+        Cut("heart", "heart_burst", 0.05, 3 * BEAT),
         Cut("craft", "craft_ghosts", 0.8, BEAT),
         Cut("craft", "craft_charge", -1.4, BEAT),
         Cut("craft", "craft_close", -0.3, BEAT),

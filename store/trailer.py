@@ -119,7 +119,7 @@ def picture_of(film, folder):
         words += ["-ss", f"{frame_of(cut) / FPS:.5f}", "-t", f"{cut.seconds + 0.2:.5f}", "-i", os.path.join(FILMS, cut.take + ".avi")]
         frames = round(cut.seconds * FPS)
         close = f",crop=iw*{cut.closer}:ih*{cut.closer}:(iw-ow)*{cut.at[0]}:(ih-oh)*{cut.at[1]},scale=1920:1080:flags=lanczos" if cut.closer < 1 else ""
-        chains.append(f"[{index}:v]fps={FPS},trim=end_frame={frames},setpts=PTS-STARTPTS,format=yuv444p{close},setsar=1[c{index}]")
+        chains.append(f"[{index}:v]fps={FPS},tpad=stop_mode=clone:stop={FPS},trim=end_frame={frames},setpts=PTS-STARTPTS,format=yuv444p{close},setsar=1[c{index}]")
         names.append(f"[c{index}]")
     chains.append("".join(names) + f"concat=n={len(names)}:v=1:a=0[all]")
     last, number = "all", len(names)

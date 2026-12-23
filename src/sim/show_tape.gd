@@ -26,6 +26,8 @@ class Shot:
 var place: Shows.Place = Shows.Place.PIER
 var mortars: int = 3
 var shots: Array[Shot] = []
+## What the harbour sent up after it. Its shells are the last ones in shots.
+var answer: FinaleAnswer.Kind = FinaleAnswer.Kind.NONE
 
 
 ## Tonight's show, the way it flew. After a pause in the open bay only the board remembers it,
@@ -56,6 +58,9 @@ static func of_run(
 		var at: float = shot.fired_at if is_finite(shot.fired_at) else shot.due
 		var bloom: Bloom = recipes[shot.cue.recipe].bloom()
 		result.shots.append(Shot.new(bloom, shot.cue.mortar, shot.cue.volley, at))
+	var reply: FinaleAnswer = FinaleAnswer.of(run, programme.mortars)
+	result.answer = reply.kind
+	result.shots.append_array(reply.shots)
 	return result
 
 

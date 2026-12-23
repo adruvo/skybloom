@@ -91,6 +91,9 @@ func _begin() -> void:
 ## The board grows with the interface. What is left above it may have no room for the whole
 ## letter; its text is in the notebook too.
 func _share_the_sky(cork: Control) -> void:
+	var is_roomy: bool = size.x >= ROOMY
+	_title.visible = is_roomy
+	_start_buttons[0].theme_type_variation = &"PaperButton" if is_roomy else &"PaperSmallButton"
 	_sky.anchor_bottom = 0.0
 	_sky.offset_bottom = cork.position.y
 	var font: Font = _letter_text.get_theme_font("font")
@@ -139,7 +142,6 @@ func _add_letter() -> void:
 
 func _make_top() -> Control:
 	var top: HBoxContainer = Ui.row(20)
-	_title.visible = size.x >= ROOMY
 	top.add_child(_title)
 	top.add_child(_score)
 	_notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -188,7 +190,7 @@ func allows_notebook() -> bool:
 
 
 func _exit_tree() -> void:
-	_stop_preview()
+	_clear_preview()
 
 
 func _process(delta: float) -> void:
@@ -219,9 +221,8 @@ func _make_buttons() -> Control:
 	if campaign.can_skip_show():
 		var leave: String = "BAY_BACK" if campaign.is_open_bay() else "PLAN_SKIP"
 		row.add_child(Ui.button(leave, _skip, &"PaperSmallButton"))
-	var watch: StringName = &"PaperButton" if size.x >= ROOMY else &"PaperSmallButton"
 	_start_buttons = [
-		Ui.button("PLAN_WATCH", _start.bind(false), watch),
+		Ui.button("PLAN_WATCH", _start.bind(false), &"PaperButton"),
 		Ui.button("PLAN_FIRE", _start.bind(true), &"PrimaryButton"),
 	]
 	for button: Button in _start_buttons:
@@ -337,13 +338,18 @@ func _fold(down: bool) -> void:
 
 
 func _stop_preview() -> void:
+	if _preview != null:
+		_clear_preview()
+		_fold(false)
+
+
+func _clear_preview() -> void:
 	if _preview == null:
 		return
 	_preview = null
 	board.play_head = -1.0
 	world.bay.sky.clear()
 	world.sound.silence()
-	_fold(false)
 
 
 func _send(shot: ShowRun.Shot) -> void:

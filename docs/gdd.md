@@ -144,7 +144,11 @@ room; it goes up whole or not at all. The photographs can be sifted by colour, s
 and figure, all at once.
 
 Two ways to run it: sit with the crowd and watch, or stand at the board and fire by hand on the
-beat for a bonus. An optional show can be left out; the week goes on. After it
+beat for a bonus. When three of four shells of the last ten seconds were on time, the harbour answers:
+after the last spark the crew sends up one soft gold willow and a boat sounds its horn; when all of
+them were, three willows and every boat. It makes no noise that a quiet night forbids, it is worth
+neither points nor money, and the result says nothing to those who did not get it. A replay shows it
+too, because it follows from the presses alone. An optional show can be left out; the week goes on. After it
 the night can be seen again from anywhere, see [Replay](#replay).
 
 The first show is 60 seconds long with 3 mortar batteries. An entry on the line of time is one

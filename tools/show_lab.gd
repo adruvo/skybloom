@@ -4,8 +4,10 @@ extends BayLab
 ##   nights     the kept shows in the bay and in the notebook, also after an old save
 ##   programme  the board while it refuses, while a passage is marked and laid, and sifted, at the
 ##              normal and at the biggest size of the interface
+##   answer     the end of a night fired without a miss, what the harbour sends up, and the result
+##   credits    the last shells of the credits and the end
 
-const ROOMS: PackedStringArray = ["nights", "programme"]
+const ROOMS: PackedStringArray = ["nights", "programme", "answer", "credits"]
 
 
 func has(lab: String) -> bool:
@@ -25,6 +27,11 @@ func run(lab: String) -> void:
 				get_tree().root.content_scale_factor = scale
 				await _programme("programme_%d_" % roundi(scale * 100.0))
 			get_tree().root.content_scale_factor = 1.0
+		"answer":
+			for show: String in ["FIRST_LIGHT", "MIDSUMMER"]:
+				await _answer(show)
+		"credits":
+			await _credits()
 	SceneRouter.to_bay = false
 
 
@@ -96,6 +103,51 @@ func _programme(label: String) -> void:
 	filter._shape.pressed.emit()
 	filter._shape.pressed.emit()
 	await _screen(label + "sifted")
+	room.free()
+
+
+## Not one shell late, and from the last spark on in real time.
+func _answer(show: String) -> void:
+	SceneRouter.to_bay = false
+	var story: Campaign = LastShow.story()
+	story.evening = Calendar.evening_of(show)
+	story.phase = Campaign.Phase.SHOW_PLAN
+	story.programme = story.new_programme()
+	ShowComposer.compose(story.programme, story.show_recipes())
+	Save.data["story"] = story.to_dict()
+	var room: Game = await _open()
+	room.campaign.by_hand = true
+	room.campaign.go_on()
+	await _wait(1.0)
+	var stage: ShowStage = room.stage
+	var late: PackedFloat32Array = PackedFloat32Array()
+	late.resize(room.campaign.programme.cues.size())
+	stage.run.recall(room.campaign.programme, late)
+	stage.run.time = stage.run.dark_at() - FinaleAnswer.bloom().burst_at
+	await _wait(FinaleAnswer.bloom().burst_at)
+	await _screen("answer_%s_words" % show)
+	await _wait(FinaleAnswer.PAUSE + FinaleAnswer.APART * 2.0 + 0.7)
+	await _screen("answer_%s_sky" % show)
+	while room.stage is ShowStage:
+		await _wait(0.2)
+	await _wait(1.0)
+	await _screen("answer_%s_result" % show)
+	room.free()
+
+
+func _credits() -> void:
+	SceneRouter.to_bay = false
+	Save.data["story"] = LastShow.story().to_dict()
+	var room: Game = await _open()
+	await _wait(CreditsStage.FIRST_AT + CreditsStage.GAP + 2.4)
+	await _screen("credits_first")
+	var stage: CreditsStage = room.stage
+	stage._next = room.campaign.recipes.size() - 6
+	await _wait(5.0)
+	await _screen("credits_last")
+	await _press(&"advance")
+	await _wait(1.6)
+	await _screen("credits_skipped")
 	room.free()
 
 

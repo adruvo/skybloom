@@ -12,6 +12,7 @@ const LEAD_IN: float = 6.0
 const MOST_BONUS: float = 0.25
 ## From this accuracy on the crowd would call it on time.
 const ON_TIME: float = 0.75
+## A press is as exact as it is saved, so that a night seen again is judged as it was.
 const LATE_GRAIN: float = 0.001
 
 
@@ -92,7 +93,7 @@ func fire() -> Shot:
 
 func _send(shot: Shot, at: float) -> void:
 	shot.fired_at = at
-	shot.late = at - shot.due
+	shot.late = snappedf(at - shot.due, LATE_GRAIN)
 	shot.accuracy = clampf(1.0 - maxf(absf(shot.late) - EXACT, 0.0) / (window - EXACT), 0.0, 1.0)
 
 
@@ -130,6 +131,11 @@ func is_over() -> bool:
 ## Show time at which the last shell opens when everybody is on time.
 func last_burst() -> float:
 	return _last_burst
+
+
+## Show time at which the last spark of the programme is out.
+func dark_at() -> float:
+	return _dark_at
 
 
 ## 0 to MOST_BONUS on top of the pay.

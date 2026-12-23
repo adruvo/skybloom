@@ -4,15 +4,22 @@ extends Stage
 ## the hand, and goes up by itself when the hand lets it pass.
 
 const WARM_UP: float = 1.4
+const ANSWER_KEYS: PackedStringArray = ["", "ANSWER_ONE", "ANSWER_THREE"]
+const ANSWER_HORNS: Array[StringName] = [&"", &"boat_horn", &"boat_horns"]
+const ANSWER_TOP: int = 70
 
 var run: ShowRun
+## What the harbour sends up after a finale that was fired well. Null until the last shell is up.
+var answer: FinaleAnswer
 
 var _rail: FiringRail
 var _feeling: float = 0.0
 var _excitement: Excitement
 var _music: ShowMusic
+var _hints: HintBar = HintBar.new()
 var _over: bool = false
 var _from_tip: bool = false
+var _is_answered: bool = false
 
 
 func _begin() -> void:
@@ -28,12 +35,11 @@ func _begin() -> void:
 	_music = ShowMusic.new(run.last_burst(), run.time)
 	_rail = FiringRail.new(run, campaign, _excitement)
 	add_child(_rail)
-	var hints: HintBar = HintBar.new()
 	if campaign.by_hand:
-		hints.set_hints([&"use"], ["HINT_FIRE"])
+		_hints.set_hints([&"use"], ["HINT_FIRE"])
 	else:
-		hints.set_hints([&"advance"], ["HINT_CAMERA"])
-	Ui.place(self, hints, Ui.END, Ui.END, 26)
+		_hints.set_hints([&"advance"], ["HINT_CAMERA"])
+	Ui.place(self, _hints, Ui.END, Ui.END, 26)
 
 
 ## The show brings its own, see ShowMusic.
@@ -48,16 +54,44 @@ func _process(delta: float) -> void:
 		_send(shot)
 		if campaign.by_hand:
 			_rail.show_miss()
+	_answer(delta)
 	_music.follow(_felt_now(), run.time, delta)
 	_feeling += delta
-	if _feeling > 1.0:
+	if _feeling > 1.0 and not _is_answered:
 		_feeling = 0.0
 		var level: float = _excitement.value_at(run.time)
 		world.crowd_feels(Verdict.Mood.MOVED if level > 0.8 else Verdict.Mood.KIND)
-	if run.is_over():
+	if run.is_over() and run.time > answer.ends_at():
 		_over = true
-		Audio.play_sfx(&"applause")
+		if not _is_answered:
+			Audio.play_sfx(&"applause")
 		campaign.finish_show(run)
+
+
+## Horns over the water when the first of it leaves, and everybody claps when the last of it opens.
+func _answer(delta: float) -> void:
+	if answer == null:
+		if run.next() != null:
+			return
+		answer = FinaleAnswer.of(run, campaign.programme.mortars)
+	var before: float = run.time - delta
+	for shot: ShowTape.Shot in answer.between(before, run.time):
+		world.launch_volley(shot.bloom, shot.mortar, campaign.programme.mortars, shot.volley)
+		if shot == answer.shots[0]:
+			_is_answered = true
+			Audio.play_sfx(ANSWER_HORNS[answer.kind])
+			world.crowd_feels(Verdict.Mood.MOVED)
+			_say_answer()
+	if before < answer.last_burst() and run.time >= answer.last_burst():
+		Audio.play_sfx(&"applause")
+
+
+func _say_answer() -> void:
+	_hints.visible = false
+	var words: Label = Ui.label(ANSWER_KEYS[answer.kind], &"HeaderLabel")
+	words.name = "Answer"
+	Ui.place(self, words, Ui.MIDDLE, Ui.START, ANSWER_TOP)
+	Juice.fade_in(words, 0.6)
 
 
 ## What the crowd feels, a little ahead, so that the music rises with the burst and not after it.

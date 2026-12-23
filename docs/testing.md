@@ -149,7 +149,12 @@ puts them on one sheet (needs Pillow).
 the look, the last one as a row of moments. `rooms:sk`, `boards:sk` and `scales:sk` do it in Slovak.
 
 `nights` (the kept shows in the bay and in the notebook) and `programme` (the board while it refuses,
-with a passage and sifted, at 100 and 150 percent) belong to `ShowLab`; both take `:sk` too.
+with a passage and sifted, at 100 and 150 percent), `answer` (the end of a night without a miss and its
+result) and `credits` belong to `ShowLab`; all of them take `:sk` too.
+
+`show_screens_fit_test.gd` opens every screen around a show at 100, 110, 125, 130 and 150 percent, at
+1920x1080 and 1280x800, in both languages, with the longest name and the largest night, and fails when a
+word or a button leaves the screen, is cut, or lies on another one.
 
 ## Performance bench
 
@@ -175,7 +180,8 @@ something happens, which is where `store/cuts.py` cuts. `FILM_WIDTH` and `FILM_H
 ## Flashes
 
 `tools\flash_check.cmd calm` (or `normal`) plays the same finale frame by frame, `calm:show` the
-end of the first show as the crowd sees it, `calm:midsummer` the end of the last and largest one, and counts flashes in a grid of 48 x 27 cells with the
+end of the first show as the crowd sees it, `calm:midsummer` the end of the last and largest one, `calm:answer:show` what the harbour sends up
+after a finale fired well, and counts flashes in a grid of 48 x 27 cells with the
 definition of WCAG 2.3.1. `calm` fails when any place flashes more than three times within a
 second, `normal` when more than 2.8 percent of the picture does. What counts is the mean light of a
 cell in linear light. Until December 2026 the check picked single pixels from each cell, so a place full of

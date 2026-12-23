@@ -61,7 +61,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"advance") and _next <= campaign.recipes.size():
 		get_viewport().set_input_as_handled()
 		_next = campaign.recipes.size() + 2
-		_close()
+		_close(true)
 
 
 func _gap_after(index: int) -> float:
@@ -78,7 +78,8 @@ func _send(recipe: Recipe) -> void:
 	Juice.fade_in(_words, 0.3)
 
 
-func _close() -> void:
+## is_early: shells are still in the sky, so the words need something dark behind them.
+func _close(is_early: bool = false) -> void:
 	_words.visible = false
 	_hints.visible = false
 	var column: VBoxContainer = Ui.column(18)
@@ -89,8 +90,9 @@ func _close() -> void:
 	leave.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(leave)
 	# In the sky: the lamps of the town are where the middle is.
-	Ui.place(self, column, Ui.MIDDLE, Ui.START, SKY_MARGIN)
-	Juice.fade_in(column, 1.2)
+	var words: Control = Ui.panel(&"HudPanel", column) if is_early else column
+	Ui.place(self, words, Ui.MIDDLE, Ui.START, SKY_MARGIN)
+	Juice.fade_in(words, 1.2)
 	UiOverlay.focus(leave)
 
 

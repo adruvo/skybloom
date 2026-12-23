@@ -370,7 +370,11 @@ HIT_ON_TIME,On time!,Presne!
 HIT_EARLY,Early,Skoro
 HIT_LATE,Late,Neskoro
 HIT_CREW,The crew did it,Odpálila posádka
+ANSWER_ONE,The harbour answers you.,Prístav ti odpovedá.
+ANSWER_THREE,The whole harbour answers you.,Odpovedá ti celý prístav.
 RESULT_HAND,"By your hand: %d of %d on time, %+d crowns.","Tvojou rukou: %d z %d načas, %+d korún."
+RESULT_ANSWER_ONE,"You had the finale in your fingers. The crew sent one up for you, and a boat sounded its horn.","Finále ti sadlo do ruky. Posádka odpálila jednu pre teba a z vody zatrúbila loď."
+RESULT_ANSWER_THREE,"Every shell of the finale was on time. The crew sent up three for you, and the boats would not stop sounding their horns.","Celé finále letelo presne načas. Posádka odpálila tri pre teba a lode nie a nie prestať trúbiť."
 TOOL_SHELL,Small shell,Malá guľa
 TOOL_FISH,Fish mould,Forma s rybou
 TOOL_CROWN,Crown mould,Forma s korunou

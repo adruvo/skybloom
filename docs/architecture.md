@@ -136,6 +136,10 @@ and fades the photographs before a click. A `ShowPassage` is a piece of a progra
 elsewhere, whole or not at all. `ShellFilter` asks, a `ShellSieve` decides which photographs stay.
 Shells are measured on all cores by `ShellMeasure`; a screen that shows many of them starts it early.
 
+`FinaleAnswer.of(run)` is what the harbour sends up after a finale fired well. It is worked out from
+the `ShowRun` and nothing else; `ShowStage` launches it and `ShowTape.of_run` puts it at the end of
+the tape, so the night, the replay and the kept show agree. `ShowRun` rounds a press to what is saved.
+
 `InputHints` begins with the pad when there is one and with the mouse otherwise. `HintBar.mouse` names
 mouse buttons that hold on one screen only, and what has no button on a mouse at all (`advance`) is a
 button in the row itself.

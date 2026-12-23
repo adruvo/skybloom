@@ -6,8 +6,9 @@ extends Node
 ##
 ## Calm is held to more than that: nowhere in the picture more than three in a second.
 ##
-## Run: tools\flash_check.cmd calm   (or normal, calm:show, normal:show, calm:midsummer). Plays
-## the finale of the bench, or the first or the last show of the story as the crowd sees it.
+## Run: tools\flash_check.cmd calm   (or normal, calm:show, normal:show, calm:midsummer,
+## calm:answer:show). Plays the finale of the bench, the first or the last show of the story as the
+## crowd sees it, or what the harbour sends up after a finale fired well.
 ## Exit code 1 over the limit.
 
 const COLUMNS: int = 48
@@ -17,6 +18,8 @@ const FRAMES_PER_SECOND: int = 30
 ## From and until, in seconds: the finale of the bench and the end of the first show.
 const FINALE: Vector2 = Vector2(6.0, 16.0)
 const SHOW: Vector2 = Vector2(48.0, 65.0)
+## The three shells with which the harbour answers a finale.
+const ANSWER: Vector2 = Vector2(0.0, 10.0)
 const CHANGE: float = 0.1
 const DARK: float = 0.8
 const MOST_FLASHES: int = 3
@@ -59,12 +62,22 @@ func _ready() -> void:
 	if is_last:
 		_span = LastShow.FINALE
 		LastShow.launch(_bay.sky)
+	elif argument.contains("answer"):
+		_span = ANSWER
+		_launch_answer()
 	elif is_show:
 		FirstShow.launch(_bay.sky)
 	else:
 		Finale.launch(_bay.sky, 60)
 	_prepare()
 	_run()
+
+
+func _launch_answer() -> void:
+	_bay.sky.keep_flights = true
+	for index: int in 3:
+		var from: Vector3 = Bay.volley_place(index * 3, 7, 0)
+		_bay.sky.launch(FinaleAnswer.bloom(), from, FinaleAnswer.APART * float(index))
 
 
 func _prepare() -> void:

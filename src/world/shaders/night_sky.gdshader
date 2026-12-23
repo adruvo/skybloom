@@ -39,15 +39,19 @@ vec3 stars(vec3 way) {
 }
 
 // A moon two days before full with its dark plains. The angle comes from the cross product: near the middle
-// the cosine is too coarse for a round edge.
+// the cosine is too coarse for a round edge. Near the edge of a wide view a real disc is stretched
+// to an egg, so it is measured in pixels and stays round.
 vec3 moon_disc(vec3 way) {
 	vec3 to = normalize(moon_direction);
 	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), to));
 	vec3 top = cross(to, right);
+	vec2 at = vec2(dot(way, right), dot(way, top)) / 0.0115;
+	mat2 pixel = mat2(dFdx(at), dFdy(at));
 	if (dot(way, to) < 0.99) {
 		return vec3(0.0);
 	}
-	vec2 at = vec2(dot(way, right), dot(way, top)) / 0.0115;
+	at = inverse(pixel) * at * sqrt(abs(determinant(pixel)));
+	at.y *= sign(pixel[1].y);
 	float away = length(at);
 	float disc = smoothstep(1.0, 0.94, away);
 	vec3 face = vec3(at, sqrt(max(1.0 - away * away, 0.0)));

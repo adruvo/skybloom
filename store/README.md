@@ -4,11 +4,14 @@ Everything that stands on the Steam page, made by scripts from the running game 
 scripts of the game. What it is for and by which rule: [docs/store-page.md](../docs/store-page.md).
 
 ```
-python store/make.py --plates     film the game, render the hands, then draw everything (about 40 minutes)
-python store/make.py              only draw again from the plates that are there (1 minute)
-tools\film.cmd heart ada craft people store board bay show ice     the takes for the films
-python store/trailer.py           trailer, short cut and loops
+tools\film.cmd heart ada craft people store board bay show ice     1. the takes, about 25 minutes
+python store/make.py --plates     2. plates and hands, then all pictures and screenshots, 4 minutes
+python store/make.py                 only draw again from the plates that are there, 1 minute
+python store/trailer.py           3. trailer, short cut and loops, 8 minutes
 ```
+
+On a fresh clone the first step has to come first: the screenshots are stills of the takes. Set
+`FILM_OUT` to the folder `film` in `STORE_WORK` for it.
 
 | Variable | Meaning |
 |---|---|

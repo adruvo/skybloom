@@ -244,6 +244,11 @@ To change the format: bump `CURRENT_VERSION`, add one migration step, a fixture
   Next for the easy-to-read option.
 - Every screen works with keyboard, gamepad and mouse. On the bench a stick moves the hand
   (`Pointer`). Holding can be switched to pressing once. Nothing needs timing.
+- Texts: English and Slovak in `locale/strings.csv` and `locale/story.csv`, every other language in a
+  file of its own (`locale/de.csv`) with a lexicon in `docs/languages/`. `GameConfig.LOCALE_NAMES`
+  lists them. `languages_test.gd` checks that each says everything, keeps the places for numbers and
+  can be written with our fonts. Chinese and Japanese faces hold only the signs that are used
+  (`tools/build_fonts.py`).
 - What may grow taller than the screen (the card after a test, what the customer says part by part)
   lies in a `ReadingScroll`: it takes the room that is left above or below its neighbour and
   scrolls when that is not enough. `ScreenFit` (tests) looks at every screen at five sizes, on two

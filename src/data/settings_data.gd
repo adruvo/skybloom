@@ -133,8 +133,9 @@ func resolve_language(system_locale: String, supported: PackedStringArray) -> St
 	if supported.has(language):
 		return language
 	var short: String = system_locale.substr(0, 2).to_lower()
-	if supported.has(short):
-		return short
+	for locale: String in supported:
+		if locale.begins_with(short):
+			return locale
 	return supported[0] if not supported.is_empty() else "en"
 
 

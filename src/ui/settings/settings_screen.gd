@@ -6,8 +6,6 @@ extends Control
 signal closed
 
 const UI_SCALES: Array[float] = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5]
-const LANGUAGE_CODES: PackedStringArray = ["", "en", "sk"]
-const LANGUAGE_NAMES: PackedStringArray = ["SETTINGS_LANGUAGE_SYSTEM", "English", "Slovenčina"]
 const WINDOW_MODES: PackedStringArray = [
 	"SETTINGS_WINDOW_WINDOWED", "SETTINGS_WINDOW_BORDERLESS", "SETTINGS_WINDOW_FULLSCREEN"
 ]
@@ -96,8 +94,11 @@ func _build_rows() -> void:
 	_cycle("SETTINGS_UI_SCALE", scales, _nearest_scale(data.ui_scale), _on_ui_scale)
 
 	_section("SETTINGS_ACCESSIBILITY")
-	var language: int = maxi(LANGUAGE_CODES.find(data.language), 0)
-	_cycle("SETTINGS_LANGUAGE", LANGUAGE_NAMES, language, _on_language)
+	var languages: PackedStringArray = ["SETTINGS_LANGUAGE_SYSTEM"]
+	for locale: String in GameConfig.SUPPORTED_LOCALES:
+		languages.append(GameConfig.LOCALE_NAMES[locale])
+	var language: int = GameConfig.SUPPORTED_LOCALES.find(data.language) + 1
+	_cycle("SETTINGS_LANGUAGE", languages, language, _on_language)
 	_switch("SETTINGS_REDUCED_MOTION", data.reduced_motion, Settings.set_reduced_motion)
 	_switch("SETTINGS_PHOTOSENSITIVE", data.photosensitive, Settings.set_photosensitive)
 	_switch("SETTINGS_STAR_MARKS", data.star_marks, Settings.set_star_marks)
@@ -232,7 +233,7 @@ func _on_ui_scale(index: int) -> void:
 
 
 func _on_language(index: int) -> void:
-	Settings.set_language(LANGUAGE_CODES[index])
+	Settings.set_language("" if index == 0 else GameConfig.SUPPORTED_LOCALES[index - 1])
 	_refresh_bindings()
 
 

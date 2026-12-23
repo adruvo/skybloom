@@ -1,6 +1,10 @@
 extends GdUnitTestSuite
 
 
+func before_test() -> void:
+	TranslationServer.set_locale("en")
+
+
 func _key(code: Key) -> InputEventKey:
 	var event: InputEventKey = InputEventKey.new()
 	event.physical_keycode = code

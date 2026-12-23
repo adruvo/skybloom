@@ -10,12 +10,23 @@ const MEDIUM_FONT: String = "res://assets/fonts/AlegreyaSans-Medium.ttf"
 const BOLD_FONT: String = "res://assets/fonts/AlegreyaSans-Bold.ttf"
 const HAND_FONT: String = "res://assets/fonts/Caveat-Variable.ttf"
 const EASY_FONT: String = "res://assets/fonts/AtkinsonNext-Variable.ttf"
+## The faces for a script that ours do not have, by the job they do. tools/build_fonts.py cuts
+## them down to what the texts of the game use.
+const FAR_SANS: String = "res://assets/fonts/Sans-%s.ttf"
+const FAR_SERIF: String = "res://assets/fonts/Serif-%s.ttf"
+const FAR_HAND: String = "res://assets/fonts/Hand-%s.ttf"
+const FAR_SCRIPTS: PackedStringArray = ["zh_CN", "ja"]
 const META_PATH: StringName = &"own_font"
 const META_WEIGHT: StringName = &"own_weight"
 const FONT_SIZE: int = 32
 const FONT_SIZE_SMALL: int = 28
 const FONT_SIZE_HEADER: int = 58
 const FONT_SIZE_TITLE: int = 168
+const FAR_WEIGHTS: Dictionary[String, int] = {
+	TITLE_FONT: 600,
+	BOLD_FONT: 700,
+	MEDIUM_FONT: 500,
+}
 const RADIUS: int = 10
 
 
@@ -38,21 +49,37 @@ static func build() -> Theme:
 	return theme
 
 
-## Swaps every font of the theme for the easy to read one, or back.
-static func use_easy_font(theme: Theme, on: bool) -> void:
-	var easy: Font = load(EASY_FONT)
-	for font: FontVariation in _fonts_of(theme):
+## Gives every font of the theme the face for a language, and the easy to read one if somebody
+## wants it. A far script comes first in its own language, so that its marks have their full
+## width, and last in all others, where only the names of the languages need it.
+static func use_fonts(theme: Theme, easy: bool, locale: String) -> void:
+	var far: Array[Font] = [load(FAR_SANS % FAR_SCRIPTS[0]), load(FAR_SANS % FAR_SCRIPTS[1])]
+	for font: FontVariation in fonts_of(theme):
 		var own: String = font.get_meta(META_PATH, BODY_FONT)
+		var near: Font = load(EASY_FONT if easy else own)
 		var weight: int = font.get_meta(META_WEIGHT, 0)
-		font.base_font = easy if on else load(own)
-		if on:
-			var solid: int = 650 if own in [TITLE_FONT, BOLD_FONT, HAND_FONT] else 450
-			font.variation_opentype = {_weight_tag(): solid}
+		if easy:
+			weight = 650 if own in [TITLE_FONT, BOLD_FONT, HAND_FONT] else 450
+		if FAR_SCRIPTS.has(locale):
+			font.base_font = _far_face(own, easy, locale)
+			font.fallbacks = [near, far[0], far[1]]
+			weight = FAR_WEIGHTS.get(own, 400)
 		else:
-			font.variation_opentype = {_weight_tag(): weight} if weight > 0 else {}
+			font.base_font = near
+			font.fallbacks = far
+		font.variation_opentype = {_weight_tag(): weight} if weight > 0 else {}
 
 
-static func _fonts_of(theme: Theme) -> Array[FontVariation]:
+static func _far_face(own: String, easy: bool, locale: String) -> Font:
+	var face: String = FAR_SANS
+	if own == TITLE_FONT and not easy:
+		face = FAR_SERIF
+	elif own == HAND_FONT and not easy:
+		face = FAR_HAND
+	return load(face % locale)
+
+
+static func fonts_of(theme: Theme) -> Array[FontVariation]:
 	var result: Array[FontVariation] = []
 	if theme.default_font is FontVariation:
 		result.append(theme.default_font)

@@ -119,9 +119,10 @@ static func event_text(event: InputEvent, pad: Pad = Pad.XBOX) -> String:
 static func _key_name(event: InputEventKey) -> String:
 	var code: Key = event.keycode
 	if event.physical_keycode != KEY_NONE:
-		code = DisplayServer.keyboard_get_label_from_physical(event.physical_keycode)
-		if code == KEY_NONE:
-			code = event.physical_keycode
+		code = event.physical_keycode
+		if DisplayServer.get_name() != "headless":
+			var label: Key = DisplayServer.keyboard_get_label_from_physical(code)
+			code = label if label != KEY_NONE else code
 	var name: String = OS.get_keycode_string(code)
 	var key: String = "KEY_" + name.to_upper()
 	var known: String = TranslationServer.translate(key)

@@ -123,8 +123,10 @@ func test_bindings_survive_save_and_reset_restores_defaults() -> void:
 	Settings.rebind(&"pause", key)
 	Settings.save()
 	Settings.use_path(_dir.path_join("other.cfg"))
+	Settings.set_language("en")
 	assert_str(InputGlyphs.action_text(&"pause", InputGlyphs.Device.KEYBOARD)).is_equal("Escape")
 	Settings.use_path(_dir.path_join("settings.cfg"))
+	Settings.set_language("en")
 	assert_str(InputGlyphs.action_text(&"pause", InputGlyphs.Device.KEYBOARD)).is_equal("P")
 	Settings.reset_bindings()
 	assert_str(InputGlyphs.action_text(&"pause", InputGlyphs.Device.KEYBOARD)).is_equal("Escape")
@@ -202,8 +204,8 @@ func test_buttons_get_ui_sounds_automatically() -> void:
 
 
 func test_input_hints_follow_last_device() -> void:
-	Events.input_device_changed.connect(_on_device)
 	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
+	Events.input_device_changed.connect(_on_device)
 	InputHints.set_device(InputGlyphs.Device.GAMEPAD)
 	InputHints.set_device(InputGlyphs.Device.GAMEPAD)
 	assert_str(InputHints.glyph(&"ui_accept")).is_equal("A")

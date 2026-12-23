@@ -13,6 +13,11 @@ const STEAM_TEST_APP: int = 480
 ## Steam DLC app ids by the id used in game code. No DLC is planned yet.
 const DLC_APP_IDS: Dictionary[String, int] = {}
 
+## Languages of the game, each with the name it gives itself.
+const LOCALE_NAMES: Dictionary[String, String] = {
+	"en": "English",
+	"sk": "Slovenčina",
+}
 const SUPPORTED_LOCALES: PackedStringArray = ["en", "sk"]
 
 

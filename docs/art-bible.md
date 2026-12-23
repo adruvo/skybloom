@@ -299,6 +299,9 @@ Ada, Anselm, Ines, Signe, Holm, Rasmus, Birgit, Casimir, and from spring on Torv
 | Buttons, section labels, keycaps | `AlegreyaSans-Medium.ttf` | 32, small 28, paper 30, keycap 24 | same |
 | Primary buttons | `AlegreyaSans-Bold.ttf` | 32 | same |
 | Handwriting (notebook, wish slips) | `assets/fonts/Caveat-Variable.ttf` | wght 560, 42 | SIL OFL 1.1, `Caveat-OFL.txt` |
+| Chinese, Japanese: text | `Sans-zh_CN.ttf`, `Sans-ja.ttf` | 400, 500 medium, 700 bold | SIL OFL 1.1, `NotoSans-OFL.txt` |
+| Chinese, Japanese: titles | `Serif-zh_CN.ttf`, `Serif-ja.ttf` | 600 | SIL OFL 1.1, `NotoSerif-OFL.txt` |
+| Chinese, Japanese: handwriting | `Hand-zh_CN.ttf` (LXGW WenKai), `Hand-ja.ttf` (Klee One) | one weight | SIL OFL 1.1, `LXGWWenKai-OFL.txt`, `KleeOne-OFL.txt` |
 | Easy-to-read option | `assets/fonts/AtkinsonNext-Variable.ttf` | 450 body, 650 for titles, bold and hand | SIL OFL 1.1, `AtkinsonNext-OFL.txt` |
 
 Smallest size 24 px at 1920x1080, which is 16 px at 1280x800; a test enforces it. UI scale

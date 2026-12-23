@@ -182,7 +182,7 @@ func set_quality(level: int) -> void:
 	_changed(&"quality")
 
 
-## Language in use right now ("en", "sk").
+## Language in use right now ("en", "pt_BR").
 func current_language() -> String:
 	return data.resolve_language(OS.get_locale(), GameConfig.SUPPORTED_LOCALES)
 
@@ -268,11 +268,12 @@ func _apply_flash_limit() -> void:
 
 func _apply_font() -> void:
 	var theme: Theme = load(ThemeBuilder.SAVED_PATH)
-	ThemeBuilder.use_easy_font(theme, data.easy_font)
+	ThemeBuilder.use_fonts(theme, data.easy_font, current_language())
 
 
 func _apply_language() -> void:
 	TranslationServer.set_locale(current_language())
+	_apply_font()
 
 
 func _apply_bindings() -> void:

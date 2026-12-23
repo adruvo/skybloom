@@ -182,7 +182,7 @@ func stand_at_hatch() -> void:
 
 ## True for a line that begins with the name of this person, like "Holm: I have made a hook."
 func says(line: String) -> bool:
-	var speaker: String = line.get_slice(":", 0)
+	var speaker: String = line.replace("：", ":").get_slice(":", 0).rstrip("\u00a0 ")
 	return speaker != line and tr("PERSON_%s" % id.to_upper()).contains(speaker)
 
 

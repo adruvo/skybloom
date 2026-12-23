@@ -113,7 +113,7 @@ func test_every_font_ships_with_its_licence() -> void:
 	assert_int(licences).is_greater_equal(4)
 	for theme_easy: bool in [true, false]:
 		var theme: Theme = ThemeBuilder.build()
-		ThemeBuilder.use_easy_font(theme, theme_easy)
+		ThemeBuilder.use_fonts(theme, theme_easy, "en")
 		assert_object(theme.default_font).is_not_null()
 
 

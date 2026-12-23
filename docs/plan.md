@@ -27,7 +27,19 @@ points of light at once, whole bay with its mirror.
 - What it took: the town is one material (`OneSurface`), the moon has one shadow map for the near
   60 m, and the fuller the sky is (`FireworkSky.crowding`), the less is drawn that nobody can
   tell apart: one layer of sparks, short tails for faint stars, no outer glow.
-- Medium quality on Steam Deck class hardware is not measured.
+- The largest show there is, the 120 s midsummer (`tools\bench.cmd midsummer`, up to 50,211 lights at
+  once, 164 draw calls), measured while other programs kept the card and the processor busy:
+
+  | Quality, size | GPU, average | Script |
+  |---|---|---|
+  | High, 1920x1080 | 8.7 ms | 1.2 ms |
+  | Medium, 1280x800 | 5.8 ms (95 %: 7.8) | 2.2 ms |
+  | Low, 1280x800 | 1.3 ms (95 %: 1.5) | 1.7 ms |
+
+  At the same hour the finale of the table above needed 10.1 ms instead of 5.0 to 5.2, so the
+  midsummer is the lighter of the two. Both numbers of High are over the budget as they stand; a
+  measurement on a quiet machine is missing.
+- Nothing was ever measured on a Steam Deck. Medium and Low at 1280x800 are its size, not its chip.
 
 ### Flashes
 `tools\flash_check.cmd` at 1920x1080. Most flashes in one second in any of 48 x 27 places. More than

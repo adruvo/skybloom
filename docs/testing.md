@@ -81,6 +81,8 @@ test/fixtures/       saves/v1.json ... one file per save version, broken files, 
 ### Rules for tests
 
 - Tests are statically typed like the rest of the code.
+- The suites run in the order of the file system: by name on Windows, any order on the CI machine. A
+  test must not depend on what another left behind, and state of a game never lives in a `static var`.
 - Never touch the real user files: suites that use `Settings` or `Save` call
   `Settings.use_path(...)` / `Save.use_path(...)` with a path from `create_temp_dir`.
 - Scene runner suites set `Settings.set_reduced_motion(true)` so tweens do not add timing.
@@ -150,6 +152,7 @@ the look, the last one as a row of moments. `rooms:sk`, `boards:sk` and `scales:
 seconds over the whole bay with mirror, lights and glow. It prints GPU and CPU time per frame,
 then holds 21 moments of it still, in five rounds. The fastest tenth of the frames of a moment says
 what the picture costs when another program uses the card too ("card to itself").
+The first word chooses scene and quality, the second the size: `tools\bench.cmd midsummer-low 1280x800`.
 Results are kept in [plan.md](plan.md).
 
 ## Flashes

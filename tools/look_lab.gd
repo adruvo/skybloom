@@ -6,6 +6,9 @@ extends Node
 ##   midsummer  the end of the last show, then the same in photosensitivity mode
 ##   single     small shells as the game frames them
 ##   bay        the bay from every place outside     and those of the stage lab
+##   coats      everybody from four sides, at rest and moved, to find holes in what they wear
+##   audience   everybody on the pier, as the show frames them and from close by
+##   hills      every season in the light of a cold break, and the lighthouse without its lamp
 ##   seasons    the bay in autumn, snow and ice, and the three views of a reaction
 ##   nights     the kept shows in the bay and in the notebook (tools/show_lab.gd)
 ##   gifts      the bay with every gift of the workshop, and with all of them
@@ -18,6 +21,25 @@ const BEST_MOMENT: PackedFloat32Array = [
 	0.42, 0.5, 0.6, 0.6, 1.12, 0.4, 0.5, 0.6, 0.55, 0.5, 1.6, 0.5, 0.6, 0.4
 ]
 const OUT: String = "res://out/lab"
+## Turns in degrees in which a coat is looked at.
+const SIDES: PackedFloat32Array = [0.0, 50.0, -50.0, 180.0]
+## Snow, ice and green.
+const WEATHER: Dictionary[String, Vector3] = {
+	"autumn": Vector3(0.0, 0.0, 0.0),
+	"snow": Vector3(0.7, 0.0, 0.0),
+	"ice": Vector3(1.0, 1.0, 0.0),
+	"spring": Vector3(0.0, 0.0, 0.6),
+	"summer": Vector3(0.0, 0.0, 1.0),
+}
+## [from, at, field of view]
+const AUDIENCE: Dictionary[String, Array] = {
+	"show": [Vector3(11.5, 2.6, 3.0), Vector3(-3.0, 3.6, -30.0), 42.0],
+	"behind": [Vector3(3.6, 3.4, -2.2), Vector3(3.4, 2.9, -12.0), 44.0],
+	"front": [Vector3(2.6, 3.5, -12.7), Vector3(4.2, 3.0, -7.0), 48.0],
+	"near": [Vector3(3.6, 3.2, -8.2), Vector3(4.2, 3.0, -5.6), 40.0],
+	"end": [Vector3(3.2, 3.5, -20.4), Vector3(4.0, 3.0, -15.0), 48.0],
+	"side": [Vector3(-1.6, 3.2, -12.0), Vector3(4.0, 3.0, -11.6), 46.0],
+}
 
 var argument: String = "families"
 
@@ -61,6 +83,12 @@ func _ready() -> void:
 		await _workshop()
 	elif argument == "people":
 		await _people()
+	elif argument == "coats":
+		await _coats()
+	elif argument == "hills":
+		await _hills()
+	elif argument == "audience":
+		await _audience()
 	elif argument == "show":
 		await _show()
 	elif argument == "single":
@@ -137,11 +165,9 @@ func _gift(owned: PackedStringArray, label: String) -> void:
 func _seasons() -> void:
 	var world: World = World.new()
 	add_child(world)
-	var weather: Dictionary[String, Vector2] = {
-		"autumn": Vector2(0.0, 0.0), "snow": Vector2(0.7, 0.0), "ice": Vector2(1.0, 1.0)
-	}
-	for label: String in weather:
-		world.bay.set_season(weather[label].x, weather[label].y)
+	for label: String in WEATHER:
+		var weather: Vector3 = WEATHER[label]
+		world.bay.set_season(weather.x, weather.y, weather.z)
 		for shot: String in ["pier", "crowd", "menu", "room", "hatch"]:
 			world.go(shot, true)
 			await _keep("season_%s_%s" % [label, shot])
@@ -180,6 +206,102 @@ func _people() -> void:
 		await get_tree().create_timer(1.4).timeout
 		await _shot(3.0, "person_%s_talks" % id)
 		person.free()
+
+
+## Each person four times beside each other in plain light, from a little above like the camera
+## at the hatch.
+func _coats() -> void:
+	_bay.queue_free()
+	var room: WorldEnvironment = WorldEnvironment.new()
+	room.environment = Environment.new()
+	room.environment.background_mode = Environment.BG_COLOR
+	room.environment.background_color = Color(0.3, 0.6, 0.6)
+	room.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	room.environment.ambient_light_color = Color.WHITE
+	room.environment.ambient_light_energy = 0.8
+	add_child(room)
+	var lamp: DirectionalLight3D = DirectionalLight3D.new()
+	lamp.rotation = Vector3(-0.7, 0.5, 0.0)
+	add_child(lamp)
+	for id: String in Person.IDS:
+		var four: Array[Person] = []
+		for side: int in SIDES.size():
+			var person: Person = Person.new(id)
+			person.position.x = (float(side) - 1.5) * 0.86
+			person.rotation.y = deg_to_rad(SIDES[side])
+			add_child(person)
+			four.append(person)
+		var high: float = 0.85 if id == "twins" else 1.15
+		var from: Vector3 = Vector3(0.0, high + 0.35, 4.4)
+		_rig.hold(Transform3D(Basis.IDENTITY, from).looking_at(Vector3(0.0, high, 0.0)), 25.0)
+		await get_tree().create_timer(0.3).timeout
+		await _keep("coat_%s_rest" % id)
+		for person: Person in four:
+			person.feel(Verdict.Mood.MOVED)
+		await get_tree().create_timer(1.8).timeout
+		await _keep("coat_%s_moved" % id)
+		for person: Person in four:
+			person.free()
+
+
+## Hills must not look like snow when there is none, however cold the light is.
+func _hills() -> void:
+	_bay.queue_free()
+	_rig.queue_free()
+	var world: World = World.new()
+	add_child(world)
+	_bay = world.bay
+	world.set_process(false)
+	var blue: int = StarKind.pack(StarFamilies.Id.PEONY, StarColours.Id.SILVER)
+	var bloom: Bloom = BloomBuilder.build(ShellDesign.ball(Casings.Id.EIGHT, blue, 300))
+	for mortar: int in 3:
+		_bay.sky.launch(bloom, Bay.mortar(mortar, 3), 0.0)
+	for label: String in WEATHER:
+		var weather: Vector3 = WEATHER[label]
+		_bay.set_season(weather.x, weather.y, weather.z)
+		_bay.set_beacon(0.0 if label == "summer" else 1.0)
+		for shot: String in ["crowd", "pier"]:
+			world.go(shot, true)
+			await _shot(bloom.burst_at + 0.5, "hills_%s_%s" % [label, shot])
+			await _shot(0.0, "hills_%s_%s_dark" % [label, shot])
+	world.go("crowd", true)
+	world.travel(Shows.Place.BOAT)
+	for label: String in ["ice", "summer"]:
+		var weather: Vector3 = WEATHER[label]
+		_bay.set_season(weather.x, weather.y, weather.z)
+		await _shot(bloom.burst_at + 0.5, "hills_%s_boat" % label)
+	world.travel(Shows.Place.PIER)
+	world.go("pier", true)
+	for count: int in [Season.FEW_CHAIRS, Season.ALL_CHAIRS]:
+		_bay.set_chairs(count)
+		await _shot(bloom.burst_at + 0.5, "hills_chairs_%d" % count)
+
+
+## The people on the pier in the light of two breaks: where the show camera stands, and where only
+## the free camera of a replay goes.
+func _audience() -> void:
+	_bay.queue_free()
+	_rig.queue_free()
+	var world: World = World.new()
+	add_child(world)
+	world.gather_crowd(World.CROWD.size())
+	world.bay.set_chairs(Season.ALL_CHAIRS)
+	_bay = world.bay
+	var gold: int = StarKind.pack(StarFamilies.Id.CHRYSANTHEMUM, StarColours.Id.GOLD)
+	var bloom: Bloom = BloomBuilder.build(ShellDesign.ball(Casings.Id.EIGHT, gold, 300))
+	for mortar: int in 3:
+		_bay.sky.launch(bloom, Bay.mortar(mortar, 3), 0.0)
+	for mood: Verdict.Mood in [Verdict.Mood.KIND, Verdict.Mood.MOVED]:
+		world.crowd_feels(mood)
+		await get_tree().create_timer(2.0).timeout
+		world.set_process(false)
+		for view: String in AUDIENCE:
+			var from: Vector3 = AUDIENCE[view][0]
+			var to: Vector3 = AUDIENCE[view][1]
+			var width: float = AUDIENCE[view][2]
+			world.rig.hold(Transform3D(Basis.IDENTITY, from).looking_at(to), width)
+			await _shot(bloom.burst_at + 0.7, "audience_%s_%d" % [view, mood])
+		world.set_process(true)
 
 
 ## Shells as small as the first evening makes them, framed as in the game.

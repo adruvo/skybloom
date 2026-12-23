@@ -151,7 +151,9 @@ func _show_stage() -> void:
 		_root.remove_child(stage)
 	world.workshop.furnishing.show_story(campaign)
 	world.bay.set_gifts(campaign.goods)
-	world.bay.set_season(Season.snow(campaign), Season.ice(campaign))
+	world.bay.set_season(Season.snow(campaign), Season.ice(campaign), Season.green(campaign))
+	world.bay.set_beacon(Beacon.tonight(campaign))
+	world.bay.set_chairs(Season.chairs(campaign))
 	var next: GDScript = DemoEndStage if _is_demo_over() else _stages[campaign.phase]
 	stage = next.new(world, campaign)
 	stage.set_meta(&"phase", campaign.phase)

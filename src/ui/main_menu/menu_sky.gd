@@ -34,6 +34,7 @@ const SHELLS: Array[Array] = [
 ]
 
 var _air: OpenAir
+var _warm_up: WarmUp
 var _blooms: Array[Bloom] = []
 var _wait: float = 2.6
 var _rng: SimRng = SimRng.new(11)
@@ -43,30 +44,58 @@ var _is_wanted: bool = false
 
 func _ready() -> void:
 	set_process(false)
+	NoisePicture.prepare()
 	Depot.ask_for(Depot.for_the_bay())
-	# One in a frame, so that the words of the menu are there first.
+	# A little in every frame, so that the words of the menu answer.
+	var scripts: PackedStringArray = Depot.scripts()
+	while not scripts.is_empty():
+		if not await _next_picture():
+			return
+		scripts = Depot.read_some(scripts)
 	for row: Array in SHELLS:
-		await get_tree().process_frame
+		if not await _next_picture():
+			return
 		_blooms.append(BloomBuilder.build(_design(row)))
-	while not Depot.is_quiet():
-		await get_tree().process_frame
+	if not await _read(Depot.for_the_bay()):
+		return
+	Depot.ask_for(Depot.for_the_game())
 	_open()
 	# The first picture takes longest: only now the card gets to know every surface of the town.
 	for frame: int in 2:
 		await RenderingServer.frame_post_draw
 	opened.emit()
-	Depot.ask_for(Depot.for_the_game())
+	if await _read(Depot.for_the_game()):
+		_warm_up.go_on()
+
+
+## Waits until these files are there. False when the menu has been left before that.
+func _read(files: PackedStringArray) -> bool:
+	Depot.ask_for(files)
+	while not (Depot.is_quiet() and NoisePicture.is_quiet()):
+		if not await _next_picture():
+			return false
+	Depot.collect()
+	return true
+
+
+## Lets the menu draw and answer. False when it has been left meanwhile.
+func _next_picture() -> bool:
+	await get_tree().process_frame
+	return is_inside_tree()
 
 
 func _open() -> void:
+	_warm_up = WarmUp.new()
+	add_child(_warm_up)
 	_air = OpenAir.new()
 	add_child(_air)
 	_air.rig.cut_to("menu")
 	var saved: Dictionary = Fields.table(Save.data, "story")
 	if not saved.is_empty():
 		var story: Campaign = Campaign.from_dict(saved)
-		_air.bay.set_season(Season.snow(story), Season.ice(story))
+		_air.bay.set_season(Season.snow(story), Season.ice(story), Season.green(story))
 		_air.bay.set_gifts(story.goods)
+		_air.bay.set_beacon(Beacon.tonight(story))
 	if _is_wanted:
 		begin()
 

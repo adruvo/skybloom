@@ -14,6 +14,7 @@ class Batch:
 	var bloom: Bloom
 	## How many stars have so many points of light beside them.
 	var companies: Dictionary[int, int] = {}
+	var glow: Glow
 	var _numbers: PackedFloat32Array = PackedFloat32Array()
 	var _task: int = -1
 	var _copies: Dictionary[Mesh, MultiMesh] = {}
@@ -21,6 +22,7 @@ class Batch:
 	func _init(shell: Bloom) -> void:
 		bloom = shell
 		companies = BloomBuffer.companies(shell)
+		glow = Glow.new(shell)
 		_task = WorkerThreadPool.add_task(_write, true, "stars of a shell")
 
 	func is_ready() -> bool:

@@ -17,6 +17,7 @@ var _feeling: float = 0.0
 var _excitement: Excitement
 var _music: ShowMusic
 var _hints: HintBar = HintBar.new()
+var _beacon: Beacon
 var _over: bool = false
 var _from_tip: bool = false
 var _is_answered: bool = false
@@ -33,6 +34,7 @@ func _begin() -> void:
 	run.window = ShowRun.WINDOW + campaign.helped_by(Keepsakes.Effect.WIDER_BEAT)
 	_excitement = Excitement.of(campaign.programme, campaign.show_recipes())
 	_music = ShowMusic.new(run.last_burst(), run.time)
+	_beacon = Beacon.new(campaign.programme.beacon)
 	_rail = FiringRail.new(run, campaign, _excitement)
 	add_child(_rail)
 	if campaign.by_hand:
@@ -55,6 +57,7 @@ func _process(delta: float) -> void:
 		if campaign.by_hand:
 			_rail.show_miss()
 	_answer(delta)
+	world.bay.set_beacon(_beacon.light_at(run.time))
 	_music.follow(_felt_now(), run.time, delta)
 	_feeling += delta
 	if _feeling > 1.0 and not _is_answered:
@@ -116,5 +119,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _send(shot: ShowRun.Shot) -> void:
-	var bloom: Bloom = campaign.show_recipes()[shot.cue.recipe].bloom()
+	var recipe: Recipe = campaign.show_recipes()[shot.cue.recipe]
+	var bloom: Bloom = recipe.bloom()
+	_beacon.note(shot.fired_at, shot.fired_at + bloom.burst_at, recipe.traits().loudness)
 	world.launch_volley(bloom, shot.cue.mortar, campaign.programme.mortars, shot.cue.volley)

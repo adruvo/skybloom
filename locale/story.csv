@@ -1609,7 +1609,7 @@ WISH_ODA_SIGNAL_OPENINGS_NOTE,"""One, wait, two"": the shell and at least two sm
 WISH_ODA_SIGNAL_LATER_HIT,And how long you waited! Mother would have dropped the oars.,A ako dlho sa čakalo! Mame by vypadli veslá.
 WISH_ODA_SIGNAL_LATER_LESS,"Too quick! That was ""one-two-three"", that is what you say before you jump into the water.","Rýchlo! To bolo ""raz-dva-tri"", to sa hovorí, keď sa skáče do vody."
 WISH_ODA_SIGNAL_LATER_NOTE,"""Wait longer than you would like to"": more than a second between the first burst and the last. The longest fuse for the small shells, in an eight inch casing or a bigger one.","""Čakaj dlhšie, než by sa ti chcelo"": medzi prvým a posledným otvorením viac než sekunda. Malým guľam najdlhšiu zápalnicu, v osempalcovom obale alebo väčšom."
-WISH_ODA_SIGNAL_COLOURS_HIT,White like the lamp. You cannot see mine from here. I can see yours from there.,Biele ako lampa. Tú moju odtiaľto nevidno. Tú tvoju odtiaľ áno.
+WISH_ODA_SIGNAL_COLOURS_HIT,White like the lamp. Mine I never see, I sit behind it. Yours I saw.,Biele ako lampa. Tú svoju nikdy nevidím, sedím za ňou. Tvoju som videla.
 WISH_ODA_SIGNAL_COLOURS_LESS,In colour that would be a pharmacy.,Farebne by to bola lekáreň.
 WISH_ODA_SIGNAL_COLOURS_NOTE,"""White, like the lamp"": at least half the light, also in the small shells.","""Biele ako lampa"": aspoň polovica svetla, aj v tých malých guliach."
 WISH_MARTA_FIRST_SHELL,The First One Again,Tá prvá ešte raz
@@ -1905,7 +1905,7 @@ WISH_BIRGIT_CROWN_SIZE_LESS,From the third row on it was a rumour.,Od tretieho r
 WISH_BIRGIT_CROWN_SIZE_NOTE,"""Over the hats"": a hundred and ten metres across. A small casing with a lot of charge does it, or a bigger one.","""Ponad klobúky"": stodesať metrov v priemere. Zvládne to malý obal s veľkou náplňou, alebo väčší obal."
 WISH_ODA_LAMP_SHELL,One,Jedno
 WISH_ODA_LAMP_L1,"YOU THERE! No, stay sitting, I only want to shout something in! I shall come in, then.","HEJ, VY TU! Nie, seďte, len niečo zakričím dnu! Tak teda vojdem."
-WISH_ODA_LAMP_L2,"For the silent minute I am to put out the lamp. The mayor has written it down for me, large. For seventy years there has not been one night when that lamp was not lit. Two wars, I had to put a blanket over it. But lit!","V tej tichej minúte mám zhasnúť lampu. Starostka mi to napísala, veľkým. Sedemdesiat rokov nebola jediná noc, keď by tá lampa nesvietila. Cez vojnu som na ňu dávala deku. Ale svietila!"
+WISH_ODA_LAMP_L2,"For the silent minute I am to put out the lamp. The mayor has written it down for me, large. For seventy years it has been dark when it was cleaned and when it was changed. Never because somebody asked. Two wars, I had to put a blanket over it. But lit!","V tej tichej minúte mám zhasnúť lampu. Starostka mi to napísala, veľkým. Sedemdesiat rokov zhasla, len keď sa čistila alebo menila. Nikdy preto, že o to niekto požiadal. Cez vojnu som na ňu dávala deku. Ale svietila!"
 WISH_ODA_LAMP_L3,"Now I have been lying awake. Not because of the ships, they have machines. It is only that somebody sits down there and looks across, and there is nothing. And I cannot shout, ""It is all right, I am still here!""","A teraz nespím. Nie kvôli lodiam, tie majú prístroje. Len že niekto sedí dolu, pozrie sa sem a nič tam nie je. A ja nemôžem zakričať: ""To nič, stále som tu!"""
 WISH_ODA_LAMP_ASK,"So give me one light. ONE. High up, as high as the lamp room and a bit, and it has to last, as long as it can. That is all. Everybody always wants more. I want one.","Tak mi daj jedno svetlo. JEDNO. Vysoko, ako je lampáreň a ešte kúsok, a nech vydrží, čo najdlhšie. To je všetko. Každý chce vždy viac. Ja chcem jedno."
 WISH_ODA_LAMP_HINT,"On the flat plate, quite alone! In the bowl it would get a twin at once. It will feel wrong to you. You will want to put a second one with it, so that it has company. DO NOT! And one of the slow ones, that burn and burn.","Na plochý tanier, celkom samo! V miske by hneď dostalo dvojča. Bude ti to divné. Bude sa ti chcieť pridať druhé, nech nie je samo. NIE! A nech je z tých pomalých, čo horia a horia."
@@ -2581,13 +2581,13 @@ SHOW_MIDSUMMER_AFTER_TEXT,"In the silent minute one could hear the water. One co
 
 And then it came across the water like rain.
 
-Edvin Strand danced with his brother. It cannot be described. Oda lit the lamp and leaned out and shouted, ""WAS IT NICE?"", and the whole bay waved handkerchiefs.
+Edvin Strand danced with his brother. It cannot be described. Oda leaned out beside the lamp and shouted, ""WAS IT NICE?"", and the whole bay waved handkerchiefs.
 
 When you wanted to put the brushes away at five in the morning, the glue drawer stuck. There was something behind it.","V tichej minúte bolo počuť vodu. Bolo počuť sto stoličiek. Potom niekto zatlieskal. Raz, celkom potichu, na lavičke na nábreží, a nikto za to nemohol, tie ruky sa proste stretli.
 
 A potom to prišlo cez vodu ako dážď.
 
-Edvin Strand tancoval s bratom. Nedá sa to opísať. Oda zažala lampu, vyklonila sa a zakričala: ""BOLO TO PEKNÉ?"", a celý záliv mával vreckovkami.
+Edvin Strand tancoval s bratom. Nedá sa to opísať. Oda sa vyklonila vedľa lampy a zakričala: ""BOLO TO PEKNÉ?"", a celý záliv mával vreckovkami.
 
 Keď o piatej ráno prišiel čas odložiť štetce, zásuvka s lepidlom sa zasekla. Niečo za ňou bolo."
 ENDING_PAGE_TITLE,The last page. It was behind the glue,Posledná strana. Bola za lepidlom

@@ -143,7 +143,7 @@ func _send(recipe: Recipe) -> void:
 func _turn_to_night() -> void:
 	world.travel(_bay.night.place)
 	world.go("pier")
-	world.bay.set_season(Season.snow(_bay), Season.ice(_bay))
+	world.bay.set_season(Season.snow(_bay), Season.ice(_bay), Season.green(_bay))
 
 
 ## Under the weather that it had.

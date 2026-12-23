@@ -62,6 +62,7 @@ const LOW_SCALE: float = 0.7
 var aperture: float = 1.0
 var sky: FireworkSky
 var place: Shows.Place = Shows.Place.PIER
+var beacon: float = -1.0
 
 ## 0 night, 1 the hour before sunrise.
 var dawn: float = 0.0:
@@ -78,6 +79,10 @@ var _moon: DirectionalLight3D
 var _sites: Array[Node3D] = []
 var _gifts: Array[Node3D] = []
 var _carousel: Node3D
+var _boat_ice: Node3D
+var _ice: float = 0.0
+var _few_chairs: Node3D
+var _all_chairs: Node3D
 var _snowfall: Snowfall
 
 
@@ -105,6 +110,7 @@ func _ready() -> void:
 	_shine()
 	set_quality(Settings.data.quality)
 	set_season(0.0, 0.0)
+	set_beacon(1.0)
 
 
 func _add_town() -> void:
@@ -116,8 +122,12 @@ func _add_town() -> void:
 		if part.name.begins_with(GIFT_PREFIX):
 			_gifts.append(part)
 	_carousel = town.get_node(GIFT_PREFIX + "CAROUSEL_Ride")
+	_boat_ice = town.get_node("PlaceBoatIce")
+	_few_chairs = town.get_node("ChairsFew")
+	_all_chairs = town.get_node("ChairsAll")
 	add_child(town)
 	set_gifts([])
+	set_chairs(0)
 	for part_name: String in SITE_PARTS:
 		_sites.append(town.get_node(part_name))
 	set_place(place)
@@ -165,6 +175,7 @@ func set_place(next: Shows.Place) -> void:
 	place = next
 	for index: int in _sites.size():
 		_sites[index].visible = index == next
+	_show_boat_ice()
 
 
 ## What the town owns by now, by the names of the parts in the model.
@@ -174,11 +185,33 @@ func set_gifts(owned: PackedStringArray) -> void:
 		gift.visible = owned.has(id)
 
 
-## snow and ice from 0 to 1, see Season.
-func set_season(snow: float, ice: float) -> void:
+## snow, ice and green from 0 to 1, see Season.
+func set_season(snow: float, ice: float, green: float = 0.0) -> void:
 	_snowfall.set_amount(snow)
 	OneSurface.material().set_shader_parameter(&"snow", snow)
+	OneSurface.material().set_shader_parameter(&"green", green)
 	_water.set_ice(ice)
+	_ice = ice
+	_show_boat_ice()
+
+
+## People walk out to the Grete only while there is ice. She also goes in summer.
+func _show_boat_ice() -> void:
+	_boat_ice.visible = place == Shows.Place.BOAT and _ice > 0.0
+
+
+## Chairs on the pier: none, the few of every show or all of them, see Season.
+func set_chairs(count: int) -> void:
+	_few_chairs.visible = count > 0 and count < Season.ALL_CHAIRS
+	_all_chairs.visible = count >= Season.ALL_CHAIRS
+
+
+## The lamp of the lighthouse, from 0 to 1, see Beacon. Its glow and its picture in the water
+## follow.
+func set_beacon(light: float) -> void:
+	if light != beacon:
+		beacon = light
+		OneSurface.material().set_shader_parameter(&"beacon", light)
 
 
 ## Mortar place by index around the middle one.

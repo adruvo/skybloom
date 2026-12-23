@@ -12,6 +12,24 @@ func before_test() -> void:
 func after_test() -> void:
 	# The material of the town is shared by everything that is drawn after this test.
 	_world.bay.set_season(0.0, 0.0)
+	_world.bay.set_beacon(1.0)
+
+
+func test_the_lamp_of_the_lighthouse_can_be_put_out() -> void:
+	assert_float(OneSurface.material().get_shader_parameter(&"beacon")).is_equal(1.0)
+	_world.bay.set_beacon(0.25)
+	assert_float(OneSurface.material().get_shader_parameter(&"beacon")).is_equal(0.25)
+	_world.bay.set_season(0.0, 0.0, 0.8)
+	assert_float(OneSurface.material().get_shader_parameter(&"green")).is_equal_approx(0.8, 0.001)
+
+
+func test_chairs_are_on_the_pier_only_when_somebody_brought_them() -> void:
+	var few: Node3D = _world.bay.find_child("ChairsFew", true, false)
+	var all: Node3D = _world.bay.find_child("ChairsAll", true, false)
+	for row: Array in [[0, false, false], [12, true, false], [100, false, true]]:
+		var count: int = row[0]
+		_world.bay.set_chairs(count)
+		assert_array([few.visible, all.visible]).is_equal([row[1], row[2]])
 
 
 func test_it_snows_only_when_the_season_says_so() -> void:
@@ -67,6 +85,22 @@ func test_every_place_to_launch_from_is_there_only_on_its_night() -> void:
 				seen.append(part)
 		assert_array(Array(seen)).is_equal([Bay.SITE_PARTS[place]])
 		assert_vector(Bay.mortar(0, 1, place as Shows.Place)).is_equal(Bay.MORTARS[place])
+
+
+func test_the_boat_has_ice_around_it_only_in_winter() -> void:
+	var ice: Node3D = _world.bay.find_child("PlaceBoatIce", true, false)
+	for row: Array in [
+		[Shows.Place.BOAT, 1.0, true],
+		[Shows.Place.BOAT, 0.0, false],
+		[Shows.Place.PIER, 1.0, false]
+	]:
+		var at: Shows.Place = row[0]
+		var frozen: float = row[1]
+		_world.travel(at)
+		_world.bay.set_season(frozen, frozen)
+		assert_bool(ice.visible).is_equal(row[2])
+	_world.bay.set_season(0.0, 0.0)
+	_world.travel(Shows.Place.PIER)
 
 
 func test_the_town_has_only_what_somebody_paid_for() -> void:

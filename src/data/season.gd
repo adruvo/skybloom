@@ -12,6 +12,14 @@ const LAST_SNOW: float = 0.18
 const SPRING: int = 28
 const FIRST_FLAKES: float = 0.25
 const FRESH_SNOW: float = 0.7
+## How green the hills are when the snow has gone, and the evening on which they are as green as
+## they get.
+const FIRST_GREEN: float = 0.35
+const SUMMER: int = 40
+## Chairs on the pier for a show, and at Midsummer.
+const FEW_CHAIRS: int = 12
+const ALL_CHAIRS: int = 100
+const NIGHT_OF_CHAIRS: String = "MIDSUMMER"
 const ASKED_FOR_SNOW: String = "TWINS_SNOW"
 
 
@@ -31,6 +39,22 @@ static func snow_on(evening: int) -> float:
 	if evening >= ICE_LIES:
 		return 1.0
 	return FRESH_SNOW if evening >= SNOW_LIES else 0.0
+
+
+## 0 the brown grass of autumn and winter, 1 the hills of Midsummer.
+static func green(story: Campaign) -> float:
+	var evening: int = story.weather_evening()
+	if evening < THAW:
+		return 0.0
+	return clampf(remap(evening, THAW, SUMMER, FIRST_GREEN, 1.0), 0.0, 1.0)
+
+
+## How many chairs the town has carried onto the pier. The hundred still stand there in the
+## morning.
+static func chairs(story: Campaign) -> int:
+	if not story.is_open_bay() and story.show_id() == NIGHT_OF_CHAIRS:
+		return ALL_CHAIRS
+	return FEW_CHAIRS if story.phase in Beacon.SHOW_NIGHT else 0
 
 
 ## 0 open water, 1 ice on both sides of the channel.

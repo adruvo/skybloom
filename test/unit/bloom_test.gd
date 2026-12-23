@@ -129,6 +129,48 @@ func test_the_sky_fills_with_the_shells_that_burn_and_empties_again() -> void:
 	assert_float(sky.crowding()).is_equal(0.0)
 
 
+## The sky asks for plain numbers in every frame; they are the light of the bloom.
+func test_a_flight_gives_the_light_of_its_bloom() -> void:
+	var bloom: Bloom = BloomBuilder.build(
+		Shells.design(Shells.plan(Shells.kind(StarFamilies.Id.PEONY)))
+	)
+	var flight: Flight = Flight.new(bloom, Vector3.ZERO, 2.0)
+	flight.glow = Glow.new(bloom)
+	assert_float(flight.measure(1.9, false)).is_equal(Flight.DARK)
+	for since: float in [0.4, bloom.burst_at + 0.13, bloom.burst_at + 0.77]:
+		assert_float(flight.measure(2.0 + since, false)).is_equal_approx(
+			bloom.light_at(since).get_luminance(), 0.0005
+		)
+		assert_float(flight.measure(2.0 + since, true)).is_equal_approx(
+			bloom.soft_light_at(since).get_luminance(), 0.0005
+		)
+		assert_float(flight.steady).is_equal(flight.brightness)
+	assert_float(flight.measure(flight.stars_end_at + 0.1, false)).is_equal(Flight.DARK)
+
+
+func test_only_the_brightest_shells_light_the_air_and_every_sound_is_heard_once() -> void:
+	var sky: FireworkSky = auto_free(FireworkSky.new())
+	add_child(sky)
+	var bloom: Bloom = BloomBuilder.build(
+		Shells.design(Shells.plan(Shells.kind(StarFamilies.Id.PEONY)))
+	)
+	var heard: Array[float] = []
+	sky.heard.connect(func(noise: ShellSound, _place: Vector3) -> void: heard.append(noise.at))
+	var flights: int = FireworkSky.LIGHTS + 5
+	for index: int in flights:
+		sky.launch(bloom, Vector3.ZERO, 0.5 + 0.2 * float(index))
+	var most: int = 0
+	for frame: int in 60 * 30:
+		sky.time = float(frame) / 60.0
+		var before: float = INF
+		for flight: Flight in sky.brightest():
+			assert_float(flight.brightness).is_less_equal(before)
+			before = flight.brightness
+		most = maxi(most, sky.brightest().size())
+	assert_int(most).is_equal(FireworkSky.LIGHTS)
+	assert_int(heard.size()).is_equal(bloom.noises.size() * flights)
+
+
 ## Cards and notebook show a shell at one moment; a ghost is dark when a peony is brightest.
 func test_the_picture_of_every_family_has_light() -> void:
 	for family: int in StarFamilies.TABLE.size():
@@ -256,10 +298,10 @@ func test_a_shell_costs_nothing_before_its_launch_and_after_its_last_spark() -> 
 	assert_bool(cloud.visible).is_false()
 	sky.set_time(6.5)
 	assert_bool(cloud.visible).is_true()
-	sky.set_time(flight.stars_end_at() + 0.1)
+	sky.set_time(flight.stars_end_at + 0.1)
 	assert_int(sky.cloud_count()).is_equal(0)
 	assert_int(sky.flights().size()).is_equal(1)
-	sky.set_time(flight.ends_at() + 0.1)
+	sky.set_time(flight.ends_at + 0.1)
 	assert_array(sky.flights()).is_empty()
 
 

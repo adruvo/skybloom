@@ -157,8 +157,10 @@ hints match the device. `python tools/contact_sheet.py out/sheet.png 5 510 out/a
 puts them on one sheet (needs Pillow).
 
 `-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`, `rooms`, `faces`, `splash` (writes the pictures of the first seconds to assets/icon and assets/menu),
-`boards`, `freebay`, `replay`, `demo`, `seasons`, `gifts`, `scales`, `people` and `sequence:FAMILY` photograph one part of
-the look, the last one as a row of moments. `rooms:sk`, `boards:sk` and `scales:sk` do it in Slovak.
+`boards`, `freebay`, `replay`, `demo`, `seasons`, `gifts`, `scales`, `people`, `audience` (the crowd as the show frames
+it and from close by), `coats` (everybody from four sides, at rest and with the arm up, to find holes in
+what they wear), `hills` (every season under a cold break, and the lighthouse without its lamp) and
+`sequence:FAMILY` photograph one part of the look, the last one as a row of moments. `rooms:sk`, `boards:sk` and `scales:sk` do it in Slovak.
 
 `nights` (the kept shows in the bay and in the notebook) and `programme` (the board while it refuses,
 with a passage and sifted, at 100 and 150 percent), `answer` (the end of a night without a miss and its
@@ -178,7 +180,20 @@ what the picture costs when another program uses the card too ("card to itself")
 a launch costs is in the numbers, too; until December 2026 it kept all 280 shells on the card and
 missed the hitch of every launch.
 The first word chooses scene and quality, the second the size: `tools\bench.cmd midsummer-low 1280x800`.
+Script time is everything between the first and the last node of a frame, people included; the line
+below it is the sky alone, and "together" adds the render setup of the same frame.
+
+`tools\start_bench.cmd` says when the menu answers, when the bay stands behind it and how long
+"Continue" takes to a workshop that answers; `hasty` presses in the very moment the bay appears.
 Results are kept in [plan.md](plan.md).
+
+## Nothing is left behind
+
+At the end of every program (the game from any moment on, tests, labs, bench, film, bot, flash check
+and build tools) no object, resource or RID may be left. Start it with `--verbose` and look for
+`Leaked instance`, `still in use` and `RID allocations` at the end of the output. What caused it so far:
+files asked for on another thread and never taken over, scripts read on another thread, and scripts
+read in an order in which they need each other in a circle.
 
 ## Films
 

@@ -3,6 +3,7 @@ extends RefCounted
 ## The show nights: how long, how big, from where, and whether the story can do without.
 ## loudest, softest: shells beyond that stay in the box. once: no design flies twice.
 ## quiet_until, quiet_from: seconds before or after which only shells without a noise may open.
+## beacon: what the lighthouse does that night.
 
 enum Place { PIER, BEACH, BOAT, MOLE, CASTLE, HILL }
 
@@ -80,7 +81,8 @@ const TABLE: Dictionary[String, Dictionary] = {
 		"shells": 150,
 		"pay": 330,
 		"optional": true,
-		"softest": 0.42
+		"softest": 0.42,
+		"beacon": Beacon.Rule.CLEANED
 	},
 	"TWELVE_STROKES":
 	{
@@ -133,7 +135,8 @@ const TABLE: Dictionary[String, Dictionary] = {
 		"shells": 280,
 		"pay": 1000,
 		"optional": false,
-		"quiet_until": 60.0
+		"quiet_until": 60.0,
+		"beacon": Beacon.Rule.SILENT
 	},
 }
 
@@ -148,11 +151,16 @@ static func programme(id: String) -> ShowProgramme:
 	result.once = row.get("once", false)
 	result.quiet_until = row.get("quiet_until", 0.0)
 	result.quiet_from = row.get("quiet_from", INF)
+	result.beacon = beacon(id)
 	return result
 
 
 static func place(id: String) -> Place:
 	return TABLE[id]["place"]
+
+
+static func beacon(id: String) -> Beacon.Rule:
+	return TABLE[id].get("beacon", Beacon.Rule.LIT)
 
 
 static func pay(id: String) -> int:

@@ -45,6 +45,8 @@ var once: bool = false
 ## Seconds before and from which only silent shells may open.
 var quiet_until: float = 0.0
 var quiet_from: float = INF
+## What the lighthouse does.
+var beacon: Beacon.Rule = Beacon.Rule.LIT
 ## Loudness of every recipe of the night, in their order. Needed for the quiet passages.
 var loudness: PackedFloat32Array = PackedFloat32Array()
 var cues: Array[Cue] = []

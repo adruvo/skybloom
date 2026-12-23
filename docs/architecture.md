@@ -85,16 +85,29 @@ dimmer stars that swell after the burst, soft heads, no sparks in the tails) and
 place has more than three in a second. The water moves with the same clock as the sky.
 
 `OpenAir` is the bay with camera, sound and clock, which is all the menu needs; `World` adds the
-workshop, the store and the people. `Depot` reads the large files on another thread: first what the
+workshop, the store and the people. `Depot` reads the large files on other threads: first what the
 bay is made of, while the menu already stands before a still picture of it (`assets/menu`), then
 everything else while somebody looks at the menu. Large models and textures go through it, never
-through `preload`.
+through `preload`. Scripts are read on the main thread, a few milliseconds in every frame: the engine
+loses what other threads load for a script and still holds it at the end of the program. `WarmUp` shows
+the graphics card every surface of the game on small balls behind the hills, because the first one of
+a kind costs up to two seconds, and `NoisePicture` draws clouds, waves and smoke once on another
+thread. So "Continue" only has to build the room. `tools\start_bench.cmd` measures it.
 
 Everything of the town that never moves is drawn with one material (`OneSurface`): the textures
 lie in arrays, `tools/import/town_import.gd` joins the surfaces of every mesh when the model is
 imported and writes layer, tint and glow into the vertices. `MeshCrowd` then turns repeated meshes
 (1500 trees, houses) into a few MultiMeshes. That happens at load and not at import, because an
 import without a graphics card loses the places of a MultiMesh.
+
+The crowd of a show is an `Audience` of `Spectator`s. A `Person` at the hatch is about forty meshes
+and a script; a spectator is one mesh with one material and no script at all.
+`tools/import/people_import.gd` joins the parts of everybody who comes to a show when `people.glb` is
+imported, keeps the shape keys of the faces and leaves in every vertex which surface, which face and
+which limb it belongs to. `spectator.gdshader` draws all surfaces out of texture arrays
+(`TextureStack`), breathes, blinks and lifts head and arm, with joy and gesture as two numbers. The
+second Marta on the pier is the same mesh in other clothes (`Spectator.other_clothes`). `Audience`
+only works while a feeling changes. A new model of the people needs a new import, nothing else.
 
 ## The story
 
@@ -123,10 +136,16 @@ up in the workshop what the campaign says is there: jars, casings, moulds, keeps
 the `Goods` that were bought. The same models stand on the low board of the store. The three
 launch places are parts of the town model that are hidden until `World.travel` calls for them.
 
-`Season` turns the story into weather, two numbers from 0 to 1. `Bay.set_season` hands them to the
-material of the town (snow lies on what looks up, people keep the middle of the pier clear), to the
-water (plates of ice in the shader) and to `Snowfall`, flakes in a box around the camera that run
-on the clock of the sky like everything else.
+`Season` turns the story into weather, three numbers from 0 to 1: snow, ice and green. `Bay.set_season`
+hands them to the material of the town (snow lies on what looks up, people keep the middle of the pier
+clear), to the water (plates of ice in the shader) and to `Snowfall`, flakes in a box around the camera
+that run on the clock of the sky like everything else. It also says how many chairs the town has
+carried onto the pier (`Bay.set_chairs`).
+
+`Beacon` is the lamp of the lighthouse as a function of time and of the shells that flew. Which rule a
+night has stands in the table of `Shows`: always lit; no light at all while the lens is cleaned; out
+from the first shell to the first bang. `ShowProgramme` and `ShowTape` carry it, so the running show,
+the replay, the bench and the open bay ask the same thing and `Bay.set_beacon` only draws the answer.
 
 `CameraRig` glides from one named place to the next (sine, no overshoot) and then stands still;
 nothing else may move the camera. The picture lives through water, smoke, people and lamps.

@@ -2041,7 +2041,7 @@ WISH_ODA_SIGNAL_OPENINGS_NOTE,"„Eins, warten, zwei“: die Kugel und mindesten
 WISH_ODA_SIGNAL_LATER_HIT,Und wie lange du gewartet hast! Mutter hätte die Ruder fallen lassen.
 WISH_ODA_SIGNAL_LATER_LESS,"Zu schnell! Das war „eins-zwei-drei“, das sagt man, bevor man ins Wasser springt."
 WISH_ODA_SIGNAL_LATER_NOTE,"„Warte länger, als dir lieb ist“: mehr als eine Sekunde zwischen dem ersten und dem letzten Aufgehen. Die längste Zündschnur für die kleinen Kugeln, in einer Acht-Zoll-Hülse oder einer größeren."
-WISH_ODA_SIGNAL_COLOURS_HIT,Weiß wie die Lampe. Meine siehst du von hier aus nicht. Ich seh deine von da.
+WISH_ODA_SIGNAL_COLOURS_HIT,"Weiß wie die Lampe. Meine seh ich nie, ich sitz dahinter. Deine hab ich gesehen."
 WISH_ODA_SIGNAL_COLOURS_LESS,In Bunt wäre das eine Apotheke.
 WISH_ODA_SIGNAL_COLOURS_NOTE,"„Weiß, wie die Lampe“: mindestens die Hälfte des Lichts, auch in den kleinen Kugeln."
 WISH_MARTA_FIRST_SHELL,Noch mal die erste
@@ -2337,7 +2337,7 @@ WISH_BIRGIT_CROWN_SIZE_LESS,Ab der dritten Reihe war es ein Gerücht.
 WISH_BIRGIT_CROWN_SIZE_NOTE,"„Über die Hüte hinweg“: hundertzehn Meter im Durchmesser. Das schafft eine kleine Hülse mit viel Ladung, oder eine größere."
 WISH_ODA_LAMP_SHELL,Eins
 WISH_ODA_LAMP_L1,"DU DA! Nein, bleib sitzen, ich will nur was reinrufen! Na, dann komm ich eben rein."
-WISH_ODA_LAMP_L2,"Für die stille Minute soll ich die Lampe ausmachen. Die Bürgermeisterin hat es mir aufgeschrieben, groß. Seit siebzig Jahren gab es keine Nacht, in der die Lampe nicht an war. Zwei Kriege, da musste eine Decke drüber. Aber an!"
+WISH_ODA_LAMP_L2,"Für die stille Minute soll ich die Lampe ausmachen. Die Bürgermeisterin hat es mir aufgeschrieben, groß. In siebzig Jahren war die nur aus, wenn sie geputzt oder ausgetauscht wurde. Nie, weil einer drum gebeten hat. Zwei Kriege, da musste eine Decke drüber. Aber an!"
 WISH_ODA_LAMP_L3,"Jetzt lieg ich wach. Nicht wegen der Schiffe, die haben Geräte. Es ist nur, da sitzt unten einer und guckt rüber, und da ist nichts. Und ich kann ja nicht rufen: „Alles gut, ich bin noch da!“"
 WISH_ODA_LAMP_ASK,"Also mach mir ein Licht. EINS. Hoch oben, so hoch wie der Lampenraum und ein Stück drüber, und es muss halten, so lange es kann. Das ist alles. Immer wollen alle mehr. Ich will eins."
 WISH_ODA_LAMP_HINT,"Auf den flachen Teller, ganz allein! In der Schale kriegt es sofort einen Zwilling. Es wird sich falsch anfühlen. Du wirst ein zweites dazutun wollen, damit es Gesellschaft hat. NICHTS DA! Und einen von den langsamen, die brennen und brennen."
@@ -2800,7 +2800,7 @@ SHOW_MIDSUMMER_AFTER_TEXT,"In der stillen Minute konnte man das Wasser hören. M
 
 Und dann kam es übers Wasser wie Regen.
 
-Edvin Strand hat mit seinem Bruder getanzt. Beschreiben kann man das nicht. Oda hat die Lampe angemacht und sich hinausgelehnt und gerufen: „WAR ES SCHÖN?“, und die ganze Bucht hat mit Taschentüchern gewinkt.
+Edvin Strand hat mit seinem Bruder getanzt. Beschreiben kann man das nicht. Oda hat sich neben der Lampe hinausgelehnt und gerufen: „WAR ES SCHÖN?“, und die ganze Bucht hat mit Taschentüchern gewinkt.
 
 Als du morgens um fünf die Pinsel wegräumen wolltest, klemmte die Leimschublade. Dahinter steckte etwas."
 ENDING_PAGE_TITLE,Die letzte Seite. Sie war hinter dem Leim

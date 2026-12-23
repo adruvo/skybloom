@@ -27,6 +27,7 @@ static func watch(world: World) -> ReplaySky:
 	var programme: ShowProgramme = Shows.programme("MIDSUMMER")
 	ShowComposer.compose(programme, campaign.show_recipes())
 	world.gather_crowd(World.CROWD.size())
+	world.bay.set_chairs(Season.ALL_CHAIRS)
 	world.go("crowd", true)
 	world.frame_show(programme, campaign.show_recipes())
 	var recipes: Array[Recipe] = campaign.show_recipes()

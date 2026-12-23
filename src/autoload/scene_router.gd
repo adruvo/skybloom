@@ -35,6 +35,12 @@ func _ready() -> void:
 	DevTools.attach_if_requested(self)
 
 
+## The program ends. The other threads must not work on something that is gone.
+func _exit_tree() -> void:
+	Depot.collect()
+	NoisePicture.collect()
+
+
 func go_to_menu() -> void:
 	go_to(MAIN_MENU)
 

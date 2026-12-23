@@ -9,13 +9,16 @@ const ENDINGS: PackedStringArray = ["_colour.jpg", "_normal.png", "_rough.jpg"]
 const EYE: Shader = preload("res://src/world/shaders/eye.gdshader")
 const CLOTH: Shader = preload("res://src/world/shaders/cloth.gdshader")
 const CREASES: String = "creases"
-## Surfaces without a texture that are not polished.
+## Surfaces without a texture are polished, but for these.
+const POLISHED: float = 0.18
 const ROUGHNESS: Dictionary[String, float] = {
 	"leaf": 0.62, "flour": 0.95, "chalk": 0.95, "oilskin": 0.36, "oilskin_rust": 0.42
 }
 ## What people wear begins with one of these.
 const WORN: PackedStringArray = ["cloth_", "knit_", "tweed"]
 const NO_TEXTURE: String = ""
+## What glows is darker by itself, or its light would lie over a bright surface.
+const LIT_TINT: float = 0.3
 const WHITE: Color = Color(1.0, 1.0, 1.0)
 
 const TABLE: Dictionary[String, Array] = {
@@ -173,11 +176,11 @@ static func is_worn(surface: String) -> bool:
 	return false
 
 
-## Every picture file of the table, for Depot.
-static func files() -> PackedStringArray:
+## Every picture file of these surfaces, or of the whole table, for Depot.
+static func files(surfaces: PackedStringArray = PackedStringArray()) -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray()
-	for row: Array in TABLE.values():
-		var texture: String = row[0]
+	for surface: String in TABLE if surfaces.is_empty() else surfaces:
+		var texture: String = TABLE[surface][0]
 		if texture != NO_TEXTURE:
 			for ending: String in ENDINGS:
 				if not result.has(FOLDER + texture + ending):
@@ -195,6 +198,11 @@ static func dress(root: Node) -> void:
 				instance.mesh.surface_set_material(surface, named(stub.resource_name))
 
 
+static func roughness_of(surface: String) -> float:
+	var texture: String = TABLE[surface][0]
+	return ROUGHNESS.get(surface, POLISHED if texture == NO_TEXTURE else 1.0)
+
+
 static func _make(surface: String) -> StandardMaterial3D:
 	var row: Array = TABLE[surface]
 	var texture: String = row[0]
@@ -207,7 +215,7 @@ static func _make(surface: String) -> StandardMaterial3D:
 	# People carry their contact shadows and blush in the vertex colours.
 	result.vertex_color_use_as_albedo = true
 	result.metallic = row[3]
-	result.roughness = 0.18 if texture == NO_TEXTURE else 1.0
+	result.roughness = roughness_of(surface)
 	result.uv1_scale = Vector3.ONE / metres
 	result.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if texture != NO_TEXTURE:
@@ -215,8 +223,6 @@ static func _make(surface: String) -> StandardMaterial3D:
 		result.normal_enabled = true
 		result.normal_texture = _load(texture + "_normal.png")
 		result.roughness_texture = _load(texture + "_rough.jpg")
-	if ROUGHNESS.has(surface):
-		result.roughness = ROUGHNESS[surface]
 	if surface.begins_with("hair_"):
 		result.anisotropy_enabled = true
 		result.anisotropy = 0.65
@@ -231,7 +237,7 @@ static func _make(surface: String) -> StandardMaterial3D:
 		result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		result.roughness = 0.06
 	if glow > 0.0:
-		result.albedo_color = tint * 0.3
+		result.albedo_color = tint * LIT_TINT
 		result.emission_enabled = true
 		result.emission = tint
 		result.emission_energy_multiplier = glow

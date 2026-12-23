@@ -10,6 +10,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import chairs  # noqa: E402
 import gifts  # noqa: E402
 import kit  # noqa: E402
 import places  # noqa: E402
@@ -297,6 +298,7 @@ def main():
     places.build(rng)
     gifts.build(rng)
     build_trees(rng)
+    chairs.build(random.Random(100))
     kit.export("town")
 
 

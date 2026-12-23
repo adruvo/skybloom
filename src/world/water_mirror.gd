@@ -29,7 +29,7 @@ func _init() -> void:
 	add_child(_viewport)
 	_material = ShaderMaterial.new()
 	_material.shader = WATER_SHADER
-	_material.set_shader_parameter(&"waves", _wave_texture())
+	_material.set_shader_parameter(&"waves", NoisePicture.of(NoisePicture.Kind.WAVES))
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = SIZE
 	var surface: MeshInstance3D = MeshInstance3D.new()
@@ -104,19 +104,3 @@ static func mirrored(view: Transform3D) -> Transform3D:
 	var forward: Vector3 = -view.basis.z * flip
 	var up: Vector3 = -(view.basis.y * flip)
 	return Transform3D(Basis.looking_at(forward, up), view.origin * flip)
-
-
-static func _wave_texture() -> NoiseTexture2D:
-	var noise: FastNoiseLite = FastNoiseLite.new()
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.014
-	noise.fractal_octaves = 4
-	var texture: NoiseTexture2D = NoiseTexture2D.new()
-	texture.width = 512
-	texture.height = 512
-	texture.seamless = true
-	texture.as_normal_map = true
-	texture.bump_strength = 6.0
-	texture.generate_mipmaps = true
-	texture.noise = noise
-	return texture

@@ -30,6 +30,7 @@ var shots: Array[Shot] = []
 var by_hand: bool = false
 ## What the harbour sent up after it. Its shells are the last ones in shots.
 var answer: FinaleAnswer.Kind = FinaleAnswer.Kind.NONE
+var beacon: Beacon = Beacon.new(Beacon.Rule.LIT)
 
 
 ## Tonight's show, the way it flew. After a pause in the open bay only the board remembers it,
@@ -57,10 +58,12 @@ static func of_run(
 	result.place = from
 	result.mortars = programme.mortars
 	result.by_hand = run.by_hand
+	result.beacon = Beacon.new(programme.beacon)
 	for shot: ShowRun.Shot in run.shots:
 		var at: float = shot.fired_at if is_finite(shot.fired_at) else shot.due
 		var bloom: Bloom = recipes[shot.cue.recipe].bloom()
 		result.shots.append(Shot.new(bloom, shot.cue.mortar, shot.cue.volley, at))
+		result.beacon.note(at, at + bloom.burst_at, recipes[shot.cue.recipe].traits().loudness)
 	var reply: FinaleAnswer = FinaleAnswer.of(run, programme.mortars)
 	result.answer = reply.kind
 	result.shots.append_array(reply.shots)

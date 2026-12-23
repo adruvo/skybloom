@@ -26,22 +26,8 @@ const PAIR_GAP: float = 0.24
 const BESIDE: Vector3 = Vector3(-24.0, 0.0, 0.0)
 ## Distance between a shell and the try before it, in halves of both.
 const SIDE_BY_SIDE: float = 0.95
-## Crowd places on the pier: [x, z, person, turn in degrees, other clothes or 0]. They stand
-## in small groups along the rail that the show camera looks past.
-const CROWD: Array[Array] = [
-	[4.55, -5.4, "edvin", 10.0, 0],
-	[3.75, -6.1, "marta", -14.0, 0],
-	[4.6, -8.7, "twins", 4.0, 0],
-	[3.6, -9.3, "ada", -6.0, 0],
-	[4.55, -11.6, "anselm", 12.0, 0],
-	[3.8, -12.2, "ines", -10.0, 0],
-	[4.6, -14.4, "marta", 6.0, 3],
-	[3.7, -15.0, "edvin", -8.0, 2],
-	[2.3, -7.5, "ines", 8.0, 4],
-	[1.9, -11.0, "anselm", -4.0, 5],
-	[4.5, -17.2, "ada", 9.0, 1],
-	[3.2, -18.0, "twins", 0.0, 2],
-]
+## Everybody who comes to a show.
+const CROWD: Array[Array] = Audience.PLACES
 
 var workshop: Workshop
 var store: Store
@@ -49,7 +35,7 @@ var customer: Person
 ## The second one when two people share a wish.
 var guest: Person
 
-var _crowd: Array[Person] = []
+var _audience: Audience
 var _rail_light: OmniLight3D
 
 
@@ -57,11 +43,13 @@ func _init() -> void:
 	super()
 	workshop = Workshop.new()
 	store = Store.new(workshop)
+	_audience = Audience.new()
 
 
 func _ready() -> void:
 	super()
 	add_child(workshop)
+	add_child(_audience)
 	store.process_mode = Node.PROCESS_MODE_DISABLED
 	store.visible = false
 	add_child(store)
@@ -319,31 +307,13 @@ func send_home() -> void:
 
 
 func gather_crowd(count: int) -> void:
-	disperse_crowd()
-	for index: int in mini(count, CROWD.size()):
-		var row: Array = CROWD[index]
-		var who: String = row[2]
-		var turn: float = row[3]
-		var x: float = row[0]
-		var z: float = row[1]
-		var person: Person = Person.new(who)
-		var clothes: int = row[4]
-		if clothes > 0:
-			person.disguise(clothes)
-		add_child(person)
-		person.position = Vector3(x, 1.55 + (CRATE_AT_RAIL if who == "twins" else 0.0), z)
-		person.rotation.y = PI + deg_to_rad(turn)
-		person.look_up(true)
-		_crowd.append(person)
+	_audience.gather(count)
 
 
 func disperse_crowd() -> void:
-	for person: Person in _crowd:
-		person.queue_free()
-	_crowd.clear()
+	_audience.disperse()
 
 
 ## The whole crowd shows what it feels.
 func crowd_feels(mood: Verdict.Mood) -> void:
-	for person: Person in _crowd:
-		person.feel(mood)
+	_audience.feel(mood)

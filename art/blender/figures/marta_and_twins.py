@@ -109,8 +109,9 @@ def tove():
     for r in range(9):
         up = r / 8
         hood.append([(math.sin(a) * (0.12 - 0.035 * up), 0.03 + math.cos(a) * (0.085 - 0.03 * up) * (1 if math.cos(a) > 0 else 0.4), tall - 0.075 + 0.125 * up - 0.03 * math.cos(a)) for a in (math.radians(-115 + 230 * c / 22) for c in range(23))])
+    # Down the inside again, so that its edge is shut.
+    hood += [[(x * 0.86, y * 0.86, z + 0.004) for x, y, z in row] for row in hood[::-1]]
     part.sheet([row[::-1] for row in hood], "oilskin")
-    part.sheet([[(x * 0.86, y * 0.86, z + 0.004) for x, y, z in row] for row in hood], "oilskin")
     finish(part, root)
     legs(root, 0.5, "cloth_navy", 0.068, 0.066, 0.86)
     head = Head(root, (0, -0.012, tall + 0.17), 1.05, "skin_fair", (0, 0, tall), child_look(lash=0.0016, eye_tilt=0.0025, jaw=0.054), "lip_rose", "iris_green", 0.036)

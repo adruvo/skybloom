@@ -3,6 +3,7 @@
 *.translation
 *.tmp
 # Local output
+override.cfg
 out/*
 build/*
 reports/*

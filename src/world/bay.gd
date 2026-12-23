@@ -3,7 +3,6 @@ extends Node3D
 ## The bay at night: sky, water, hills, town and the fireworks over it.
 ## The crowd stands around the origin on the pier and looks toward -z.
 
-const TOWN: PackedScene = preload("res://assets/models/town.glb")
 const LAMP_COLOUR: Color = Color(1.0, 0.66, 0.34)
 ## Pier lamps that really light the crowd; the many small ones only glow.
 const PIER_LAMPS: Array[Vector3] = [Vector3(4.9, 4.6, -4.0), Vector3(4.9, 4.6, -19.0)]
@@ -109,7 +108,7 @@ func _ready() -> void:
 
 
 func _add_town() -> void:
-	var town: Node3D = TOWN.instantiate()
+	var town: Node3D = Depot.model(Depot.TOWN)
 	MeshCrowd.gather(town)
 	for node: Node in town.get_children():
 		var part: GeometryInstance3D = node

@@ -20,6 +20,22 @@ static func story() -> Campaign:
 	return result
 
 
+## The night as the crowd sees it: the world with everybody on the pier, the camera of the show, and
+## only those shells on the card that fly. Whoever calls it turns the time.
+static func watch(world: World) -> ReplaySky:
+	var campaign: Campaign = story()
+	var programme: ShowProgramme = Shows.programme("MIDSUMMER")
+	ShowComposer.compose(programme, campaign.show_recipes())
+	world.gather_crowd(World.CROWD.size())
+	world.go("crowd", true)
+	world.frame_show(programme, campaign.show_recipes())
+	var recipes: Array[Recipe] = campaign.show_recipes()
+	var tape: ShowTape = ShowTape.of_programme(programme, recipes, Shows.Place.PIER)
+	var result: ReplaySky = ReplaySky.new(world, tape)
+	world.set_process(false)
+	return result
+
+
 ## Sends the whole programme into a sky. Second 0 of the show is second 0 of the sky.
 ## Returns how many stars that are.
 static func launch(sky: FireworkSky) -> int:

@@ -55,11 +55,14 @@ BenchState  --design-->  ShellDesign  --BloomBuilder-->  Bloom  --BloomBuffer-->
 
 ## The sky
 
-`FireworkSky.set_time(t)` is the only input. All shells share a few `ShellPool` buffers (stars,
-stars of a crowded sky, smoke): a launch adds the numbers of one shell, with place and time of the
-launch already in them, and the card gets a changed buffer at most once per frame. The vertex
-shader evaluates every star and tail segment for the current time. Every laid star is always
-drawn; the points added around it give way when more than `MOST_LIGHTS` would burn at once, and
+`FireworkSky.set_time(t)` is the only input. `StarStock` keeps one MultiMesh for every bloom on the
+card. `BloomBuffer.pack` works its numbers out once, on another thread and while the shell is still
+climbing; a volley of five shells shares them. A launched shell is a `StarCloud`: one node at its
+mortar with two numbers of its own, the time of the launch and the share of added points. It appears
+when the first star can be seen and goes with the last one, so nothing on the card belongs to a shell
+that has burned out. Smoke still shares one `ShellPool` buffer. The vertex shader evaluates every star
+and tail segment for the current time. Every laid star is always drawn; the points added around it
+give way when more than `MOST_LIGHTS` would burn at once, and
 `crowding()` (how many shells burn right now, 0 to 1) tells the shader how much detail can go.
 Jumping to any moment costs the same as playing. `BurstLights` lights the town, water and people
 with the brightest bursts. `FireworkSound` queues every bang by distance / 343 m/s.
@@ -68,6 +71,12 @@ dimmer stars that swell after the burst, soft heads, no sparks in the tails) and
 `FireworkSky.calm` (what the sky lights swells, it never flashes);
 `tools/flash_check.gd` counts flashes by WCAG 2.3.1 and fails when any
 place has more than three in a second. The water moves with the same clock as the sky.
+
+`OpenAir` is the bay with camera, sound and clock, which is all the menu needs; `World` adds the
+workshop, the store and the people. `Depot` reads the large files on another thread: first what the
+bay is made of, while the menu already stands before a still picture of it (`assets/menu`), then
+everything else while somebody looks at the menu. Large models and textures go through it, never
+through `preload`.
 
 Everything of the town that never moves is drawn with one material (`OneSurface`): the textures
 lie in arrays, `tools/import/town_import.gd` joins the surfaces of every mesh when the model is
@@ -198,7 +207,9 @@ To change the format: bump `CURRENT_VERSION`, add one migration step, a fixture
 ## Dev tools
 
 `DevTools` reads arguments after `--` and attaches a node from `tools/`: `--autoplay`,
-`--bench`, `--flashes`, `--lab`. `WeekPlayer` plays with real input: `BenchPlayer` packs what
+`--bench`, `--flashes`, `--lab`, `--film`. `WeekPlayer` plays with real input: `BenchPlayer` packs what
 `SolverBot` found, `ShowPlayer` puts the programme of `ShowComposer` on the board, `PlayerEyes`
-knows where things are on the screen. The folders `tools/`, `test/`, `docs/`, `art/`, `ci/` and
+knows where things are on the screen. `tools/film.gd` plays scenes for
+the trailer and the store pictures with the movie writer; `store/` cuts and draws them (see
+`store/README.md`). The folders `tools/`, `test/`, `docs/`, `art/`, `store/`, `ci/` and
 gdUnit4 are not in exports.

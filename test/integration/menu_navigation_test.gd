@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## Walks the real main menu scene with simulated keyboard and gamepad input.
 
 const MENU: String = "res://src/ui/main_menu/main_menu.tscn"
+const LONGEST_WAIT_MSEC: int = 20000
 
 var _dir: String
 
@@ -59,7 +60,7 @@ func test_the_menu_shows_the_town_as_the_story_left_it() -> void:
 	story.goods = ["CASTLE_PATH"]
 	Save.data["story"] = story.to_dict()
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
-	await runner.simulate_frames(2)
+	await _sky_of(runner)
 	var town: Bay = runner.scene().find_children("*", "Bay", true, false)[0]
 	assert_bool((town.find_child("Gift_CASTLE_PATH", true, false) as Node3D).visible).is_true()
 	assert_bool((town.find_child("Gift_FLEET", true, false) as Node3D).visible).is_false()
@@ -207,12 +208,34 @@ func test_a_saved_story_offers_to_continue() -> void:
 	Save.data = SaveMigrations.defaults()
 
 
+## The menu stands before its bay does; the bay follows as soon as it is read.
+func _sky_of(runner: GdUnitSceneRunner) -> FireworkSky:
+	var deadline: int = Time.get_ticks_msec() + LONGEST_WAIT_MSEC
+	while Time.get_ticks_msec() < deadline:
+		var skies: Array[Node] = runner.scene().find_children("*", "FireworkSky", true, false)
+		if not skies.is_empty():
+			return skies[0]
+		await runner.simulate_frames(1)
+	fail("the bay behind the menu never came")
+	return null
+
+
+func test_the_menu_answers_before_a_still_picture_until_the_bay_is_there() -> void:
+	Settings.data.light_notice_seen = true
+	var runner: GdUnitSceneRunner = scene_runner(MENU)
+	await runner.simulate_frames(1)
+	assert_str(_focused()).is_equal("New")
+	var stills: Array[Node] = runner.scene().find_children("*", "TextureRect", false, false)
+	assert_int(stills.size()).is_equal(2)
+	var sky: FireworkSky = await _sky_of(runner)
+	assert_array(sky.flights()).is_not_empty()
+
+
 func test_the_first_start_asks_about_light_before_anything_flashes() -> void:
 	Settings.data.light_notice_seen = false
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)
-	var skies: Array[Node] = runner.scene().find_children("*", "FireworkSky", true, false)
-	var sky: FireworkSky = skies[0]
+	var sky: FireworkSky = await _sky_of(runner)
 	assert_array(sky.flights()).is_empty()
 	await _key(runner, KEY_RIGHT)
 	await _key(runner, KEY_ENTER)

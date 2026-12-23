@@ -1,7 +1,7 @@
 class_name BloomBuffer
 extends RefCounted
 ## Packs a Bloom into the instance numbers star.gdshader reads. Place and time of the launch are
-## already in them, so the shells of a whole show share one buffer.
+## not in them, so every shell of the same design shares one buffer (see StarStock).
 ##
 ## A star laid by hand is a lump that breaks into several points of light, as in a real
 ## shell. They stay within half the way to its neighbours, so the figure is still exactly the
@@ -9,22 +9,24 @@ extends RefCounted
 
 ## 12 matrix numbers and 4 colour numbers per point.
 const STRIDE: int = 16
+const COLOUR_NUMBERS: int = 4
+## Where the seed of the last point stands, counted from the end.
+const SEED_FROM_END: int = 15
 ## Share of the way to the next star the points spread over.
 const SPREAD: float = 0.5
 ## How much a point may be faster or slower than its star.
 const DEPTH: float = 0.07
 
 
-## share: 1 for all points, less for slow machines and crowded skies.
-static func pack(
-	bloom: Bloom, share: float = 1.0, mortar: Vector3 = Vector3.ZERO, launched: float = 0.0
-) -> PackedFloat32Array:
+## Every point of every star. Behind the point of the family number stands which of the added
+## points it is, from 0 to 1: the shader leaves out those above the share it was told.
+static func pack(bloom: Bloom) -> PackedFloat32Array:
 	var data: PackedFloat32Array = PackedFloat32Array()
 	var rng: SimRng = SimRng.new(bloom.size() + int(bloom.radius * 1000.0))
 	for index: int in bloom.size():
 		_write(data, bloom, index, bloom.velocities[index], bloom.strengths[index], 1.0)
-		var points: float = StarFamilies.number(StarKind.family(bloom.kinds[index]), "points")
-		for point: int in roundi((points - 1.0) * share):
+		var points: int = _company_of(bloom.kinds[index])
+		for point: int in points:
 			var way: Vector3 = _inside_ball(rng)
 			if index < bloom.packed_count:
 				way *= bloom.rooms[index] * bloom.drags[index] * SPREAD
@@ -40,21 +42,36 @@ static func pack(
 				bloom.strengths[index] * bright,
 				rng.range_float(0.72, 1.12)
 			)
-			data[-13] = rng.next_float()
-	for start: int in range(0, data.size(), STRIDE):
-		data[start + 1] += mortar.x
-		data[start + 2] += launched
-		data[start + 5] += mortar.y
-		data[start + 9] += mortar.z
+			data[-SEED_FROM_END] = rng.next_float()
+			data[-COLOUR_NUMBERS] += (float(point) + 0.5) / float(points)
 	return data
+
+
+## How many stars have so many added points. Enough to count lights without going through the
+## stars again.
+static func companies(bloom: Bloom) -> Dictionary[int, int]:
+	var result: Dictionary[int, int] = {}
+	for kind: int in bloom.kinds:
+		var points: int = _company_of(kind)
+		result[points] = result.get(points, 0) + 1
+	return result
+
+
+## Added points that are drawn at a share of them. The shader counts the same way.
+static func added(companies_of_bloom: Dictionary[int, int], share: float) -> int:
+	var total: int = 0
+	for points: int in companies_of_bloom:
+		total += companies_of_bloom[points] * roundi(float(points) * share)
+	return total
+
+
+static func _company_of(kind: int) -> int:
+	return roundi(StarFamilies.number(StarKind.family(kind), "points") - 1.0)
 
 
 ## Points of light of a bloom that is drawn in full.
 static func count(bloom: Bloom) -> int:
-	var total: float = 0.0
-	for kind: int in bloom.kinds:
-		total += StarFamilies.number(StarKind.family(kind), "points")
-	return roundi(total)
+	return bloom.size() + added(companies(bloom), 1.0)
 
 
 static func _write(
@@ -68,9 +85,9 @@ static func _write(
 	var origin: Vector3 = bloom.origins[index]
 	var kind: int = bloom.kinds[index]
 	# Row by row, as MultiMesh stores a 3x4 matrix.
-	data.append_array([velocity.x, origin.x, bloom.births[index], bloom.seeds[index]])
-	data.append_array([velocity.y, origin.y, bloom.ends[index] * lasting, bloom.ignites[index]])
-	data.append_array([velocity.z, origin.z, bloom.drags[index], strength])
+	data.append_array([velocity.x, bloom.seeds[index], bloom.births[index], origin.x])
+	data.append_array([velocity.y, bloom.ignites[index], bloom.ends[index] * lasting, origin.y])
+	data.append_array([velocity.z, strength, bloom.drags[index], origin.z])
 	data.append_array(
 		[StarKind.family(kind), StarKind.colour(kind), StarKind.second(kind), StarKind.third(kind)]
 	)

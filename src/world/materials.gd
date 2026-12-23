@@ -4,6 +4,8 @@ extends RefCounted
 ## each one the real material. A row is [texture, tint, metres per tile, metal, glow].
 
 const FOLDER: String = "res://assets/textures/"
+## Colour, relief and roughness of a texture are three files.
+const ENDINGS: PackedStringArray = ["_colour.jpg", "_normal.png", "_rough.jpg"]
 const EYE: Shader = preload("res://src/world/shaders/eye.gdshader")
 const CLOTH: Shader = preload("res://src/world/shaders/cloth.gdshader")
 const CREASES: String = "creases"
@@ -171,6 +173,18 @@ static func is_worn(surface: String) -> bool:
 	return false
 
 
+## Every picture file of the table, for Depot.
+static func files() -> PackedStringArray:
+	var result: PackedStringArray = PackedStringArray()
+	for row: Array in TABLE.values():
+		var texture: String = row[0]
+		if texture != NO_TEXTURE:
+			for ending: String in ENDINGS:
+				if not result.has(FOLDER + texture + ending):
+					result.append(FOLDER + texture + ending)
+	return result
+
+
 ## Gives every surface below a node its material.
 static func dress(root: Node) -> void:
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
@@ -248,5 +262,4 @@ static func _cloth(surface: String) -> ShaderMaterial:
 
 
 static func _load(file: String) -> Texture2D:
-	var texture: Texture2D = load(FOLDER + file)
-	return texture
+	return Depot.texture(FOLDER + file)

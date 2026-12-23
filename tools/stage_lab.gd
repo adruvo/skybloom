@@ -12,6 +12,9 @@ extends Node
 const PHOTO_EVENING: int = 12
 const OUT: String = "res://out/lab"
 const SPLASH: String = "res://assets/icon/splash.png"
+## The same picture without words and fireworks, which the menu shows until its bay is built.
+const STILL: String = "res://assets/menu/menu_still.jpg"
+const STILL_QUALITY: float = 0.92
 const PEOPLE: PackedStringArray = [
 	"marta",
 	"twins",
@@ -135,7 +138,8 @@ func _faces() -> void:
 		await _screen("face_%s" % PEOPLE[who])
 
 
-## The menu with nothing but its title, so that the game seems to be there at once.
+## The menu with nothing but its title, so that the game seems to be there at once, and the bay
+## behind it alone.
 func _splash() -> void:
 	Settings.data.light_notice_seen = true
 	Save.data = SaveMigrations.defaults()
@@ -146,11 +150,24 @@ func _splash() -> void:
 	footer.modulate.a = 0.0
 	for part: CanvasItem in menu.find_child("Column").get_children():
 		part.modulate.a = 1.0 if part.name == &"Title" else 0.0
+	var skies: Array[Node] = menu.find_children("*", "MenuSky", true, false)
+	var sky: MenuSky = skies[0]
+	await sky.opened
 	await get_tree().create_timer(1.0).timeout
-	await RenderingServer.frame_post_draw
+	(await _picture()).save_png(ProjectSettings.globalize_path(SPLASH))
+	menu.hide()
+	var stars: Array[Node] = menu.find_children("*", "FireworkSky", true, false)
+	var fireworks: FireworkSky = stars[0]
+	fireworks.clear()
+	(await _picture()).save_jpg(ProjectSettings.globalize_path(STILL), STILL_QUALITY)
+
+
+func _picture() -> Image:
+	for frame: int in 2:
+		await RenderingServer.frame_post_draw
 	var picture: Image = get_viewport().get_texture().get_image()
 	picture.convert(Image.FORMAT_RGB8)
-	picture.save_png(ProjectSettings.globalize_path(SPLASH))
+	return picture
 
 
 ## The programme board and the bay of every launch place, with a composed show.

@@ -1,19 +1,27 @@
 class_name FiringRail
 extends Control
-## A slim strip at the bottom of the show. By hand: shells slide towards the mark and want
-## to be fired when they reach it. Watching: only the curve with the present moment.
+## The bottom of the show. By hand: shells slide along a thread towards the mark and want to be
+## fired when they reach it; the thread is only there while one is on its way, so nothing lies over
+## the water in the pauses. Watching: only the curve with the present moment.
 
 const AHEAD: float = 7.0
 const HIGH: float = 86.0
 const MARK_AT: float = 0.16
 const HIT_SECONDS: float = 0.9
 const WORD_AT: Vector2 = Vector2(-40.0, -64.0)
+## Seconds in which the thread comes and goes.
+const FADE_SECONDS: float = 0.7
+const THREAD: float = 3.0
+## Pieces of the thread. Each is a little fainter than the one before, so it has no end.
+const PIECES: int = 24
 
 var _run: ShowRun
 var _campaign: Campaign
 var _recipes: Array[Recipe] = []
 var _excitement: Excitement
 var _hit: float = 0.0
+## 0 nothing on its way, 1 the thread is there.
+var _presence: float = 0.0
 var _hit_accuracy: float = 0.0
 var _word: Label = Ui.label("", &"HeaderLabel")
 
@@ -63,7 +71,23 @@ func _process(delta: float) -> void:
 	_hit = maxf(_hit - delta, 0.0)
 	_word.visible = _hit > 0.0
 	_word.modulate.a = minf(_hit / HIT_SECONDS * 2.0, 1.0)
+	var goal: float = 1.0 if is_expecting() else 0.0
+	_presence = move_toward(_presence, goal, delta / FADE_SECONDS)
 	queue_redraw()
+
+
+## True while a shell is on its way to the mark, or was there a moment ago.
+func is_expecting() -> bool:
+	return _hit > 0.0 or _run.shots.any(_is_near)
+
+
+func _is_near(shot: ShowRun.Shot) -> bool:
+	var away: float = shot.due - _run.time
+	return shot.fired_at == INF and away <= AHEAD and away >= -1.0
+
+
+func presence() -> float:
+	return _presence
 
 
 func _draw() -> void:
@@ -74,18 +98,33 @@ func _draw() -> void:
 
 
 func _draw_shells() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.NIGHT_DEEP, 0.5))
+	if _presence <= 0.0:
+		return
 	var mark: float = size.x * MARK_AT
+	var middle: float = size.y * 0.5
 	var good: float = size.x * (1.0 - MARK_AT) * ShowRun.EXACT / AHEAD
-	draw_rect(Rect2(mark - good, 0.0, good * 2.0, size.y), Color(Palette.ACCENT, 0.3))
-	draw_line(Vector2(mark, 0.0), Vector2(mark, size.y), Palette.ACCENT_BRIGHT, 3.0)
+	_draw_thread(Vector2(mark, middle))
+	draw_circle(
+		Vector2(mark, middle), good, Color(Palette.ACCENT, 0.22 * _presence), true, -1, true
+	)
+	draw_arc(
+		Vector2(mark, middle),
+		middle,
+		0.0,
+		TAU,
+		48,
+		Color(Palette.ACCENT_BRIGHT, _presence),
+		THREAD,
+		true
+	)
 	for shot: ShowRun.Shot in _run.shots:
-		var away: float = shot.due - _run.time
-		if shot.fired_at != INF or away > AHEAD or away < -1.0:
+		if not _is_near(shot):
 			continue
+		var away: float = shot.due - _run.time
 		var x: float = mark + away / AHEAD * size.x * (1.0 - MARK_AT)
 		var side: float = size.y - 16.0
 		var area: Rect2 = Rect2(x - side * 0.5, 8.0, side, side)
+		draw_circle(area.get_center(), side * 0.5, Color(Palette.NIGHT_DEEP, 0.62), true, -1, true)
 		BloomPicture.draw_picture(self, _recipes[shot.cue.recipe].bloom(), area)
 		draw_arc(area.get_center(), side * 0.5, 0.0, TAU, 40, Palette.OUTLINE_BRIGHT, 2.0, true)
 		if shot.cue.volley > 1:
@@ -97,6 +136,15 @@ func _draw_shells() -> void:
 		draw_arc(
 			Vector2(mark, size.y * 0.5), ring, 0.0, TAU, 40, Color(colour, 1.0 - share), 6.0, true
 		)
+
+
+## The thread the shells slide along, brightest at the mark.
+func _draw_thread(mark: Vector2) -> void:
+	var piece: float = (size.x - mark.x) / float(PIECES)
+	for index: int in PIECES:
+		var from: Vector2 = mark + Vector2(piece * float(index), 0.0)
+		var light: float = 0.6 * (1.0 - float(index) / float(PIECES)) * _presence
+		draw_line(from, from + Vector2(piece, 0.0), Color(Palette.ACCENT_BRIGHT, light), THREAD)
 
 
 func _draw_progress() -> void:

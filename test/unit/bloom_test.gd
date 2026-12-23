@@ -31,7 +31,7 @@ func test_points_of_a_star_stay_around_the_path_that_is_judged() -> void:
 	assert_int(points).is_greater(1)
 	var data: PackedFloat32Array = BloomBuffer.pack(bloom)
 	assert_int(data.size()).is_equal(BloomBuffer.count(bloom) * BloomBuffer.STRIDE)
-	assert_int(BloomBuffer.pack(bloom, 0.0).size()).is_equal(bloom.size() * BloomBuffer.STRIDE)
+	_assert_counts_as_the_shader(bloom, data)
 	for index: int in bloom.packed_count:
 		var path: Vector3 = bloom.velocities[index]
 		var room: float = bloom.rooms[index] * bloom.drags[index] * BloomBuffer.SPREAD
@@ -40,6 +40,17 @@ func test_points_of_a_star_stay_around_the_path_that_is_judged() -> void:
 			var way: Vector3 = Vector3(data[at], data[at + 4], data[at + 8])
 			var allowed: float = room + path.length() * BloomBuffer.DEPTH if point > 0 else 0.0
 			assert_float(way.distance_to(path)).is_less_equal(allowed + 0.001)
+
+
+## What the sky counts as lights is what the shader lets through: the rank of a point stands behind
+## the point of its first colour number.
+func _assert_counts_as_the_shader(bloom: Bloom, data: PackedFloat32Array) -> void:
+	var companies: Dictionary[int, int] = BloomBuffer.companies(bloom)
+	for share: float in [0.0, 0.2, 0.35, 0.7, 1.0]:
+		var drawn: int = 0
+		for at: int in range(12, data.size(), BloomBuffer.STRIDE):
+			drawn += 0 if fmod(data[at], 1.0) > share else 1
+		assert_int(drawn).is_equal(bloom.size() + BloomBuffer.added(companies, share))
 
 
 func test_sky_and_bowl_are_the_same_space() -> void:
@@ -213,35 +224,59 @@ func test_a_crowded_sky_adds_no_more_points_than_the_card_can_draw() -> void:
 	assert_int(sky.launch(bloom, Vector3.ZERO, 500.0).lights).is_equal(first.lights)
 
 
-func test_all_shells_share_one_buffer_and_leave_it_when_they_are_over() -> void:
+func test_a_volley_shares_the_numbers_of_its_shell() -> void:
 	var sky: FireworkSky = auto_free(FireworkSky.new())
 	add_child(sky)
 	var star: int = Shells.kind(StarFamilies.Id.PEONY)
 	var bloom: Bloom = BloomBuilder.build(Shells.design(Shells.plan(star)))
-	var first: Flight = sky.launch(bloom, Vector3(10.0, 0.0, 0.0), 0.0)
-	var second: Flight = sky.launch(bloom, Vector3.ZERO, 6.0)
-	sky.set_time(0.1)
-	var pools: Array[Node] = sky.find_children("*", "ShellPool", true, false)
-	var stars: ShellPool = pools[1]
-	assert_int(stars.count()).is_equal(first.lights + second.lights)
-	sky.set_time(first.stars_end_at() + 0.1)
-	assert_int(stars.count()).is_equal(second.lights)
-	assert_int(sky.flights().size()).is_equal(2)
-	sky.set_time(second.ends_at() + 0.1)
-	assert_int(stars.count()).is_equal(0)
-	assert_bool(stars.visible).is_false()
+	sky.launch(bloom, Vector3(10.0, 0.0, 0.0), 0.0)
+	sky.launch(bloom, Vector3.ZERO, 0.2)
+	sky.set_time(1.0)
+	var clouds: Array[Node] = sky.find_children("*", "StarCloud", true, false)
+	assert_int(clouds.size()).is_equal(2)
+	var first: StarCloud = clouds[0]
+	var second: StarCloud = clouds[1]
+	assert_object(first.multimesh).is_same(second.multimesh)
+	assert_int(first.multimesh.instance_count).is_equal(BloomBuffer.count(bloom))
+	assert_vector(first.position).is_equal(Vector3(10.0, 0.0, 0.0))
+	assert_float(second.get_instance_shader_parameter(StarCloud.LAUNCHED)).is_equal_approx(
+		0.2, 0.001
+	)
+
+
+func test_a_shell_costs_nothing_before_its_launch_and_after_its_last_spark() -> void:
+	var sky: FireworkSky = auto_free(FireworkSky.new())
+	add_child(sky)
+	var star: int = Shells.kind(StarFamilies.Id.PEONY)
+	var bloom: Bloom = BloomBuilder.build(Shells.design(Shells.plan(star)))
+	var flight: Flight = sky.launch(bloom, Vector3.ZERO, 6.0)
+	var clouds: Array[Node] = sky.find_children("*", "StarCloud", true, false)
+	var cloud: StarCloud = clouds[0]
+	sky.set_time(5.0)
+	assert_bool(cloud.visible).is_false()
+	sky.set_time(6.5)
+	assert_bool(cloud.visible).is_true()
+	sky.set_time(flight.stars_end_at() + 0.1)
+	assert_int(sky.cloud_count()).is_equal(0)
+	assert_int(sky.flights().size()).is_equal(1)
+	sky.set_time(flight.ends_at() + 0.1)
 	assert_array(sky.flights()).is_empty()
 
 
-func test_place_and_time_of_the_launch_are_in_the_numbers() -> void:
+func test_the_card_keeps_a_show_of_blooms_and_no_more() -> void:
+	var stock: StarStock = StarStock.new()
 	var star: int = Shells.kind(StarFamilies.Id.PEONY)
-	var bloom: Bloom = BloomBuilder.build(Shells.design(Shells.plan(star)))
-	var here: PackedFloat32Array = BloomBuffer.pack(bloom)
-	var there: PackedFloat32Array = BloomBuffer.pack(bloom, 1.0, Vector3(3.0, 5.0, 7.0), 11.0)
-	var moved: Dictionary[int, float] = {1: 3.0, 2: 11.0, 5: 5.0, 9: 7.0}
-	for index: int in BloomBuffer.STRIDE * 2:
-		var by: float = moved.get(index % BloomBuffer.STRIDE, 0.0)
-		assert_float(there[index]).is_equal_approx(here[index] + by, 0.001)
+	var design: ShellDesign = Shells.design(Shells.plan(star))
+	var flying: Bloom = BloomBuilder.build(design)
+	var flights: Array[Flight] = [Flight.new(flying, Vector3.ZERO, 0.0)]
+	assert_int(stock.batch(flying).lights(1.0)).is_equal(BloomBuffer.count(flying))
+	for number: int in StarStock.MOST_IDLE:
+		stock.batch(BloomBuilder.build(design))
+	stock.tidy(flights)
+	assert_int(stock.size()).is_equal(1)
+	assert_object(stock.batch(flying)).is_same(stock.batch(flying))
+	stock.close()
+	assert_int(stock.size()).is_equal(0)
 
 
 func test_many_copies_of_a_mesh_become_one_crowd() -> void:

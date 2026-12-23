@@ -3,14 +3,19 @@ render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabl
 // Every star of every shell as one instance: a trail ribbon and a head. Nothing moves on the CPU.
 // The vertex shader places each point of the trail from the time alone.
 //
-// Instance data (see BloomBuffer): matrix column 0 velocity, column 1 origin,
-// column 2 birth / end / drag, column 3 seed / ignite / strength, colour the packed kind.
+// Instance data (see BloomBuffer): matrix column 0 velocity, column 1 seed / ignite / strength,
+// column 2 birth / end / drag, column 3 origin (the node adds the mortar), colour the packed kind
+// with the rank of an added point behind the point of the first number.
 
 #include "ballistics.gdshaderinc"
 
 global uniform float sky_time;
 // 1 normal, 0 photosensitivity mode: no strobe, soft break flash.
 global uniform float flash_limit;
+
+// When this shell left the mortar, and the share of the added points that is drawn.
+instance uniform float launched = 0.0;
+instance uniform float share = 1.0;
 
 // 0 a few shells, 1 a sky full of them. Then everything that nobody can tell apart any more
 // gives way: the second layer of sparks, the outer glow of the heads, long tails of faint stars.
@@ -21,9 +26,12 @@ uniform float heads = 1.0;
 uniform float flood = 0.0;
 
 const float SMALLEST_PIXELS = 1.25;
+// Radius of the smallest head in pixels: in the air, and in the mirror that the waves smear.
+const float SMALLEST_HEAD = 3.0;
+const float SMALLEST_HEAD_IN_WATER = 1.5;
 const float HEAD_REACH = 2.6;
 // Share of the reach that is still drawn in a full sky.
-const float CROWD_REACH = 0.6;
+const float CROWD_REACH = 0.48;
 // Stars weaker than this keep only so many seconds of their tail in a full sky, and all tails
 // so much of their width.
 const float FAINT = 0.45;
@@ -71,28 +79,29 @@ vec3 shed_grain(vec3 origin, vec3 velocity, float drag, float t, float age, vec4
 
 void vertex() {
 	vec3 velocity = MODEL_MATRIX[0].xyz;
-	vec3 origin = MODEL_MATRIX[1].xyz;
+	vec3 origin = MODEL_MATRIX[3].xyz;
 	float birth = MODEL_MATRIX[2].x;
 	float end = MODEL_MATRIX[2].y;
 	float drag = MODEL_MATRIX[2].z;
-	seed = MODEL_MATRIX[3].x;
-	float ignite = MODEL_MATRIX[3].y;
-	float strength = MODEL_MATRIX[3].z;
-	family = int(COLOR.r + 0.5);
+	seed = MODEL_MATRIX[1].x;
+	float ignite = MODEL_MATRIX[1].y;
+	float strength = MODEL_MATRIX[1].z;
+	family = int(COLOR.r);
 	colour_a = COLOURS[int(COLOR.g + 0.5)];
 	colour_b = COLOURS[int(COLOR.b + 0.5)];
 	colour_c = COLOURS[int(COLOR.a + 0.5)];
 	shape = FAMILY_0[family];
 	grains = FAMILY_1[family];
 	vec4 fall = FAMILY_2[family];
-	float age = sky_time - birth;
+	float age = sky_time - launched - birth;
 	life = vec4(ignite, end, age, strength);
 	float linger = grains.x > 0.0 ? shape.x : 0.12;
-	bool is_faint_in_water = (
-		CAMERA_POSITION_WORLD.y < 0.0 && VERTEX.z < 0.5 && strength < MIRROR_TAIL_FROM
-	);
+	bool is_in_water = CAMERA_POSITION_WORLD.y < 0.0;
+	bool is_faint_in_water = is_in_water && VERTEX.z < 0.5 && strength < MIRROR_TAIL_FROM;
 
-	if (age < ignite || age > end + linger || is_faint_in_water) {
+	bool is_spare = fract(COLOR.r) > share;
+
+	if (age < ignite || age > end + linger || is_faint_in_water || is_spare) {
 		POSITION = vec4(0.0, 0.0, -2.0, 1.0);
 	} else {
 		bool is_head = VERTEX.z > 0.5;
@@ -110,7 +119,8 @@ void vertex() {
 		float level = star_light(ignite, end, age);
 		if (is_head) {
 			float size = shape.y * (family == FLASH ? strength : 0.6 + 0.4 * min(strength, 1.0));
-			float radius = max(size * HEAD_REACH, pixel * 3.0);
+			float smallest = is_in_water ? SMALLEST_HEAD_IN_WATER : SMALLEST_HEAD;
+			float radius = max(size * HEAD_REACH, pixel * smallest);
 			head_level = level * pow(size * HEAD_REACH / radius, 2.0);
 			seen.xy += VERTEX.xy * radius * mix(1.0, CROWD_REACH, crowd);
 			across = VERTEX.xy;

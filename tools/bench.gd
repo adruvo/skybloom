@@ -11,8 +11,9 @@ extends Node
 ## On an idle card both say the same.
 ##
 ## Run: tools\bench.cmd [words] [window]          (or: godot --path . -- --bench=words)
-## Words: "midsummer" flies the end of the last show of the story, "low" and "medium" set the
-## quality, and see _leave_out().
+## Words: "midsummer" is the end of the last show of the story as the game shows it, with the crowd
+## and with every shell sent up when it is due; "low" and "medium" set the quality, and see
+## _leave_out().
 
 ## From and until: the finale of the design document, and the end of the last show of the story.
 const FINALE: Vector2 = Vector2(7.0, 17.0)
@@ -28,6 +29,8 @@ const FASTEST: float = 0.1
 var argument: String = ""
 
 var _bay: Bay
+## The midsummer show, null while the finale flies.
+var _show: ReplaySky
 var _span: Vector2 = FINALE
 var _time: float = FINALE.x
 var _frame: int = 0
@@ -47,19 +50,10 @@ func _ready() -> void:
 	Settings.set_quality(0 if argument.contains("low") else 1 if argument.contains("medium") else 2)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	_bay = Bay.new()
-	add_child(_bay)
-	var rig: CameraRig = CameraRig.new()
-	add_child(rig)
-	rig.cut_to("pier")
-	rig.camera.make_current()
-	rig.camera.fov = 74.0
 	if argument.contains("midsummer"):
-		_span = LastShow.FINALE
-		_time = _span.x
-		_stars = LastShow.launch(_bay.sky)
+		_watch_midsummer()
 	else:
-		_stars = Finale.launch(_bay.sky, 0 if argument.contains("empty") else 60)
+		_build_finale()
 	_leave_out()
 	_viewports.append(get_viewport().get_viewport_rid())
 	for mirror: Node in _bay.find_children("*", "SubViewport", true, false):
@@ -69,13 +63,40 @@ func _ready() -> void:
 		RenderingServer.viewport_set_measure_render_time(viewport, true)
 
 
+func _watch_midsummer() -> void:
+	var world: World = World.new()
+	add_child(world)
+	_bay = world.bay
+	_span = LastShow.FINALE
+	_time = _span.x
+	_show = LastShow.watch(world)
+
+
+func _build_finale() -> void:
+	_bay = Bay.new()
+	add_child(_bay)
+	var rig: CameraRig = CameraRig.new()
+	add_child(rig)
+	rig.cut_to("pier")
+	rig.camera.make_current()
+	rig.camera.fov = 74.0
+	_stars = Finale.launch(_bay.sky, 0 if argument.contains("empty") else 60)
+
+
+func _turn_to(time: float) -> void:
+	if _show != null:
+		_show.show_at(time)
+	else:
+		_bay.set_time(time)
+
+
 func _process(_delta: float) -> void:
 	_frame += 1
 	var is_held: bool = _time > _span.y
 	@warning_ignore("integer_division")
 	var moment: int = _held_cpu.size() / HOLD % MOMENTS
 	var begin: int = Time.get_ticks_usec()
-	_bay.set_time(moment_time(moment) if is_held else _time)
+	_turn_to(moment_time(moment) if is_held else _time)
 	var spent: float = float(Time.get_ticks_usec() - begin) / 1000.0
 	if _frame <= WARMUP:
 		return
@@ -128,7 +149,7 @@ func _leave_out() -> void:
 func _alive() -> int:
 	var count: int = 0
 	for flight: Flight in _bay.sky.flights():
-		var since: float = _time - flight.launched
+		var since: float = _bay.sky.time - flight.launched
 		if since > flight.bloom.burst_at and since < flight.bloom.duration:
 			count += flight.lights
 	return count

@@ -2,16 +2,22 @@ extends Control
 ## Main menu over the living bay: continue, new story, settings, quit. Works with keyboard,
 ## gamepad and mouse.
 
+## The bay as this menu shows it, without a firework: it stands there until the real one does.
+const STILL: Texture2D = preload("res://assets/menu/menu_still.jpg")
+## The word as it is drawn for the store, see store/logotype.py.
+const WORD: Texture2D = preload("res://assets/menu/word.png")
+const REVEAL_SECONDS: float = 0.5
 const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_screen.tscn")
 
+const BIG_WORD: float = 214.0
+const SMALL_WORD: float = 150.0
 ## Lower screens, or larger letters, leave no room for the big title and the key hints.
 const ROOM_FOR_ALL: float = 960.0
-const SMALL_TITLE: int = 116
 
 var _sky: MenuSky = MenuSky.new()
 
 @onready var _content: MarginContainer = %Content
-@onready var _title: Label = %Title
+@onready var _title: TextureRect = %Title
 @onready var _continue: Button = %Continue
 @onready var _new: Button = %New
 @onready var _bay: Button = %Bay
@@ -24,9 +30,11 @@ var _sky: MenuSky = MenuSky.new()
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
+	_title.texture = WORD
 	_fit()
-	add_child(_sky)
 	_add_shade()
+	_add_still()
+	add_child(_sky)
 	_continue.visible = has_story() and not has_ended()
 	_bay.visible = has_bay()
 	_bay.pressed.connect(_on_bay)
@@ -66,10 +74,24 @@ func _on_light_answer(softer: bool) -> void:
 func _fit() -> void:
 	var is_low: bool = get_viewport_rect().size.y < ROOM_FOR_ALL
 	_hints.visible = not is_low
-	if is_low:
-		_title.add_theme_font_size_override("font_size", SMALL_TITLE)
-	else:
-		_title.remove_theme_font_size_override("font_size")
+	var high: float = SMALL_WORD if is_low else BIG_WORD
+	_title.custom_minimum_size = Vector2(high * WORD.get_width() / WORD.get_height(), high)
+
+
+## The still picture goes as soon as the bay behind it can be seen.
+func _add_still() -> void:
+	var still: TextureRect = TextureRect.new()
+	still.texture = STILL
+	still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	still.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	still.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(still)
+	move_child(still, 0)
+	await _sky.opened
+	var reveal: Tween = create_tween()
+	reveal.tween_property(still, "modulate:a", 0.0, REVEAL_SECONDS)
+	reveal.tween_callback(still.queue_free)
 
 
 ## Darkens the side the words stand on.

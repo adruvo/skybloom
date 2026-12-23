@@ -142,7 +142,7 @@ The pictures are for looking at: nothing clipped or overlapping at 1280x800, foc
 hints match the device. `python tools/contact_sheet.py out/sheet.png 5 510 out/autoplay/*.png`
 puts them on one sheet (needs Pillow).
 
-`-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`, `rooms`, `faces`, `splash` (writes the picture of the first seconds to assets/icon),
+`-- --lab=families`, `finale`, `calm`, `show`, `single`, `workshop`, `bench`, `rooms`, `faces`, `splash` (writes the pictures of the first seconds to assets/icon and assets/menu),
 `boards`, `freebay`, `replay`, `demo`, `seasons`, `gifts`, `scales`, `people` and `sequence:FAMILY` photograph one part of
 the look, the last one as a row of moments. `rooms:sk`, `boards:sk` and `scales:sk` do it in Slovak.
 
@@ -152,6 +152,9 @@ the look, the last one as a row of moments. `rooms:sk`, `boards:sk` and `scales:
 seconds over the whole bay with mirror, lights and glow. It prints GPU and CPU time per frame,
 then holds 21 moments of it still, in five rounds. The fastest tenth of the frames of a moment says
 what the picture costs when another program uses the card too ("card to itself").
+`midsummer` plays the last show of the story with crowd and camera as the player sees it, so that what
+a launch costs is in the numbers, too; until December 2026 it kept all 280 shells on the card and
+missed the hitch of every launch.
 The first word chooses scene and quality, the second the size: `tools\bench.cmd midsummer-low 1280x800`.
 Results are kept in [plan.md](plan.md).
 

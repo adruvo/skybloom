@@ -3,7 +3,6 @@ extends Node3D
 ## A customer as an actor: breathes, blinks, looks about, talks with the whole face and
 ## shows what a bloom did to them.
 
-const MODEL: PackedScene = preload("res://assets/models/people.glb")
 const IDS: PackedStringArray = [
 	"marta",
 	"twins",
@@ -127,7 +126,7 @@ var _seen: Vector3 = Vector3.INF
 func _init(who: String) -> void:
 	id = who
 	_own_way = Gesture.new(who)
-	var everyone: Node3D = MODEL.instantiate()
+	var everyone: Node3D = Depot.model(Depot.PEOPLE)
 	var body: Node3D = everyone.get_node(id)
 	body.owner = null
 	for child: Node in body.find_children("*", "", true, false):

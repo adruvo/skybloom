@@ -14,6 +14,9 @@ uniform vec3 burst_place[8];
 uniform vec3 burst_light[8];
 uniform vec3 night : source_color = vec3(0.020, 0.036, 0.050);
 
+// A puff thinner than this cannot be seen any more, but it still covers half the sky.
+const float THINNEST = 0.012;
+
 varying flat vec4 puff;
 // Light that reaches the puff from everywhere, and the part that has a direction (in view
 // space). Worked out once per puff, not per pixel.
@@ -26,15 +29,16 @@ void vertex() {
 	float age = sky_time - MODEL_MATRIX[2].x;
 	float seed = MODEL_MATRIX[3].x;
 	float life = MODEL_MATRIX[3].y;
-	if (age < 0.0 || age > life) {
+	float grown = smoothstep(0.0, 0.35, age);
+	float gone = 1.0 - smoothstep(0.25, 1.0, age / life);
+	float density = MODEL_MATRIX[2].z * grown * gone * gone;
+	if (age < 0.0 || age > life || density < THINNEST) {
 		POSITION = vec4(0.0, 0.0, -2.0, 1.0);
 	} else {
 		vec3 place = MODEL_MATRIX[1].xyz;
 		place += MODEL_MATRIX[0].xyz * (1.0 - exp(-1.7 * age));
 		place += WIND * age + vec3(0.0, 0.5, 0.0) * age;
 		float size = MODEL_MATRIX[2].y * (0.45 + 0.55 * (1.0 - exp(-2.2 * age)) + 0.055 * age);
-		float grown = smoothstep(0.0, 0.35, age);
-		float gone = 1.0 - smoothstep(0.25, 1.0, age / life);
 		soft_light = night;
 		side_light = vec3(0.0);
 		vec3 from = vec3(0.0);
@@ -47,7 +51,7 @@ void vertex() {
 			from += to_burst / max(away, 0.01) * dot(reaching, vec3(0.33));
 		}
 		side_from = (VIEW_MATRIX * vec4(normalize(from + vec3(0.0, 0.0001, 0.0)), 0.0)).xyz;
-		puff = vec4(seed, size, MODEL_MATRIX[2].z * grown * gone * gone, age);
+		puff = vec4(seed, size, density, age);
 		float turn = seed * 6.2831 + age * (seed - 0.5) * 0.12;
 		vec2 corner = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * VERTEX.xy;
 		vec3 seen = (VIEW_MATRIX * vec4(place, 1.0)).xyz;

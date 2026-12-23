@@ -3,7 +3,6 @@ extends Node3D
 ## Ilse's workshop behind the pier: the room, its lamps, and the tools that move. The hatch
 ## looks over the pier to the bay, so everything outside is the real world.
 
-const MODEL: PackedScene = preload("res://assets/models/workshop.glb")
 const MOON_COLOUR: Color = Color(0.5, 0.72, 0.95)
 ## Where the workshop stands in the bay.
 const PLACE: Vector3 = Vector3(0.0, 1.62, 24.0)
@@ -87,7 +86,7 @@ var _moon: SpotLight3D
 
 func _init() -> void:
 	position = PLACE
-	_model = MODEL.instantiate()
+	_model = Depot.model(Depot.WORKSHOP)
 	Materials.dress(_model)
 	add_child(_model)
 	for piece: String in TOOLS + PUT_AWAY + Pellets.PARTS + PackedStringArray([Pellets.SEAL]):

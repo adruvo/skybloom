@@ -1,8 +1,8 @@
 class_name ShellPool
 extends MultiMeshInstance3D
-## One buffer for all shells: stars or smoke of the whole sky in a single draw. A shell adds
-## its numbers once and takes them away when it is over; the card gets the new buffer at most
-## once per frame. Which of them are seen at a moment is decided in the shader.
+## The smoke of the whole sky in a single draw. A shell adds its numbers once and takes them away
+## when it is over; the card gets the new buffer at most once per frame. Which puffs are seen at a
+## moment is decided in the shader.
 
 ## The sky over the bay. Fixed, so nobody has to look through the buffer for its bounds.
 const REACH: AABB = AABB(Vector3(-900.0, -60.0, -1000.0), Vector3(1800.0, 900.0, 1100.0))
@@ -16,7 +16,6 @@ func _init(shape: Mesh, material: ShaderMaterial, layer: int, stride: int) -> vo
 	_stride = stride
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.use_colors = stride == BloomBuffer.STRIDE
 	multimesh.mesh = shape
 	multimesh.custom_aabb = REACH
 	custom_aabb = REACH

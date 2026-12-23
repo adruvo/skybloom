@@ -46,6 +46,7 @@ static func material() -> ShaderMaterial:
 		_made.shader = SHADER
 		for map: StringName in MAPS:
 			_made.set_shader_parameter(map, _stack(MAPS[map]))
+		Depot.let_go(files())
 	return _made
 
 
@@ -73,12 +74,23 @@ static func fingerprint(surfaces: PackedStringArray) -> int:
 	return hash([rows, LAYERS, MOST_TINT, MOST_GLOW])
 
 
+## The pictures of all layers, for Depot.
+static func files() -> PackedStringArray:
+	var result: PackedStringArray = PackedStringArray()
+	for ending: String in MAPS.values():
+		for layer: int in range(1, LAYERS.size()):
+			result.append(_file(layer, ending))
+	return result
+
+
+static func _file(layer: int, ending: String) -> String:
+	return Materials.FOLDER + LAYERS[maxi(layer, 1)] + ending
+
+
 static func _stack(ending: String) -> Texture2DArray:
 	var images: Array[Image] = []
-	for name: String in LAYERS:
-		var file: String = LAYERS[1] if name.is_empty() else name
-		var texture: Texture2D = load(Materials.FOLDER + file + ending)
-		images.append(texture.get_image())
+	for layer: int in LAYERS.size():
+		images.append(Depot.texture(_file(layer, ending)).get_image())
 	var result: Texture2DArray = Texture2DArray.new()
 	result.create_from_images(images)
 	return result

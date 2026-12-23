@@ -1,6 +1,10 @@
 class_name MenuSky
 extends Node3D
-## The bay behind the menu with a slow, never ending rehearsal over it.
+## The bay behind the menu with a slow, never ending rehearsal over it. It is built while the menu
+## already stands before a still picture of the same bay.
+
+## The bay is there and can be shown.
+signal opened
 
 const PAUSE: Vector2 = Vector2(2.2, 4.2)
 ## Ready shells: [tool, layer, family, colour, second colour, casing, charge]
@@ -29,30 +33,50 @@ const SHELLS: Array[Array] = [
 	[Catalogue.Tool.POUR, 0, StarFamilies.Id.GLITTER, StarColours.Id.SILVER, StarKind.SAME, 2, 0.5],
 ]
 
-var _world: World = World.new()
+var _air: OpenAir
 var _blooms: Array[Bloom] = []
 var _wait: float = 2.6
 var _rng: SimRng = SimRng.new(11)
 var _next: int = 0
+var _is_wanted: bool = false
 
 
 func _ready() -> void:
-	add_child(_world)
-	_world.go("menu", true)
+	set_process(false)
+	Depot.ask_for(Depot.for_the_bay())
+	# One in a frame, so that the words of the menu are there first.
+	for row: Array in SHELLS:
+		await get_tree().process_frame
+		_blooms.append(BloomBuilder.build(_design(row)))
+	while not Depot.is_quiet():
+		await get_tree().process_frame
+	_open()
+	# The first picture takes longest: only now the card gets to know every surface of the town.
+	for frame: int in 2:
+		await RenderingServer.frame_post_draw
+	opened.emit()
+	Depot.ask_for(Depot.for_the_game())
+
+
+func _open() -> void:
+	_air = OpenAir.new()
+	add_child(_air)
+	_air.rig.cut_to("menu")
 	var saved: Dictionary = Fields.table(Save.data, "story")
 	if not saved.is_empty():
 		var story: Campaign = Campaign.from_dict(saved)
-		_world.bay.set_season(Season.snow(story), Season.ice(story))
-		_world.bay.set_gifts(story.goods)
-	for row: Array in SHELLS:
-		_blooms.append(BloomBuilder.build(_design(row)))
-	set_process(false)
+		_air.bay.set_season(Season.snow(story), Season.ice(story))
+		_air.bay.set_gifts(story.goods)
+	if _is_wanted:
+		begin()
 
 
-## Starts the rehearsal. The first shell is already opening.
+## Starts the rehearsal, as soon as there is a sky. The first shell is already opening.
 func begin() -> void:
-	set_process(true)
-	_launch(-_blooms[0].burst_at)
+	_is_wanted = true
+	if _air != null:
+		set_process(true)
+		_launch(-_blooms[0].burst_at)
 
 
 func _process(delta: float) -> void:
@@ -64,7 +88,7 @@ func _process(delta: float) -> void:
 
 
 func _launch(later: float) -> void:
-	_world.launch(_blooms[_next], Bay.mortar(_rng.range_int(0, 2), 3), later)
+	_air.launch(_blooms[_next], Bay.mortar(_rng.range_int(0, 2), 3), later)
 	_next = (_next + 1) % _blooms.size()
 
 

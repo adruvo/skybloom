@@ -4,7 +4,6 @@ extends Node3D
 ## fills with what is taken, and Rasmus, who fetches. Knows where goods stand, not what
 ## they cost.
 
-const MODEL: PackedScene = preload("res://assets/models/store.glb")
 ## Far below the bay, where no other camera looks.
 const PLACE: Vector3 = Vector3(0.0, -60.0, 0.0)
 ## Of a jar on the shelf, and of the one in the hand of the eye.
@@ -51,7 +50,7 @@ var _wares: Array[MeshInstance3D] = []
 func _init(room: Workshop) -> void:
 	_room = room
 	position = PLACE
-	var model: Node3D = MODEL.instantiate()
+	var model: Node3D = Depot.model(Depot.STORE)
 	Materials.dress(model)
 	add_child(model)
 	_crate = model.get_node("StoreCrate")

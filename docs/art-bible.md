@@ -88,8 +88,10 @@ Cloth, hair and skin swatches are in `materials.gd` (`cloth_*`, `hair_*`, `skin_
 | TEAL_INK | `#1F6B66` | marks on paper |
 | GOOD / CLOSE / MISS | `#6FD0C8` / `#F0CF7E` / `#E8804F` | verdict lines, always with a word or sign |
 
-App icon (`tools/icon_art.gd`): bloom `#FFE7B0` to `#F5A94A` with ember `#8A4A1C` over
-`#06131C` to `#1B4A57` sky and `#03080D` shore.
+The word Skybloom is drawn (`store/logotype.py`): one soft broad nib in cream `#FFF3DA`, the first o an
+open shell with twelve stars in copper `#DE8642`, the second the same ring as a burst in amber
+`#FFBE68`. It stands in the menu (`assets/menu/word.png`), on the first screen and in every store
+picture. The app icon is the burst alone on night violet; `store/make.py` writes both.
 
 ### Star colours (`src/data/star_colours.gd`)
 

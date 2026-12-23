@@ -3,8 +3,8 @@ extends Node3D
 ## Draws blooms. The owner sets time; everything seen follows from it, so the sky can be
 ## played, paused, scrubbed backwards or jumped to any moment.
 ##
-## launch() adds a shell to the shared buffers once. A flight that is over is taken out unless
-## keep_flights is on (then the time can also be turned back).
+## launch() puts a StarCloud and the smoke of a shell up once. A flight that is over is taken out
+## unless keep_flights is on (then the time can also be turned back).
 
 signal heard(noise: ShellSound, place: Vector3)
 
@@ -50,8 +50,11 @@ var keep_flights: bool = false
 var calm: bool = false
 
 var _quality: Quality = Quality.HIGH
-var _stars: ShellPool
-var _crowd_stars: ShellPool
+var _stock: StarStock = StarStock.new()
+var _shape: Mesh
+var _crowd_shape: Mesh
+var _clouds: Dictionary[Flight, StarCloud] = {}
+var _star_layers: int = SKY_LAYER
 var _smoke: ShellPool
 var _halos: MultiMeshInstance3D
 var _star_material: ShaderMaterial
@@ -70,27 +73,34 @@ func _init() -> void:
 	_smoke_material.set_shader_parameter(&"noise", _cloud_noise())
 	var quad: QuadMesh = QuadMesh.new()
 	quad.size = Vector2(2.0, 2.0)
-	_stars = ShellPool.new(null, _star_material, SKY_LAYER, BloomBuffer.STRIDE)
-	_crowd_stars = ShellPool.new(null, _star_material, SKY_LAYER, BloomBuffer.STRIDE)
 	_smoke = ShellPool.new(quad, _smoke_material, SMOKE_LAYER, SmokePuffs.STRIDE)
 	_halos = _make_halos(quad)
-	for node: Node3D in [_smoke, _halos, _stars, _crowd_stars]:
+	for node: Node3D in [_smoke, _halos]:
 		add_child(node)
 	set_quality(Quality.HIGH)
 
 
+func _exit_tree() -> void:
+	clear()
+	_stock.close()
+
+
+## Shells that fly already keep the tails they have.
 func set_quality(quality: Quality) -> void:
+	if _shape != null and quality == _quality:
+		return
 	_quality = quality
-	_stars.multimesh.mesh = BloomBuffer.star_mesh(SEGMENTS[quality])
-	_crowd_stars.multimesh.mesh = BloomBuffer.star_mesh(CROWD_SEGMENTS[quality])
+	_shape = BloomBuffer.star_mesh(SEGMENTS[quality])
+	_crowd_shape = BloomBuffer.star_mesh(CROWD_SEGMENTS[quality])
 
 
 ## Switches one part of the picture off or on, to measure what it costs.
 func set_part(part: StringName, on: bool) -> void:
 	match part:
 		&"stars":
-			_stars.layers = SKY_LAYER if on else 0
-			_crowd_stars.layers = _stars.layers
+			_star_layers = SKY_LAYER if on else 0
+			for cloud: StarCloud in _clouds.values():
+				cloud.layers = _star_layers
 		&"smoke":
 			_smoke.layers = SMOKE_LAYER if on else 0
 		&"halo":
@@ -104,13 +114,17 @@ func flights() -> Array[Flight]:
 func launch(bloom: Bloom, mortar: Vector3, at: float) -> Flight:
 	var flight: Flight = Flight.new(bloom, mortar, at)
 	var company: Array[Flight] = _company(flight)
-	var stars: PackedFloat32Array = BloomBuffer.pack(bloom, _points(flight, company), mortar, at)
-	@warning_ignore("integer_division")
-	flight.lights = stars.size() / BloomBuffer.STRIDE
-	var pool: ShellPool = _stars if company.size() < CROWD else _crowd_stars
-	pool.add(flight, stars)
+	var batch: StarStock.Batch = _stock.batch(bloom)
+	var share: float = _points(batch, company)
+	flight.lights = batch.lights(share)
+	var shape: Mesh = _shape if company.size() < CROWD else _crowd_shape
+	var cloud: StarCloud = StarCloud.new(flight, batch, share, shape, _star_material)
+	cloud.layers = _star_layers
+	_clouds[flight] = cloud
+	add_child(cloud)
 	_smoke.add(flight, SmokePuffs.pack(bloom, _puffs(company.size()), mortar, at))
 	_flights.append(flight)
+	_stock.tidy(_flights)
 	return flight
 
 
@@ -124,13 +138,13 @@ func _company(flight: Flight) -> Array[Flight]:
 
 
 ## Share of the added points. A crowded sky is full with fewer from each shell.
-func _points(flight: Flight, company: Array[Flight]) -> float:
+func _points(batch: StarStock.Batch, company: Array[Flight]) -> float:
 	var burning: int = 0
 	for other: Flight in company:
 		burning += other.lights
-	var laid: int = flight.bloom.size()
+	var laid: int = batch.lights(0.0)
 	var room: float = float(MOST_LIGHTS[_quality] - burning - laid)
-	var wanted: float = float(BloomBuffer.count(flight.bloom) - laid)
+	var wanted: float = float(batch.lights(1.0) - laid)
 	var share: float = POINTS[_quality] / (1.0 + float(company.size()) / 16.0)
 	return clampf(room / maxf(wanted, 1.0), 0.0, share)
 
@@ -143,14 +157,28 @@ func _puffs(company: int) -> int:
 ## Takes one shell out of the sky, whatever it is doing.
 func take_out(flight: Flight) -> void:
 	_flights.erase(flight)
-	for pool: ShellPool in [_stars, _crowd_stars, _smoke]:
-		pool.drop(flight)
+	_put_out(flight)
+	_smoke.drop(flight)
 
 
 func clear() -> void:
+	for flight: Flight in _flights:
+		_put_out(flight)
 	_flights.clear()
-	for pool: ShellPool in [_stars, _crowd_stars, _smoke]:
-		pool.clear()
+	_smoke.clear()
+
+
+## Takes the stars of a shell out of the sky.
+func _put_out(flight: Flight) -> void:
+	if _clouds.has(flight):
+		_clouds[flight].queue_free()
+		_clouds[flight].visible = false
+		_clouds.erase(flight)
+
+
+## Shells whose stars are in the sky or still to come.
+func cloud_count() -> int:
+	return _clouds.size()
 
 
 ## Jumps to a moment. Sounds are only made when time moves forward by less than half a
@@ -172,8 +200,9 @@ func set_time(value: float) -> void:
 	var burning: float = float(_burning())
 	_star_material.set_shader_parameter(&"heads", _head_light(burning))
 	_star_material.set_shader_parameter(&"flood", smoothstep(FLOOD.x, FLOOD.y, burning))
-	for pool: ShellPool in [_stars, _crowd_stars, _smoke]:
-		pool.upload()
+	for cloud: StarCloud in _clouds.values():
+		cloud.show_at(time)
+	_smoke.upload()
 	_measure()
 	_light_air()
 
@@ -181,8 +210,7 @@ func set_time(value: float) -> void:
 ## Takes the numbers of a shell off the card as soon as nothing of them is seen.
 func _let_go(flight: Flight) -> void:
 	if time > flight.stars_end_at():
-		_stars.drop(flight)
-		_crowd_stars.drop(flight)
+		_put_out(flight)
 	if time > flight.ends_at():
 		_smoke.drop(flight)
 

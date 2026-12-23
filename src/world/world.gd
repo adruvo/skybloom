@@ -1,7 +1,7 @@
 class_name World
-extends Node3D
+extends OpenAir
 ## Lantern Bay as one place: the bay with its sky, the workshop behind the pier, whoever is
-## visiting, the crowd, and the camera. Knows how things look, nothing about the rules.
+## visiting and the crowd. Knows how things look, nothing about the rules.
 
 ## Places in the workshop from which the water can be seen through the hatch.
 const SEES_WATER: PackedStringArray = [
@@ -43,50 +43,34 @@ const CROWD: Array[Array] = [
 	[3.2, -18.0, "twins", 0.0, 2],
 ]
 
-var bay: Bay
 var workshop: Workshop
 var store: Store
-var rig: CameraRig
 var customer: Person
 ## The second one when two people share a wish.
 var guest: Person
-var sound: FireworkSound
 
-## How fast the world goes by. Below 1 through the slow glass.
-var pace: float = 1.0
-
-var _time: float = 0.0
 var _crowd: Array[Person] = []
 var _rail_light: OmniLight3D
 
 
 func _init() -> void:
-	bay = Bay.new()
+	super()
 	workshop = Workshop.new()
 	store = Store.new(workshop)
-	rig = CameraRig.new()
-	sound = FireworkSound.new()
 
 
 func _ready() -> void:
-	add_child(bay)
+	super()
 	add_child(workshop)
 	store.process_mode = Node.PROCESS_MODE_DISABLED
 	store.visible = false
 	add_child(store)
-	add_child(rig)
-	add_child(sound)
-	bay.sky.heard.connect(_on_heard)
-	rig.camera.make_current()
 	_add_rail_light()
-	set_quality(Settings.data.quality)
-	bay.sky.calm = Settings.data.photosensitive
-	Events.setting_changed.connect(_on_setting_changed)
+	workshop.set_shadows(Settings.data.quality > 0)
 
 
 func _process(delta: float) -> void:
-	_time += delta * pace
-	bay.set_time(_time)
+	super(delta)
 	for person: Person in _visitors():
 		person.notice(rig.camera.global_position)
 	if store.visible:
@@ -114,12 +98,8 @@ func turn_time(to: float) -> void:
 	bay.set_time(_time)
 
 
-func now() -> float:
-	return _time
-
-
 func set_quality(level: int) -> void:
-	bay.set_quality(level)
+	super(level)
 	workshop.set_shadows(level > 0)
 
 
@@ -156,12 +136,6 @@ func leave_store() -> void:
 	store.visible = false
 	store.process_mode = Node.PROCESS_MODE_DISABLED
 	rig.process_mode = Node.PROCESS_MODE_INHERIT
-
-
-## Sends a shell up from a mortar, now or a little later. Returns when it bursts.
-func launch(bloom: Bloom, mortar: Vector3, later: float = 0.0) -> float:
-	bay.sky.launch(bloom, mortar, _time + later)
-	return later + bloom.burst_at
 
 
 ## The same shell several times, side by side.
@@ -373,13 +347,3 @@ func disperse_crowd() -> void:
 func crowd_feels(mood: Verdict.Mood) -> void:
 	for person: Person in _crowd:
 		person.feel(mood)
-
-
-func _on_heard(noise: ShellSound, place: Vector3) -> void:
-	sound.hear(noise, place.distance_to(rig.camera.global_position))
-
-
-func _on_setting_changed(key: StringName) -> void:
-	if key == &"quality" or key == &"":
-		set_quality(Settings.data.quality)
-	bay.sky.calm = Settings.data.photosensitive

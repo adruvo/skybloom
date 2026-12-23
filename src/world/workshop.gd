@@ -73,7 +73,7 @@ const LAMP_ENERGY: float = 1.25
 const LAMP_BY_DAY: float = 0.35
 const LAMP_COLOUR: Color = Color(1.0, 0.76, 0.5)
 ## What is left of moon and glow when nobody has lit the lamp over the bench.
-const UNLIT: float = 0.22
+const UNLIT: float = 0.1
 ## The lamp over the bench is whiter than the glow of the room, so colours stay colours.
 const BENCH_LAMP: Color = Color(1.0, 0.86, 0.68)
 ## Moonlight that comes in through the hatch and lies across the bench.

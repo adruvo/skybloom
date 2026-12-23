@@ -3,11 +3,11 @@ extends OmniLight3D
 ## The lamp over the bench has gone out, and the customer holds another one where the hand is. It
 ## comes after the hand a little late, as an arm does.
 
-const HEIGHT: float = 0.34
+const HEIGHT: float = 0.25
 ## The arm reaches in from the hatch.
 const FROM_THE_HATCH: float = -0.1
-const ENERGY: float = 1.1
-const REACH: float = 1.0
+const ENERGY: float = 0.95
+const REACH: float = 0.8
 ## Share of the way it makes in a second is 1 - exp(-this).
 const HASTE: float = 5.0
 ## As far as an arm goes from the middle of the bench.
